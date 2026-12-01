@@ -137,6 +137,23 @@ describe("conditional allOf (typed block payloads)", () => {
     expect(body).toContain("z.intersection(");
   });
 
+  it("rejects a base discriminator that is an enum or const, naming its path", () => {
+    for (const disc of [{ type: "string", enum: ["a", "b"] }, { const: "a" }]) {
+      expect(() =>
+        emitZod({
+          defs: {
+            Box: {
+              type: "object",
+              properties: { type: disc },
+              allOf: [{ if: { properties: { type: { const: "a" } } }, then: { properties: {} } }],
+            },
+          },
+          typesModule: "./types.js",
+        }),
+      ).toThrow(/Box\.type: .*must be a free string/);
+    }
+  });
+
   it("throws, naming the path, on an if/then shape it does not understand", () => {
     const emit = (allOf: unknown[]) =>
       emitZod({
@@ -193,9 +210,7 @@ describe("compat of conditional bindings", () => {
       contract({ Block: bound, AData: { type: "object" } }),
     );
     expect(report.level).toBe("breaking");
-    expect(report.breaks).toContain(
-      "Block: allOf added (conditional constraints may narrow accepted values)",
-    );
+    expect(report.breaks).toContain("Block: allOf added");
   });
 
   it("reports a changed then as breaking", () => {

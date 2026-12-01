@@ -45,7 +45,11 @@ function printReport(report) {
   for (const line of report.breaks) console.log(`  breaking: ${line}`);
   if (report.breaks.length && !report.enforced)
     console.log("  (reported only: the producer tag is below the rc gate)");
+  for (const line of report.accepted) console.log(`  accepted by compat-exceptions.json: ${line}`);
+  for (const line of report.unused)
+    console.log(`  unused compat exception (remove it from compat-exceptions.json): ${line}`);
   for (const line of report.additions) console.log(`  additive: ${line}`);
+  for (const line of report.relaxations) console.log(`  relaxed: ${line}`);
 }
 
 const packageDir = resolve(option("package") ?? ".");
@@ -94,7 +98,7 @@ try {
       output("level", report.level);
       if (!report.ok) {
         console.error(
-          "middag-contracts-gen compat: breaking change without an x-contract-version bump.",
+          "middag-contracts-gen compat: breaking change without an x-contract-version bump or a matching compat exception, or an unused compat exception.",
         );
         process.exit(1);
       }

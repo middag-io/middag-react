@@ -1,0 +1,7 @@
+[
+  {
+    "producerTag": "v2.0.0-rc.3",
+    "accept": [{ "path": "BlockDescriptor", "change": "allOf added" }],
+    "reason": "Last point before 2.0.0 to bind block data to typed payloads; the contract version stays \"2\" for 2.0.0."
+  }
+]

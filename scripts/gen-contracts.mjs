@@ -133,7 +133,12 @@ if (CHECK) {
       for (const line of report.breaks) console.log(`  breaking: ${line}`);
       if (report.breaks.length && !report.enforced)
         console.log("  (reported only: the producer tag is below the rc gate)");
+      for (const line of report.accepted)
+        console.log(`  accepted by compat-exceptions.json: ${line}`);
+      for (const line of report.unused)
+        console.log(`  unused compat exception (remove it from compat-exceptions.json): ${line}`);
       for (const line of report.additions) console.log(`  additive: ${line}`);
+      for (const line of report.relaxations) console.log(`  relaxed: ${line}`);
     }
   }
   const result = await generate(PACKAGE_DIR);

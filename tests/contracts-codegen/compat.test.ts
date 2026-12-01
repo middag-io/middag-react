@@ -252,4 +252,64 @@ describe("compareContracts", () => {
       expect(compat(pkg(after), mirrorDir(before))).toMatchObject({ enforced: true, ok: false });
     });
   });
+
+  describe("conditional keywords", () => {
+    const plain = contract({ Box: obj({ type: { type: "string" } }) }, "2");
+    const withAllOf = contract(
+      {
+        Box: {
+          ...obj({ type: { type: "string" } }),
+          allOf: [{ if: { properties: { type: { const: "a" } } }, then: {} }],
+        },
+      },
+      "2",
+    );
+
+    it("reports a removed if/then/else/not as a relaxation, not an addition", () => {
+      const strict = contract({ Box: { ...obj({}), not: { type: "null" } } }, "2");
+      const loose = contract({ Box: obj({}) }, "2");
+      const report = compareContracts(strict, loose, { producerTag: "v2.0.0" });
+      expect(report.relaxations).toEqual(["Box: not removed"]);
+      expect(report.additions).toEqual([]);
+      expect(report.breaks).toEqual([]);
+      expect(report.ok).toBe(true);
+    });
+
+    describe("exceptions", () => {
+      const rc3 = {
+        producerTag: "v2.0.0-rc.3",
+        accept: [{ path: "Box", change: "allOf added" }],
+        reason: "test",
+      };
+      const run = (tag: string, exceptions: unknown[], next = withAllOf, baseTag = "v2.0.0-rc.2") =>
+        compareContracts(plain, next, { producerTag: tag, baseTag, exceptions } as never);
+
+      it("accepts a break that matches an entry for the exact tag", () => {
+        const report = run("v2.0.0-rc.3", [rc3]);
+        expect(report).toMatchObject({ level: "breaking", ok: true, unused: [] });
+        expect(report.accepted).toEqual(["Box: allOf added"]);
+      });
+
+      it("still fails when a second, unlisted break comes with it", () => {
+        const box = withAllOf.defs.Box as Record<string, unknown>;
+        const next = contract({ Box: { ...box, properties: {} } }, "2");
+        const report = run("v2.0.0-rc.3", [rc3], next as never);
+        expect(report.ok).toBe(false);
+      });
+
+      it("fails for the same change under another tag", () => {
+        expect(run("v2.0.0-rc.4", [rc3]).ok).toBe(false);
+      });
+
+      it("fails for an entry that matches nothing", () => {
+        const report = run("v2.0.0-rc.3", [rc3], plain as never);
+        expect(report.ok).toBe(false);
+        expect(report.unused).toEqual(["v2.0.0-rc.3 Box: allOf added"]);
+      });
+
+      it("does not call an entry stale once the base mirror is that tag", () => {
+        expect(run("v2.0.0-rc.3", [rc3], plain as never, "v2.0.0-rc.3").ok).toBe(true);
+      });
+    });
+  });
 });
