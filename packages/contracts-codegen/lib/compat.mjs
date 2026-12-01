@@ -10,6 +10,13 @@
  * - a type narrowed: a type removed from the type set, an enum value removed,
  *   a const changed, a $ref pointing elsewhere, a union branch removed.
  *
+ * A removed `if`/`then`/`else`/`not` relaxes a constraint: it is reported as a
+ * relaxation, neither a break nor an addition.
+ *
+ * A producer release that must break the wire on purpose can be listed in the
+ * exceptions file (see {@link applyExceptions}): exact tag, exact path and
+ * change; a stale entry fails.
+ *
  * A new $def, a new optional property or a new enum value is additive. So is
  * widening a `$ref X` into an `anyOf`/`oneOf` that still has `$ref X` as a
  * branch: every value the old schema accepted is still accepted.
@@ -99,7 +106,7 @@ function isPureWidening(ref, next) {
   );
 }
 
-function compareNode(base, next, path, breaks, additions) {
+function compareNode(base, next, path, breaks, additions, relaxations) {
   if (base === next) return;
   if (base === true || base === undefined) return;
   if (next === true || next === undefined) return;
@@ -159,6 +166,24 @@ function compareNode(base, next, path, breaks, additions) {
     }
   }
 
+  // Conditional keywords can narrow what a property accepts (a typed payload
+  // bound to a discriminator), so any new or changed one is reported.
+  // The break text is exactly `<path>: <change>`; the exceptions file matches
+  // on it, so keep it free of free-form detail.
+  if (Array.isArray(next.allOf) && !Array.isArray(base.allOf)) {
+    breaks.push(`${describe(path)}: allOf added`);
+  }
+  for (const key of ["if", "then", "else", "not"]) {
+    if (JSON.stringify(base[key]) === JSON.stringify(next[key])) continue;
+    if (next[key] === undefined) {
+      // Dropping a constraint widens what is accepted: never a break, and not
+      // an addition either.
+      relaxations.push(`${describe(path)}: ${key} removed`);
+    } else {
+      breaks.push(`${describe(path)}: ${key} ${base[key] === undefined ? "added" : "changed"}`);
+    }
+  }
+
   for (const key of ["oneOf", "anyOf", "allOf"]) {
     const a = base[key];
     const b = next[key];
@@ -175,7 +200,7 @@ function compareNode(base, next, path, breaks, additions) {
     }
     const shared = Math.min(a.length, b.length);
     for (let i = 0; i < shared; i++)
-      compareNode(a[i], b[i], [...path, `${key}[${i}]`], breaks, additions);
+      compareNode(a[i], b[i], [...path, `${key}[${i}]`], breaks, additions, relaxations);
   }
 
   const baseProps = base.properties ?? {};
@@ -187,7 +212,7 @@ function compareNode(base, next, path, breaks, additions) {
       breaks.push(`${describe([...path, key])}: property removed`);
       continue;
     }
-    compareNode(baseProps[key], nextProps[key], [...path, key], breaks, additions);
+    compareNode(baseProps[key], nextProps[key], [...path, key], breaks, additions, relaxations);
   }
   for (const key of Object.keys(nextProps)) {
     if (!(key in baseProps)) {
@@ -202,7 +227,7 @@ function compareNode(base, next, path, breaks, additions) {
   }
 
   if (base.items !== undefined && next.items !== undefined) {
-    compareNode(base.items, next.items, [...path, "[]"], breaks, additions);
+    compareNode(base.items, next.items, [...path, "[]"], breaks, additions, relaxations);
   }
   if (
     base.additionalProperties &&
@@ -216,28 +241,62 @@ function compareNode(base, next, path, breaks, additions) {
       [...path, "{}"],
       breaks,
       additions,
+      relaxations,
     );
   }
 }
 
 /**
+ * Match the breaks against the accepted exceptions of the exact producer tag.
+ * An exception is `{ path, change }` and matches the break `<path>: <change>`
+ * exactly. Entries of other tags are ignored. An entry for this tag that
+ * matches nothing is `unused` (stale), unless the base mirror already comes
+ * from this same tag (the exception was consumed when that mirror landed).
+ * @returns {{ accepted: string[], unused: string[] }}
+ */
+function applyExceptions(breaks, base, options) {
+  const tag = options.producerTag;
+  const entries = (options.exceptions ?? []).filter(
+    (e) => tag !== undefined && e.producerTag === tag,
+  );
+  const accepted = [];
+  const unused = [];
+  const listed = new Set();
+  for (const entry of entries) {
+    for (const item of entry.accept ?? []) listed.add(`${item.path}: ${item.change}`);
+  }
+  for (const line of breaks) if (listed.has(line)) accepted.push(line);
+  if (options.baseTag !== tag) {
+    for (const entry of entries) {
+      for (const item of entry.accept ?? []) {
+        const key = `${item.path}: ${item.change}`;
+        if (!breaks.includes(key)) unused.push(`${tag} ${key}`);
+      }
+    }
+  }
+  return { accepted, unused };
+}
+
+/**
  * @param {{ version: string, defs: Record<string, unknown> }} base
  * @param {{ version: string, defs: Record<string, unknown> }} next
- * @param {{ producerTag?: string, baseTag?: string }} [options] release tag of
- *   the producer that made `next`, and the tag the base mirror came from; a
- *   break is refused when either is at or past {@link ENFORCE_FROM}, or when
- *   `producerTag` is missing or unparseable
- * @returns {{ level: "none" | "patch" | "additive" | "breaking", versionBumped: boolean, enforced: boolean, ok: boolean, breaks: string[], additions: string[] }}
+ * @param {{ producerTag?: string, baseTag?: string, exceptions?: {producerTag: string, accept: {path: string, change: string}[]}[] }} [options]
+ *   release tag of the producer that made `next`, and the tag the base mirror
+ *   came from; a break is refused when either is at or past
+ *   {@link ENFORCE_FROM}, or when `producerTag` is missing or unparseable.
+ *   `exceptions` are the entries of the compat exceptions file.
+ * @returns {{ level: "none" | "patch" | "additive" | "breaking", versionBumped: boolean, enforced: boolean, ok: boolean, breaks: string[], additions: string[], relaxations: string[], accepted: string[], unused: string[] }}
  */
 export function compareContracts(base, next, options = {}) {
   const breaks = [];
   const additions = [];
+  const relaxations = [];
   for (const name of Object.keys(base.defs)) {
     if (!(name in next.defs)) {
       breaks.push(`${name}: $def removed`);
       continue;
     }
-    compareNode(base.defs[name], next.defs[name], [name], breaks, additions);
+    compareNode(base.defs[name], next.defs[name], [name], breaks, additions, relaxations);
   }
   for (const name of Object.keys(next.defs)) {
     if (!(name in base.defs)) additions.push(`${name}: $def added`);
@@ -252,6 +311,7 @@ export function compareContracts(base, next, options = {}) {
       : changed
         ? "patch"
         : "none";
+  const { accepted, unused } = applyExceptions(breaks, base, options);
   const enforced =
     enforcesBreaks(options.producerTag) ||
     (options.baseTag !== undefined && enforcesBreaks(options.baseTag));
@@ -259,8 +319,16 @@ export function compareContracts(base, next, options = {}) {
     level,
     versionBumped,
     enforced,
-    ok: breaks.length === 0 || versionBumped || !enforced,
+    ok:
+      unused.length === 0 &&
+      (breaks.length === 0 ||
+        versionBumped ||
+        !enforced ||
+        (accepted.length > 0 && accepted.length === breaks.length)),
     breaks,
     additions,
+    relaxations,
+    accepted,
+    unused,
   };
 }

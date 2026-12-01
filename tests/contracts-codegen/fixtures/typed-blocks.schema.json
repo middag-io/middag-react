@@ -1,0 +1,1413 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ui-docs.middag.io/schemas/typed-blocks.json",
+  "x-contract-version": "1",
+  "$defs": {
+    "DeltaDirection": {
+      "type": "string",
+      "enum": [
+        "positive",
+        "negative",
+        "neutral"
+      ]
+    },
+    "FieldError": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "$ref": "#/$defs/FieldMessage"
+              }
+            ]
+          }
+        },
+        {
+          "$ref": "#/$defs/FieldMessage"
+        }
+      ]
+    },
+    "FieldMessage": {
+      "type": "object",
+      "description": "A structured validation message: the server-resolved message plus the translation key, domain and optional params.",
+      "required": [
+        "message",
+        "key",
+        "domain"
+      ],
+      "properties": {
+        "message": {
+          "type": "string"
+        },
+        "key": {
+          "type": "string"
+        },
+        "domain": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "FieldPropsBase": {
+      "type": "object",
+      "required": [
+        "label"
+      ],
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "placeholder": {
+          "type": "string"
+        },
+        "helpText": {
+          "type": "string"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "readOnly": {
+          "type": "boolean"
+        },
+        "validation": {
+          "$ref": "#/$defs/FormFieldValidation"
+        },
+        "visible_when": {
+          "$ref": "#/$defs/FormCondition"
+        },
+        "hidden_when": {
+          "$ref": "#/$defs/FormCondition"
+        },
+        "disabled_when": {
+          "$ref": "#/$defs/FormCondition"
+        },
+        "required_when": {
+          "$ref": "#/$defs/FormCondition"
+        }
+      }
+    },
+    "FormCondition": {
+      "type": "object",
+      "required": [
+        "field",
+        "operator",
+        "value"
+      ],
+      "properties": {
+        "field": {
+          "type": "string"
+        },
+        "operator": {
+          "enum": [
+            "equals",
+            "not_equals",
+            "in",
+            "not_in"
+          ]
+        },
+        "value": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "FormErrors": {
+      "type": "object",
+      "description": "Validation errors keyed by field name. Each value is a message, a structured message (FieldMessage) or a list of either. The reserved key \"_\" carries form-level errors; dotted keys target nested fields.",
+      "additionalProperties": {
+        "$ref": "#/$defs/FieldError"
+      }
+    },
+    "FormFieldDocumentMask": {
+      "type": "object",
+      "required": [
+        "pattern",
+        "maxLength"
+      ],
+      "properties": {
+        "pattern": {
+          "type": "string"
+        },
+        "maxLength": {
+          "type": "integer"
+        },
+        "placeholder": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "FormFieldNode": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "key",
+            "component",
+            "props"
+          ],
+          "properties": {
+            "kind": {
+              "const": "field"
+            },
+            "key": {
+              "type": "string"
+            },
+            "component": {
+              "enum": [
+                "text",
+                "email",
+                "url",
+                "password",
+                "color"
+              ]
+            },
+            "props": {
+              "$ref": "#/$defs/FieldPropsBase"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "key",
+            "component",
+            "props"
+          ],
+          "properties": {
+            "kind": {
+              "const": "field"
+            },
+            "key": {
+              "type": "string"
+            },
+            "component": {
+              "const": "textarea"
+            },
+            "props": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/FieldPropsBase"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "rows": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "key",
+            "component",
+            "props"
+          ],
+          "properties": {
+            "kind": {
+              "const": "field"
+            },
+            "key": {
+              "type": "string"
+            },
+            "component": {
+              "const": "otp"
+            },
+            "props": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/FieldPropsBase"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "maxLength": {
+                      "type": "integer"
+                    },
+                    "pattern": {
+                      "enum": [
+                        "digits",
+                        "alphanumeric"
+                      ]
+                    },
+                    "groupSize": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "key",
+            "component",
+            "props"
+          ],
+          "properties": {
+            "kind": {
+              "const": "field"
+            },
+            "key": {
+              "type": "string"
+            },
+            "component": {
+              "enum": [
+                "int",
+                "float"
+              ]
+            },
+            "props": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/FieldPropsBase"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "min": {
+                      "type": "number"
+                    },
+                    "max": {
+                      "type": "number"
+                    },
+                    "step": {
+                      "type": "number"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "key",
+            "component",
+            "props"
+          ],
+          "properties": {
+            "kind": {
+              "const": "field"
+            },
+            "key": {
+              "type": "string"
+            },
+            "component": {
+              "const": "slider"
+            },
+            "props": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/FieldPropsBase"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "min": {
+                      "type": "number"
+                    },
+                    "max": {
+                      "type": "number"
+                    },
+                    "step": {
+                      "type": "number"
+                    },
+                    "multiple": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "key",
+            "component",
+            "props"
+          ],
+          "properties": {
+            "kind": {
+              "const": "field"
+            },
+            "key": {
+              "type": "string"
+            },
+            "component": {
+              "enum": [
+                "select",
+                "radio"
+              ]
+            },
+            "props": {
+              "$ref": "#/$defs/OptionFieldProps"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "key",
+            "component",
+            "props"
+          ],
+          "properties": {
+            "kind": {
+              "const": "field"
+            },
+            "key": {
+              "type": "string"
+            },
+            "component": {
+              "const": "multiselect"
+            },
+            "props": {
+              "$ref": "#/$defs/OptionFieldProps"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "key",
+            "component",
+            "props"
+          ],
+          "properties": {
+            "kind": {
+              "const": "field"
+            },
+            "key": {
+              "type": "string"
+            },
+            "component": {
+              "const": "native_select"
+            },
+            "props": {
+              "$ref": "#/$defs/OptionFieldProps"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "key",
+            "component",
+            "props"
+          ],
+          "properties": {
+            "kind": {
+              "const": "field"
+            },
+            "key": {
+              "type": "string"
+            },
+            "component": {
+              "enum": [
+                "checkbox",
+                "switch"
+              ]
+            },
+            "props": {
+              "$ref": "#/$defs/FieldPropsBase"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "key",
+            "component",
+            "props"
+          ],
+          "properties": {
+            "kind": {
+              "const": "field"
+            },
+            "key": {
+              "type": "string"
+            },
+            "component": {
+              "enum": [
+                "date",
+                "datetime"
+              ]
+            },
+            "props": {
+              "$ref": "#/$defs/FieldPropsBase"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "key",
+            "component",
+            "props"
+          ],
+          "properties": {
+            "kind": {
+              "const": "field"
+            },
+            "key": {
+              "type": "string"
+            },
+            "component": {
+              "const": "duration"
+            },
+            "props": {
+              "$ref": "#/$defs/FieldPropsBase"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "key",
+            "component",
+            "props"
+          ],
+          "properties": {
+            "kind": {
+              "const": "field"
+            },
+            "key": {
+              "type": "string"
+            },
+            "component": {
+              "const": "file"
+            },
+            "props": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/FieldPropsBase"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "accept": {
+                      "type": "string"
+                    },
+                    "multiple": {
+                      "type": "boolean"
+                    },
+                    "maxFiles": {
+                      "type": "integer"
+                    },
+                    "maxSize": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "key",
+            "component",
+            "props"
+          ],
+          "properties": {
+            "kind": {
+              "const": "field"
+            },
+            "key": {
+              "type": "string"
+            },
+            "component": {
+              "const": "entity_picker"
+            },
+            "props": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/OptionFieldProps"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "autocompleteHref": {
+                      "type": "string"
+                    },
+                    "autocompleteMinChars": {
+                      "type": "integer"
+                    },
+                    "entityDisplayField": {
+                      "type": "string"
+                    },
+                    "entitySubtitleField": {
+                      "type": "string"
+                    },
+                    "entityAvatarField": {
+                      "type": "string"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "key",
+            "component",
+            "props"
+          ],
+          "properties": {
+            "kind": {
+              "const": "field"
+            },
+            "key": {
+              "type": "string"
+            },
+            "component": {
+              "const": "phone"
+            },
+            "props": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/FieldPropsBase"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "defaultCountry": {
+                      "type": "string"
+                    },
+                    "fixedCountry": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "key",
+            "component",
+            "props"
+          ],
+          "properties": {
+            "kind": {
+              "const": "field"
+            },
+            "key": {
+              "type": "string"
+            },
+            "component": {
+              "const": "document"
+            },
+            "props": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/FieldPropsBase"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "documentType": {
+                      "type": "string"
+                    },
+                    "documentScope": {
+                      "enum": [
+                        "person",
+                        "company",
+                        "any"
+                      ]
+                    },
+                    "documentMasks": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "$ref": "#/$defs/FormFieldDocumentMask"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "key",
+            "component",
+            "props"
+          ],
+          "properties": {
+            "kind": {
+              "const": "field"
+            },
+            "key": {
+              "type": "string"
+            },
+            "component": {
+              "const": "currency"
+            },
+            "props": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/FieldPropsBase"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "currency": {
+                      "type": "string"
+                    },
+                    "currencyLocale": {
+                      "type": "string"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "key",
+            "component",
+            "props"
+          ],
+          "properties": {
+            "kind": {
+              "const": "field"
+            },
+            "key": {
+              "type": "string"
+            },
+            "component": {
+              "const": "slug"
+            },
+            "props": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/FieldPropsBase"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "sourceField": {
+                      "type": "string"
+                    },
+                    "prefix": {
+                      "type": "string"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "key",
+            "component",
+            "props"
+          ],
+          "properties": {
+            "kind": {
+              "const": "field"
+            },
+            "key": {
+              "type": "string"
+            },
+            "component": {
+              "const": "tags"
+            },
+            "props": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/FieldPropsBase"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "maxTags": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "key",
+            "component",
+            "props"
+          ],
+          "properties": {
+            "kind": {
+              "const": "field"
+            },
+            "key": {
+              "type": "string"
+            },
+            "component": {
+              "const": "rating"
+            },
+            "props": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/FieldPropsBase"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "maxRating": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "key",
+            "component",
+            "props"
+          ],
+          "properties": {
+            "kind": {
+              "const": "field"
+            },
+            "key": {
+              "type": "string"
+            },
+            "component": {
+              "const": "date_range"
+            },
+            "props": {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/FieldPropsBase"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "operator": {
+                      "type": "string"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "key",
+            "component",
+            "props"
+          ],
+          "properties": {
+            "kind": {
+              "const": "field"
+            },
+            "key": {
+              "type": "string"
+            },
+            "component": {
+              "const": "hidden"
+            },
+            "props": {
+              "$ref": "#/$defs/FieldPropsBase"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "key",
+            "component",
+            "props"
+          ],
+          "properties": {
+            "kind": {
+              "const": "field"
+            },
+            "key": {
+              "type": "string"
+            },
+            "component": {
+              "const": "static"
+            },
+            "props": {
+              "$ref": "#/$defs/FieldPropsBase"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "key",
+            "component",
+            "props"
+          ],
+          "properties": {
+            "kind": {
+              "const": "field"
+            },
+            "key": {
+              "type": "string"
+            },
+            "component": {
+              "const": "header"
+            },
+            "props": {
+              "type": "object",
+              "required": [
+                "label"
+              ],
+              "properties": {
+                "label": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "key",
+            "component",
+            "props"
+          ],
+          "properties": {
+            "kind": {
+              "const": "field"
+            },
+            "key": {
+              "type": "string"
+            },
+            "component": {
+              "enum": [
+                "richtext",
+                "time"
+              ]
+            },
+            "props": {
+              "$ref": "#/$defs/FieldPropsBase"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "key",
+            "component",
+            "props"
+          ],
+          "properties": {
+            "kind": {
+              "const": "field"
+            },
+            "key": {
+              "type": "string"
+            },
+            "component": {
+              "const": "autocomplete"
+            },
+            "props": {
+              "$ref": "#/$defs/OptionFieldProps"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "FormFieldValidation": {
+      "type": "object",
+      "properties": {
+        "minLength": {
+          "type": "integer"
+        },
+        "maxLength": {
+          "type": "integer"
+        },
+        "pattern": {
+          "type": "string"
+        },
+        "patternMessage": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "FormGroupNode": {
+      "type": "object",
+      "required": [
+        "kind",
+        "id",
+        "children"
+      ],
+      "properties": {
+        "kind": {
+          "const": "group"
+        },
+        "id": {
+          "type": "string"
+        },
+        "columns": {
+          "enum": [
+            1,
+            2
+          ]
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FormSchemaNode"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "FormHeaderNode": {
+      "type": "object",
+      "required": [
+        "kind",
+        "label"
+      ],
+      "properties": {
+        "kind": {
+          "const": "header"
+        },
+        "label": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "FormPanelBlockData": {
+      "type": "object",
+      "required": [
+        "action",
+        "method",
+        "schema",
+        "values",
+        "errors",
+        "meta"
+      ],
+      "properties": {
+        "action": {
+          "type": "string"
+        },
+        "method": {
+          "type": "string",
+          "enum": [
+            "post",
+            "put",
+            "patch"
+          ]
+        },
+        "schema": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FormSchemaNode"
+          }
+        },
+        "values": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": true
+            },
+            {
+              "type": "array",
+              "maxItems": 0
+            }
+          ]
+        },
+        "errors": {
+          "$ref": "#/$defs/FormErrors"
+        },
+        "meta": {
+          "type": "object",
+          "properties": {
+            "validation": {
+              "type": "string"
+            },
+            "multiStep": {
+              "type": "boolean"
+            },
+            "cancelHref": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FormStep"
+          }
+        },
+        "multiStep": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "FormSchemaNode": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/FormFieldNode"
+        },
+        {
+          "$ref": "#/$defs/FormSectionNode"
+        },
+        {
+          "$ref": "#/$defs/FormGroupNode"
+        },
+        {
+          "$ref": "#/$defs/FormHeaderNode"
+        }
+      ]
+    },
+    "FormSectionNode": {
+      "type": "object",
+      "required": [
+        "kind",
+        "id",
+        "label",
+        "children"
+      ],
+      "properties": {
+        "kind": {
+          "const": "section"
+        },
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Translatable"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "defaultCollapsed": {
+          "type": "boolean"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FormSchemaNode"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "FormStep": {
+      "type": "object",
+      "required": [
+        "id",
+        "label",
+        "fields"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "$ref": "#/$defs/Label"
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "help": {
+          "$ref": "#/$defs/Label"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Label": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "$ref": "#/$defs/Translatable"
+        }
+      ]
+    },
+    "MetricCardBlockData": {
+      "type": "object",
+      "required": [
+        "value",
+        "label"
+      ],
+      "properties": {
+        "value": {
+          "type": [
+            "string",
+            "number"
+          ]
+        },
+        "delta": {
+          "type": "string"
+        },
+        "deltaDirection": {
+          "$ref": "#/$defs/DeltaDirection"
+        },
+        "label": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "href": {
+          "type": "string"
+        },
+        "locale": {
+          "type": "string"
+        },
+        "compact": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "OptionFieldProps": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/FieldPropsBase"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "options": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "value",
+                  "label"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Translatable": {
+      "type": "object",
+      "required": [
+        "key",
+        "domain"
+      ],
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "domain": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "BlockDescriptor": {
+      "type": "object",
+      "required": [
+        "type",
+        "key",
+        "data"
+      ],
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "key": {
+          "type": "string"
+        },
+        "data": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": true
+            },
+            {
+              "type": "array",
+              "maxItems": 0
+            }
+          ]
+        },
+        "variant": {
+          "type": "string"
+        },
+        "title": {
+          "$ref": "#/$defs/Label"
+        },
+        "meta": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "form_panel"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/FormPanelBlockData"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "metric_card"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/MetricCardBlockData"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

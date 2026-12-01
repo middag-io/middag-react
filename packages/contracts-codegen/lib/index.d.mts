@@ -41,6 +41,18 @@ export interface CompatReport {
   ok: boolean;
   breaks: string[];
   additions: string[];
+  /** Removed if/then/else/not: a constraint relaxed, neither a break nor an addition. */
+  relaxations: string[];
+  /** Breaks accepted by a compat exception for the exact producer tag. */
+  accepted: string[];
+  /** Exception entries for the tag that matched no break (they fail the gate). */
+  unused: string[];
+}
+
+export interface CompatException {
+  producerTag: string;
+  accept: { path: string; change: string }[];
+  reason: string;
 }
 
 export interface Contract {
@@ -82,11 +94,12 @@ export function check(
 export function generate(packageDir: string): Promise<BuildResult>;
 export function copyLocalSource(packageDir: string, sourceDir: string): void;
 export function contractOf(dir: string, config: ContractsConfig): Contract;
+export function loadCompatExceptions(packageDir: string): CompatException[];
 export function compat(packageDir: string, baseDir: string): CompatReport;
 export function compareContracts(
   base: Contract,
   next: Contract,
-  options?: { producerTag?: string; baseTag?: string },
+  options?: { producerTag?: string; baseTag?: string; exceptions?: CompatException[] },
 ): CompatReport;
 export function enforcesBreaks(tag: string | undefined): boolean;
 export const ENFORCE_FROM: string;

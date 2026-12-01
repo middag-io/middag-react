@@ -13,6 +13,8 @@
  * stripped instead of rejected. The strict shape lives in the TypeScript types.
  */
 
+import { hasConditional, NOT_IN, splitConditional } from "./conditional.mjs";
+
 const LOCAL_REF = /^#\/\$defs\/(.+)$/;
 
 /**
@@ -165,12 +167,34 @@ export function emitZod({ defs, externals = {}, typesModule, aliases = {}, openE
       const backEdge = resolved.name === owner || rank[resolved.name] >= rank[owner];
       return backEdge ? `z.lazy(() => ${ref})` : ref;
     }
+    if ("if" in node || "then" in node || "else" in node) {
+      throw new Error(
+        `contracts-codegen: unsupported if/then at ${owner}: only allOf items of the discriminator pattern are supported`,
+      );
+    }
     if (Array.isArray(node.allOf)) {
-      const parts = node.allOf.map((s) => expr(s, owner, depth));
+      if (hasConditional(node)) {
+        const { plain, branches, fallback } = splitConditional(node, [owner]);
+        const arms = [...branches.map((b) => b.node), fallback].map((arm) =>
+          object(arm, owner, depth),
+        );
+        const parts = [union(arms), ...plain.map((s) => expr(s, owner, depth))];
+        return parts.reduce((acc, part) => `z.intersection(${acc}, ${part})`);
+      }
+      const { allOf, ...rest } = node;
+      const own = rest.type !== undefined || rest.properties !== undefined;
+      const parts = [
+        ...(own ? [expr(rest, owner, depth)] : []),
+        ...allOf.map((s) => expr(s, owner, depth)),
+      ];
       return parts.reduce((acc, part) => `z.intersection(${acc}, ${part})`);
     }
     if (Array.isArray(node.oneOf)) return union(node.oneOf.map((s) => expr(s, owner, depth)));
     if (Array.isArray(node.anyOf)) return union(node.anyOf.map((s) => expr(s, owner, depth)));
+    if (Array.isArray(node[NOT_IN])) {
+      const list = JSON.stringify(node[NOT_IN]);
+      return `${typed(node, "string", owner, depth)}.refine((v) => !${list}.includes(v), { message: ${JSON.stringify("must not be one of " + node[NOT_IN].join(", "))} })`;
+    }
     if (node.const !== undefined) return `z.literal(${JSON.stringify(node.const)})`;
     if (Array.isArray(node.enum)) {
       if (node.enum.length > 0 && node.enum.every((e) => typeof e === "string")) {
@@ -204,6 +228,10 @@ export function emitZod({ defs, externals = {}, typesModule, aliases = {}, openE
         return out;
       }
       case "array": {
+        // json-schema-to-typescript renders maxItems 0 as the empty tuple; a
+        // recursive def carries a z.ZodType<T> annotation, so the inferred
+        // output must be that tuple too. Other defs keep the plain array.
+        if (node.maxItems === 0 && recursive.has(owner)) return "z.tuple([])";
         let out = `z.array(${node.items !== undefined ? expr(node.items, owner, depth) : "z.unknown()"})`;
         if (Number.isInteger(node.minItems)) out += `.min(${node.minItems})`;
         if (Number.isInteger(node.maxItems)) out += `.max(${node.maxItems})`;

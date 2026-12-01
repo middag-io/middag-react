@@ -15,6 +15,7 @@ import { join, relative, resolve } from "node:path";
 import { compile } from "json-schema-to-typescript";
 
 import { compareContracts } from "./compat.mjs";
+import { expandConditionals } from "./conditional.mjs";
 import { assertOpenEnums, collectRefs, emitZod, resolveRef } from "./zod.mjs";
 
 export { compareContracts, enforcesBreaks, ENFORCE_FROM } from "./compat.mjs";
@@ -203,7 +204,7 @@ function header({ summary, config, source, version, hash }) {
 }
 
 async function emitTypes(defs, config, banner) {
-  const prepared = structuredClone(defs);
+  const prepared = expandConditionals(structuredClone(defs));
   assertOpenEnums(prepared, config.openEnums);
   for (const name of config.openEnums) {
     // string & {} keeps editor autocomplete on the known members.
@@ -438,6 +439,45 @@ function sourceRef(schemaDir) {
   }
 }
 
+const EXCEPTIONS_FILE = "compat-exceptions.json";
+
+/**
+ * The compat exceptions of a package (`<package>/compat-exceptions.json`): an
+ * array of `{ producerTag, accept: [{ path, change }], reason }`. Missing file
+ * means none; a malformed one throws.
+ */
+export function loadCompatExceptions(packageDir) {
+  const path = join(packageDir, EXCEPTIONS_FILE);
+  if (!existsSync(path)) return [];
+  const bad = (why) => {
+    throw new Error(`contracts-codegen: ${EXCEPTIONS_FILE}: ${why}`);
+  };
+  let entries;
+  try {
+    entries = JSON.parse(readFileSync(path, "utf8"));
+  } catch (error) {
+    return bad(`not valid JSON (${error.message})`);
+  }
+  if (!Array.isArray(entries)) bad("must be an array");
+  for (const e of entries) {
+    if (
+      !e ||
+      typeof e.producerTag !== "string" ||
+      !/^v\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$/.test(e.producerTag)
+    )
+      bad("each entry needs an exact producerTag such as v2.0.0-rc.3");
+    if (typeof e.reason !== "string" || !e.reason.trim())
+      bad(`${e.producerTag}: reason is required`);
+    if (!Array.isArray(e.accept) || !e.accept.length)
+      bad(`${e.producerTag}: accept must list at least one item`);
+    for (const a of e.accept) {
+      if (!a || typeof a.path !== "string" || typeof a.change !== "string")
+        bad(`${e.producerTag}: each accept item needs a string path and change`);
+    }
+  }
+  return entries;
+}
+
 /**
  * Compare a previous mirror directory with the package's current mirror. The
  * producer tags come from each mirror's SOURCE.json (see compareContracts).
@@ -448,6 +488,7 @@ export function compat(packageDir, baseDir) {
   return compareContracts(contractOf(baseDir, config), contractOf(dir, config), {
     producerTag: sourceRef(dir),
     baseTag: sourceRef(baseDir),
+    exceptions: loadCompatExceptions(packageDir),
   });
 }
 
@@ -514,6 +555,7 @@ export async function mirror(packageDir, { repository, ref, path = SCHEMA_DIR, t
     ? compareContracts(contractOf(baseDir, config), contractOf(dir, config), {
         producerTag: ref,
         baseTag,
+        exceptions: loadCompatExceptions(packageDir),
       })
     : null;
   rmSync(baseDir, { recursive: true, force: true });

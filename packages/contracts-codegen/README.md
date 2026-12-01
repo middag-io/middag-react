@@ -16,19 +16,19 @@ src/generated/          output: types.ts, schemas.ts, meta.ts, index.ts
 
 `contracts.config.json`:
 
-| Key                | Meaning                                                                |
-| ------------------ | ---------------------------------------------------------------------- |
-| `schemas`          | mirrored files, in hash order                                          |
-| `idPrefix`         | every schema `$id` must start with it                                  |
-| `forbiddenIds`     | text that must not appear in the mirror (the other tier's `$id`)       |
-| `out`              | output directory                                                       |
-| `producer`         | Composer package of the producer                                       |
-| `externals`        | `$ref` prefix of another contracts package -> module to import from    |
-| `aliases`          | extra zod export -> `$def`                                             |
+| Key                | Meaning                                                                                                                                                                                                                                         |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `schemas`          | mirrored files, in hash order                                                                                                                                                                                                                   |
+| `idPrefix`         | every schema `$id` must start with it                                                                                                                                                                                                           |
+| `forbiddenIds`     | text that must not appear in the mirror (the other tier's `$id`)                                                                                                                                                                                |
+| `out`              | output directory                                                                                                                                                                                                                                |
+| `producer`         | Composer package of the producer                                                                                                                                                                                                                |
+| `externals`        | `$ref` prefix of another contracts package -> module to import from                                                                                                                                                                             |
+| `aliases`          | extra zod export -> `$def`                                                                                                                                                                                                                      |
 | `openEnums`        | `$def` names of string enums that also accept any other string (zod `z.union([z.enum([...]), z.string()])`, TS union plus `string & {}`); all other enums stay strict. Only for presentational enums: never for discriminators or control enums |
-| `relaxBareObjects` | render a bare `{ "type": "object" }` as a string-keyed record          |
-| `disjointWith`     | contracts package directories whose `$def` names must not be redefined |
-| `commands`         | regenerate and check commands printed in the generated header          |
+| `relaxBareObjects` | render a bare `{ "type": "object" }` as a string-keyed record                                                                                                                                                                                   |
+| `disjointWith`     | contracts package directories whose `$def` names must not be redefined                                                                                                                                                                          |
+| `commands`         | regenerate and check commands printed in the generated header                                                                                                                                                                                   |
 
 ## CLI
 
@@ -52,6 +52,31 @@ middag-contracts-gen verify-source [--package <dir>]
   carries the same schemas.
 - `verify-source` fetches the files at the recorded commit and compares them
   with the mirror.
+
+### Compat exceptions
+
+A producer release that has to break the wire on purpose, without bumping
+`x-contract-version`, is listed in `compat-exceptions.json` at the package root
+(next to `contracts.config.json`, not inside the mirrored `schema/`):
+
+```json
+[
+  {
+    "producerTag": "v2.0.0-rc.3",
+    "accept": [{ "path": "BlockDescriptor", "change": "allOf added" }],
+    "reason": "Why this break is accepted."
+  }
+]
+```
+
+The producer tag is the one the mirror records in `schema/SOURCE.json` (the
+`--mirror` argument when mirroring). The gate accepts a break only when every
+break matches an entry for that exact tag, with the exact path and change
+(the text printed as `<path>: <change>`); anything else still fails. An entry
+for the tag that matches no break fails too, so stale entries get removed
+(except once the base mirror is already at that tag). Entries of other tags
+are ignored. A removed `if`/`then`/`else`/`not` is a relaxation, reported as
+`relaxed`, never a break or an addition.
 
 `mirror` and `verify-source` send `GITHUB_TOKEN` when it is set (needed for a
 private producer). In GitHub Actions, `compat` and `mirror` write `level`
