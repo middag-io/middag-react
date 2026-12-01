@@ -193,7 +193,7 @@ export function emitZod({ defs, externals = {}, typesModule, aliases = {}, openE
     if (Array.isArray(node.anyOf)) return union(node.anyOf.map((s) => expr(s, owner, depth)));
     if (Array.isArray(node[NOT_IN])) {
       const list = JSON.stringify(node[NOT_IN]);
-      return `${typed(node, "string", owner, depth)}.refine((v) => !${list}.includes(v), { message: "must not be one of ${node[NOT_IN].join(", ")}" })`;
+      return `${typed(node, "string", owner, depth)}.refine((v) => !${list}.includes(v), { message: ${JSON.stringify("must not be one of " + node[NOT_IN].join(", "))} })`;
     }
     if (node.const !== undefined) return `z.literal(${JSON.stringify(node.const)})`;
     if (Array.isArray(node.enum)) {
