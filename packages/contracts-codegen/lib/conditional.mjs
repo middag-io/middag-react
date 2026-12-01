@@ -101,6 +101,16 @@ export function splitConditional(node, path) {
   }
   const baseProps = rest.properties ?? {};
   if (!isObject(baseProps[disc])) fail(path, `discriminator "${disc}" is not a sibling property`);
+  const d = baseProps[disc];
+  const notFree = ["enum", "const", "$ref", "anyOf", "oneOf", "allOf"].filter((k) => k in d);
+  if (notFree.length || (d.type !== undefined && d.type !== "string")) {
+    fail(
+      [...path, disc],
+      `the base discriminator must be a free string (type "string" with no enum, const, $ref or union), got ${
+        notFree.length ? notFree.join("/") : `type ${JSON.stringify(d.type)}`
+      }`,
+    );
+  }
 
   const byValue = new Map();
   for (const it of items) {
