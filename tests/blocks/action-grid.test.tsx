@@ -122,3 +122,92 @@ describe("ActionGridBlock", () => {
     expect(screen.getByText("Second failed")).toBeDefined();
   });
 });
+
+/**
+ * A modal target shows content where the reader already is.
+ *
+ * The regression behind it: `ConfirmationDialog` renders its message as text,
+ * so a consumer with something to SHOW had nowhere to put it and pushed markup
+ * through the confirmation, which then appeared on screen as its own tags.
+ */
+describe("ActionGridBlock — modal target", () => {
+  // The block registry is module-global: a stand-in registered here would
+  // outlive this file and reach whatever runs next.
+  let restoreRegistry: (() => void) | null = null;
+
+  afterEach(() => {
+    cleanup();
+    restoreRegistry?.();
+    restoreRegistry = null;
+  });
+
+  function guideData() {
+    return {
+      items: [
+        {
+          id: "guide",
+          label: "Quick guide",
+          title: "Quick guide",
+          description: "How to build the file",
+          icon: "book",
+          intent: "secondary" as const,
+          target: {
+            kind: "modal" as const,
+            title: "Quick guide",
+            size: "lg" as const,
+            blocks: [
+              {
+                type: "markdown_panel",
+                key: "guide-body",
+                data: { content: "# Heading\n\nBody text." },
+              },
+            ],
+          },
+        },
+      ],
+    };
+  }
+
+  it("keeps the body closed until the action is used", async () => {
+    const { ActionGridBlock } = await import("@/base/blocks/ActionGridBlock");
+    const { I18nProvider } = await import("@/i18n/I18nProvider");
+
+    render(
+      <I18nProvider>
+        <ActionGridBlock block={block("action_grid", "guide", guideData())} />
+      </I18nProvider>,
+    );
+
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("opens a dialog carrying the block, and navigates nowhere", async () => {
+    const { ActionGridBlock } = await import("@/base/blocks/ActionGridBlock");
+    const { I18nProvider } = await import("@/i18n/I18nProvider");
+    const { blockRegistry, registerBlock } = await import("@/engine/registries");
+
+    const previous = blockRegistry.get("markdown_panel");
+    restoreRegistry = () => {
+      if (previous) blockRegistry.set("markdown_panel", previous);
+      else blockRegistry.delete("markdown_panel");
+    };
+
+    registerBlock("markdown_panel", ({ block: b }) => (
+      <div data-testid="body">{String((b.data as { content: string }).content)}</div>
+    ));
+
+    render(
+      <I18nProvider>
+        <ActionGridBlock block={block("action_grid", "guide", guideData())} />
+      </I18nProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Quick guide" }));
+
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog).toBeTruthy();
+    // The body is rendered by the block registry, not injected as a string —
+    // whatever sanitizing that block type applies still applies here.
+    expect(screen.getByTestId("body").textContent).toContain("# Heading");
+  });
+});

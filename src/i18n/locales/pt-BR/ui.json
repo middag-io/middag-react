@@ -40,6 +40,7 @@
   "middag.ui.common.no": "Não",
   "middag.ui.common.yes": "Sim",
   "middag.ui.confirm": "Confirmar",
+  "middag.ui.content_dialog.title": "Detalhes",
   "middag.ui.contract.invalid": "Contrato de página inválido.",
   "middag.ui.dense_table.confirm_action": "Confirmar \"{label}\"?",
   "middag.ui.detail_panel.copied": "Copiado",
