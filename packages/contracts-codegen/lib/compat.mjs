@@ -159,6 +159,19 @@ function compareNode(base, next, path, breaks, additions) {
     }
   }
 
+  // Conditional keywords can narrow what a property accepts (a typed payload
+  // bound to a discriminator), so any new or changed one is reported.
+  if (Array.isArray(next.allOf) && !Array.isArray(base.allOf)) {
+    breaks.push(
+      `${describe(path)}: allOf added (conditional constraints may narrow accepted values)`,
+    );
+  }
+  for (const key of ["if", "then", "else", "not"]) {
+    if (JSON.stringify(base[key]) !== JSON.stringify(next[key])) {
+      breaks.push(`${describe(path)}: ${key} ${base[key] === undefined ? "added" : "changed"}`);
+    }
+  }
+
   for (const key of ["oneOf", "anyOf", "allOf"]) {
     const a = base[key];
     const b = next[key];

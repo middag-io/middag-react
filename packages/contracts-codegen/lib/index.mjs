@@ -15,6 +15,7 @@ import { join, relative, resolve } from "node:path";
 import { compile } from "json-schema-to-typescript";
 
 import { compareContracts } from "./compat.mjs";
+import { expandConditionals } from "./conditional.mjs";
 import { assertOpenEnums, collectRefs, emitZod, resolveRef } from "./zod.mjs";
 
 export { compareContracts, enforcesBreaks, ENFORCE_FROM } from "./compat.mjs";
@@ -203,7 +204,7 @@ function header({ summary, config, source, version, hash }) {
 }
 
 async function emitTypes(defs, config, banner) {
-  const prepared = structuredClone(defs);
+  const prepared = expandConditionals(structuredClone(defs));
   assertOpenEnums(prepared, config.openEnums);
   for (const name of config.openEnums) {
     // string & {} keeps editor autocomplete on the known members.
