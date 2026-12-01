@@ -223,6 +223,7 @@
     "vitest": "^4.1.12"
   },
   "overrides": {
+    "cross-spawn": "^7.1.2",
     "happy-dom": "^21.0.4",
     "quick-temp": {
       "rimraf": "^6.1.4"
