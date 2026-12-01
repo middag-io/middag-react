@@ -119,3 +119,39 @@ describe("isNavigationTarget", () => {
     expect(isNavigationTarget(resolveActionTarget({ href: "/x", method: "post" }))).toBe(false);
   });
 });
+
+describe("resolveActionTarget — modal", () => {
+  it("carries the body instead of a destination", () => {
+    const blocks = [{ type: "markdown_panel", key: "guide", data: { content: "# Guide" } }];
+
+    const r = resolveActionTarget({ target: { kind: "modal", blocks } });
+
+    expect(r.kind).toBe("modal");
+    expect(r.blocks).toEqual(blocks);
+    // Nothing to navigate to: a caller that treats an empty url as a
+    // destination would otherwise send the reader to the current page.
+    expect(r.url).toBe("");
+    expect(r.external).toBe(false);
+  });
+
+  it("passes the title and size through untouched", () => {
+    const r = resolveActionTarget({
+      target: { kind: "modal", blocks: [], title: "Quick guide", size: "lg" },
+    });
+
+    expect(r.title).toBe("Quick guide");
+    expect(r.size).toBe("lg");
+  });
+
+  it("defaults the body to empty rather than undefined", () => {
+    expect(resolveActionTarget({ target: { kind: "modal" } }).blocks).toEqual([]);
+  });
+
+  it("is not a navigation target", () => {
+    // A modal does not leave the page, so anything that guards navigation on
+    // this helper must not treat it as one.
+    expect(isNavigationTarget(resolveActionTarget({ target: { kind: "modal", blocks: [] } }))).toBe(
+      false,
+    );
+  });
+});

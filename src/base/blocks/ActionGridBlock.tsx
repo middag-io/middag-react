@@ -14,8 +14,10 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { router } from "@inertiajs/core";
 
 import { ConfirmationDialog } from "@/base/partials/ConfirmationDialog";
+import { ContentDialog } from "@/base/partials/ContentDialog";
 import { getIcon } from "@/base/utils/icons";
 import type { ActionGridBlockData } from "@/contracts/block-data";
+import type { BlockDescriptor } from "@/contracts/page-contract";
 import type { BlockProps } from "@/engine/registries";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
@@ -70,10 +72,14 @@ function ActionCard({ item }: { item: ActionGridBlockData["items"][number] }): R
   const { t } = useTranslation();
   const Icon = getIcon(item.icon ?? "");
   const [showConfirm, setShowConfirm] = useState(false);
+  const [showContent, setShowContent] = useState(false);
 
   const executeAction = useCallback(() => {
     const target = resolveActionTarget(item);
-    if (target.kind === "link") {
+    if (target.kind === "modal") {
+      // Nowhere to navigate: the body travels on the target and opens here.
+      setShowContent(true);
+    } else if (target.kind === "link") {
       router.visit(target.url);
     } else if (target.method === "delete") {
       router.delete(target.url);
@@ -120,6 +126,15 @@ function ActionCard({ item }: { item: ActionGridBlockData["items"][number] }): R
           {item.loading === true && <Spinner className="mr-2 size-4" />}
           {renderLabel(item.label, t)}
         </Button>
+        {item.target.kind === "modal" && (
+          <ContentDialog
+            open={showContent}
+            onClose={() => setShowContent(false)}
+            title={item.target.title ? renderLabel(item.target.title, t) : undefined}
+            blocks={(item.target.blocks ?? []) as BlockDescriptor[]}
+            size={item.target.size}
+          />
+        )}
         {item.confirmation && (
           <ConfirmationDialog
             open={showConfirm}

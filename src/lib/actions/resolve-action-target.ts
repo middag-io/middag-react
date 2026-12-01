@@ -15,14 +15,20 @@
  * row). This helper does NOT interpolate — callers interpolate `resolved.url`.
  */
 
+import type { Label } from "@/contracts/generated";
+
 /** HTTP method, including PATCH (php-ui HttpMethod). */
 export type ResolvedActionMethod = "get" | "post" | "put" | "patch" | "delete";
 
 /**
  * Discriminated target kind — mirror of php-ui ActionTargetKind, plus the free
  * `panel` kind that opens the editable-panel side drawer for the acting row.
+ *
+ * `modal` is the one target that carries content instead of a destination: the
+ * reader stays where they are and the body renders from blocks. See
+ * {@link ContentDialog}.
  */
-export type ActionTargetKind = "link" | "route" | "request" | "panel";
+export type ActionTargetKind = "link" | "route" | "request" | "panel" | "modal";
 
 /**
  * Canonical discriminated target (php-ui ActionTarget VO). Defined locally for the
@@ -42,6 +48,12 @@ export interface ActionTargetInput {
   endpoint?: string;
   /** kind=request: HTTP method. */
   method?: ResolvedActionMethod;
+  /** kind=modal: body of the modal, as block descriptors. */
+  blocks?: unknown[];
+  /** kind=modal: heading. */
+  title?: Label;
+  /** kind=modal: width hint. */
+  size?: "sm" | "md" | "lg" | "full";
 }
 
 /**
@@ -70,6 +82,12 @@ export interface ResolvedActionTarget {
   method: ResolvedActionMethod;
   /** Whether the link points outside the app. */
   external: boolean;
+  /** kind=modal: body of the modal, as block descriptors. */
+  blocks?: unknown[];
+  /** kind=modal: heading, unresolved — the caller renders the label. */
+  title?: Label;
+  /** kind=modal: width hint. */
+  size?: "sm" | "md" | "lg" | "full";
 }
 
 function normalizeMethod(
@@ -131,6 +149,18 @@ export function resolveActionTarget(action: ResolvableAction): ResolvedActionTar
           url: "",
           method: "get",
           external: false,
+        };
+      case "modal":
+        // Content, not a destination: nothing to navigate to, so no URL. The
+        // body travels on the target and the caller renders it in a dialog.
+        return {
+          kind: "modal",
+          url: "",
+          method: "get",
+          external: false,
+          blocks: target.blocks ?? [],
+          title: target.title,
+          size: target.size,
         };
     }
   }
