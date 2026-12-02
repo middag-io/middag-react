@@ -1,6 +1,6 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://ui-docs.middag.io/schemas/shared-props.json",
+    "$id": "https://ui-docs.middag.io/schemas/ui/2/shared-props.json",
     "title": "MIDDAG Shared Props",
     "description": "Wire contract for the shared props sent with every page: auth, theme, flash, errors, csrf_token, locale, scope and navigation. The root is open so hosts and products can add their own keys. Generated from middag-io/ui PHP value objects (jsonSchema()).",
     "x-contract-version": "2",
@@ -66,6 +66,7 @@
         },
         "Fragment": {
             "type": "object",
+            "description": "Provisional: outside the support promise until a first-party client reads it; may change or be removed in any release.",
             "required": [
                 "version",
                 "kind"
@@ -92,6 +93,50 @@
                 }
             },
             "additionalProperties": false
+        },
+        "PageProps": {
+            "type": "object",
+            "description": "The props of a page response: the contract plus the page-level settings that travel next to it. overlay and editablePanel are rendered by the open-source client; help and inspector are the open layer that carries data to a commercial client. The root is open so a host can merge its own props.",
+            "required": [
+                "contract"
+            ],
+            "properties": {
+                "contract": {
+                    "$ref": "#/$defs/PageContract"
+                },
+                "overlay": {
+                    "type": "boolean"
+                },
+                "help": {
+                    "type": "object",
+                    "required": [
+                        "title",
+                        "body"
+                    ],
+                    "properties": {
+                        "title": {
+                            "type": "string"
+                        },
+                        "body": {
+                            "type": "string"
+                        },
+                        "learnMore": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "inspector": {
+                    "$ref": "#/$defs/InspectorDescriptor"
+                },
+                "editablePanel": {
+                    "$ref": "#/$defs/EditablePanelDescriptor"
+                }
+            },
+            "additionalProperties": true
         },
         "Label": {
             "oneOf": [
@@ -152,7 +197,7 @@
                     }
                 }
             },
-            "additionalProperties": false
+            "additionalProperties": true
         },
         "LayoutDescriptor": {
             "type": "object",
@@ -243,6 +288,255 @@
                     "type": "boolean"
                 }
             },
+            "allOf": [
+                {
+                    "if": {
+                        "properties": {
+                            "type": {
+                                "const": "dense_table"
+                            }
+                        },
+                        "required": [
+                            "type"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "data": {
+                                "$ref": "#/$defs/DenseTableBlockData"
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "type": {
+                                "const": "form_panel"
+                            }
+                        },
+                        "required": [
+                            "type"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "data": {
+                                "$ref": "#/$defs/FormPanelBlockData"
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "type": {
+                                "const": "metric_card"
+                            }
+                        },
+                        "required": [
+                            "type"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "data": {
+                                "$ref": "#/$defs/MetricCardBlockData"
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "type": {
+                                "const": "empty_state"
+                            }
+                        },
+                        "required": [
+                            "type"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "data": {
+                                "$ref": "#/$defs/EmptyStateBlockData"
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "type": {
+                                "const": "status_strip"
+                            }
+                        },
+                        "required": [
+                            "type"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "data": {
+                                "$ref": "#/$defs/StatusStripBlockData"
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "type": {
+                                "const": "detail_panel"
+                            }
+                        },
+                        "required": [
+                            "type"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "data": {
+                                "$ref": "#/$defs/DetailPanelBlockData"
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "type": {
+                                "const": "activity_timeline"
+                            }
+                        },
+                        "required": [
+                            "type"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "data": {
+                                "$ref": "#/$defs/ActivityTimelineBlockData"
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "type": {
+                                "const": "markdown_panel"
+                            }
+                        },
+                        "required": [
+                            "type"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "data": {
+                                "$ref": "#/$defs/MarkdownPanelBlockData"
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "type": {
+                                "const": "card_grid"
+                            }
+                        },
+                        "required": [
+                            "type"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "data": {
+                                "$ref": "#/$defs/CardGridBlockData"
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "type": {
+                                "const": "link_list"
+                            }
+                        },
+                        "required": [
+                            "type"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "data": {
+                                "$ref": "#/$defs/LinkListBlockData"
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "type": {
+                                "const": "chart"
+                            }
+                        },
+                        "required": [
+                            "type"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "data": {
+                                "$ref": "#/$defs/ChartBlockData"
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "type": {
+                                "const": "tabs"
+                            }
+                        },
+                        "required": [
+                            "type"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "data": {
+                                "$ref": "#/$defs/TabsBlockData"
+                            }
+                        }
+                    }
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "type": {
+                                "const": "action_grid"
+                            }
+                        },
+                        "required": [
+                            "type"
+                        ]
+                    },
+                    "then": {
+                        "properties": {
+                            "data": {
+                                "$ref": "#/$defs/ActionGridBlockData"
+                            }
+                        }
+                    }
+                }
+            ],
             "additionalProperties": false
         },
         "Breadcrumb": {
@@ -417,6 +711,31 @@
                     "properties": {
                         "kind": {
                             "const": "panel"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                {
+                    "type": "object",
+                    "required": [
+                        "kind",
+                        "blocks"
+                    ],
+                    "properties": {
+                        "kind": {
+                            "const": "modal"
+                        },
+                        "blocks": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/$defs/BlockDescriptor"
+                            }
+                        },
+                        "title": {
+                            "$ref": "#/$defs/Label"
+                        },
+                        "size": {
+                            "$ref": "#/$defs/ModalSize"
                         }
                     },
                     "additionalProperties": false
@@ -935,6 +1254,7 @@
         },
         "FormStep": {
             "type": "object",
+            "description": "One step of a multi-step form panel. Outside the promise: the first-party client does not render steps, and the shape may change in any release.",
             "required": [
                 "id",
                 "label",
@@ -2194,6 +2514,7 @@
         },
         "RegionUpdate": {
             "type": "object",
+            "description": "Provisional: outside the support promise until a first-party client reads it; may change or be removed in any release.",
             "required": [
                 "region",
                 "mode"
@@ -2222,6 +2543,7 @@
         },
         "ActionResult": {
             "type": "object",
+            "description": "Provisional: outside the support promise until a first-party client reads it; may change or be removed in any release.",
             "required": [
                 "success"
             ],
@@ -2370,7 +2692,14 @@
                     }
                 },
                 "variant": {
-                    "$ref": "#/$defs/CardGridVariant"
+                    "anyOf": [
+                        {
+                            "$ref": "#/$defs/CardGridVariant"
+                        },
+                        {
+                            "type": "string"
+                        }
+                    ]
                 },
                 "emptyState": {
                     "$ref": "#/$defs/EmptyStateDef"
@@ -3411,6 +3740,87 @@
             },
             "additionalProperties": false
         },
+        "FormPanelBlockData": {
+            "type": "object",
+            "required": [
+                "action",
+                "method",
+                "schema",
+                "values",
+                "errors",
+                "meta"
+            ],
+            "properties": {
+                "action": {
+                    "type": "string"
+                },
+                "method": {
+                    "type": "string",
+                    "enum": [
+                        "post",
+                        "put",
+                        "patch"
+                    ]
+                },
+                "schema": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/FormSchemaNode"
+                    }
+                },
+                "values": {
+                    "oneOf": [
+                        {
+                            "type": "object",
+                            "additionalProperties": true
+                        },
+                        {
+                            "type": "array",
+                            "maxItems": 0
+                        }
+                    ]
+                },
+                "errors": {
+                    "oneOf": [
+                        {
+                            "$ref": "#/$defs/FormErrors"
+                        },
+                        {
+                            "type": "array",
+                            "maxItems": 0
+                        }
+                    ]
+                },
+                "meta": {
+                    "type": "object",
+                    "properties": {
+                        "validation": {
+                            "type": "string"
+                        },
+                        "multiStep": {
+                            "type": "boolean",
+                            "description": "Outside the support promise: may change or be removed in any release. The first-party client does not render multi-step forms."
+                        },
+                        "cancelHref": {
+                            "type": "string"
+                        }
+                    },
+                    "additionalProperties": true
+                },
+                "steps": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/FormStep"
+                    },
+                    "description": "Wizard steps. Outside the support promise: may change or be removed in any release. The first-party client does not render multi-step forms."
+                },
+                "multiStep": {
+                    "type": "boolean",
+                    "description": "Outside the support promise: may change or be removed in any release. The first-party client does not render multi-step forms."
+                }
+            },
+            "additionalProperties": false
+        },
         "ActionIntent": {
             "type": "string",
             "enum": [
@@ -3430,15 +3840,14 @@
                 "link",
                 "route",
                 "request",
-                "panel"
+                "panel",
+                "modal"
             ]
         },
         "CardGridVariant": {
             "type": "string",
             "enum": [
-                "default",
-                "store",
-                "connector"
+                "default"
             ]
         },
         "ConditionalActionVariant": {
@@ -3620,6 +4029,7 @@
             ]
         },
         "FragmentKind": {
+            "description": "Provisional: outside the support promise until a first-party client reads it; may change or be removed in any release.",
             "type": "string",
             "enum": [
                 "block",
@@ -3642,6 +4052,15 @@
                 "delete"
             ]
         },
+        "ModalSize": {
+            "type": "string",
+            "enum": [
+                "sm",
+                "md",
+                "lg",
+                "full"
+            ]
+        },
         "NotificationLevel": {
             "type": "string",
             "enum": [
@@ -3652,6 +4071,7 @@
             ]
         },
         "RegionUpdateMode": {
+            "description": "Provisional: outside the support promise until a first-party client reads it; may change or be removed in any release.",
             "type": "string",
             "enum": [
                 "replace",

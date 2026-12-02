@@ -1,20 +1,15 @@
 {
   "packageName": "@middag-io/ui-contracts",
-  "schemas": [
-    "page-contract.json",
-    "fragment.json",
-    "shared-props.json"
-  ],
+  "schemas": ["page-contract.json", "fragment.json", "shared-props.json", "page-props.json"],
   "idPrefix": "https://ui-docs.middag.io/",
-  "forbiddenIds": [
-    "https://pro-docs.middag.io/"
-  ],
+  "forbiddenIds": ["https://pro-docs.middag.io/"],
   "out": "src/generated",
   "producer": "middag-io/ui",
   "aliases": {
     "pageContractSchemaCore": "PageContract",
     "fragmentSchemaCore": "Fragment",
-    "sharedPropsSchemaCore": "SharedProps"
+    "sharedPropsSchemaCore": "SharedProps",
+    "pagePropsSchemaCore": "PageProps"
   },
   "openEnums": [
     "ActionIntent",
