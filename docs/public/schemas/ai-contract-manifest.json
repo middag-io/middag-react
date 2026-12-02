@@ -8,15 +8,15 @@
     {
       "id": "page-contract",
       "title": "Page Contract Schema",
-      "url": "https://ui-docs.middag.io/schemas/page-contract.json",
+      "url": "https://ui-docs.middag.io/schemas/ui/2/page-contract.json",
       "description": "Canonical wire contract for a full page render, generated from the middag-io/ui PHP value objects. Defines PageContract, PageMeta, LayoutDescriptor, BlockDescriptor, Action (with discriminated ActionTarget), Label (string | Translatable), Confirmation, Breadcrumb, and all enums (ActionIntent, HttpMethod, etc.). Source of truth for the TypeScript types and zod schema in @middag-io/react.",
       "x-ai-purpose": "The authoritative shape for every PageContract field. Read this for the exact Action shape: an action has a required discriminated `target` ({ kind: 'link'|'route'|'request', ... }) and a required `intent` (one of 8 values). There is NO flat `href` or `method` on an action — navigation lives inside `target`. Confirmation uses `message` (not `description`) and a required `variant`."
     },
     {
       "id": "fragment",
       "title": "Fragment Schema",
-      "url": "https://ui-docs.middag.io/schemas/page-contract.json#/$defs/Fragment",
-      "description": "Partial-render contract returned by action results and partial reloads (kind, payload, notifications, resources, customType). Defined in the page-contract schema's $defs alongside ActionResult and RegionUpdate.",
+      "url": "https://ui-docs.middag.io/schemas/ui/2/fragment.json",
+      "description": "Partial-render contract returned by action results and partial reloads (kind, payload, notifications, resources, customType). Its own schema, rooted at the Fragment $def that the page-contract schema also defines alongside ActionResult and RegionUpdate. Provisional: outside the support promise until a first-party client reads it.",
       "x-ai-purpose": "Use when generating or validating partial updates (action responses, region patches) rather than full page renders. Fragments carry the same Action/Label/Notification shapes as the full contract."
     },
     {
@@ -57,16 +57,23 @@
     {
       "id": "navigation",
       "title": "Navigation Contract",
-      "url": "https://ui-docs.middag.io/schemas/shared-props.json",
+      "url": "https://ui-docs.middag.io/schemas/ui/2/shared-props.json",
       "description": "Sidebar navigation tree contract: NavigationTree and NavigationNode, the navigation slot of the shared props. entityType is an open string resolved through registerEntityIcon().",
       "x-ai-purpose": "Understand the sidebar navigation structure. Use entityType for automatic icon resolution instead of hardcoding icon names."
     },
     {
       "id": "shared-props",
       "title": "Shared Props Contract",
-      "url": "https://ui-docs.middag.io/schemas/shared-props.json",
+      "url": "https://ui-docs.middag.io/schemas/ui/2/shared-props.json",
       "description": "Inertia shared props sent on every request: auth (user + capabilities), theme (strings + appearance), flash (success/error/info/warning messages), errors, csrf_token, locale, scope (extension data), navigation.",
       "x-ai-purpose": "Global data available on every page. AI agents can assume these props exist when generating pages. Auth capabilities drive <Can>/<Cannot> gates."
+    },
+    {
+      "id": "page-props",
+      "title": "Page Props Contract",
+      "url": "https://ui-docs.middag.io/schemas/ui/2/page-props.json",
+      "description": "Props of a page response: contract (the PageContract), overlay, help, inspector and editablePanel. overlay and editablePanel are rendered by the open-source client; help and inspector carry data to a commercial client. The root is open so a host can merge its own props.",
+      "x-ai-purpose": "Read this for the full props object of a page response, around the PageContract. Generate the contract against page-contract; the other keys are optional."
     }
   ],
   "systemOverview": {

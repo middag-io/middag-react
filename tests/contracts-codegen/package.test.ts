@@ -223,4 +223,41 @@ describe("@middag-io/ui-contracts", () => {
       );
     }
   });
+
+  it("publishes each wire schema at the path of its $id under docs/public", () => {
+    const prefix = "https://ui-docs.middag.io/";
+    for (const name of [
+      "page-contract.json",
+      "fragment.json",
+      "shared-props.json",
+      "page-props.json",
+    ]) {
+      const source = readFileSync(join(FREE, "schema", name), "utf8");
+      const id = JSON.parse(source).$id as string;
+      expect(id).toBe(`${prefix}schemas/ui/2/${name}`);
+      expect(readFileSync(join(REPO, "docs/public", id.slice(prefix.length)), "utf8")).toBe(source);
+    }
+  });
+
+  it("points the discovery manifests to the $id URLs of the wire schemas", () => {
+    const manifest = JSON.parse(
+      readFileSync(join(REPO, "docs/public/schemas/manifest.json"), "utf8"),
+    ) as { schemas: { id: string; url: string }[] };
+    const ai = JSON.parse(
+      readFileSync(join(REPO, "docs/public/schemas/ai-contract-manifest.json"), "utf8"),
+    ) as { schemaReferences: { id: string; url: string }[] };
+    const urls = (entries: { id: string; url: string }[]) =>
+      Object.fromEntries(entries.map((e) => [e.id, e.url]));
+    const base = "https://ui-docs.middag.io/schemas/ui/2/";
+    expect(urls(manifest.schemas)).toMatchObject({
+      "shared-props": `${base}shared-props.json`,
+      "page-props": `${base}page-props.json`,
+    });
+    expect(urls(ai.schemaReferences)).toMatchObject({
+      "page-contract": `${base}page-contract.json`,
+      fragment: `${base}fragment.json`,
+      "shared-props": `${base}shared-props.json`,
+      "page-props": `${base}page-props.json`,
+    });
+  });
 });

@@ -8,8 +8,12 @@
  * packages/contracts-codegen generates the TypeScript types and zod schemas
  * from that mirror. Until the engine depends on the published package, it
  * carries a copy of the generated sources in src/contracts/generated/, and
- * docs/public/schemas/ carries a copy of the wire schemas (MCP bundle and
- * public schema subpath).
+ * docs/public/schemas/ carries two copies of each wire schema, from the same
+ * source: docs/public/schemas/<file>.json is the package import point
+ * (`@middag-io/react/schemas/*.json`, MCP bundle), and the copy at the path of
+ * the schema's `$id` (docs/public/schemas/ui/2/<file>.json for
+ * https://ui-docs.middag.io/schemas/ui/2/<file>.json) makes the `$id` resolve
+ * on the docs site. --check covers both copies.
  *
  * Usage:
  *   node scripts/gen-contracts.mjs                 regenerate the package and the copies
@@ -28,15 +32,16 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { check, generate, mirror } from "../packages/contracts-codegen/lib/index.mjs";
+import { check, generate, loadConfig, mirror } from "../packages/contracts-codegen/lib/index.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const PACKAGE_DIR = join(REPO, "packages", "contracts");
 const ENGINE_DIR = join(REPO, "src", "contracts", "generated");
-const DOCS_SCHEMA_DIR = join(REPO, "docs", "public", "schemas");
+const DOCS_PUBLIC_DIR = join(REPO, "docs", "public");
+const DOCS_SCHEMA_DIR = join(DOCS_PUBLIC_DIR, "schemas");
 const CHECK = process.argv.includes("--check");
 const MIRROR_AT = process.argv.indexOf("--mirror");
 const MIRROR_REF = MIRROR_AT >= 0 ? process.argv[MIRROR_AT + 1] : undefined;
@@ -61,11 +66,37 @@ function engineFiles() {
   return files;
 }
 
+/**
+ * The docs/public/schemas copies of the wire schemas, keyed by absolute path:
+ * <file>.json at the root (package import point) and the copy at the path of
+ * the schema's `$id` after the config's idPrefix (served at the `$id` URL).
+ */
 function schemaCopies() {
-  return Object.fromEntries(
-    SCHEMAS.map((name) => [name, readFileSync(join(PACKAGE_DIR, "schema", name), "utf8")]),
-  );
+  const { idPrefix } = loadConfig(PACKAGE_DIR);
+  const copies = {};
+  for (const name of SCHEMAS) {
+    const content = readFileSync(join(PACKAGE_DIR, "schema", name), "utf8");
+    copies[join(DOCS_SCHEMA_DIR, name)] = content;
+    const id = JSON.parse(content).$id;
+    const published =
+      typeof id === "string" && id.startsWith(idPrefix) ? id.slice(idPrefix.length) : "";
+    const target = resolve(DOCS_PUBLIC_DIR, published);
+    if (!published || !target.startsWith(DOCS_SCHEMA_DIR + "/") || !target.endsWith(".json")) {
+      throw new Error(
+        `gen-contracts: ${name} $id ${JSON.stringify(id)} does not map under ${idPrefix}schemas/`,
+      );
+    }
+    copies[target] = content;
+  }
+  return copies;
 }
+
+/** Directories that hold only `$id` copies (e.g. docs/public/schemas/ui/2). */
+function publishedDirs(copies) {
+  return [...new Set(Object.keys(copies).map(dirname))].filter((d) => d !== DOCS_SCHEMA_DIR);
+}
+
+const rel = (path) => relative(REPO, path);
 
 function readDir(dir, suffix) {
   if (!existsSync(dir)) return {};
@@ -88,10 +119,17 @@ if (CHECK) {
     for (const name of Object.keys(existing)) {
       if (!(name in expected)) problems.push(`src/contracts/generated/${name} is orphaned`);
     }
-    for (const [name, content] of Object.entries(schemaCopies())) {
-      const path = join(DOCS_SCHEMA_DIR, name);
-      if (!existsSync(path) || readFileSync(path, "utf8") !== content) {
-        problems.push(`docs/public/schemas/${name} differs from packages/contracts/schema/${name}`);
+    const copies = schemaCopies();
+    for (const [path, content] of Object.entries(copies)) {
+      if (!existsSync(path)) {
+        problems.push(`${rel(path)} is missing`);
+      } else if (readFileSync(path, "utf8") !== content) {
+        problems.push(`${rel(path)} differs from its source in packages/contracts/schema/`);
+      }
+    }
+    for (const dir of publishedDirs(copies)) {
+      for (const name of Object.keys(readDir(dir, ".json"))) {
+        if (!(join(dir, name) in copies)) problems.push(`${rel(join(dir, name))} is orphaned`);
       }
     }
   }
@@ -152,9 +190,15 @@ if (CHECK) {
   for (const [name, content] of Object.entries(expected)) {
     writeFileSync(join(ENGINE_DIR, name), content);
   }
-  mkdirSync(DOCS_SCHEMA_DIR, { recursive: true });
-  for (const [name, content] of Object.entries(schemaCopies())) {
-    writeFileSync(join(DOCS_SCHEMA_DIR, name), content);
+  const copies = schemaCopies();
+  for (const dir of publishedDirs(copies)) {
+    for (const name of Object.keys(readDir(dir, ".json"))) {
+      if (!(join(dir, name) in copies)) rmSync(join(dir, name));
+    }
+  }
+  for (const [path, content] of Object.entries(copies)) {
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, content);
   }
   console.log(
     `gen-contracts: regenerated packages/contracts and the engine copy ` +
