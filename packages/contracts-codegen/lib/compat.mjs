@@ -297,8 +297,11 @@ function applyExceptions(breaks, base, options) {
 }
 
 /**
- * @param {{ version: string, defs: Record<string, unknown> }} base
- * @param {{ version: string, defs: Record<string, unknown> }} next
+ * @param {{ version: string, defs: Record<string, unknown>, schemas?: Record<string, unknown> }} base
+ * @param {{ version: string, defs: Record<string, unknown>, schemas?: Record<string, unknown> }} next
+ *   `schemas` maps each schema file of a mirror to its JSON; when both sides
+ *   carry it, a file of `base` missing from `next` is a break
+ *   (`<file>: schema removed`), or provisional when the base file is.
  * @param {{ producerTag?: string, baseTag?: string, exceptions?: {producerTag: string, accept: {path: string, change: string}[]}[] }} [options]
  *   release tag of the producer that made `next`, and the tag the base mirror
  *   came from; a break is refused when either is at or past
@@ -324,6 +327,13 @@ export function compareContracts(base, next, options = {}) {
   }
   for (const name of Object.keys(next.defs)) {
     if (!(name in base.defs)) additions.push(`${name}: $def added`);
+  }
+  if (base.schemas && next.schemas) {
+    for (const [file, schema] of Object.entries(base.schemas)) {
+      if (file in next.schemas) continue;
+      if (isProvisional(schema)) provisional.push(file);
+      else breaks.push(`${file}: schema removed`);
+    }
   }
 
   const versionBumped = Number(next.version) > Number(base.version);

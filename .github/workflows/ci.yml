@@ -64,10 +64,20 @@ jobs:
         run: |
           git fetch --no-tags --depth=1 origin "$BASE_REF"
           BASE_DIR=$(mktemp -d)
+          # The base side reads the base branch's own config, so a schema it
+          # lists and HEAD dropped is reported as removed (a break). Without a
+          # base config the HEAD list stands in for it.
+          CONFIG=packages/contracts/contracts.config.json
+          if git show "FETCH_HEAD:$CONFIG" > "$BASE_DIR/contracts.config.json" 2>/dev/null; then
+            LIST="$BASE_DIR/contracts.config.json"
+          else
+            rm -f "$BASE_DIR/contracts.config.json"
+            LIST="./$CONFIG"
+          fi
           # The first schema of the config carries the contract version: with
           # no base copy of it there is nothing to compare. A later schema the
           # base does not have yet is new, and its defs compare as additions.
-          SCHEMAS=$(node -p "require('./packages/contracts/contracts.config.json').schemas.join(' ')")
+          SCHEMAS=$(node -p "require(process.argv[1]).schemas.join(' ')" "$LIST")
           FIRST=${SCHEMAS%% *}
           for f in $SCHEMAS; do
             if ! git show "FETCH_HEAD:packages/contracts/schema/$f" > "$BASE_DIR/$f" 2>/dev/null; then

@@ -287,6 +287,81 @@ describe("compareContracts", () => {
       const report = compat(dir, mirrorDir(before, "v2.0.0-rc.2"));
       expect(report).toMatchObject({ enforced: true, ok: false });
     });
+
+    const baseConfig = (dir: string, schemas: string[]) =>
+      writeFileSync(
+        join(dir, "contracts.config.json"),
+        JSON.stringify({
+          packageName: "@test/contracts",
+          schemas,
+          idPrefix: "https://ui-docs.middag.io/",
+          out: "src/generated",
+          producer: "middag-io/ui",
+        }),
+      );
+
+    it("reads the base schema list from the base config and refuses a removed schema", () => {
+      const base = mirrorDir(after, "v2.0.0-rc.2");
+      baseConfig(base, ["a.json", "b.json"]);
+      writeFileSync(join(base, "b.json"), schema({ Page: obj({ a: { type: "string" } }) }));
+      const report = compat(pkg(after, "v2.0.0-rc.3"), base);
+      expect(report.breaks).toEqual(["b.json: schema removed"]);
+      expect(report).toMatchObject({ level: "breaking", enforced: true, ok: false });
+    });
+
+    it("reports a removed schema without failing from a pre-rc producer", () => {
+      const base = mirrorDir(after, "v1.13.1");
+      baseConfig(base, ["a.json", "b.json"]);
+      writeFileSync(join(base, "b.json"), schema({ Page: obj({ a: { type: "string" } }) }));
+      const report = compat(pkg(after, "v1.14.0"), base);
+      expect(report).toMatchObject({
+        breaks: ["b.json: schema removed"],
+        enforced: false,
+        ok: true,
+      });
+    });
+
+    it("accepts a removed schema listed in compat-exceptions.json for the exact tag", () => {
+      const base = mirrorDir(after, "v2.0.0-rc.2");
+      baseConfig(base, ["a.json", "b.json"]);
+      writeFileSync(join(base, "b.json"), schema({ Page: obj({ a: { type: "string" } }) }));
+      const dir = pkg(after, "v2.0.0-rc.3");
+      writeFileSync(
+        join(dir, "compat-exceptions.json"),
+        JSON.stringify([
+          {
+            producerTag: "v2.0.0-rc.3",
+            accept: [{ path: "b.json", change: "schema removed" }],
+            reason: "b.json folded into a.json",
+          },
+        ]),
+      );
+      expect(compat(dir, base)).toMatchObject({ accepted: ["b.json: schema removed"], ok: true });
+    });
+
+    it("does not refuse the removal of a schema the base marks provisional", () => {
+      const base = mirrorDir(after, "v2.0.0-rc.2");
+      baseConfig(base, ["a.json", "b.json"]);
+      writeFileSync(
+        join(base, "b.json"),
+        JSON.stringify({
+          "x-contract-version": "2",
+          description: "Provisional: not yet read by a first-party client.",
+          $defs: { Page: obj({ a: { type: "string" } }) },
+        }),
+      );
+      const report = compat(pkg(after, "v2.0.0-rc.3"), base);
+      expect(report).toMatchObject({ breaks: [], provisional: ["b.json"], ok: true });
+    });
+
+    it("still treats a schema new in HEAD as additive when the base has a config", () => {
+      const dir = pkg(before, "v2.0.0-rc.3");
+      baseConfig(dir, ["a.json", "b.json"]);
+      writeFileSync(join(dir, "schema", "b.json"), schema({ Extra: { type: "string" } }));
+      const base = mirrorDir(before, "v2.0.0-rc.2");
+      baseConfig(base, ["a.json"]);
+      expect(compat(dir, base)).toMatchObject({ level: "additive", ok: true });
+    });
   });
 
   describe("provisional definitions", () => {
