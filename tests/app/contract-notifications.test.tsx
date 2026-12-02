@@ -41,9 +41,9 @@ describe("useContractNotifications", () => {
       expect.objectContaining({ dismissible: true, closeButton: true }),
     );
     expect(toastMock.error).toHaveBeenCalledWith(
-      "Failed",
+      "Heads up",
       expect.objectContaining({
-        description: "Heads up",
+        description: "Failed",
         duration: 8000,
         dismissible: false,
         closeButton: false,
@@ -82,15 +82,86 @@ describe("useContractNotifications", () => {
     );
   });
 
-  it("does not fire again for the same notifications", () => {
+  it("does not repeat on a re-render with the same array", () => {
     const notifications: Notification[] = [{ level: "info", message: "Once", dismissible: true }];
     const { rerender } = renderHook(({ list }) => useContractNotifications(list), {
       initialProps: { list: notifications },
     });
 
-    rerender({ list: [...notifications] });
+    rerender({ list: notifications });
 
     expect(toastMock.info).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows again for a new response with the same content", () => {
+    const first: Notification[] = [{ level: "info", message: "Run sync", dismissible: true }];
+    const { rerender } = renderHook(({ list }) => useContractNotifications(list), {
+      initialProps: { list: first },
+    });
+
+    rerender({ list: [{ level: "info", message: "Run sync", dismissible: true }] });
+    expect(toastMock.info).toHaveBeenCalledTimes(2);
+
+    // A page without notifications, then the same notification again.
+    rerender({ list: [] as Notification[] });
+    rerender({ list: [{ level: "info", message: "Run sync", dismissible: true }] });
+    expect(toastMock.info).toHaveBeenCalledTimes(3);
+  });
+
+  it("uses the title as the heading and the message as the description", () => {
+    renderHook(() =>
+      useContractNotifications([
+        { level: "warning", message: "Disk is almost full", title: "Storage", dismissible: true },
+      ]),
+    );
+
+    expect(toastMock.warning).toHaveBeenCalledWith(
+      "Storage",
+      expect.objectContaining({ description: "Disk is almost full" }),
+    );
+  });
+
+  it("keeps the toast until dismissed for a timeout of 0 or less", () => {
+    renderHook(() =>
+      useContractNotifications([
+        { level: "info", message: "Zero", dismissible: true, timeout: 0 },
+        { level: "info", message: "Negative", dismissible: true, timeout: -5 },
+      ]),
+    );
+
+    expect(toastMock.info).toHaveBeenNthCalledWith(
+      1,
+      "Zero",
+      expect.objectContaining({ duration: Infinity }),
+    );
+    expect(toastMock.info).toHaveBeenNthCalledWith(
+      2,
+      "Negative",
+      expect.objectContaining({ duration: Infinity }),
+    );
+  });
+
+  it("drops an action whose link is not http, https or relative", () => {
+    renderHook(() =>
+      useContractNotifications([
+        {
+          level: "info",
+          message: "Unsafe",
+          dismissible: true,
+          action: {
+            id: "x",
+            label: "Open",
+            intent: "primary",
+            target: { kind: "link", href: "javascript:alert(1)" },
+          },
+        },
+      ]),
+    );
+
+    expect(toastMock.info).toHaveBeenCalledWith(
+      "Unsafe",
+      expect.objectContaining({ action: undefined }),
+    );
   });
 
   it("does nothing without notifications", () => {
