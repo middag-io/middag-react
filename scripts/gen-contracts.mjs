@@ -139,6 +139,8 @@ if (CHECK) {
         console.log(`  unused compat exception (remove it from compat-exceptions.json): ${line}`);
       for (const line of report.additions) console.log(`  additive: ${line}`);
       for (const line of report.relaxations) console.log(`  relaxed: ${line}`);
+      for (const name of report.provisional ?? [])
+        console.log(`  provisional, not compared: ${name}`);
     }
   }
   const result = await generate(PACKAGE_DIR);

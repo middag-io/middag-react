@@ -21,6 +21,12 @@
  * widening a `$ref X` into an `anyOf`/`oneOf` that still has `$ref X` as a
  * branch: every value the old schema accepted is still accepted.
  *
+ * A $def whose `description` starts with "Provisional:" in the base mirror is
+ * outside the support promise: it is not compared (changing or removing it is
+ * never a break) and it is listed in `provisional`. The base decides, so a
+ * stable $def that becomes provisional is still compared in that release and
+ * only leaves the gate from the next one.
+ *
  * The gate only refuses a break once the producer is at `2.0.0-rc.1` or later
  * (the wire freezes at the first release candidate): when the new tag or the
  * base mirror's tag is at or past that floor. Below it, breaks are still
@@ -75,6 +81,19 @@ export function enforcesBreaks(tag) {
     if (version.core[i] !== floor.core[i]) return version.core[i] > floor.core[i];
   }
   return comparePre(version.pre, floor.pre) >= 0;
+}
+
+/** Description prefix of a $def the producer keeps outside the support promise. */
+export const PROVISIONAL_PREFIX = "Provisional:";
+
+/** Whether a $def is marked provisional by its description. */
+export function isProvisional(def) {
+  return (
+    Boolean(def) &&
+    typeof def === "object" &&
+    typeof def.description === "string" &&
+    def.description.startsWith(PROVISIONAL_PREFIX)
+  );
 }
 
 const describe = (path) => (path.length ? path.join(".") : "(root)");
@@ -285,13 +304,18 @@ function applyExceptions(breaks, base, options) {
  *   came from; a break is refused when either is at or past
  *   {@link ENFORCE_FROM}, or when `producerTag` is missing or unparseable.
  *   `exceptions` are the entries of the compat exceptions file.
- * @returns {{ level: "none" | "patch" | "additive" | "breaking", versionBumped: boolean, enforced: boolean, ok: boolean, breaks: string[], additions: string[], relaxations: string[], accepted: string[], unused: string[] }}
+ * @returns {{ level: "none" | "patch" | "additive" | "breaking", versionBumped: boolean, enforced: boolean, ok: boolean, breaks: string[], additions: string[], relaxations: string[], provisional: string[], accepted: string[], unused: string[] }}
  */
 export function compareContracts(base, next, options = {}) {
   const breaks = [];
   const additions = [];
   const relaxations = [];
+  const provisional = [];
   for (const name of Object.keys(base.defs)) {
+    if (isProvisional(base.defs[name])) {
+      provisional.push(name);
+      continue;
+    }
     if (!(name in next.defs)) {
       breaks.push(`${name}: $def removed`);
       continue;
@@ -328,6 +352,7 @@ export function compareContracts(base, next, options = {}) {
     breaks,
     additions,
     relaxations,
+    provisional,
     accepted,
     unused,
   };

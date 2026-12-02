@@ -43,6 +43,8 @@ export interface CompatReport {
   additions: string[];
   /** Removed if/then/else/not: a constraint relaxed, neither a break nor an addition. */
   relaxations: string[];
+  /** $defs marked "Provisional:" in the base mirror: outside the support promise, not compared. */
+  provisional: string[];
   /** Breaks accepted by a compat exception for the exact producer tag. */
   accepted: string[];
   /** Exception entries for the tag that matched no break (they fail the gate). */
@@ -103,6 +105,8 @@ export function compareContracts(
 ): CompatReport;
 export function enforcesBreaks(tag: string | undefined): boolean;
 export const ENFORCE_FROM: string;
+export const PROVISIONAL_PREFIX: string;
+export function isProvisional(def: unknown): boolean;
 export function provenanceProblems(
   packageDir: string,
   config: ContractsConfig,

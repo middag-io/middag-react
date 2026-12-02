@@ -7,6 +7,7 @@ import {
   compareContracts,
   compat,
   enforcesBreaks,
+  isProvisional,
 } from "../../packages/contracts-codegen/lib/index.mjs";
 
 const obj = (properties: Record<string, unknown>, required: string[] = []) => ({
@@ -250,6 +251,75 @@ describe("compareContracts", () => {
 
     it("stays strict without a SOURCE.json", () => {
       expect(compat(pkg(after), mirrorDir(before))).toMatchObject({ enforced: true, ok: false });
+    });
+  });
+
+  describe("provisional definitions", () => {
+    const provisional = (def: Record<string, unknown>) => ({
+      ...def,
+      description: "Provisional: outside the support promise.",
+    });
+    const stable = contract(
+      {
+        Page: obj({ title: { type: "string" }, update: { $ref: "#/$defs/Update" } }),
+        Update: obj({ mode: { enum: ["replace", "append"] } }, ["mode"]),
+      },
+      "2",
+    );
+    const marked = contract(
+      {
+        Page: stable.defs.Page,
+        Update: provisional(stable.defs.Update as Record<string, unknown>),
+      },
+      "2",
+    );
+    const opts = { producerTag: "v2.0.0-rc.4", baseTag: "v2.0.0-rc.3" };
+
+    it("recognises the description prefix only at the start", () => {
+      expect(isProvisional({ description: "Provisional: later" })).toBe(true);
+      expect(isProvisional({ description: "Not Provisional: x" })).toBe(false);
+      expect(isProvisional({ type: "string" })).toBe(false);
+      expect(isProvisional(undefined)).toBe(false);
+    });
+
+    it("does not compare a $def the base marks provisional", () => {
+      const changed = contract(
+        {
+          Page: stable.defs.Page,
+          Update: provisional(
+            obj({ mode: { enum: ["replace"] }, region: { type: "string" } }, ["mode", "region"]),
+          ),
+        },
+        "2",
+      );
+      const report = compareContracts(marked, changed, opts);
+      expect(report).toMatchObject({ ok: true, breaks: [], provisional: ["Update"] });
+    });
+
+    it("does not report the removal of a provisional $def as a break", () => {
+      const removed = contract({ Page: obj({ title: { type: "string" } }) }, "2");
+      const report = compareContracts(marked, removed, opts);
+      // The reference to it from a stable $def is still compared.
+      expect(report.breaks).toEqual(["Page.update: property removed"]);
+      expect(report.provisional).toEqual(["Update"]);
+    });
+
+    it("still compares a stable $def in the release that marks it provisional", () => {
+      const demotedAndNarrowed = contract(
+        {
+          Page: stable.defs.Page,
+          Update: provisional(obj({ mode: { enum: ["replace"] } }, ["mode"])),
+        },
+        "2",
+      );
+      expect(compareContracts(stable, marked, opts)).toMatchObject({
+        ok: true,
+        level: "patch",
+        provisional: [],
+      });
+      const report = compareContracts(stable, demotedAndNarrowed, opts);
+      expect(report.ok).toBe(false);
+      expect(report.breaks).toEqual(['Update.mode: enum value "append" removed']);
     });
   });
 

@@ -18,7 +18,13 @@ import { compareContracts } from "./compat.mjs";
 import { expandConditionals } from "./conditional.mjs";
 import { assertOpenEnums, collectRefs, emitZod, resolveRef } from "./zod.mjs";
 
-export { compareContracts, enforcesBreaks, ENFORCE_FROM } from "./compat.mjs";
+export {
+  compareContracts,
+  enforcesBreaks,
+  ENFORCE_FROM,
+  isProvisional,
+  PROVISIONAL_PREFIX,
+} from "./compat.mjs";
 export { emitZod } from "./zod.mjs";
 
 export const CONFIG_FILE = "contracts.config.json";
