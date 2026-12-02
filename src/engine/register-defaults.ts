@@ -4,8 +4,11 @@
  *
  * The 6 heavy/interactive blocks (chart_panel, flow_editor, condition_tree,
  * sentence_builder, form_builder, kanban_board) and the rich ProductShell +
- * chrome are Pro: they register via @middag-io/react-pro's registerProDefaults()
- * (which overrides the `product` shell fallback). The Community engine ships the
+ * chrome are Pro: they register via @middag-io/react-pro's registerProDefaults(),
+ * called after registerDefaults(). The Community engine registers BasicShell
+ * under both `basic` and `product` (`product` is the default shell of a page
+ * contract), so a page without react-pro still renders; registerProDefaults()
+ * replaces the `product` entry with ProductShell. It also ships the
  * ImmersiveShell + the standard Community blocks (form_panel included — heavy deps lazy).
  *
  * IIFE consumers (WordPress) should NOT call this function. Instead, import
@@ -45,9 +48,11 @@ export function registerDefaults(): void {
   registered = true;
 
   // Shells — the Community engine ships BasicShell (simple sidebar + header) and
-  // ImmersiveShell (focused, no sidebar). The rich `product` shell registers
-  // via @middag-io/react-pro's registerProDefaults().
+  // ImmersiveShell (focused, no sidebar). `product` is the default shell of a
+  // page contract: BasicShell renders it here, and @middag-io/react-pro's
+  // registerProDefaults() replaces it with the rich ProductShell.
   registerShell("basic", BasicShell);
+  registerShell("product", BasicShell);
   registerShell("immersive", ImmersiveShell);
   // `auth` — chromeless centered card for guest entry points (login).
   registerShell("auth", AuthShell);

@@ -149,6 +149,18 @@ export function emitZod({ defs, externals = {}, typesModule, aliases = {}, openE
     return false;
   };
   const recursive = new Set(names.filter(isRecursive));
+  // A z.ZodType<T> annotation checks the inferred output of every def the
+  // annotated one reaches, not only its own body.
+  const annotated = new Set(recursive);
+  const reach = [...recursive];
+  while (reach.length) {
+    for (const dep of deps[reach.pop()]) {
+      if (!annotated.has(dep)) {
+        annotated.add(dep);
+        reach.push(dep);
+      }
+    }
+  }
 
   const expr = (node, owner, depth) => {
     if (node === true || node === undefined) return "z.unknown()";
@@ -230,8 +242,9 @@ export function emitZod({ defs, externals = {}, typesModule, aliases = {}, openE
       case "array": {
         // json-schema-to-typescript renders maxItems 0 as the empty tuple; a
         // recursive def carries a z.ZodType<T> annotation, so the inferred
-        // output must be that tuple too. Other defs keep the plain array.
-        if (node.maxItems === 0 && recursive.has(owner)) return "z.tuple([])";
+        // output of that def and of every def it reaches must be that tuple
+        // too. Other defs keep the plain array.
+        if (node.maxItems === 0 && annotated.has(owner)) return "z.tuple([])";
         let out = `z.array(${node.items !== undefined ? expr(node.items, owner, depth) : "z.unknown()"})`;
         if (Number.isInteger(node.minItems)) out += `.min(${node.minItems})`;
         if (Number.isInteger(node.maxItems)) out += `.max(${node.maxItems})`;

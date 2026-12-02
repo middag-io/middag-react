@@ -59,6 +59,27 @@ describe("emitZod", () => {
     expect(body).toContain("z.array(z.lazy(() => NodeSchema)).optional()");
   });
 
+  it("emits maxItems 0 as the empty tuple in every def a recursive def reaches", () => {
+    const { body } = emit({
+      Column: {
+        type: "object",
+        properties: { map: { anyOf: [{ type: "object" }, { type: "array", maxItems: 0 }] } },
+      },
+      Node: {
+        type: "object",
+        properties: {
+          columns: { type: "array", items: { $ref: "#/$defs/Column" } },
+          children: { type: "array", items: { $ref: "#/$defs/Node" } },
+        },
+      },
+      Loose: { type: "array", maxItems: 0 },
+    });
+    // Column is not recursive, but NodeSchema's z.ZodType<Node> annotation
+    // checks its output against the generated type, which is the empty tuple.
+    expect(body).toContain('"map": z.union([z.record(z.string(), z.unknown()), z.tuple([])])');
+    expect(body).toContain("export const LooseSchema = z.array(z.unknown()).max(0);");
+  });
+
   it("imports a $ref of another contracts package", () => {
     const { body } = emit(
       {

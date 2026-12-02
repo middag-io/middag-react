@@ -78,6 +78,16 @@ for the tag that matches no break fails too, so stale entries get removed
 are ignored. A removed `if`/`then`/`else`/`not` is a relaxation, reported as
 `relaxed`, never a break or an addition.
 
+### Provisional definitions
+
+A `$def` whose `description` starts with `Provisional:` is outside the support
+promise: the producer may change or remove it in any release. When the base
+mirror marks a `$def` that way, the gate does not compare it and reports it as
+`provisional, not compared`. The base mirror decides, so a stable `$def` that
+becomes provisional is still compared in that release, and a provisional
+`$def` promoted to stable (marker removed) is compared from the next release
+on.
+
 `mirror` and `verify-source` send `GITHUB_TOKEN` when it is set (needed for a
 private producer). In GitHub Actions, `compat` and `mirror` write `level`
 (`none`, `patch`, `additive`, `breaking`) and `changed` to `GITHUB_OUTPUT`.

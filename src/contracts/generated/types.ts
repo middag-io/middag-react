@@ -7,9 +7,9 @@
  * Regenerate:  npm run gen:contracts
  * Drift gate:  npm run gen:contracts:check
  *
- * @source middag-io/middag-php-ui@v2.0.0-rc.2 schema/{page-contract.json,fragment.json,shared-props.json}
+ * @source middag-io/middag-php-ui@v2.0.0-rc.3 schema/{page-contract.json,fragment.json,shared-props.json,page-props.json}
  * @contract-version 2
- * @hash 78e6ca38e09436d5
+ * @hash a8753f5b367f8bd7
  */
 export type Label = string | Translatable;
 export type ActionTarget =
@@ -32,40 +32,229 @@ export type ActionTarget =
     }
   | {
       kind: "panel";
+    }
+  | {
+      kind: "modal";
+      blocks: BlockDescriptor[];
+      title?: Label;
+      size?: ModalSize;
     };
 export type HttpMethod = "get" | "post" | "put" | "patch" | "delete";
-export type ActionIntent =
-  | "primary"
-  | "secondary"
-  | "danger"
-  | "success"
-  | "warning"
-  | "info"
-  | "link"
-  | "ghost"
-  | (string & {});
-export type NotificationLevel = "success" | "info" | "warning" | "error" | (string & {});
-export type FragmentKind =
-  | "block"
-  | "region"
-  | "table"
-  | "form"
-  | "detail"
-  | "inspector"
-  | "notifications"
-  | "custom";
-export type ThemeMode = "light" | "dark" | "system" | (string & {});
-export type FieldError = string | (string | FieldMessage)[] | FieldMessage;
-export type ValueFormat =
-  | "text"
-  | "date"
-  | "datetime"
-  | "time"
-  | "number"
-  | "currency"
-  | "boolean"
-  | "badge"
-  | (string & {});
+export type BlockDescriptor =
+  | {
+      type: "dense_table";
+      key: string;
+      data: DenseTableBlockData;
+      variant?: string;
+      title?: Label;
+      subtitle?: Label;
+      actions?: Action[];
+      meta?: {
+        [k: string]: unknown;
+      };
+      poll?: PollConfig;
+      deferred?: boolean;
+      remember?: boolean;
+    }
+  | {
+      type: "form_panel";
+      key: string;
+      data: FormPanelBlockData;
+      variant?: string;
+      title?: Label;
+      subtitle?: Label;
+      actions?: Action[];
+      meta?: {
+        [k: string]: unknown;
+      };
+      poll?: PollConfig;
+      deferred?: boolean;
+      remember?: boolean;
+    }
+  | {
+      type: "metric_card";
+      key: string;
+      data: MetricCardBlockData;
+      variant?: string;
+      title?: Label;
+      subtitle?: Label;
+      actions?: Action[];
+      meta?: {
+        [k: string]: unknown;
+      };
+      poll?: PollConfig;
+      deferred?: boolean;
+      remember?: boolean;
+    }
+  | {
+      type: "empty_state";
+      key: string;
+      data: EmptyStateBlockData;
+      variant?: string;
+      title?: Label;
+      subtitle?: Label;
+      actions?: Action[];
+      meta?: {
+        [k: string]: unknown;
+      };
+      poll?: PollConfig;
+      deferred?: boolean;
+      remember?: boolean;
+    }
+  | {
+      type: "status_strip";
+      key: string;
+      data: StatusStripBlockData;
+      variant?: string;
+      title?: Label;
+      subtitle?: Label;
+      actions?: Action[];
+      meta?: {
+        [k: string]: unknown;
+      };
+      poll?: PollConfig;
+      deferred?: boolean;
+      remember?: boolean;
+    }
+  | {
+      type: "detail_panel";
+      key: string;
+      data: DetailPanelBlockData;
+      variant?: string;
+      title?: Label;
+      subtitle?: Label;
+      actions?: Action[];
+      meta?: {
+        [k: string]: unknown;
+      };
+      poll?: PollConfig;
+      deferred?: boolean;
+      remember?: boolean;
+    }
+  | {
+      type: "activity_timeline";
+      key: string;
+      data: ActivityTimelineBlockData;
+      variant?: string;
+      title?: Label;
+      subtitle?: Label;
+      actions?: Action[];
+      meta?: {
+        [k: string]: unknown;
+      };
+      poll?: PollConfig;
+      deferred?: boolean;
+      remember?: boolean;
+    }
+  | {
+      type: "markdown_panel";
+      key: string;
+      data: MarkdownPanelBlockData;
+      variant?: string;
+      title?: Label;
+      subtitle?: Label;
+      actions?: Action[];
+      meta?: {
+        [k: string]: unknown;
+      };
+      poll?: PollConfig;
+      deferred?: boolean;
+      remember?: boolean;
+    }
+  | {
+      type: "card_grid";
+      key: string;
+      data: CardGridBlockData;
+      variant?: string;
+      title?: Label;
+      subtitle?: Label;
+      actions?: Action[];
+      meta?: {
+        [k: string]: unknown;
+      };
+      poll?: PollConfig;
+      deferred?: boolean;
+      remember?: boolean;
+    }
+  | {
+      type: "link_list";
+      key: string;
+      data: LinkListBlockData;
+      variant?: string;
+      title?: Label;
+      subtitle?: Label;
+      actions?: Action[];
+      meta?: {
+        [k: string]: unknown;
+      };
+      poll?: PollConfig;
+      deferred?: boolean;
+      remember?: boolean;
+    }
+  | {
+      type: "chart";
+      key: string;
+      data: ChartBlockData;
+      variant?: string;
+      title?: Label;
+      subtitle?: Label;
+      actions?: Action[];
+      meta?: {
+        [k: string]: unknown;
+      };
+      poll?: PollConfig;
+      deferred?: boolean;
+      remember?: boolean;
+    }
+  | {
+      type: "tabs";
+      key: string;
+      data: TabsBlockData;
+      variant?: string;
+      title?: Label;
+      subtitle?: Label;
+      actions?: Action[];
+      meta?: {
+        [k: string]: unknown;
+      };
+      poll?: PollConfig;
+      deferred?: boolean;
+      remember?: boolean;
+    }
+  | {
+      type: "action_grid";
+      key: string;
+      data: ActionGridBlockData;
+      variant?: string;
+      title?: Label;
+      subtitle?: Label;
+      actions?: Action[];
+      meta?: {
+        [k: string]: unknown;
+      };
+      poll?: PollConfig;
+      deferred?: boolean;
+      remember?: boolean;
+    }
+  | {
+      type: string;
+      key: string;
+      data:
+        | {
+            [k: string]: unknown;
+          }
+        | [];
+      variant?: string;
+      title?: Label;
+      subtitle?: Label;
+      actions?: Action[];
+      meta?: {
+        [k: string]: unknown;
+      };
+      poll?: PollConfig;
+      deferred?: boolean;
+      remember?: boolean;
+    };
 export type ColumnVariant =
   | "text"
   | "status"
@@ -79,35 +268,36 @@ export type ColumnVariant =
   | "annotated"
   | "progress"
   | (string & {});
-export type FilterType =
-  | "select"
+export type TimestampFormat = "relative" | "datetime" | "date" | "time" | "iso" | (string & {});
+export type StatusIntent =
+  | "success"
+  | "warning"
+  | "destructive"
+  | "secondary"
+  | "info"
+  | "default"
+  | (string & {});
+export type ValueFormat =
   | "text"
   | "date"
-  | "date_range"
+  | "datetime"
+  | "time"
+  | "number"
+  | "currency"
   | "boolean"
-  | "number_range"
+  | "badge"
   | (string & {});
-export type FieldConstraints =
-  | {
-      required?: true;
-      min?: number;
-      max?: number;
-      minLength?: number;
-      maxLength?: number;
-      pattern?: string;
-      step?: string;
-    }
-  | [];
-export type FileValue =
-  | string
-  | {
-      url: string;
-      name?: string;
-      size?: number;
-      type?: string;
-      id?: string;
-      uploadToken?: string;
-    };
+export type ActionIntent =
+  | "primary"
+  | "secondary"
+  | "danger"
+  | "success"
+  | "warning"
+  | "info"
+  | "link"
+  | "ghost"
+  | (string & {});
+export type ConditionalActionVariant = "icon" | "button" | (string & {});
 export type FormSchemaNode = FormFieldNode | FormSectionNode | FormGroupNode | FormHeaderNode;
 export type FormFieldNode =
   | {
@@ -315,23 +505,61 @@ export type OptionFieldProps = FieldPropsBase & {
     label: string;
   }[];
 };
-export type RegionUpdateMode = "replace" | "append" | "prepend" | "remove" | "update";
-export type ConditionalActionVariant = "icon" | "button" | (string & {});
-export type CardGridVariant = "default" | "store" | "connector" | (string & {});
-export type TimestampFormat = "relative" | "datetime" | "date" | "time" | "iso" | (string & {});
-export type StatusIntent =
-  | "success"
-  | "warning"
-  | "destructive"
-  | "secondary"
-  | "info"
-  | "default"
-  | (string & {});
+export type FieldError = string | (string | FieldMessage)[] | FieldMessage;
 export type DeltaDirection = "positive" | "negative" | "neutral" | (string & {});
 export type EmptyStateVariant = "first-use" | "no-results" | "error" | "permission" | (string & {});
 export type StatusStripTone = "success" | "warning" | "danger" | "neutral" | (string & {});
+export type CardGridVariant = "default" | (string & {});
 export type ChartType = "line" | "bar" | "area" | (string & {});
-export type ActionTargetKind = "link" | "route" | "request" | "panel";
+export type ModalSize = "sm" | "md" | "lg" | "full";
+export type NotificationLevel = "success" | "info" | "warning" | "error" | (string & {});
+/**
+ * Provisional: outside the support promise until a first-party client reads it; may change or be removed in any release.
+ */
+export type FragmentKind =
+  | "block"
+  | "region"
+  | "table"
+  | "form"
+  | "detail"
+  | "inspector"
+  | "notifications"
+  | "custom";
+export type ThemeMode = "light" | "dark" | "system" | (string & {});
+export type FilterType =
+  | "select"
+  | "text"
+  | "date"
+  | "date_range"
+  | "boolean"
+  | "number_range"
+  | (string & {});
+export type FieldConstraints =
+  | {
+      required?: true;
+      min?: number;
+      max?: number;
+      minLength?: number;
+      maxLength?: number;
+      pattern?: string;
+      step?: string;
+    }
+  | [];
+export type FileValue =
+  | string
+  | {
+      url: string;
+      name?: string;
+      size?: number;
+      type?: string;
+      id?: string;
+      uploadToken?: string;
+    };
+/**
+ * Provisional: outside the support promise until a first-party client reads it; may change or be removed in any release.
+ */
+export type RegionUpdateMode = "replace" | "append" | "prepend" | "remove" | "update";
+export type ActionTargetKind = "link" | "route" | "request" | "panel" | "modal";
 export type ConditionOperator =
   | "eq"
   | "neq"
@@ -435,6 +663,7 @@ export interface PageMeta {
   subtitle?: Label;
   breadcrumbs?: Breadcrumb[];
   actions?: Action[];
+  [k: string]: unknown;
 }
 export interface Translatable {
   key: string;
@@ -459,12 +688,396 @@ export interface Action {
   disabled?: true;
   loading?: true;
 }
+export interface DenseTableBlockData {
+  columns: DenseTableColumnDef[];
+  rows: (
+    | {
+        [k: string]: unknown;
+      }
+    | []
+  )[];
+  pagination?: DenseTablePagination;
+  sort?: DenseTableSort;
+  filters?:
+    | {
+        available: DenseTableFilterDef[];
+        applied:
+          | {
+              [k: string]: string | string[];
+            }
+          | [];
+      }
+    | [];
+  rowHref?: string;
+  rowActions?: ConditionalAction[];
+  bulkActions?: Action[];
+  searchPlaceholder?: string;
+  emptyState?: EmptyStateDef;
+  saveViewAction?: Action;
+  saveViewActive?: boolean;
+  options?: TableDisplayOptions;
+}
+export interface DenseTableColumnDef {
+  key: string;
+  label: string;
+  sortable?: boolean;
+  searchable?: boolean;
+  variant?: ColumnVariant | string;
+  timestampFormat?: TimestampFormat;
+  href?: string;
+  entity?: EntityRef;
+  minWidth?: number;
+  maxWidth?: number;
+  statusMap?:
+    | {
+        [k: string]: StatusIntent;
+      }
+    | [];
+  format?: ValueFormat;
+  formatOptions?:
+    | {
+        [k: string]: unknown;
+      }
+    | [];
+  options?:
+    | {
+        [k: string]: unknown;
+      }
+    | [];
+}
+export interface EntityRef {
+  type: string;
+  id: string;
+}
+export interface DenseTablePagination {
+  page: number;
+  perPage: number;
+  total: number;
+  lastPage: number;
+}
+export interface DenseTableSort {
+  column: string | null;
+  direction: "asc" | "desc" | null;
+}
+export interface DenseTableFilterDef {
+  key: string;
+  label: string;
+  type: "select" | "multiselect" | "date_range";
+  options?: {
+    value: string;
+    label: string;
+  }[];
+}
+export interface ConditionalAction {
+  id: string;
+  label: Label;
+  target: ActionTarget;
+  intent: ActionIntent;
+  icon?: string;
+  confirmation?: Confirmation;
+  capability?: string;
+  disabled?: true;
+  loading?: true;
+  variant?: ConditionalActionVariant;
+  visible_when?: FormCondition;
+  disabled_when?: FormCondition;
+  loading_when?: FormCondition;
+  disabled_reason_field?: string;
+}
 export interface Confirmation {
   title: Label;
   message: Label;
   variant: string;
   confirmLabel?: Label;
   cancelLabel?: Label;
+}
+export interface FormCondition {
+  field: string;
+  operator: "equals" | "not_equals" | "in" | "not_in";
+  value: string | string[];
+}
+export interface EmptyStateDef {
+  icon?: string;
+  title?: string;
+  description?: string;
+  cta?: {
+    label: string;
+    href: string;
+  };
+}
+export interface TableDisplayOptions {
+  perPage: number;
+  sortDirection: string;
+  selectable: boolean;
+  searchable: boolean;
+  sortColumn?: string;
+}
+export interface PollConfig {
+  endpoint: string;
+  intervalMs: number;
+  pauseWhenHidden: boolean;
+  stopAfterMs?: number;
+}
+export interface FormPanelBlockData {
+  action: string;
+  method: "post" | "put" | "patch";
+  schema: FormSchemaNode[];
+  values:
+    | {
+        [k: string]: unknown;
+      }
+    | [];
+  errors: FormErrors | [];
+  meta: {
+    validation?: string;
+    /**
+     * Outside the support promise: may change or be removed in any release. The first-party client does not render multi-step forms.
+     */
+    multiStep?: boolean;
+    cancelHref?: string;
+    [k: string]: unknown;
+  };
+  /**
+   * Wizard steps. Outside the support promise: may change or be removed in any release. The first-party client does not render multi-step forms.
+   */
+  steps?: FormStep[];
+  /**
+   * Outside the support promise: may change or be removed in any release. The first-party client does not render multi-step forms.
+   */
+  multiStep?: boolean;
+}
+export interface FieldPropsBase {
+  label: string;
+  placeholder?: string;
+  helpText?: string;
+  required?: boolean;
+  disabled?: boolean;
+  readOnly?: boolean;
+  validation?: FormFieldValidation;
+  visible_when?: FormCondition;
+  hidden_when?: FormCondition;
+  disabled_when?: FormCondition;
+  required_when?: FormCondition;
+}
+export interface FormFieldValidation {
+  minLength?: number;
+  maxLength?: number;
+  pattern?: string;
+  patternMessage?: string;
+}
+export interface FormFieldDocumentMask {
+  pattern: string;
+  maxLength: number;
+  placeholder?: string;
+}
+export interface FormSectionNode {
+  kind: "section";
+  id: string;
+  label: string | Translatable | null;
+  defaultCollapsed?: boolean;
+  children: FormSchemaNode[];
+}
+export interface FormGroupNode {
+  kind: "group";
+  id: string;
+  columns?: 1 | 2;
+  children: FormSchemaNode[];
+}
+export interface FormHeaderNode {
+  kind: "header";
+  label: string;
+}
+/**
+ * Validation errors keyed by field name. Each value is a message, a structured message (FieldMessage) or a list of either. The reserved key "_" carries form-level errors; dotted keys target nested fields.
+ */
+export interface FormErrors {
+  [k: string]: FieldError;
+}
+/**
+ * A structured validation message: the server-resolved message plus the translation key, domain and optional params.
+ */
+export interface FieldMessage {
+  message: string;
+  key: string;
+  domain: string;
+  params?: {
+    [k: string]: unknown;
+  };
+}
+/**
+ * One step of a multi-step form panel. Outside the promise: the first-party client does not render steps, and the shape may change in any release.
+ */
+export interface FormStep {
+  id: string;
+  label: Label;
+  fields: string[];
+  help?: Label;
+}
+export interface MetricCardBlockData {
+  value: string | number;
+  delta?: string;
+  deltaDirection?: DeltaDirection;
+  label: string;
+  icon?: string;
+  href?: string;
+  locale?: string;
+  compact?: boolean;
+}
+export interface EmptyStateBlockData {
+  variant?: EmptyStateVariant;
+  icon?: string;
+  lottieUrl?: string;
+  description?: string;
+  cta?: {
+    label: string;
+    href?: string;
+    method?: "get" | "post";
+  };
+  ctaSecondary?: {
+    label: string;
+    href: string;
+  };
+}
+export interface StatusStripBlockData {
+  score?: number;
+  tone?: StatusStripTone;
+  items: StatusStripItem[];
+}
+export interface StatusStripItem {
+  key: string;
+  label: string;
+  value: string;
+  appearance: "success" | "warning" | "danger" | "info" | "neutral";
+  tooltip?: string;
+  href?: string;
+}
+export interface DetailPanelBlockData {
+  sections: DetailPanelSectionDef[];
+  columns?: 1 | 2;
+}
+export interface DetailPanelSectionDef {
+  id: string;
+  title: string;
+  fields: DetailPanelFieldDef[];
+  defaultCollapsed?: boolean;
+  actions?: Action[];
+}
+export interface DetailPanelFieldDef {
+  key: string;
+  label: string;
+  value: string | number | boolean | null;
+  kind?: "text" | "status" | "timestamp" | "boolean" | "link" | "code" | "email";
+  copyable?: boolean;
+  href?: string;
+  entity?: {
+    type: string;
+    id: string | number;
+  };
+}
+export interface ActivityTimelineBlockData {
+  groups: {
+    label: string;
+    entries: ActivityTimelineEntry[];
+  }[];
+  hasMore?: boolean;
+  loadMoreHref?: string;
+  limit?: number;
+}
+export interface ActivityTimelineEntry {
+  id: string;
+  actor: string;
+  actorHref?: string;
+  action: string;
+  detail?: string;
+  icon: string;
+  color: "success" | "info" | "warning" | "destructive" | "neutral";
+  timestamp: number;
+  read?: boolean;
+  markReadHref?: string;
+}
+export interface MarkdownPanelBlockData {
+  content: string;
+  maxHeight?: number;
+}
+export interface CardGridBlockData {
+  columns: CardGridColumnDef[];
+  rows: (
+    | {
+        [k: string]: unknown;
+      }
+    | []
+  )[];
+  variant?: CardGridVariant | string;
+  emptyState?: EmptyStateDef;
+  editHref?: string;
+  rowActions?: ConditionalAction[];
+}
+export interface CardGridColumnDef {
+  key: string;
+  label: string;
+  kind?: "text" | "status" | "badge" | "boolean" | "timestamp" | "number";
+}
+export interface LinkListBlockData {
+  items: LinkListItem[];
+}
+export interface LinkListItem {
+  label: string;
+  href: string | null;
+  icon?: string;
+  description?: string;
+  external?: boolean;
+  trailing?: string;
+  active?: boolean;
+}
+export interface ChartBlockData {
+  chartType: ChartType;
+  categoryKey: string;
+  series: ChartSeries[];
+  data: (
+    | {
+        [k: string]: unknown;
+      }
+    | []
+  )[];
+  options?: {
+    showLegend?: boolean;
+    showGrid?: boolean;
+  };
+}
+export interface ChartSeries {
+  key: string;
+  label: string;
+  color?: string;
+}
+export interface TabsBlockData {
+  tabs: Tab[];
+  defaultTab?: string;
+}
+export interface Tab {
+  id: string;
+  label: Label;
+  blocks: BlockDescriptor[];
+  disabled?: boolean;
+}
+export interface ActionGridBlockData {
+  items: ActionGridItem[];
+  flash?: {
+    success: boolean;
+    message: string;
+  } | null;
+}
+export interface ActionGridItem {
+  id: string;
+  label: Label;
+  target: ActionTarget;
+  intent: ActionIntent;
+  icon?: string;
+  confirmation?: Confirmation;
+  capability?: string;
+  disabled?: true;
+  loading?: true;
+  title: string;
+  description: string;
 }
 export interface LayoutDescriptor {
   template: string;
@@ -476,31 +1089,6 @@ export interface LayoutDescriptor {
   meta?: {
     [k: string]: unknown;
   };
-}
-export interface BlockDescriptor {
-  type: string;
-  key: string;
-  data:
-    | {
-        [k: string]: unknown;
-      }
-    | [];
-  variant?: string;
-  title?: Label;
-  subtitle?: Label;
-  actions?: Action[];
-  meta?: {
-    [k: string]: unknown;
-  };
-  poll?: PollConfig;
-  deferred?: boolean;
-  remember?: boolean;
-}
-export interface PollConfig {
-  endpoint: string;
-  intervalMs: number;
-  pauseWhenHidden: boolean;
-  stopAfterMs?: number;
 }
 export interface Notification {
   level: NotificationLevel;
@@ -515,6 +1103,9 @@ export interface InspectorDescriptor {
   width: number;
   poll?: PollConfig;
 }
+/**
+ * Provisional: outside the support promise until a first-party client reads it; may change or be removed in any release.
+ */
 export interface Fragment {
   version: "2";
   kind: FragmentKind;
@@ -523,6 +1114,21 @@ export interface Fragment {
   };
   notifications?: Notification[];
   customType?: string;
+}
+/**
+ * The props of a page response: the contract plus the page-level settings that travel next to it. overlay and editablePanel are rendered by the open-source client; help and inspector are the open layer that carries data to a commercial client. The root is open so a host can merge its own props.
+ */
+export interface PageProps {
+  contract: PageContract;
+  overlay?: boolean;
+  help?: {
+    title: string;
+    body: string;
+    learnMore?: string | null;
+  };
+  inspector?: InspectorDescriptor;
+  editablePanel?: EditablePanelDescriptor;
+  [k: string]: unknown;
 }
 export interface EditablePanelDescriptor {
   endpoint: string;
@@ -596,23 +1202,6 @@ export interface FlashMessages {
   warning?: string;
 }
 /**
- * Validation errors keyed by field name. Each value is a message, a structured message (FieldMessage) or a list of either. The reserved key "_" carries form-level errors; dotted keys target nested fields.
- */
-export interface FormErrors {
-  [k: string]: FieldError;
-}
-/**
- * A structured validation message: the server-resolved message plus the translation key, domain and optional params.
- */
-export interface FieldMessage {
-  message: string;
-  key: string;
-  domain: string;
-  params?: {
-    [k: string]: unknown;
-  };
-}
-/**
  * Validation errors scoped to error bags: bag name to FormErrors.
  */
 export interface FormErrorBags {
@@ -650,88 +1239,24 @@ export interface FilterDefinition {
   placeholder?: Label;
   default?: unknown;
 }
-export interface TableDisplayOptions {
-  perPage: number;
-  sortDirection: string;
-  selectable: boolean;
-  searchable: boolean;
-  sortColumn?: string;
-}
 export interface Pagination {
   page: number;
   perPage: number;
   total: number;
   lastPage: number;
 }
-export interface ChartSeries {
-  key: string;
-  label: string;
-  color?: string;
-}
-export interface Tab {
-  id: string;
-  label: Label;
-  blocks: BlockDescriptor[];
-  disabled?: boolean;
-}
-export interface FormStep {
-  id: string;
-  label: Label;
-  fields: string[];
-  help?: Label;
-}
-export interface FieldPropsBase {
-  label: string;
-  placeholder?: string;
-  helpText?: string;
-  required?: boolean;
-  disabled?: boolean;
-  readOnly?: boolean;
-  validation?: FormFieldValidation;
-  visible_when?: FormCondition;
-  hidden_when?: FormCondition;
-  disabled_when?: FormCondition;
-  required_when?: FormCondition;
-}
-export interface FormFieldValidation {
-  minLength?: number;
-  maxLength?: number;
-  pattern?: string;
-  patternMessage?: string;
-}
-export interface FormCondition {
-  field: string;
-  operator: "equals" | "not_equals" | "in" | "not_in";
-  value: string | string[];
-}
-export interface FormFieldDocumentMask {
-  pattern: string;
-  maxLength: number;
-  placeholder?: string;
-}
-export interface FormSectionNode {
-  kind: "section";
-  id: string;
-  label: string | Translatable | null;
-  defaultCollapsed?: boolean;
-  children: FormSchemaNode[];
-}
-export interface FormGroupNode {
-  kind: "group";
-  id: string;
-  columns?: 1 | 2;
-  children: FormSchemaNode[];
-}
-export interface FormHeaderNode {
-  kind: "header";
-  label: string;
-}
+/**
+ * Provisional: outside the support promise until a first-party client reads it; may change or be removed in any release.
+ */
 export interface RegionUpdate {
   region: string;
   mode: RegionUpdateMode;
   blocks?: BlockDescriptor[];
   keys?: string[];
 }
+/**
+ * Provisional: outside the support promise until a first-party client reads it; may change or be removed in any release.
+ */
 export interface ActionResult {
   success: boolean;
   notifications?: Notification[];
@@ -739,129 +1264,6 @@ export interface ActionResult {
   refreshBlocks?: string[];
   errors?: FormErrors;
   fragments?: Fragment[];
-}
-export interface ConditionalAction {
-  id: string;
-  label: Label;
-  target: ActionTarget;
-  intent: ActionIntent;
-  icon?: string;
-  confirmation?: Confirmation;
-  capability?: string;
-  disabled?: true;
-  loading?: true;
-  variant?: ConditionalActionVariant;
-  visible_when?: FormCondition;
-  disabled_when?: FormCondition;
-  loading_when?: FormCondition;
-  disabled_reason_field?: string;
-}
-export interface EmptyStateDef {
-  icon?: string;
-  title?: string;
-  description?: string;
-  cta?: {
-    label: string;
-    href: string;
-  };
-}
-export interface CardGridBlockData {
-  columns: CardGridColumnDef[];
-  rows: (
-    | {
-        [k: string]: unknown;
-      }
-    | []
-  )[];
-  variant?: CardGridVariant;
-  emptyState?: EmptyStateDef;
-  editHref?: string;
-  rowActions?: ConditionalAction[];
-}
-export interface CardGridColumnDef {
-  key: string;
-  label: string;
-  kind?: "text" | "status" | "badge" | "boolean" | "timestamp" | "number";
-}
-export interface EntityRef {
-  type: string;
-  id: string;
-}
-export interface DenseTableColumnDef {
-  key: string;
-  label: string;
-  sortable?: boolean;
-  searchable?: boolean;
-  variant?: ColumnVariant | string;
-  timestampFormat?: TimestampFormat;
-  href?: string;
-  entity?: EntityRef;
-  minWidth?: number;
-  maxWidth?: number;
-  statusMap?:
-    | {
-        [k: string]: StatusIntent;
-      }
-    | [];
-  format?: ValueFormat;
-  formatOptions?:
-    | {
-        [k: string]: unknown;
-      }
-    | [];
-  options?:
-    | {
-        [k: string]: unknown;
-      }
-    | [];
-}
-export interface DenseTablePagination {
-  page: number;
-  perPage: number;
-  total: number;
-  lastPage: number;
-}
-export interface DenseTableSort {
-  column: string | null;
-  direction: "asc" | "desc" | null;
-}
-export interface DenseTableFilterDef {
-  key: string;
-  label: string;
-  type: "select" | "multiselect" | "date_range";
-  options?: {
-    value: string;
-    label: string;
-  }[];
-}
-export interface DenseTableBlockData {
-  columns: DenseTableColumnDef[];
-  rows: (
-    | {
-        [k: string]: unknown;
-      }
-    | []
-  )[];
-  pagination?: DenseTablePagination;
-  sort?: DenseTableSort;
-  filters?:
-    | {
-        available: DenseTableFilterDef[];
-        applied:
-          | {
-              [k: string]: string | string[];
-            }
-          | [];
-      }
-    | [];
-  rowHref?: string;
-  rowActions?: ConditionalAction[];
-  bulkActions?: Action[];
-  searchPlaceholder?: string;
-  emptyState?: EmptyStateDef;
-  saveViewAction?: Action;
-  saveViewActive?: boolean;
-  options?: TableDisplayOptions;
 }
 export interface RichStatusValue {
   label: string;
@@ -888,142 +1290,5 @@ export interface LinkGroupItem {
   href: string | null;
   label: string;
   external?: boolean;
-}
-export interface MetricCardBlockData {
-  value: string | number;
-  delta?: string;
-  deltaDirection?: DeltaDirection;
-  label: string;
-  icon?: string;
-  href?: string;
-  locale?: string;
-  compact?: boolean;
-}
-export interface EmptyStateBlockData {
-  variant?: EmptyStateVariant;
-  icon?: string;
-  lottieUrl?: string;
-  description?: string;
-  cta?: {
-    label: string;
-    href?: string;
-    method?: "get" | "post";
-  };
-  ctaSecondary?: {
-    label: string;
-    href: string;
-  };
-}
-export interface StatusStripItem {
-  key: string;
-  label: string;
-  value: string;
-  appearance: "success" | "warning" | "danger" | "info" | "neutral";
-  tooltip?: string;
-  href?: string;
-}
-export interface StatusStripBlockData {
-  score?: number;
-  tone?: StatusStripTone;
-  items: StatusStripItem[];
-}
-export interface DetailPanelFieldDef {
-  key: string;
-  label: string;
-  value: string | number | boolean | null;
-  kind?: "text" | "status" | "timestamp" | "boolean" | "link" | "code" | "email";
-  copyable?: boolean;
-  href?: string;
-  entity?: {
-    type: string;
-    id: string | number;
-  };
-}
-export interface DetailPanelSectionDef {
-  id: string;
-  title: string;
-  fields: DetailPanelFieldDef[];
-  defaultCollapsed?: boolean;
-  actions?: Action[];
-}
-export interface DetailPanelBlockData {
-  sections: DetailPanelSectionDef[];
-  columns?: 1 | 2;
-}
-export interface ActivityTimelineEntry {
-  id: string;
-  actor: string;
-  actorHref?: string;
-  action: string;
-  detail?: string;
-  icon: string;
-  color: "success" | "info" | "warning" | "destructive" | "neutral";
-  timestamp: number;
-  read?: boolean;
-  markReadHref?: string;
-}
-export interface ActivityTimelineBlockData {
-  groups: {
-    label: string;
-    entries: ActivityTimelineEntry[];
-  }[];
-  hasMore?: boolean;
-  loadMoreHref?: string;
-  limit?: number;
-}
-export interface MarkdownPanelBlockData {
-  content: string;
-  maxHeight?: number;
-}
-export interface LinkListItem {
-  label: string;
-  href: string | null;
-  icon?: string;
-  description?: string;
-  external?: boolean;
-  trailing?: string;
-  active?: boolean;
-}
-export interface LinkListBlockData {
-  items: LinkListItem[];
-}
-export interface ChartBlockData {
-  chartType: ChartType;
-  categoryKey: string;
-  series: ChartSeries[];
-  data: (
-    | {
-        [k: string]: unknown;
-      }
-    | []
-  )[];
-  options?: {
-    showLegend?: boolean;
-    showGrid?: boolean;
-  };
-}
-export interface TabsBlockData {
-  tabs: Tab[];
-  defaultTab?: string;
-}
-export interface ActionGridBlockData {
-  items: ActionGridItem[];
-  flash?: {
-    success: boolean;
-    message: string;
-  } | null;
-}
-export interface ActionGridItem {
-  id: string;
-  label: Label;
-  target: ActionTarget;
-  intent: ActionIntent;
-  icon?: string;
-  confirmation?: Confirmation;
-  capability?: string;
-  disabled?: true;
-  loading?: true;
-  title: string;
-  description: string;
 }
 

@@ -28,7 +28,20 @@ export type Breadcrumb = WireBreadcrumb;
 /** Page-level action button — the canonical Action (DA-05). */
 export type PageAction = Action;
 
-export type PageMeta = Omit<WirePageMeta, "actions"> & {
+/**
+ * The declared keys of `T`, without its index signature. `keyof` of a type
+ * with `[k: string]: unknown` is just `string`, so a plain `Omit` over it
+ * would drop every declared property's type.
+ */
+type DeclaredKeys<T> = keyof {
+  [K in keyof T as string extends K ? never : number extends K ? never : K]: T[K];
+};
+
+/** `Omit` that keeps the declared properties and the index signature, if any. */
+type OmitDeclared<T, K extends PropertyKey> = Pick<T, Exclude<DeclaredKeys<T>, K>> &
+  (string extends keyof T ? { [key: string]: unknown } : unknown);
+
+export type PageMeta = OmitDeclared<WirePageMeta, "actions"> & {
   actions?: PageAction[];
 };
 
