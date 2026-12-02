@@ -141,7 +141,12 @@ describe("useContractNotifications", () => {
     );
   });
 
-  it("drops an action whose link is not http, https or relative", () => {
+  it.each([
+    "javascript:alert(1)",
+    "//evil.example/path",
+    "/\\evil.example/path",
+    "data:text/html,x",
+  ])("drops an action whose link is %s", (href) => {
     renderHook(() =>
       useContractNotifications([
         {
@@ -152,7 +157,7 @@ describe("useContractNotifications", () => {
             id: "x",
             label: "Open",
             intent: "primary",
-            target: { kind: "link", href: "javascript:alert(1)" },
+            target: { kind: "link", href },
           },
         },
       ]),
@@ -163,6 +168,32 @@ describe("useContractNotifications", () => {
       expect.objectContaining({ action: undefined }),
     );
   });
+
+  it.each(["/changes", "https://example.test/a", "changes/1", "?page=2"])(
+    "keeps an action whose link is %s",
+    (href) => {
+      renderHook(() =>
+        useContractNotifications([
+          {
+            level: "info",
+            message: "Safe",
+            dismissible: true,
+            action: {
+              id: "x",
+              label: "Open",
+              intent: "primary",
+              target: { kind: "link", href },
+            },
+          },
+        ]),
+      );
+
+      expect(toastMock.info).toHaveBeenCalledWith(
+        "Safe",
+        expect.objectContaining({ action: expect.objectContaining({ label: "Open" }) }),
+      );
+    },
+  );
 
   it("does nothing without notifications", () => {
     renderHook(() => useContractNotifications(undefined));

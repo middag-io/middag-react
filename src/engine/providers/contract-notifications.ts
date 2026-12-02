@@ -75,7 +75,9 @@ function durationOf(timeout: number | undefined): number | undefined {
 
 /** Only http(s) and relative URLs may become a toast action. */
 function isSafeHref(href: string): boolean {
-  if (href.startsWith("//")) return false;
+  // "//host" and a slash followed by a backslash are protocol-relative for a browser,
+  // which reads the backslash as a slash.
+  if (href.startsWith("//") || href.startsWith("/\\")) return false;
   if (href.startsWith("/") || href.startsWith("?") || href.startsWith("#")) return true;
 
   try {
