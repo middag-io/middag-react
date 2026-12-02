@@ -17,7 +17,7 @@ Main page renderer. Resolves shell, layout, and blocks from registries based on 
 ```
 
 | Prop        | Type            | Required | Default | Description                                                               |
-|-------------|-----------------|----------|---------|---------------------------------------------------------------------------|
+| ----------- | --------------- | -------- | ------- | ------------------------------------------------------------------------- |
 | `contract`  | `PageContract`  | Yes      |         | The page contract describing shell, layout, and blocks to render.         |
 | `overlay`   | `boolean`       | No       | `false` | When true, renders the page in a full-screen overlay with a close button. |
 | `help`      | `HelpData`      | No       |         | Contextual help content shown in the ContextAside panel.                  |
@@ -30,7 +30,7 @@ Functions for populating the shell, layout, and block registries. Call `register
 ### registerDefaults()
 
 ```ts
-function registerDefaults(): void
+function registerDefaults(): void;
 ```
 
 Registers all built-in shells, layouts, and block types. Idempotent — safe to call multiple times.
@@ -42,39 +42,39 @@ WordPress and other IIFE consumers should NOT call `registerDefaults()`. It pull
 ### registerShell(key, component)
 
 ```ts
-function registerShell(key: Shell, component: ComponentType<ShellProps>): void
+function registerShell(key: Shell, component: ComponentType<ShellProps>): void;
 ```
 
 Register a custom shell component for a given shell key. Overrides the default if the key already exists.
 
 | Argument    | Type                                 | Description                                                                       |
-|-------------|--------------------------------------|-----------------------------------------------------------------------------------|
+| ----------- | ------------------------------------ | --------------------------------------------------------------------------------- |
 | `key`       | `'product' \| 'immersive' \| string` | Shell identifier matching the contract shell field. Extensible via `string & {}`. |
 | `component` | `ComponentType<ShellProps>`          | React component that receives `{ children }` and renders the shell chrome.        |
 
 ### registerLayout(key, component)
 
 ```ts
-function registerLayout(key: string, component: ComponentType<LayoutProps>): void
+function registerLayout(key: string, component: ComponentType<LayoutProps>): void;
 ```
 
 Register a custom layout component for a given template key.
 
 | Argument    | Type                         | Description                                                 |
-|-------------|------------------------------|-------------------------------------------------------------|
+| ----------- | ---------------------------- | ----------------------------------------------------------- |
 | `key`       | `string`                     | Layout template key (e.g. 'stack', 'sidebar', 'dashboard'). |
 | `component` | `ComponentType<LayoutProps>` | React component receiving `{ layout, renderBlock }`.        |
 
 ### registerBlock(key, component)
 
 ```ts
-function registerBlock<TData>(key: string, component: ComponentType<BlockProps<TData>>): void
+function registerBlock<TData>(key: string, component: ComponentType<BlockProps<TData>>): void;
 ```
 
 Register a custom block component for a given block type key.
 
 | Argument    | Type                               | Description                                            |
-|-------------|------------------------------------|--------------------------------------------------------|
+| ----------- | ---------------------------------- | ------------------------------------------------------ |
 | `key`       | `string`                           | Block type key (e.g. 'dense_table', 'metric_card').    |
 | `component` | `ComponentType<BlockProps<TData>>` | React component receiving `{ block }` with typed data. |
 
@@ -84,18 +84,25 @@ For IIFE consumers, import and register only the components you need:
 
 ```tsx
 import {
-  registerShell, registerLayout, registerBlock,
-  ProductShell, StackLayout, SidebarLayout, DashboardLayout,
-  DenseTableBlock, MetricCardBlock, EmptyStateBlock,
-} from '@middag-io/react';
+  DashboardLayout,
+  DenseTableBlock,
+  EmptyStateBlock,
+  MetricCardBlock,
+  ProductShell,
+  registerBlock,
+  registerLayout,
+  registerShell,
+  SidebarLayout,
+  StackLayout,
+} from "@middag-io/react";
 
-registerShell('product', ProductShell);
-registerLayout('stack', StackLayout);
-registerLayout('sidebar', SidebarLayout);
-registerLayout('dashboard', DashboardLayout);
-registerBlock('dense_table', DenseTableBlock);
-registerBlock('metric_card', MetricCardBlock);
-registerBlock('empty_state', EmptyStateBlock);
+registerShell("product", ProductShell);
+registerLayout("stack", StackLayout);
+registerLayout("sidebar", SidebarLayout);
+registerLayout("dashboard", DashboardLayout);
+registerBlock("dense_table", DenseTableBlock);
+registerBlock("metric_card", MetricCardBlock);
+registerBlock("empty_state", EmptyStateBlock);
 ```
 
 Standard blocks, shells, and layouts are exported from the barrel. Heavy blocks (condition_tree, sentence_builder, flow_editor, form_builder) and form_panel are not exported from the barrel to avoid bundling their heavy dependencies. Import them from `@middag-io/react/blocks/*` if needed.
@@ -103,22 +110,41 @@ Standard blocks, shells, and layouts are exported from the barrel. Heavy blocks 
 ### Package Export Paths {#export-paths}
 
 | Import path                     | Content                                                                                                                           |
-|---------------------------------|-----------------------------------------------------------------------------------------------------------------------------------|
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | `@middag-io/react`              | Barrel: types, ContractPage, registries, shells, layouts, the standard Community blocks, providers, MIDDAGThemeProvider, HostSlot |
 | `@middag-io/react/style.css`    | CSS bundle (tokens + theme bridge + Tailwind utilities)                                                                           |
 | `@middag-io/react/theme.css`    | Source CSS for consumers with their own Tailwind setup                                                                            |
 | `@middag-io/react/themes/*.css` | Per-theme CSS (classic, enterprise, soft, midnight)                                                                               |
 | `@middag-io/react/reui/*`       | ReUI primitives (pre-built ESM + `.d.ts`; extensionless specifiers, e.g. `reui/button`)                                           |
 | `@middag-io/react/blocks/*`     | Block components (source .tsx)                                                                                                    |
-| `@middag-io/react/schemas/*`    | Public JSON Schemas (wire contracts + discovery — the 11 files from `docs/public/schemas/`), e.g. `schemas/page-contract.json`    |
+| `@middag-io/react/schemas/*`    | Public JSON Schemas (wire contracts + discovery, from `docs/public/schemas/`), e.g. `schemas/page-contract.json`                  |
 | `@middag-io/react/mock`         | Mock SPA extensible (GitHub Packages only)                                                                                        |
+
+#### Wire schemas: two copies, one source {#wire-schema-copies}
+
+The wire schemas (`page-contract.json`, `fragment.json`, `shared-props.json`,
+`page-props.json`) are mirrored from a `middag-io/ui` release into
+`packages/contracts/schema/`. Each one carries a versioned `$id`, such as
+`https://ui-docs.middag.io/schemas/ui/2/page-contract.json`, and
+`docs/public/schemas/` holds two copies of it:
+
+- `docs/public/schemas/<file>.json` is the package import point
+  (`@middag-io/react/schemas/page-contract.json`) and what the MCP server bundles.
+- `docs/public/schemas/ui/2/<file>.json` sits at the path of the `$id`, so the
+  `$id` URL resolves on the docs site. The folder comes from the `$id` itself,
+  so a contract major moves it without a code change.
+
+`npm run gen:contracts` writes both copies from the same source, and
+`npm run gen:contracts:check` (the CI drift gate) fails when either copy is
+missing or stale, or when the `ui/2/` folder holds a file no schema maps to.
+`manifest.json` and `ai-contract-manifest.json` point to the `ui/2/` URLs.
 
 ## Shell Components {#shells}
 
 Built-in shells available for selective registration:
 
 | Export           | Shell key   | Description                                                                                                                    |
-|------------------|-------------|--------------------------------------------------------------------------------------------------------------------------------|
+| ---------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | `ProductShell`   | `product`   | Full shell with offcanvas sidebar, page header, breadcrumbs, floating controls, host header detection, optional admin tab bar. |
 | `ImmersiveShell` | `immersive` | Full-screen, no sidebar. Slim top bar with close button. Designed for wizards, flow editors, onboarding.                       |
 
@@ -138,11 +164,11 @@ The `ProductShell` provides:
 Wrapper that auto-fetches block data via Inertia partial reload when the block mounts.
 
 ```tsx
-import { LazyBlock, isLazyBlock } from '@middag-io/react';
+import { isLazyBlock, LazyBlock } from "@middag-io/react";
 ```
 
 | Export        | Type                                  | Description                                                                   |
-|---------------|---------------------------------------|-------------------------------------------------------------------------------|
+| ------------- | ------------------------------------- | ----------------------------------------------------------------------------- |
 | `LazyBlock`   | `React.FC<LazyBlockProps>`            | Renders a loading skeleton, triggers `router.reload`, then renders the block. |
 | `isLazyBlock` | `(block: BlockDescriptor) => boolean` | Returns true if `block.meta.lazyProp` is a string.                            |
 
@@ -153,7 +179,7 @@ Lazy loading works automatically with ContractPage and TabbedPanelBlock. Set `me
 Six registries are `Map` instances that store the mapping from contract keys to React components. Populated by `registerDefaults()` or individual `register*` calls.
 
 | Registry         | Type                                      | Built-in entries                                                    |
-|------------------|-------------------------------------------|---------------------------------------------------------------------|
+| ---------------- | ----------------------------------------- | ------------------------------------------------------------------- |
 | `shellRegistry`  | `Map<Shell, ComponentType<ShellProps>>`   | product, immersive                                                  |
 | `layoutRegistry` | `Map<string, ComponentType<LayoutProps>>` | stack, sidebar, dashboard, wizard                                   |
 | `blockRegistry`  | `Map<string, ComponentType<BlockProps>>`  | All built-in block types (see [Block Reference](/reference/blocks)) |
@@ -163,12 +189,12 @@ Six registries are `Map` instances that store the mapping from contract keys to 
 Maps form field component type strings to React field input components. Used internally by FormPanelBlock to resolve the correct input for each `FormFieldNode.component` value.
 
 ```tsx
-import { registerFieldComponent, resolveFieldComponent } from '@middag-io/react';
-import type { FieldComponentProps } from '@middag-io/react';
+import { registerFieldComponent, resolveFieldComponent } from "@middag-io/react";
+import type { FieldComponentProps } from "@middag-io/react";
 ```
 
 | Export                   | Type                                                                    | Description                              |
-|--------------------------|-------------------------------------------------------------------------|------------------------------------------|
+| ------------------------ | ----------------------------------------------------------------------- | ---------------------------------------- |
 | `registerFieldComponent` | `(type: string, component: ComponentType<FieldComponentProps>) => void` | Register a custom field input component. |
 | `resolveFieldComponent`  | `(type: string) => ComponentType<FieldComponentProps> \| undefined`     | Look up a field component by type key.   |
 
@@ -177,11 +203,11 @@ import type { FieldComponentProps } from '@middag-io/react';
 Maps icon names (kebab-case) and navigation entity types to SVG icon elements. Used by navigation, blocks, actions, and anywhere icons are resolved by name.
 
 ```tsx
-import { registerIcon, resolveIcon, registerEntityIcon, resolveEntityIcon } from '@middag-io/react';
+import { registerEntityIcon, registerIcon, resolveEntityIcon, resolveIcon } from "@middag-io/react";
 ```
 
 | Export               | Type                                                  | Description                                                  |
-|----------------------|-------------------------------------------------------|--------------------------------------------------------------|
+| -------------------- | ----------------------------------------------------- | ------------------------------------------------------------ |
 | `registerIcon`       | `(name: string, icon: IconSvgElement) => void`        | Register an icon by kebab-case name (e.g. "graduation-cap"). |
 | `resolveIcon`        | `(name: string) => IconSvgElement \| undefined`       | Look up an icon by name.                                     |
 | `registerEntityIcon` | `(entityType: string, icon: IconSvgElement) => void`  | Register an icon for a navigation entity type.               |
@@ -194,12 +220,12 @@ Built-in: 66 named icons + 11 entity type icons registered by `registerDefaultIc
 Maps DataTable column variant strings to custom cell renderer components. Extends DenseTable with new column visualizations.
 
 ```tsx
-import { registerCellRenderer, resolveCellRenderer } from '@middag-io/react';
-import type { CellRendererProps } from '@middag-io/react';
+import { registerCellRenderer, resolveCellRenderer } from "@middag-io/react";
+import type { CellRendererProps } from "@middag-io/react";
 ```
 
 | Export                 | Type                                                                  | Description                             |
-|------------------------|-----------------------------------------------------------------------|-----------------------------------------|
+| ---------------------- | --------------------------------------------------------------------- | --------------------------------------- |
 | `registerCellRenderer` | `(type: string, component: ComponentType<CellRendererProps>) => void` | Register a custom cell renderer.        |
 | `resolveCellRenderer`  | `(type: string) => ComponentType<CellRendererProps> \| undefined`     | Look up a cell renderer by variant key. |
 
@@ -218,7 +244,7 @@ Translation provider. Reads pre-loaded strings from Inertia shared props (`theme
 Lookup chain: server strings > overrides > async strings > `LIB_UI_DEFAULTS` > key itself.
 
 | Prop            | Type                     | Required | Description                                                                                                                         |
-|-----------------|--------------------------|----------|-------------------------------------------------------------------------------------------------------------------------------------|
+| --------------- | ------------------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `children`      | `ReactNode`              | Yes      | Child components that can access translation functions.                                                                             |
 | `asyncResolver` | `AsyncStringResolver`    | No       | Optional async function to resolve translation keys not in the pre-loaded strings.                                                  |
 | `overrides`     | `Record<string, string>` | No       | Client-side string overrides merged into the lookup chain. Useful for hosts that inject translations directly (e.g. `ptBR` locale). |
@@ -228,11 +254,11 @@ See [Providers Guide](/guides/providers) and [i18n Guide](/guides/i18n) for deta
 ### useTranslation()
 
 ```ts
-function useTranslation(): { t, tAsync }
+function useTranslation(): { t; tAsync };
 ```
 
 | Return   | Type                                                   | Description                                                                |
-|----------|--------------------------------------------------------|----------------------------------------------------------------------------|
+| -------- | ------------------------------------------------------ | -------------------------------------------------------------------------- |
 | `t`      | `(key: string) => string`                              | Synchronous lookup. Returns the key itself if not yet loaded.              |
 | `tAsync` | `(key: string, component?: string) => Promise<string>` | Async lookup using the injected resolver. Falls back to returning the key. |
 
@@ -241,7 +267,7 @@ function useTranslation(): { t, tAsync }
 Appearance management with host detection and manual override. Three-tier resolution: manual > host (Moodle/WP) > OS.
 
 | Function              | Signature                                 | Description                                                                                     |
-|-----------------------|-------------------------------------------|-------------------------------------------------------------------------------------------------|
+| --------------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | `getStoredAppearance` | `() => Appearance`                        | Read stored preference from localStorage. Returns 'system' if none.                             |
 | `setAppearance`       | `(pref: Appearance) => void`              | Persist preference, resolve effective theme, apply to DOM.                                      |
 | `cycleAppearance`     | `() => Appearance`                        | Cycle: system > light > dark > system. Persists and applies.                                    |
@@ -258,17 +284,17 @@ See [Theme Guide](/guides/theme) for usage examples.
 ### useIsDark()
 
 ```ts
-function useIsDark(): boolean
+function useIsDark(): boolean;
 ```
 
 Returns true when the effective theme is 'dark'. Reacts to theme changes via the `data-theme` attribute on `.middag-root` elements.
 
 ```tsx
-import { useIsDark } from '@middag-io/react';
+import { useIsDark } from "@middag-io/react";
 
 function Logo() {
-    const isDark = useIsDark();
-    return <img src={isDark ? '/logo-white.svg' : '/logo-dark.svg'} alt="Logo" />;
+  const isDark = useIsDark();
+  return <img src={isDark ? "/logo-white.svg" : "/logo-dark.svg"} alt="Logo" />;
 }
 ```
 
@@ -278,61 +304,61 @@ Core types for the contract-driven page system. The backend sends `PageContract`
 
 ```ts
 interface PageContract {
-    version: '2';
-    shell: 'product' | 'immersive' | (string & {});
-    page: PageMeta;
-    layout: LayoutDescriptor;
-    entities?: Record<string, string>;
+  version: "2";
+  shell: "product" | "immersive" | (string & {});
+  page: PageMeta;
+  layout: LayoutDescriptor;
+  entities?: Record<string, string>;
 }
 
 interface PageMeta {
-    key: string;
-    title: string;
-    subtitle?: string;
-    icon?: string;
-    badge?: PageBadge;
-    favoritable?: boolean;
-    breadcrumbs?: Breadcrumb[];
-    actions?: PageAction[];
-    filterTabs?: PageFilterTab[];
-    activeFilterTab?: string;
+  key: string;
+  title: string;
+  subtitle?: string;
+  icon?: string;
+  badge?: PageBadge;
+  favoritable?: boolean;
+  breadcrumbs?: Breadcrumb[];
+  actions?: PageAction[];
+  filterTabs?: PageFilterTab[];
+  activeFilterTab?: string;
 }
 
 interface BlockDescriptor<TData = Record<string, unknown>> {
-    type: string;       // block type key (e.g. 'dense_table')
-    key: string;        // unique key within the page
-    data: TData;        // typed data payload (empty {} for lazy blocks)
-    variant?: string;
-    title?: string;
-    subtitle?: string;
-    actions?: PageAction[];
-    meta?: Record<string, unknown>;
-    // Reserved meta keys:
-    //   fullBleed: boolean -- skip horizontal padding (edge-to-edge)
-    //   lazyProp: string   -- Inertia prop key for lazy-loaded data
-    //   loading: boolean   -- show loading skeleton
+  type: string; // block type key (e.g. 'dense_table')
+  key: string; // unique key within the page
+  data: TData; // typed data payload (empty {} for lazy blocks)
+  variant?: string;
+  title?: string;
+  subtitle?: string;
+  actions?: PageAction[];
+  meta?: Record<string, unknown>;
+  // Reserved meta keys:
+  //   fullBleed: boolean -- skip horizontal padding (edge-to-edge)
+  //   lazyProp: string   -- Inertia prop key for lazy-loaded data
+  //   loading: boolean   -- show loading skeleton
 }
 
 interface LayoutDescriptor {
-    template: 'stack' | 'sidebar' | 'dashboard' | 'wizard' | (string & {});
-    regions: Record<string, BlockDescriptor[]>;
-    meta?: Record<string, unknown>;
+  template: "stack" | "sidebar" | "dashboard" | "wizard" | (string & {});
+  regions: Record<string, BlockDescriptor[]>;
+  meta?: Record<string, unknown>;
 }
 
 interface HelpData {
-    title: string;
-    description: string;
-    sections?: HelpSection[];
-    tips?: HelpTip[];
-    shortcuts?: HelpShortcut[];
-    learnMore?: string;
+  title: string;
+  description: string;
+  sections?: HelpSection[];
+  tips?: HelpTip[];
+  shortcuts?: HelpShortcut[];
+  learnMore?: string;
 }
 
 interface ContractPageProps {
-    contract: PageContract;
-    overlay?: boolean;
-    help?: HelpData;
-    inspector?: InspectorData;
+  contract: PageContract;
+  overlay?: boolean;
+  help?: HelpData;
+  inspector?: InspectorData;
 }
 ```
 
@@ -342,37 +368,37 @@ Typed Inertia shared props sent on every request, generated from the middag-php-
 
 ```ts
 interface SharedProps {
-    auth?: SharedAuth;
-    theme?: SharedTheme;
-    flash?: FlashMessages;
-    errors?: FormErrors | FormErrorBags;   // a flat map, or one map per Inertia error bag
-    csrf_token?: string;
-    locale?: string;      // e.g. 'pt-BR', 'en'
-    scope?: Record<string, unknown>;
-    navigation?: NavigationTree;
-    [key: string]: unknown;
+  auth?: SharedAuth;
+  theme?: SharedTheme;
+  flash?: FlashMessages;
+  errors?: FormErrors | FormErrorBags; // a flat map, or one map per Inertia error bag
+  csrf_token?: string;
+  locale?: string; // e.g. 'pt-BR', 'en'
+  scope?: Record<string, unknown>;
+  navigation?: NavigationTree;
+  [key: string]: unknown;
 }
 
 interface SharedAuth {
-    id: string;
-    name: string;
-    email?: string;
-    avatarUrl?: string;
-    roles?: string[];
-    capabilities: string[];
-    logoutUrl?: string;
+  id: string;
+  name: string;
+  email?: string;
+  avatarUrl?: string;
+  roles?: string[];
+  capabilities: string[];
+  logoutUrl?: string;
 }
 
 interface SharedTheme {
-    appearance?: 'system' | 'light' | 'dark';
-    strings?: Record<string, string>;
+  appearance?: "system" | "light" | "dark";
+  strings?: Record<string, string>;
 }
 
 interface FlashMessages {
-    success?: string;
-    error?: string;
-    info?: string;
-    warning?: string;
+  success?: string;
+  error?: string;
+  info?: string;
+  warning?: string;
 }
 ```
 
@@ -382,26 +408,26 @@ Navigation contract types. The unified tree model is the single supported shape 
 
 ```ts
 interface NavigationTree {
-    tree: NavigationNode[];
-    activeKey: string;
-    footer: NavigationNode[];
+  tree: NavigationNode[];
+  activeKey: string;
+  footer: NavigationNode[];
 }
 
 interface NavigationNode {
-    key: string;
-    label: Label;
-    icon?: string;
-    href?: string;
-    badge?: string;
-    entityType?: string;     // resolved through registerEntityIcon()
-    badgeVariant?: string;   // 'count' | 'alert'
-    statusColor?: string;
-    target?: string;
-    active?: true;
-    drilldown?: true;
-    collapsible?: true;
-    defaultOpen?: true;
-    children?: NavigationNode[];
+  key: string;
+  label: Label;
+  icon?: string;
+  href?: string;
+  badge?: string;
+  entityType?: string; // resolved through registerEntityIcon()
+  badgeVariant?: string; // 'count' | 'alert'
+  statusColor?: string;
+  target?: string;
+  active?: true;
+  drilldown?: true;
+  collapsible?: true;
+  defaultOpen?: true;
+  children?: NavigationNode[];
 }
 ```
 
@@ -417,13 +443,13 @@ type ShellProps = { children: ReactNode };
 
 // Layout component receives the layout descriptor and a render function
 type LayoutProps = {
-    layout: LayoutDescriptor;
-    renderBlock: (block: BlockDescriptor) => ReactElement | null;
+  layout: LayoutDescriptor;
+  renderBlock: (block: BlockDescriptor) => ReactElement | null;
 };
 
 // Block component receives the full block descriptor with typed data
 type BlockProps<TData = Record<string, unknown>> = {
-    block: BlockDescriptor<TData>;
+  block: BlockDescriptor<TData>;
 };
 ```
 
@@ -432,7 +458,7 @@ type BlockProps<TData = Record<string, unknown>> = {
 Data contracts for the registered block types. Each block component receives a `BlockDescriptor<TData>` where TData is one of these interfaces.
 
 | Type Key            | Data Interface            | Description                                                                            |
-|---------------------|---------------------------|----------------------------------------------------------------------------------------|
+| ------------------- | ------------------------- | -------------------------------------------------------------------------------------- |
 | `dense_table`       | DenseTableBlockData       | Full-featured table with sort, filter, pagination, bulk/row actions, density toggle.   |
 | `metric_card`       | MetricCardBlockData       | KPI card with value, delta, icon, optional link.                                       |
 | `status_strip`      | StatusStripBlockData      | Horizontal health indicators with score dots and key/value pairs.                      |
@@ -458,38 +484,58 @@ See [Block Catalog](/reference/blocks) for data shape examples.
 ## Types: Theme {#types-theme}
 
 ```ts
-type Appearance = 'system' | 'light' | 'dark';
-type EffectiveTheme = 'light' | 'dark';
+type Appearance = "system" | "light" | "dark";
+type EffectiveTheme = "light" | "dark";
 type AsyncStringResolver = (key: string, component?: string) => Promise<string>;
 ```
 
 ## Other Page Types {#other-types}
 
 ```ts
-type Shell = 'product' | 'immersive' | (string & {});
+type Shell = "product" | "immersive" | (string & {});
 
-type LayoutTemplate = 'stack' | 'sidebar' | 'dashboard'
-    | 'wizard' | (string & {});
+type LayoutTemplate = "stack" | "sidebar" | "dashboard" | "wizard" | (string & {});
 
 interface PageFilterTab {
-    key: string; label: string; badge?: number | string;
+  key: string;
+  label: string;
+  badge?: number | string;
 }
 
 interface Breadcrumb {
-    label: string; href?: string; external?: boolean;
+  label: string;
+  href?: string;
+  external?: boolean;
 }
 
 interface PageAction {
-    id: string; label: string; intent: ActionIntent;
-    href?: string; method?: ActionMethod; icon?: string;
-    confirmation?: ActionConfirmation; disabled?: boolean;
+  id: string;
+  label: string;
+  intent: ActionIntent;
+  href?: string;
+  method?: ActionMethod;
+  icon?: string;
+  confirmation?: ActionConfirmation;
+  disabled?: boolean;
 }
 
-interface InspectorData { endpoint: string; width: number; }
+interface InspectorData {
+  endpoint: string;
+  width: number;
+}
 
-interface HelpSection { title: string; body: string; }
+interface HelpSection {
+  title: string;
+  body: string;
+}
 
-interface HelpTip { icon?: string; text: string; }
+interface HelpTip {
+  icon?: string;
+  text: string;
+}
 
-interface HelpShortcut { keys: string; action: string; }
+interface HelpShortcut {
+  keys: string;
+  action: string;
+}
 ```

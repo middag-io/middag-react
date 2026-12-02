@@ -43,7 +43,7 @@ export interface CompatReport {
   additions: string[];
   /** Removed if/then/else/not: a constraint relaxed, neither a break nor an addition. */
   relaxations: string[];
-  /** $defs marked "Provisional:" in the base mirror: outside the support promise, not compared. */
+  /** $defs (or schema files) marked "Provisional:" in the base mirror: outside the support promise, not compared. */
   provisional: string[];
   /** Breaks accepted by a compat exception for the exact producer tag. */
   accepted: string[];
@@ -60,6 +60,8 @@ export interface CompatException {
 export interface Contract {
   version: string;
   defs: Record<string, unknown>;
+  /** Schema file name to its JSON; when both sides carry it, a removed file is a break. */
+  schemas?: Record<string, unknown>;
 }
 
 export interface BuildResult {

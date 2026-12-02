@@ -41,7 +41,7 @@
       "title": "Navigation Contract",
       "description": "Sidebar navigation tree contract (NavigationTree, NavigationNode): the navigation slot of the shared props, generated from middag-php-ui. Consumed by the shells.",
       "path": "shared-props.json",
-      "url": "https://ui-docs.middag.io/schemas/shared-props.json",
+      "url": "https://ui-docs.middag.io/schemas/ui/2/shared-props.json",
       "usage": "Understand the sidebar navigation structure when generating pages with navigation context."
     },
     {
@@ -49,8 +49,16 @@
       "title": "Shared Props Contract",
       "description": "Inertia shared props (auth, theme, flash, errors, csrf_token, locale, scope, navigation) sent on every request, generated from middag-php-ui. Consumed by providers.",
       "path": "shared-props.json",
-      "url": "https://ui-docs.middag.io/schemas/shared-props.json",
+      "url": "https://ui-docs.middag.io/schemas/ui/2/shared-props.json",
       "usage": "Understand global data available on every page via usePage<SharedProps>().props."
+    },
+    {
+      "id": "page-props",
+      "title": "Page Props Contract",
+      "description": "Props of a page response: contract, overlay, help, inspector and editablePanel, generated from middag-php-ui. The root is open so a host can merge its own props.",
+      "path": "page-props.json",
+      "url": "https://ui-docs.middag.io/schemas/ui/2/page-props.json",
+      "usage": "Understand the props of a page response around the PageContract (contract plus the optional overlay, help, inspector and editablePanel)."
     },
     {
       "id": "ai-contract-manifest",

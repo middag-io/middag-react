@@ -78,8 +78,8 @@ A consumer of an open enum must handle a value it does not know: give every
 Discriminators (`kind`, `type`, an inline `component`) stay strict.
 
 The compatibility gate compares a new mirror with the previous one and fails
-when a `$def` or field is removed, a field becomes required or a type narrows
-without an `x-contract-version` bump.
+when a schema file, a `$def` or a field is removed, a field becomes required or
+a type narrows without an `x-contract-version` bump.
 
 ## FREE and PRO
 

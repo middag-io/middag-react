@@ -46,7 +46,11 @@ middag-contracts-gen verify-source [--package <dir>]
   `SOURCE.json`, on a local mirror and on a `$def` name shared with a
   `disjointWith` package.
 - `compat` compares a previous mirror with the current one and fails on a
-  breaking change without an `x-contract-version` bump.
+  breaking change without an `x-contract-version` bump. When the base directory
+  holds a `contracts.config.json`, its `schemas` list drives the base side, so a
+  schema the base lists and the current config drops is a break
+  (`<file>: schema removed`), or provisional when the base file's description
+  starts with `Provisional:`. A schema new in the current config is additive.
 - `mirror` fetches the schemas at a tag from GitHub, records the provenance,
   reports the compatibility level and regenerates. It does nothing when the tag
   carries the same schemas.

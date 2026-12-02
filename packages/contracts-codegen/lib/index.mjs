@@ -440,7 +440,25 @@ export function contractOf(dir, config) {
       const raw = readFileSync(join(dir, name), "utf8");
       return { name, raw, json: JSON.parse(raw) };
     });
-  return { version: String(files[0].json["x-contract-version"]), defs: mergeDefs(files) };
+  return {
+    version: String(files[0].json["x-contract-version"]),
+    defs: mergeDefs(files),
+    schemas: Object.fromEntries(files.map((f) => [f.name, f.json])),
+  };
+}
+
+/**
+ * The schema list of a previous mirror: the `schemas` of the contracts.config.json
+ * stored next to it, or, without one, the current config's list. Reading the
+ * base list is what lets the gate see a schema the current config dropped.
+ */
+function baseSchemas(baseDir, config) {
+  const path = join(baseDir, CONFIG_FILE);
+  if (!existsSync(path)) return config.schemas;
+  const schemas = JSON.parse(readFileSync(path, "utf8")).schemas;
+  if (!Array.isArray(schemas) || schemas.length === 0 || schemas.some((s) => typeof s !== "string"))
+    throw new Error(`contracts-codegen: ${path} "schemas" must list at least one file`);
+  return schemas;
 }
 
 /** The `ref` a mirror's SOURCE.json records, or undefined when it has none. */
@@ -497,11 +515,15 @@ export function loadCompatExceptions(packageDir) {
 /**
  * Compare a previous mirror directory with the package's current mirror. The
  * producer tags come from each mirror's SOURCE.json (see compareContracts).
+ * The base side reads the schema list of the base's own contracts.config.json
+ * when the directory has one, so a schema the base lists and the current
+ * config does not is a break (`<file>: schema removed`).
  */
 export function compat(packageDir, baseDir) {
   const config = loadConfig(packageDir);
   const dir = join(packageDir, SCHEMA_DIR);
-  return compareContracts(contractOf(baseDir, config), contractOf(dir, config), {
+  const base = { ...config, schemas: baseSchemas(baseDir, config) };
+  return compareContracts(contractOf(baseDir, base), contractOf(dir, config), {
     producerTag: sourceRef(dir),
     baseTag: sourceRef(baseDir),
     exceptions: loadCompatExceptions(packageDir),
