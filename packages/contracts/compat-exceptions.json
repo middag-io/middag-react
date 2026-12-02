@@ -3,5 +3,13 @@
     "producerTag": "v2.0.0-rc.3",
     "accept": [{ "path": "BlockDescriptor", "change": "allOf added" }],
     "reason": "Last point before 2.0.0 to bind block data to typed payloads; the contract version stays \"2\" for 2.0.0."
+  },
+  {
+    "producerTag": "v2.0.0-rc.3",
+    "accept": [
+      { "path": "CardGridVariant", "change": "enum value \"store\" removed" },
+      { "path": "CardGridVariant", "change": "enum value \"connector\" removed" }
+    ],
+    "reason": "The card grid variant becomes an open vocabulary: store and connector leave the known values, and CardGridBlockData.variant accepts any string, so every value the old schema accepted still validates. The generated CardGridVariant type widens to string."
   }
 ]
