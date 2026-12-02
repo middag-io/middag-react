@@ -252,6 +252,41 @@ describe("compareContracts", () => {
     it("stays strict without a SOURCE.json", () => {
       expect(compat(pkg(after), mirrorDir(before))).toMatchObject({ enforced: true, ok: false });
     });
+
+    it("compares a schema the base mirror does not have yet as additions only", () => {
+      const dir = pkg(before, "v2.0.0-rc.3");
+      const config = join(dir, "contracts.config.json");
+      writeFileSync(
+        config,
+        JSON.stringify({
+          packageName: "@test/contracts",
+          schemas: ["a.json", "b.json"],
+          idPrefix: "https://ui-docs.middag.io/",
+          out: "src/generated",
+          producer: "middag-io/ui",
+        }),
+      );
+      writeFileSync(join(dir, "schema", "b.json"), schema({ Extra: { type: "string" } }));
+      const report = compat(dir, mirrorDir(before, "v2.0.0-rc.2"));
+      expect(report).toMatchObject({ level: "additive", ok: true });
+    });
+
+    it("still catches a break in the schemas the base mirror has", () => {
+      const dir = pkg(after, "v2.0.0-rc.3");
+      writeFileSync(
+        join(dir, "contracts.config.json"),
+        JSON.stringify({
+          packageName: "@test/contracts",
+          schemas: ["a.json", "b.json"],
+          idPrefix: "https://ui-docs.middag.io/",
+          out: "src/generated",
+          producer: "middag-io/ui",
+        }),
+      );
+      writeFileSync(join(dir, "schema", "b.json"), schema({ Extra: { type: "string" } }));
+      const report = compat(dir, mirrorDir(before, "v2.0.0-rc.2"));
+      expect(report).toMatchObject({ enforced: true, ok: false });
+    });
   });
 
   describe("provisional definitions", () => {

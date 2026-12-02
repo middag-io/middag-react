@@ -424,12 +424,22 @@ export function copyLocalSource(packageDir, sourceDir) {
   });
 }
 
-/** Defs and version of a mirror directory (for the compatibility gate). */
+/**
+ * Defs and version of a mirror directory (for the compatibility gate). The
+ * first schema of the config carries the version and must exist. A later
+ * schema missing from the directory is one an older mirror did not have yet:
+ * it is left out, so its defs compare as additions.
+ */
 export function contractOf(dir, config) {
-  const files = config.schemas.map((name) => {
-    const raw = readFileSync(join(dir, name), "utf8");
-    return { name, raw, json: JSON.parse(raw) };
-  });
+  const [first] = config.schemas;
+  if (!existsSync(join(dir, first)))
+    throw new Error(`contracts-codegen: ${join(dir, first)} not found`);
+  const files = config.schemas
+    .filter((name) => existsSync(join(dir, name)))
+    .map((name) => {
+      const raw = readFileSync(join(dir, name), "utf8");
+      return { name, raw, json: JSON.parse(raw) };
+    });
   return { version: String(files[0].json["x-contract-version"]), defs: mergeDefs(files) };
 }
 
@@ -556,7 +566,7 @@ export async function mirror(packageDir, { repository, ref, path = SCHEMA_DIR, t
   }
   const sha = await resolveGitHubSha({ repository, ref, token });
   writeSource(packageDir, { repository, ref, sha, path, files: hashes });
-  const hasBase = config.schemas.every((name) => existsSync(join(baseDir, name)));
+  const hasBase = existsSync(join(baseDir, config.schemas[0]));
   const report = hasBase
     ? compareContracts(contractOf(baseDir, config), contractOf(dir, config), {
         producerTag: ref,
