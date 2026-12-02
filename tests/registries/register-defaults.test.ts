@@ -26,18 +26,30 @@ describe("registerDefaults", () => {
     expect(registries.blockRegistry.size).toBeGreaterThan(0);
   });
 
-  it('shellRegistry has "basic" + "immersive" + "auth" (product ships in @middag-io/react-pro)', async () => {
+  it('shellRegistry has "basic" + "product" + "immersive" + "auth"', async () => {
     const { registries, registerDefaultsMod } = await loadModules();
     registerDefaultsMod.registerDefaults();
 
     expect(registries.shellRegistry.has("basic")).toBe(true);
+    expect(registries.shellRegistry.has("product")).toBe(true);
     expect(registries.shellRegistry.has("immersive")).toBe(true);
     // `auth` — chromeless centered shell for guest entry points (login).
     expect(registries.shellRegistry.has("auth")).toBe(true);
-    // The rich `product` shell registers via @middag-io/react-pro's
-    // registerProDefaults(), not the free engine's registerDefaults().
-    expect(registries.shellRegistry.has("product")).toBe(false);
-    expect(registries.shellRegistry.size).toBe(3);
+    expect(registries.shellRegistry.size).toBe(4);
+  });
+
+  it('resolves the default "product" shell to BasicShell (react-pro overrides it)', async () => {
+    const { registries, registerDefaultsMod } = await loadModules();
+    const { BasicShell } = await import("@/base/shell/BasicShell");
+    registerDefaultsMod.registerDefaults();
+
+    expect(registries.resolveShell("product")).toBe(BasicShell);
+
+    // @middag-io/react-pro's registerProDefaults() runs after registerDefaults()
+    // and replaces the entry with its ProductShell.
+    const ProductShell = () => null;
+    registries.registerShell("product", ProductShell);
+    expect(registries.resolveShell("product")).toBe(ProductShell);
   });
 
   it("layoutRegistry has all 4 layout templates", async () => {
