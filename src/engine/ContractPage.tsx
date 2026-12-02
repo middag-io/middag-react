@@ -19,6 +19,7 @@ import type { BlockDescriptor, ContractPageProps } from "@/contracts/page-contra
 import { validatePageContract } from "@/contracts/page-contract-schema";
 import { EntityRoutesProvider } from "@/engine/EntityRoutes";
 import { isLazyBlock, LazyBlock } from "@/engine/LazyBlock";
+import { useContractNotifications } from "@/engine/providers/contract-notifications";
 import { resolveBlock, resolveLayout, resolveShell } from "@/engine/registries";
 import { useTranslation } from "@/i18n/useTranslation";
 
@@ -33,6 +34,9 @@ export function ContractPage({
   // All hooks called unconditionally before any early returns.
   const { t } = useTranslation();
   const validationErrors = useMemo(() => validatePageContract(contract), [contract]);
+
+  // page.notifications -> the same toasts as the flash messages.
+  useContractNotifications(validationErrors ? undefined : contract?.notifications);
 
   const Shell = useMemo(
     () => resolveShell(contract?.shell) ?? resolveShell("immersive"),
