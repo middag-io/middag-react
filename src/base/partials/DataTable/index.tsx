@@ -1121,7 +1121,7 @@ export function DataTable<TData extends object>({
       {/* Table or Empty State */}
       {isEmpty ? (
         <EmptyPlaceholder
-          variant="no-results"
+          variant="no_results"
           icon={emptyStateIcon}
           title={emptyStateTitle}
           description={emptyStateDescription}

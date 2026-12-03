@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { router } from "@inertiajs/core";
 
+import type { Size } from "@/contracts/generated";
 import { trackedFetch } from "@/lib/host-pending";
 
 import {
@@ -10,6 +11,7 @@ import {
   type EditablePanelConfig,
   type EditablePanelContextValue,
   type EditablePanelDescriptor,
+  type EditablePanelOpenOptions,
 } from "./EditablePanelContext";
 
 interface EditablePanelProviderProps {
@@ -40,10 +42,12 @@ export function EditablePanelProvider({ config, children }: EditablePanelProvide
   );
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [size, setSize] = useState<Size | undefined>(undefined);
 
   const open = useCallback(
-    (id: string | number) => {
+    (id: string | number, options?: EditablePanelOpenOptions) => {
       setSelectedId(id);
+      setSize(options?.size);
       // Inline descriptor (contract-embedded) — no round-trip.
       if (config.descriptor) {
         setDescriptor(config.descriptor);
@@ -114,8 +118,9 @@ export function EditablePanelProvider({ config, children }: EditablePanelProvide
       saving,
       submit,
       width: config.width ?? 420,
+      size,
     }),
-    [selectedId, open, close, descriptor, loading, saving, submit, config.width],
+    [selectedId, open, close, descriptor, loading, saving, submit, config.width, size],
   );
 
   return <EditablePanelContext.Provider value={ctx}>{children}</EditablePanelContext.Provider>;

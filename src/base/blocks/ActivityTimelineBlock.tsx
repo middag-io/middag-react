@@ -13,20 +13,13 @@ import { usePage } from "@inertiajs/react";
 import { EmptyPlaceholder } from "@/base/partials/EmptyPlaceholder";
 import { getIcon } from "@/base/utils/icons";
 import { formatISO, formatRelativeTime } from "@/base/utils/time";
+import { toneStyle } from "@/base/utils/tone";
 import type { ActivityTimelineBlockData } from "@/contracts/block-data";
 import type { BlockProps } from "@/engine/registries";
 import { useTranslation } from "@/i18n/useTranslation";
 import { cn } from "@/lib/utils";
 import { Button } from "@/primitives/reui/button";
 import { Skeleton } from "@/primitives/reui/skeleton";
-
-const COLOR_MAP: Record<string, string> = {
-  success: "bg-success",
-  info: "bg-info",
-  warning: "bg-warning",
-  destructive: "bg-destructive",
-  neutral: "bg-muted",
-};
 
 export function ActivityTimelineBlock({
   block,
@@ -108,7 +101,7 @@ export function ActivityTimelineBlock({
                 <span
                   className={cn(
                     "flex h-6 w-6 shrink-0 items-center justify-center rounded-full",
-                    COLOR_MAP[entry.color] ?? "bg-muted",
+                    toneStyle(entry.tone).solid,
                   )}
                 >
                   <HugeiconsIcon icon={getIcon(entry.icon)} size={14} className="text-white" />

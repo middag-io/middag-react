@@ -93,10 +93,8 @@ export function ActionBar({
           }}
           title={renderLabel(confirmAction.confirmation?.title ?? confirmAction.label, t)}
           message={bulkMessage}
-          intent={
-            confirmAction.confirmation?.intent ??
-            (isDangerIntent(confirmAction.intent) ? "danger" : undefined)
-          }
+          // Absent confirmation intent: a neutral dialog, as everywhere else.
+          intent={confirmAction.confirmation?.intent}
           confirmLabel={
             confirmAction.confirmation?.confirmLabel
               ? renderLabel(confirmAction.confirmation.confirmLabel, t)

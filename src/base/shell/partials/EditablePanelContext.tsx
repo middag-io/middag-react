@@ -3,6 +3,7 @@
 import { createContext, useContext } from "react";
 
 import type { FormSchemaNode } from "@/contracts/block-data";
+import type { Size } from "@/contracts/generated";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -46,16 +47,28 @@ export interface EditablePanelConfig {
   width?: number;
 }
 
+/** Options of a single panel opening, taken from the action that opens it. */
+export interface EditablePanelOpenOptions {
+  /**
+   * Width asked by the action target. A known size prevails over the page
+   * `width`; an unknown size falls back to it.
+   */
+  size?: Size;
+}
+
 export interface EditablePanelContextValue {
   selectedId: string | number | null;
-  open: (id: string | number) => void;
+  open: (id: string | number, options?: EditablePanelOpenOptions) => void;
   close: () => void;
   enabled: boolean;
   descriptor: EditablePanelDescriptor | null;
   loading: boolean;
   saving: boolean;
   submit: (values: Record<string, unknown>) => void;
+  /** Page-level drawer width in px. */
   width: number;
+  /** Size asked by the action that opened the panel, if any. */
+  size?: Size;
 }
 
 // ── Context ──────────────────────────────────────────────────────────────────

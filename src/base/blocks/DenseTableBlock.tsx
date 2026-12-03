@@ -282,7 +282,7 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
         if (target.kind === "panel") {
           if (panelEnabled) {
             const id = row[rowKeyField];
-            if (id != null) openPanel(id as string | number);
+            if (id != null) openPanel(id as string | number, { size: target.size });
           }
           return;
         }

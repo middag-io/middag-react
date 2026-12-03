@@ -32,7 +32,7 @@ export type { SharedAuth, SharedTheme, FlashMessages, SharedProps } from "@/cont
 
 // ── Contracts: Navigation ───────────────────────────────────────────────────
 
-export type { NavigationNode, NavigationTree } from "@/contracts/navigation";
+export type { Emphasis, NavigationNode, NavigationTree } from "@/contracts/navigation";
 
 // ── Contracts: Block Data ───────────────────────────────────────────────────
 
@@ -53,7 +53,9 @@ export type {
   DenseTableSort,
   DenseTableFilterDef,
   DenseTableBlockData,
-  StatusIntent,
+  // Shared visual vocabulary
+  Tone,
+  Size,
   // Rich column values
   RichStatusValue,
   LinkGroupItem,
@@ -65,8 +67,6 @@ export type {
   EmptyStateVariant,
   EmptyStateBlockData,
   // StatusStrip
-  StatusStripTone,
-  StatusItemAppearance,
   StatusStripItem,
   StatusStripBlockData,
   // DetailPanel
@@ -313,6 +313,7 @@ export {
   useEditablePanel,
   type EditablePanelConfig,
   type EditablePanelDescriptor,
+  type EditablePanelOpenOptions,
 } from "@/base/shell/partials/EditablePanelContext";
 export { EditablePanelProvider } from "@/base/shell/partials/EditablePanelProvider";
 export { InlineEditablePanel } from "@/base/shell/partials/InlineEditablePanel";

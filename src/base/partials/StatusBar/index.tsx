@@ -4,6 +4,8 @@
 
 import type { ReactElement } from "react";
 
+import { resolveTone, toneStyle } from "@/base/utils/tone";
+import type { Tone } from "@/contracts/generated";
 import { useTranslation } from "@/i18n/useTranslation";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/primitives/reui/skeleton";
@@ -14,13 +16,12 @@ import {
   TooltipTrigger,
 } from "@/primitives/reui/tooltip";
 
-export type StatusAppearance = "success" | "warning" | "danger" | "info" | "neutral";
-
 export interface StatusBarItem {
   key: string;
   label: string;
   value: string;
-  appearance: StatusAppearance;
+  /** Semantic colour of the item; an unknown tone is drawn as neutral. */
+  tone: Tone;
   tooltip?: string;
   href?: string;
 }
@@ -28,29 +29,24 @@ export interface StatusBarItem {
 export interface StatusBarProps {
   items: StatusBarItem[];
   isLoading?: boolean;
+  /** Accent of the whole bar. Absent: no accent. */
+  tone?: Tone;
 }
-
-const DOT_COLORS: Record<StatusAppearance, string> = {
-  success: "bg-success",
-  warning: "bg-warning",
-  danger: "bg-destructive",
-  info: "bg-info",
-  neutral: "bg-muted-foreground",
-};
 
 function StatusBarItemComponent({ item }: { item: StatusBarItem }): ReactElement {
   const { t } = useTranslation();
+  const tone = resolveTone(item.tone);
   const content = (
     <span
       className="flex items-center gap-2"
       aria-label={t("middag.ui.status.item", {
         label: item.label,
         value: item.value,
-        appearance: t(`middag.ui.status.appearance_${item.appearance}`),
+        appearance: t(`middag.ui.status.appearance_${tone}`),
       })}
     >
       <span
-        className={cn("h-2 w-2 shrink-0 rounded-full", DOT_COLORS[item.appearance])}
+        className={cn("h-2 w-2 shrink-0 rounded-full", toneStyle(tone).solid)}
         aria-hidden="true"
       />
       <span className="text-muted-foreground text-xs">{item.label}</span>
@@ -91,7 +87,7 @@ function StatusBarItemComponent({ item }: { item: StatusBarItem }): ReactElement
   return <span className="px-2 py-1">{content}</span>;
 }
 
-export function StatusBar({ items, isLoading }: StatusBarProps): ReactElement | null {
+export function StatusBar({ items, isLoading, tone }: StatusBarProps): ReactElement | null {
   const { t } = useTranslation();
   if (isLoading) {
     return (
@@ -105,15 +101,19 @@ export function StatusBar({ items, isLoading }: StatusBarProps): ReactElement | 
 
   if (items.length === 0) return null;
 
-  const allDanger = items.every((item) => item.appearance === "danger");
-
   return (
     <div
       role="status"
-      aria-label={t("middag.ui.status.system")}
+      // The accent is colour only: an accented strip names its tone too.
+      aria-label={
+        tone != null
+          ? `${t("middag.ui.status.system")}, ${t(`middag.ui.status.appearance_${resolveTone(tone)}`)}`
+          : t("middag.ui.status.system")
+      }
+      data-tone={tone != null ? resolveTone(tone) : undefined}
       className={cn(
         "flex flex-wrap gap-4",
-        allDanger && "border-destructive/20 bg-destructive-subtle/20 rounded-md border p-2",
+        tone != null && cn("rounded-md p-2", toneStyle(tone).accent),
       )}
     >
       {items.map((item) => (

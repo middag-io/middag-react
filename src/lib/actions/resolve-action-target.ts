@@ -15,7 +15,7 @@
  * row). This helper does NOT interpolate — callers interpolate `resolved.url`.
  */
 
-import type { Label } from "@/contracts/generated";
+import type { Label, Size } from "@/contracts/generated";
 
 /** HTTP method, including PATCH (php-ui HttpMethod). */
 export type ResolvedActionMethod = "get" | "post" | "put" | "patch" | "delete";
@@ -52,8 +52,8 @@ export interface ActionTargetInput {
   blocks?: unknown[];
   /** kind=modal: heading. */
   title?: Label;
-  /** kind=modal: width hint. */
-  size?: "sm" | "md" | "lg" | "full";
+  /** kind=modal or kind=panel: width hint (open vocabulary). */
+  size?: Size;
 }
 
 /**
@@ -86,8 +86,8 @@ export interface ResolvedActionTarget {
   blocks?: unknown[];
   /** kind=modal: heading, unresolved — the caller renders the label. */
   title?: Label;
-  /** kind=modal: width hint. */
-  size?: "sm" | "md" | "lg" | "full";
+  /** kind=modal or kind=panel: width hint (open vocabulary). */
+  size?: Size;
 }
 
 function normalizeMethod(
@@ -143,12 +143,14 @@ export function resolveActionTarget(action: ResolvableAction): ResolvedActionTar
         };
       case "panel":
         // The editable panel resolves its data from the page-level `editablePanel`
-        // config keyed by row id; the action target carries no URL of its own.
+        // config keyed by row id; the action target carries no URL of its own,
+        // only an optional width that prevails over the page drawer width.
         return {
           kind: "panel",
           url: "",
           method: "get",
           external: false,
+          ...(target.size !== undefined ? { size: target.size } : {}),
         };
       case "modal":
         // Content, not a destination: nothing to navigate to, so no URL. The

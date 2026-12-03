@@ -37,6 +37,24 @@ describe("ActivityTimelineBlock", () => {
     expect(screen.getByText("Today")).toBeDefined();
   });
 
+  it("colours each entry marker from its tone, unknown as neutral", async () => {
+    const { ActivityTimelineBlock } = await import("@/base/blocks/ActivityTimelineBlock");
+    const { I18nProvider } = await import("@/i18n/I18nProvider");
+    const data = activityTimelineData();
+    data.groups[0].entries[1] = { ...data.groups[0].entries[1], tone: "plasma" as "info" };
+    mockUsePage.mockReturnValue({ props: sharedProps, url: "/test" });
+    const descriptor = block("activity_timeline", "test-timeline-tone", data);
+
+    const { container } = render(
+      <I18nProvider>
+        <ActivityTimelineBlock block={descriptor} />
+      </I18nProvider>,
+    );
+
+    expect(container.querySelector(".bg-success")).not.toBeNull();
+    expect(container.querySelector(".bg-muted-foreground")).not.toBeNull();
+  });
+
   it("renders action text alongside actor names", async () => {
     const { ActivityTimelineBlock } = await import("@/base/blocks/ActivityTimelineBlock");
     const { I18nProvider } = await import("@/i18n/I18nProvider");
@@ -104,7 +122,7 @@ describe("ActivityTimelineBlock — Inertia v3 merge pass-through", () => {
               target: "Document C",
               timestamp: 1705300000,
               icon: "delete",
-              color: "destructive" as const,
+              tone: "danger" as const,
             },
           ],
         },
@@ -140,7 +158,7 @@ describe("ActivityTimelineBlock — Inertia v3 merge pass-through", () => {
               target: "Document Z",
               timestamp: 1705300000,
               icon: "archive",
-              color: "neutral" as const,
+              tone: "neutral" as const,
             },
           ],
         },

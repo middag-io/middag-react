@@ -116,4 +116,137 @@ describe("InlineEditablePanel", () => {
     fireEvent.click(screen.getByText("Save"));
     expect(ctx.submit).not.toHaveBeenCalled();
   });
+
+  it("uses the page drawer width when the action asks no size", async () => {
+    await renderPanel({});
+    expect(screen.getByRole("dialog").style.width).toBe("440px");
+  });
+
+  it("lets the action size prevail over the page drawer width", async () => {
+    await renderPanel({ size: "lg" });
+    expect(screen.getByRole("dialog").style.width).toBe("640px");
+  });
+
+  it("opens a full-size panel across the viewport", async () => {
+    await renderPanel({ size: "full" });
+    expect(screen.getByRole("dialog").style.width).toBe("100vw");
+  });
+
+  it("falls back to the page drawer width for an unknown size", async () => {
+    await renderPanel({ size: "gigantic" });
+    expect(screen.getByRole("dialog").style.width).toBe("440px");
+  });
+});
+
+describe("EditablePanelProvider size", () => {
+  afterEach(() => cleanup());
+
+  it("carries the size given on open to the rendered drawer", async () => {
+    const { EditablePanelProvider } = await import("@/base/shell/partials/EditablePanelProvider");
+    const { useEditablePanel } = await import("@/base/shell/partials/EditablePanelContext");
+    const { InlineEditablePanel } = await import("@/base/shell/partials/InlineEditablePanel");
+    const { I18nProvider } = await import("@/i18n/I18nProvider");
+
+    function Opener() {
+      const { open } = useEditablePanel();
+      return (
+        <button type="button" onClick={() => open("form-1", { size: "sm" })}>
+          open
+        </button>
+      );
+    }
+
+    render(
+      <I18nProvider>
+        <EditablePanelProvider
+          config={{ descriptor: descriptor({ fullname: "x", status: "draft" }), width: 500 }}
+        >
+          <Opener />
+          <InlineEditablePanel />
+        </EditablePanelProvider>
+      </I18nProvider>,
+    );
+
+    fireEvent.click(screen.getByText("open"));
+    expect(screen.getByRole("dialog").style.width).toBe("384px");
+  });
+});
+
+describe("InlineEditablePanel manual resize", () => {
+  afterEach(() => cleanup());
+
+  async function renderWithOpeners() {
+    const { EditablePanelProvider } = await import("@/base/shell/partials/EditablePanelProvider");
+    const { useEditablePanel } = await import("@/base/shell/partials/EditablePanelContext");
+    const { InlineEditablePanel } = await import("@/base/shell/partials/InlineEditablePanel");
+    const { I18nProvider } = await import("@/i18n/I18nProvider");
+
+    function Openers() {
+      const { open, close } = useEditablePanel();
+      return (
+        <>
+          <button type="button" onClick={() => open("form-1")}>
+            open-default
+          </button>
+          <button type="button" onClick={() => open("form-1", { size: "lg" })}>
+            open-lg
+          </button>
+          <button type="button" onClick={() => open("form-1", { size: "xl" })}>
+            open-xl
+          </button>
+          <button type="button" onClick={close}>
+            close-panel
+          </button>
+        </>
+      );
+    }
+
+    render(
+      <I18nProvider>
+        <EditablePanelProvider
+          config={{ descriptor: descriptor({ fullname: "x", status: "draft" }), width: 440 }}
+        >
+          <Openers />
+          <InlineEditablePanel />
+        </EditablePanelProvider>
+      </I18nProvider>,
+    );
+  }
+
+  /** Drags the drawer's resize handle by `dx` pixels (negative widens it). */
+  function drag(dx: number) {
+    const handle = screen.getByRole("dialog").querySelector(".cursor-col-resize");
+    if (!handle) throw new Error("resize handle not found");
+    fireEvent.pointerDown(handle, { clientX: 1000 });
+    fireEvent(window, new MouseEvent("pointermove", { clientX: 1000 + dx }));
+    fireEvent(window, new MouseEvent("pointerup"));
+  }
+
+  it("keeps a manual width while the panel stays open", async () => {
+    await renderWithOpeners();
+    fireEvent.click(screen.getByText("open-default"));
+    drag(-100);
+    expect(screen.getByRole("dialog").style.width).toBe("540px");
+  });
+
+  it("lets the size of a later opening prevail over an earlier manual width", async () => {
+    await renderWithOpeners();
+    fireEvent.click(screen.getByText("open-default"));
+    drag(-100);
+    expect(screen.getByRole("dialog").style.width).toBe("540px");
+
+    fireEvent.click(screen.getByText("close-panel"));
+    fireEvent.click(screen.getByText("open-lg"));
+    expect(screen.getByRole("dialog").style.width).toBe("640px");
+  });
+
+  it("does not snap an xl drawer down to the default maximum on drag", async () => {
+    await renderWithOpeners();
+    fireEvent.click(screen.getByText("open-xl"));
+    expect(screen.getByRole("dialog").style.width).toBe("800px");
+    drag(-10);
+    expect(screen.getByRole("dialog").style.width).toBe("800px");
+    drag(20);
+    expect(screen.getByRole("dialog").style.width).toBe("780px");
+  });
 });

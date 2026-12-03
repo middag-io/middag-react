@@ -20,12 +20,14 @@ import { Link, usePage } from "@inertiajs/react";
 import { useIsDark } from "@/base/hooks/useIsDark";
 import { PageActionButton } from "@/base/shell/partials/PageActionButton";
 import { setAppearance } from "@/base/theme/appearance";
+import { resolveEmphasis, resolveTone, toneBadgeClass, toneStyle } from "@/base/utils/tone";
 import type { NavigationNode, NavigationTree } from "@/contracts/navigation";
 import type { PageMeta } from "@/contracts/page-contract";
 import type { SharedAuth, SharedProps } from "@/contracts/shared-props";
 import type { ShellProps } from "@/engine/registries";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
+import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/primitives/reui/avatar";
 import {
   DropdownMenu,
@@ -43,6 +45,7 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
@@ -57,11 +60,34 @@ function isExternalHref(href: string): boolean {
   return /^https?:\/\//i.test(href);
 }
 
-/** A single navigation leaf — a link (or label-only node) inside the menu. */
+/**
+ * A single navigation leaf — a link (or label-only node) inside the menu. The
+ * node `tone` draws a status dot before the label; `badge` renders beside the
+ * link, coloured by the tone and weighted by `badgeEmphasis`.
+ */
 function NavLeaf({ node, activeKey }: { node: NavigationNode; activeKey: string }): ReactElement {
   const { t } = useTranslation();
   const isActive = node.key === activeKey;
   const label = renderLabel(node.label, t);
+  const content = (
+    <>
+      {node.tone != null && (
+        <span
+          data-testid="nav-tone-dot"
+          data-tone={resolveTone(node.tone)}
+          className={cn("size-2 shrink-0 rounded-full", toneStyle(node.tone).solid)}
+          aria-hidden="true"
+        />
+      )}
+      <span className="truncate">{label}</span>
+      {/* The dot is colour only: name the state for screen readers too. */}
+      {node.tone != null && (
+        <span className="sr-only" data-testid="nav-tone-label">
+          {`, ${t(`middag.ui.status.appearance_${resolveTone(node.tone)}`)}`}
+        </span>
+      )}
+    </>
+  );
 
   return (
     <SidebarMenuItem>
@@ -73,16 +99,24 @@ function NavLeaf({ node, activeKey }: { node: NavigationNode; activeKey: string 
             rel="noopener noreferrer"
             aria-current={isActive ? "page" : undefined}
           >
-            <span className="truncate">{label}</span>
+            {content}
           </a>
         ) : node.href ? (
           <Link href={node.href} prefetch="hover" aria-current={isActive ? "page" : undefined}>
-            <span className="truncate">{label}</span>
+            {content}
           </Link>
         ) : (
-          <span className="truncate">{label}</span>
+          content
         )}
       </SidebarMenuButton>
+      {node.badge && (
+        <SidebarMenuBadge
+          data-emphasis={resolveEmphasis(node.badgeEmphasis)}
+          className={toneBadgeClass(node.tone, node.badgeEmphasis)}
+        >
+          {node.badge}
+        </SidebarMenuBadge>
+      )}
     </SidebarMenuItem>
   );
 }

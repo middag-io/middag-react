@@ -20,7 +20,7 @@ import { router } from "@inertiajs/core";
 import { Link } from "@inertiajs/react";
 
 import { ConfirmationDialog } from "@/base/partials/ConfirmationDialog";
-import { isDangerIntent } from "@/base/utils/action-intent";
+import { buttonVariantForIntent } from "@/base/utils/action-intent";
 import { getIcon, hasIcon } from "@/base/utils/icons";
 import type { PageAction } from "@/contracts/page-contract";
 import { renderLabel } from "@/i18n/render-label";
@@ -29,15 +29,6 @@ import { resolveActionTarget } from "@/lib/actions/resolve-action-target";
 import { actionTestId } from "@/lib/test-ids";
 import { Button } from "@/primitives/reui/button";
 
-type ButtonVariant = "default" | "outline" | "destructive" | "ghost" | "secondary" | "link";
-
-const VARIANT_MAP: Record<string, ButtonVariant> = {
-  primary: "default",
-  secondary: "outline",
-  danger: "destructive",
-  ghost: "ghost",
-};
-
 export function PageActionButton({ action }: { action: PageAction }): ReactElement {
   const { t } = useTranslation();
   const [isLoading, setIsLoading] = useState(false);
@@ -45,8 +36,7 @@ export function PageActionButton({ action }: { action: PageAction }): ReactEleme
   const [isWaiting, setIsWaiting] = useState(false);
 
   const target = resolveActionTarget(action);
-  const variant: ButtonVariant =
-    VARIANT_MAP[action.intent] ?? (isDangerIntent(action.intent) ? "destructive" : "outline");
+  const variant = buttonVariantForIntent(action.intent, "outline");
   const isNavigation = target.kind === "link";
   // External loading (server-driven via action.loading) merges with local in-flight state
   const effectiveLoading = isLoading || action.loading === true;

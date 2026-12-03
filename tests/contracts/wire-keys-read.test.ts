@@ -59,7 +59,6 @@ const IGNORED: Record<string, string> = {
   "Pagination.lastPage": "the Community client derives the last page from total and perPage",
   "DenseTablePagination.lastPage":
     "the Community client derives the last page from total and perPage",
-  "StatusStripBlockData.tone": "the status strip tone is not read by the Community client",
 };
 
 function sourceFiles(dir: string): string[] {

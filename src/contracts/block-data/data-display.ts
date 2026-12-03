@@ -12,8 +12,6 @@
  * `@/base/utils/php-wire`).
  */
 
-import type { StatusStripItem } from "@/contracts/generated";
-
 export type {
   ActivityTimelineBlockData,
   ActivityTimelineEntry,
@@ -41,12 +39,9 @@ export type {
   MetricCardBlockData,
   ProgressValue,
   RichStatusValue,
-  StatusIntent,
+  Size,
   StatusStripBlockData,
   StatusStripItem,
-  StatusStripTone,
   TimestampFormat,
+  Tone,
 } from "@/contracts/generated";
-
-/** Semantic appearance of a status-strip item. */
-export type StatusItemAppearance = StatusStripItem["appearance"];
