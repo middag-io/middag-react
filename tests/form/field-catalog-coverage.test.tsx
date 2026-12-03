@@ -4,6 +4,9 @@
  * The catalog is read from the mirrored `FormComponent` enum, not from a list
  * kept by hand, so a new value in the contract fails here until `FormField`
  * renders it. The AI contract manifest must list the same components.
+ *
+ * The `FieldType` enum (the server's input catalogue) is iterated too: every
+ * input type the server declares must be a form component, so it renders.
  */
 
 import { readFileSync } from "node:fs";
@@ -20,9 +23,11 @@ const ROOT = join(__dirname, "..", "..");
 
 const contract = JSON.parse(
   readFileSync(join(ROOT, "packages/contracts/schema/page-contract.json"), "utf8"),
-) as { $defs: { FormComponent: { enum: string[] } } };
+) as { $defs: { FormComponent: { enum: string[] }; FieldType: { enum: string[] } } };
 
 const catalog = contract.$defs.FormComponent.enum;
+
+const fieldTypes = contract.$defs.FieldType.enum;
 
 const manifest = JSON.parse(
   readFileSync(join(ROOT, "docs/public/schemas/ai-contract-manifest.json"), "utf8"),
@@ -87,6 +92,14 @@ describe("form field catalog coverage", () => {
       timeout: 10000,
     });
     expect(screen.queryByText(UNKNOWN)).toBeNull();
+  });
+
+  it("reads a non-empty input catalogue from the contract", () => {
+    expect(fieldTypes.length).toBeGreaterThan(20);
+  });
+
+  it.each(fieldTypes)("maps the server input type %s to a form component", (fieldType) => {
+    expect(catalog).toContain(fieldType);
   });
 
   it("shows the unknown-component message for a component outside the catalog", () => {
