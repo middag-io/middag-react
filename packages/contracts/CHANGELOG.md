@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/middag-io/middag-react/compare/ui-contracts-v0.6.0...ui-contracts-v0.7.0) (2026-12-03)
+
+
+### Features
+
+* **ui-contracts:** mirror the middag-php-ui v2.0.0-rc.5 schemas ([cd911fc](https://github.com/middag-io/middag-react/commit/cd911fc5351b4e6bb0cc6a4c34c1198243c46a93))
+
 ## [0.6.0](https://github.com/middag-io/middag-react/compare/ui-contracts-v0.5.0...ui-contracts-v0.6.0) (2026-12-03)
 
 
