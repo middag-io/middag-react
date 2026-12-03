@@ -1,0 +1,75 @@
+name: Docs site
+
+# Deploys the static site of ui-docs.middag.io (Cloudflare Pages project
+# middag-react-docs): docs/public as is, so every wire schema answers at the
+# URL of its $id (/schemas/ui/2/*.json) and at the older root URLs, plus an
+# index and redirects built by scripts/build-pages-site.mjs.
+#
+# Deploy through the cloudflare-pages-deploy component of the public
+# middag-io/actions repository, called by its major tag. It deploys only when
+# the content hash of docs/ differs from the one the last deploy wrote
+# (.content-hash); workflow_dispatch with force deploys anyway.
+#
+# Secrets (no value is written here; the logs of this repository are public,
+# so the account id is a secret too):
+#   CLOUDFLARE_PAGES_DOCS_DEPLOY_API_TOKEN   API token with Account > Cloudflare Pages > Edit
+#   CLOUDFLARE_PAGES_DOCS_DEPLOY_ACCOUNT_ID  account that owns the project
+# Without them the deploy job is skipped with a notice instead of failing.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - "scripts/build-pages-site.mjs"
+      - ".github/workflows/docs-site.yml"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Deploy even when the content hash matches the deployed one.
+        type: boolean
+        default: false
+
+permissions: {}
+
+jobs:
+  credentials:
+    name: Check deploy credentials
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    outputs:
+      present: ${{ steps.check.outputs.present }}
+    steps:
+      - name: Check the secrets are visible
+        id: check
+        env:
+          API_TOKEN: ${{ secrets.CLOUDFLARE_PAGES_DOCS_DEPLOY_API_TOKEN }}
+          ACCOUNT_ID: ${{ secrets.CLOUDFLARE_PAGES_DOCS_DEPLOY_ACCOUNT_ID }}
+        run: |
+          if [ -z "${API_TOKEN}" ] || [ -z "${ACCOUNT_ID}" ]; then
+            echo "::notice::CLOUDFLARE_PAGES_DOCS_DEPLOY_API_TOKEN / CLOUDFLARE_PAGES_DOCS_DEPLOY_ACCOUNT_ID not visible to this repository: skipping the deploy."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  deploy:
+    name: Deploy to Cloudflare Pages
+    needs: credentials
+    if: needs.credentials.outputs.present == 'true'
+    permissions:
+      contents: read
+    uses: middag-io/actions/.github/workflows/cloudflare-pages-deploy.yml@cloudflare-pages-deploy-v1
+    with:
+      docs-path: docs
+      project-name: middag-react-docs
+      build-working-directory: "."
+      build-command: npm run docs:site
+      dist-path: .pages-dist
+      cache-dependency-path: package-lock.json
+      node-version: "24"
+      force: ${{ inputs.force == true }}
+    secrets:
+      account-id: ${{ secrets.CLOUDFLARE_PAGES_DOCS_DEPLOY_ACCOUNT_ID }}
+      api-token: ${{ secrets.CLOUDFLARE_PAGES_DOCS_DEPLOY_API_TOKEN }}
