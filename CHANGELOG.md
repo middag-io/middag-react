@@ -1,5 +1,33 @@
 # Changelog
 
+## [0.53.0](https://github.com/middag-io/middag-react/compare/v0.52.0...v0.53.0) (2026-12-03)
+
+
+### Features
+
+* **actions:** render a modal target as a dialog of blocks ([fe18f51](https://github.com/middag-io/middag-react/commit/fe18f51caf8bb0db3ed097310a71d9c091b26432))
+* **contracts-codegen:** accept a listed compat break for an exact producer tag and report removed conditionals as relaxations ([1b80528](https://github.com/middag-io/middag-react/commit/1b805287ec9c639798d9fa010e585d72ac68a801))
+* **contracts-codegen:** leave provisional definitions out of the compat gate ([d8d2624](https://github.com/middag-io/middag-react/commit/d8d262439364ef428372c017515f4004c6ea10c2))
+* **contracts:** publish the wire schemas at their versioned ids ([1a625a0](https://github.com/middag-io/middag-react/commit/1a625a00797508e0bdabc3802d6106e9d21486d8))
+* **engine:** show page.notifications as toasts through the flash toast ([c97a36d](https://github.com/middag-io/middag-react/commit/c97a36d9751a5ffec1cc2288c4669f6089d20beb))
+* **ui-contracts:** mirror middag-io/ui v2.0.0-rc.3 with the page props schema ([6174a2e](https://github.com/middag-io/middag-react/commit/6174a2e9cb070c5e4d472bc050a9e7e21be20e7e))
+
+
+### Bug Fixes
+
+* **contracts-codegen:** compare a schema the base mirror does not have yet as additions ([434ccac](https://github.com/middag-io/middag-react/commit/434ccacdcdaa645269e7cad8c52e1d02a52babcf))
+* **contracts-codegen:** emit the empty tuple in every def a recursive def reaches ([bc36b44](https://github.com/middag-io/middag-react/commit/bc36b44cdea1bcc18eb44e29ee5aecf9512bb95e))
+* **contracts-codegen:** keep sibling properties and typed payloads of a conditional allOf ([e49d842](https://github.com/middag-io/middag-react/commit/e49d8425dd4915ace1f9d13998a9d7c886d97a94))
+* **contracts-codegen:** read the base schema list and refuse a removed schema ([86c239d](https://github.com/middag-io/middag-react/commit/86c239db7b0a172c0f2895b5040da5a306874cae))
+* **contracts:** keep the declared PageMeta fields when the wire type is open ([56f3efb](https://github.com/middag-io/middag-react/commit/56f3efb72dd75f84e98b3b3562780bb523879bab))
+* **deps:** override cross-spawn to 7.1.2 ([3523d80](https://github.com/middag-io/middag-react/commit/3523d80230db994dabc3bcc3eeb1a4fd709984e5))
+* **deps:** override cross-spawn to 7.1.2 for the critical advisory in the eslint toolchain ([688d59b](https://github.com/middag-io/middag-react/commit/688d59b08cfd63152559448b31e8e0c922a21f30))
+* **engine:** refuse a slash followed by a backslash as a notification action link ([0b0f0bf](https://github.com/middag-io/middag-react/commit/0b0f0bf6ded401288edfcc9018d986230866fe7d))
+* **engine:** show a repeated notification again, honour timeouts of 0 or less, put the title first and accept only safe action links ([5ecae1c](https://github.com/middag-io/middag-react/commit/5ecae1c104cdbe139a6f3273a02b86d5bec674f8))
+* register BasicShell as the default product shell ([e75273e](https://github.com/middag-io/middag-react/commit/e75273eae7553ce849db702de35111510f4cf8f3))
+* **ui-contracts:** mirror the middag-php-ui v2.0.0-rc.4 schemas ([3130fd9](https://github.com/middag-io/middag-react/commit/3130fd9e5aac0745b382a1c2fc8552d9cd0e49da))
+* update ws to 8.23.1 in the lockfile for GHSA-37g9-w4hg-h9qr ([caa55af](https://github.com/middag-io/middag-react/commit/caa55afaa9603839cdabab6890fc82cd31118677))
+
 ## [0.52.0](https://github.com/middag-io/middag-react/compare/v0.51.1...v0.52.0) (2026-11-25)
 
 
