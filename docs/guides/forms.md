@@ -24,36 +24,45 @@ FormPanelBlockData
 
 The `component` field on each `FormFieldNode` determines which input component renders:
 
-| Component       | Value Type | Description                                                          |
-| --------------- | ---------- | -------------------------------------------------------------------- |
-| `text`          | string     | Single-line text input.                                              |
-| `textarea`      | string     | Multi-line text area. Supports rows prop.                            |
-| `email`         | string     | Email input with browser validation.                                 |
-| `password`      | string     | Password input with masked characters.                               |
-| `url`           | string     | URL input with browser validation.                                   |
-| `int`           | number     | Integer input. Supports min, max, step.                              |
-| `float`         | number     | Decimal number input. Supports min, max, step.                       |
-| `currency`      | number     | Locale-aware currency input. Props: currency, currencyLocale.        |
-| `select`        | string     | Dropdown select. Requires options array.                             |
-| `multiselect`   | string[]   | Searchable multi-select with chips (>8 options) or checkboxes (<=8). |
-| `radio`         | string     | Radio button group. Requires options array.                          |
-| `checkbox`      | boolean    | Single checkbox toggle.                                              |
-| `switch`        | boolean    | Toggle switch control.                                               |
-| `date`          | string     | Calendar popover date picker (YYYY-MM-DD).                           |
-| `datetime`      | string     | Calendar + time picker (YYYY-MM-DDTHH:mm).                           |
-| `phone`         | string     | International phone input (E.164). Country selector with flags.      |
-| `document`      | string     | Country-aware document input (30+ locales via validator.js).         |
-| `color`         | string     | Color picker + hex input.                                            |
-| `slug`          | string     | URL-friendly slug with auto-generation.                              |
-| `tags`          | string[]   | Chip-based tag input.                                                |
-| `duration`      | number     | Duration input in seconds.                                           |
-| `file`          | File       | File upload. Supports accept and multiple props.                     |
-| `entity_picker` | string     | Searchable entity selection with avatar support.                     |
-| `rating`        | number     | Star rating input. Props: maxRating (default 5).                     |
-| `date_range`    | string[]   | Date range selector with filter operators and presets.               |
-| `hidden`        | string     | Hidden field, not rendered visually.                                 |
-| `static`        | string     | Read-only display value (not editable).                              |
-| `header`        | n/a        | Section header label inside a group.                                 |
+| Component       | Value Type     | Description                                                                                                                 |
+| --------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `text`          | string         | Single-line text input.                                                                                                     |
+| `textarea`      | string         | Multi-line text area. Supports rows prop.                                                                                   |
+| `richtext`      | string (HTML)  | Rich text editor: bold, italic, links and lists. Lazy-loaded (Lexical).                                                     |
+| `email`         | string         | Email input with browser validation.                                                                                        |
+| `password`      | string         | Password input with masked characters.                                                                                      |
+| `url`           | string         | URL input with browser validation.                                                                                          |
+| `int`           | number         | Integer input. Supports min, max, step.                                                                                     |
+| `float`         | number         | Decimal number input. Supports min, max, step.                                                                              |
+| `currency`      | number         | Locale-aware currency input. Props: currency, currencyLocale.                                                               |
+| `select`        | string         | Dropdown select. Requires options array.                                                                                    |
+| `multiselect`   | string[]       | Searchable multi-select with chips (>8 options) or checkboxes (<=8).                                                        |
+| `radio`         | string         | Radio button group. Requires options array.                                                                                 |
+| `checkbox`      | boolean        | Single checkbox toggle.                                                                                                     |
+| `switch`        | boolean        | Toggle switch control.                                                                                                      |
+| `date`          | string         | Calendar popover date picker (YYYY-MM-DD).                                                                                  |
+| `datetime`      | string         | Calendar + time picker (YYYY-MM-DDTHH:mm).                                                                                  |
+| `time`          | string         | Time of day, `HH:mm` (24-hour).                                                                                             |
+| `phone`         | string         | International phone input (E.164). Country selector with flags.                                                             |
+| `document`      | string         | Country-aware document input (30+ locales via validator.js).                                                                |
+| `color`         | string         | Color picker + hex input.                                                                                                   |
+| `slug`          | string         | URL-friendly slug with auto-generation.                                                                                     |
+| `tags`          | string[]       | Chip-based tag input.                                                                                                       |
+| `duration`      | number \| null | Number of whole seconds or null; unit select from `units`/`defaultUnit` when the host sends them, default seconds to weeks. |
+| `file`          | File           | File upload. Supports accept and multiple props.                                                                            |
+| `entity_picker` | string         | Searchable entity selection with avatar support.                                                                            |
+| `autocomplete`  | string         | Type-ahead choice from static `options`; the value is the option `value`.                                                   |
+| `rating`        | number         | Star rating input. Props: maxRating (default 5).                                                                            |
+| `date_range`    | string[]       | Date range selector with filter operators and presets.                                                                      |
+| `hidden`        | string         | Hidden field, not rendered visually.                                                                                        |
+| `static`        | string         | Read-only display value (not editable).                                                                                     |
+| `header`        | n/a            | Section header label inside a group.                                                                                        |
+
+### Value formats {#value-formats}
+
+The value each component reads and writes is fixed by the wire contract; see [Field value formats](https://docs.middag.dev/framework/reference/ui/wire-contract#field-value-formats) in the docs hub. In short: `richtext` is an HTML fragment limited to `p`, `br`, `strong`, `b`, `em`, `i`, `a[href]`, `ul`, `ol` and `li` (`''` when empty), `time` is `'HH:mm'`, `autocomplete` is the chosen option's `value`, and `duration` is whole seconds or `null`.
+
+The client sanitises `richtext` HTML when it loads it and before it sends it, but the server must sanitise it again when it stores and displays it (`clean_text`/`format_text` in Moodle, `wp_kses_post` in WordPress): client output is never trusted.
 
 ### Common Field Props
 
@@ -142,9 +151,11 @@ SelectFormField      — select, radio (+ options)
 MultiSelectFormField — multiselect (+ options)
 BooleanFormField     — checkbox, switch
 DateFormField        — date, datetime
-DurationFormField    — duration
+DurationFormField    — duration (+ units, defaultUnit when present)
 FileFormField        — file (+ accept, multiple, maxFiles, maxSize)
 EntityPickerFormField — entity_picker (+ autocomplete props)
+RichtextTimeFormField — richtext, time
+AutocompleteFormField — autocomplete (+ options)
 PhoneFormField       — phone (+ country props)
 DocumentFormField    — document (+ document validation props)
 CurrencyFormField    — currency (+ currency, currencyLocale)
