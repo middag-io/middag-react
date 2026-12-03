@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.56.0](https://github.com/middag-io/middag-react/compare/v0.55.0...v0.56.0) (2026-12-03)
+
+
+### Features
+
+* inspector status badge uses the shared Tone and Emphasis vocabulary ([637b3c6](https://github.com/middag-io/middag-react/commit/637b3c6ed1ce9f1768c48695674b63ac385ebc68))
+
 ## [0.55.0](https://github.com/middag-io/middag-react/compare/v0.54.0...v0.55.0) (2026-12-03)
 
 
