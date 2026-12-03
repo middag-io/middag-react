@@ -5,7 +5,6 @@
 
 ### Features
 
-* **actions:** render a modal target as a dialog of blocks ([52539a9](https://github.com/middag-io/middag-react/commit/52539a9d69d82916b9f9d7c89cdc08c236541b25))
 * **actions:** render a modal target as a dialog of blocks ([fe18f51](https://github.com/middag-io/middag-react/commit/fe18f51caf8bb0db3ed097310a71d9c091b26432))
 * **contracts-codegen:** accept a listed compat break for an exact producer tag and report removed conditionals as relaxations ([1b80528](https://github.com/middag-io/middag-react/commit/1b805287ec9c639798d9fa010e585d72ac68a801))
 * **contracts-codegen:** leave provisional definitions out of the compat gate ([d8d2624](https://github.com/middag-io/middag-react/commit/d8d262439364ef428372c017515f4004c6ea10c2))
@@ -18,7 +17,6 @@
 
 * **contracts-codegen:** compare a schema the base mirror does not have yet as additions ([434ccac](https://github.com/middag-io/middag-react/commit/434ccacdcdaa645269e7cad8c52e1d02a52babcf))
 * **contracts-codegen:** emit the empty tuple in every def a recursive def reaches ([bc36b44](https://github.com/middag-io/middag-react/commit/bc36b44cdea1bcc18eb44e29ee5aecf9512bb95e))
-* **contracts-codegen:** keep sibling properties and typed payloads of a conditional allOf ([fd13245](https://github.com/middag-io/middag-react/commit/fd13245bb035d9c9fbb8d2458127473c0a3926a0))
 * **contracts-codegen:** keep sibling properties and typed payloads of a conditional allOf ([e49d842](https://github.com/middag-io/middag-react/commit/e49d8425dd4915ace1f9d13998a9d7c886d97a94))
 * **contracts-codegen:** read the base schema list and refuse a removed schema ([86c239d](https://github.com/middag-io/middag-react/commit/86c239db7b0a172c0f2895b5040da5a306874cae))
 * **contracts:** keep the declared PageMeta fields when the wire type is open ([56f3efb](https://github.com/middag-io/middag-react/commit/56f3efb72dd75f84e98b3b3562780bb523879bab))
