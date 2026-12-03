@@ -19,7 +19,12 @@ export default tseslint.config(
             'node_modules/',
             'scripts/',
             'src/assets/lottie/next-app/',
-            'src/primitives/reui/',
+            // Vendored ReUI primitives stay out of the lint, except the ones
+            // this library has reworked. A file glob, not the directory, so the
+            // negations can bring those files back.
+            'src/primitives/reui/**/*',
+            '!src/primitives/reui/badge.tsx',
+            '!src/primitives/reui/sidebar.tsx',
             'src/primitives/examples/',
             'src/contracts/generated/'
         ]

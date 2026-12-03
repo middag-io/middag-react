@@ -93,6 +93,8 @@ The Community engine exports `BasicShell` and `ImmersiveShell` (used above). The
 
 ::: warning Do NOT use registerDefaults() in IIFE builds
 `registerDefaults()` registers all blocks including lazy-loaded ones that pull in @xyflow/react, @dnd-kit, and other large dependencies. With `inlineDynamicImports: true` (required for WordPress enqueue), these get inlined into the bundle even if unused. Use selective registration to keep the bundle lean.
+
+The same holds for the lazy form fields (`date`, `phone`, `document`, `date_range` and `richtext`, which carries the Lexical editor): they are inlined into the IIFE bundle whenever `FormField` is in the build graph, that is, when you register `form_panel` or use a component that imports it, such as the inline editable panel. A build that never reaches `FormField` does not carry them.
 :::
 
 ### Vite IIFE config

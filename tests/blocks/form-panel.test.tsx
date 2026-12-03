@@ -594,4 +594,43 @@ describe("FormPanelBlock", () => {
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("boom");
   });
+
+  it("renders schema headers at the requested level (default 4)", async () => {
+    const { FormPanelBlock } = await import("@/base/blocks/FormPanelBlock");
+    const { I18nProvider } = await import("@/i18n/I18nProvider");
+    const data = formPanelData();
+    data.schema = [{ kind: "header", label: "General" }, ...data.schema];
+    const descriptor = block("form_panel", "test-form-heading", data);
+
+    render(
+      <I18nProvider>
+        <FormPanelBlock block={descriptor} />
+      </I18nProvider>,
+    );
+    expect(screen.getByRole("heading", { level: 4, name: "General" })).toBeDefined();
+    cleanup();
+
+    render(
+      <I18nProvider>
+        <FormPanelBlock block={descriptor} headingLevel={3} />
+      </I18nProvider>,
+    );
+    expect(screen.getByRole("heading", { level: 3, name: "General" })).toBeDefined();
+    expect(screen.queryByRole("heading", { level: 4, name: "General" })).toBeNull();
+  });
+
+  it("forwards headingLevel through the lazy wrapper the package exports", async () => {
+    const { FormPanelBlock } = await import("@/index");
+    const { I18nProvider } = await import("@/i18n/I18nProvider");
+    const data = formPanelData();
+    data.schema = [{ kind: "header", label: "General" }, ...data.schema];
+    const descriptor = block("form_panel", "test-form-heading-lazy", data);
+
+    render(
+      <I18nProvider>
+        <FormPanelBlock block={descriptor} headingLevel={2} />
+      </I18nProvider>,
+    );
+    expect(await screen.findByRole("heading", { level: 2, name: "General" })).toBeDefined();
+  });
 });

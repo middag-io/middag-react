@@ -744,6 +744,18 @@
       "x-ai-generation-priority": "high"
     },
     {
+      "component": "richtext",
+      "valueType": "string (HTML)",
+      "description": "Rich text editor (bold, italic, links, bulleted and numbered lists). The value is an HTML fragment limited to p, br, strong, b, em, i, a[href] (http, https, mailto or relative), ul, ol and li; an empty editor is ''. A string without tags is read as plain-text paragraphs. The client sanitises in and out, but the host must sanitise the HTML again when it stores and displays it.",
+      "unionType": "RichtextTimeFormField",
+      "lazyLoaded": true,
+      "heavyDependencies": [
+        "lexical + @lexical/* (editor)"
+      ],
+      "x-ai-generation-priority": "medium",
+      "x-ai-validation-hints": "validation.minLength and maxLength apply to the visible text, not the markup."
+    },
+    {
       "component": "email",
       "valueType": "string",
       "description": "Email input with browser validation.",
@@ -879,10 +891,22 @@
       "x-ai-generation-priority": "medium"
     },
     {
+      "component": "time",
+      "valueType": "string",
+      "description": "Time of day on a 24-hour clock, 'HH:mm'. 'HH:mm:ss' is read and shown as 'HH:mm'; empty is ''.",
+      "unionType": "RichtextTimeFormField",
+      "lazyLoaded": false,
+      "x-ai-generation-priority": "medium"
+    },
+    {
       "component": "duration",
-      "valueType": "number",
-      "description": "Duration input in seconds.",
+      "valueType": "number | null",
+      "description": "Duration as whole seconds (integer >= 0), or null when empty. A number input plus a unit select; the units come from units/defaultUnit (unit sizes in seconds: 1, 60, 3600, 86400, 604800) when the host sends them, otherwise seconds to weeks. Changing the unit keeps the number and recomputes the seconds.",
       "unionType": "DurationFormField",
+      "extraProps": [
+        "units",
+        "defaultUnit"
+      ],
       "lazyLoaded": false,
       "x-ai-generation-priority": "low"
     },
@@ -912,6 +936,17 @@
         "entityDisplayField",
         "entitySubtitleField",
         "entityAvatarField"
+      ],
+      "lazyLoaded": false,
+      "x-ai-generation-priority": "medium"
+    },
+    {
+      "component": "autocomplete",
+      "valueType": "string",
+      "description": "Single choice from static options with type-ahead filtering by label. The value is the chosen option's value; empty is ''. A stored value missing from options is kept and shown as is. For server-side search use entity_picker.",
+      "unionType": "AutocompleteFormField",
+      "extraProps": [
+        "options"
       ],
       "lazyLoaded": false,
       "x-ai-generation-priority": "medium"

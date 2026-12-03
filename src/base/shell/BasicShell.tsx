@@ -20,6 +20,7 @@ import { Link, usePage } from "@inertiajs/react";
 import { useIsDark } from "@/base/hooks/useIsDark";
 import { PageActionButton } from "@/base/shell/partials/PageActionButton";
 import { setAppearance } from "@/base/theme/appearance";
+import { useDeclaredAppearance } from "@/base/theme/useDeclaredAppearance";
 import { resolveEmphasis, resolveTone, toneBadgeClass, toneStyle } from "@/base/utils/tone";
 import type { NavigationNode, NavigationTree } from "@/contracts/navigation";
 import type { PageMeta } from "@/contracts/page-contract";
@@ -212,6 +213,7 @@ export function BasicShell({
   const { t } = useTranslation();
   const { props } = usePage<SharedProps>();
   const isDark = useIsDark();
+  useDeclaredAppearance((props as SharedProps).theme?.appearance);
 
   const nav: NavigationTree = (props as SharedProps).navigation ?? EMPTY_NAV;
   const page: PageMeta = (props as SharedProps & { contract?: { page?: PageMeta } }).contract

@@ -24,7 +24,7 @@ features:
   - title: Block Catalog
     details: From dense tables and form panels to flow editors and sentence builders. Every block is data-driven with a typed contract.
   - title: Dark Mode & RTL
-    details: Three-tier theme resolution (manual, host, OS) with full right-to-left support. OKLCH color system for perceptual uniformity.
+    details: Theme resolution in order (server declaration, manual, host, OS) with full right-to-left support. OKLCH color system for perceptual uniformity.
   - title: Type-Safe
     details: Full TypeScript types for PageContract, BlockDescriptor, NavigationNode, SharedProps, and all block data interfaces.
   - title: Extensible

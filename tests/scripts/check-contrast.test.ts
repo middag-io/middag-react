@@ -2,7 +2,7 @@
  * Theme contrast gate (scripts/check-contrast.mjs).
  *
  * Every text pair the components render must reach WCAG AA (4.5:1) and the
- * focus ring 3:1, in light and dark mode, for the default tokens and for the
+ * focus ring and the input border 3:1, in light and dark mode, for the default tokens and for the
  * bundled classic theme layered on top of them.
  */
 
@@ -16,6 +16,8 @@ import {
   measure,
   parseThemes,
   resolve,
+  TEXT_PAIRS,
+  UI_PAIRS,
 } from "../../scripts/check-contrast.mjs";
 
 const root = path.resolve(__dirname, "../..");
@@ -70,5 +72,30 @@ describe("check-contrast", () => {
     );
 
     expect(failures).toEqual([]);
+  });
+
+  it("measures the input border against the canvas and cards", () => {
+    expect(UI_PAIRS).toEqual(
+      expect.arrayContaining([
+        ["input", "background"],
+        ["input", "card"],
+      ]),
+    );
+  });
+
+  it("measures muted text on the active sidebar item", () => {
+    expect(TEXT_PAIRS).toEqual(expect.arrayContaining([["muted-foreground", "sidebar-accent"]]));
+  });
+
+  it("the input border reaches 3:1 on background and card in light and dark mode", () => {
+    const rows = measure(read(DEFAULT_TOKENS)).filter((r) => r.kind === "ui" && r.fg === "input");
+
+    expect(rows.map((r) => `${r.mode} ${r.bg}`).sort()).toEqual([
+      "dark background",
+      "dark card",
+      "light background",
+      "light card",
+    ]);
+    expect(rows.filter((r) => !r.pass)).toEqual([]);
   });
 });

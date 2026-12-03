@@ -1209,12 +1209,29 @@ export function DataTable<TData extends object>({
                       key={row.id}
                       data-testid={rowTestId(row.id)}
                       className={cn(
-                        "group/row cursor-pointer transition-[background] duration-75",
+                        "group/row transition-[background] duration-75",
                         "hover:bg-sidebar-hover",
+                        onRowClick &&
+                          "focus-visible:outline-ring cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2",
                         row.getIsSelected() && "bg-info-subtle",
                       )}
                       data-state={row.getIsSelected() ? "selected" : undefined}
-                      onClick={() => onRowClick?.(row.original)}
+                      // A clickable row is reachable by keyboard, like the mobile
+                      // card. The row keeps its table role; Enter or Space on the
+                      // row itself (not on a control inside it) opens it.
+                      tabIndex={onRowClick ? 0 : undefined}
+                      onClick={onRowClick ? () => onRowClick(row.original) : undefined}
+                      onKeyDown={
+                        onRowClick
+                          ? (e) => {
+                              if (e.target !== e.currentTarget) return;
+                              if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                onRowClick(row.original);
+                              }
+                            }
+                          : undefined
+                      }
                     >
                       {row.getVisibleCells().map((cell) => (
                         <td

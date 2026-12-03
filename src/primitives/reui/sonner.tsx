@@ -13,9 +13,14 @@ import {
   getStoredAppearance,
   getEffectiveTheme,
 } from "@/base/theme/appearance";
+import { useIsDark } from "@/base/hooks/useIsDark";
 import { getPortalContainer } from "@/lib/portal-container";
 
 const Toaster = ({ ...props }: ToasterProps) => {
+  // Subscribe to the <html> dark class so the toaster follows a theme applied
+  // after its first render (server-declared appearance, a toggle, host CSS),
+  // even when the shell around it does not re-render.
+  useIsDark();
   const theme = getEffectiveTheme(getStoredAppearance());
 
   const toaster = (

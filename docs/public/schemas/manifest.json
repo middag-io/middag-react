@@ -1,7 +1,6 @@
 {
   "$comment": "MIDDAG React UI — Schema Manifest. Entry point for AI agents and tooling to discover all available schemas.",
   "name": "@middag-io/react",
-  "version": "0.9.0",
   "description": "Design system schemas for theme generation, block composition, and component usage.",
   "schemas": [
     {

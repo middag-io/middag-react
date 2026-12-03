@@ -20,7 +20,6 @@ const badgeVariants = cva(
         success: "bg-success text-success-foreground",
         warning: "bg-warning text-warning-foreground",
         destructive: "bg-destructive text-destructive-foreground",
-        focus: "bg-focus text-focus-foreground",
         invert: "bg-invert text-invert-foreground",
         "primary-light":
           "bg-primary/10 border-none text-primary",
@@ -34,8 +33,6 @@ const badgeVariants = cva(
           "bg-destructive/10 border-none text-destructive-text dark:bg-destructive/20",
         "invert-light":
           "bg-invert/10 border-none text-foreground dark:bg-invert/20",
-        "focus-light":
-          "bg-focus/10 border-none text-focus-foreground dark:bg-focus/20",
         "primary-outline":
           "bg-background border-border text-primary dark:bg-input/30",
         "warning-outline":
@@ -48,8 +45,6 @@ const badgeVariants = cva(
           "bg-background border-border text-destructive-text dark:bg-input/30",
         "invert-outline":
           "bg-background border-border text-invert dark:bg-input/30",
-        "focus-outline":
-          "bg-background border-border text-focus-foreground dark:bg-input/30",
       },
       size: {
         xs: "px-1 py-0.25 text-[0.6rem] leading-none h-4 min-w-4 gap-1",
@@ -96,4 +91,6 @@ function Badge({
   );
 }
 
+// badgeVariants is public API (styles other elements as badges), as upstream ReUI has it.
+// eslint-disable-next-line react-refresh/only-export-components
 export { Badge, badgeVariants, type BadgeProps };

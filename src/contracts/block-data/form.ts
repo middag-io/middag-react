@@ -107,6 +107,12 @@ export type RatingFormField = Extract<FormFieldNode, { component: "rating" }>;
 /** Date range selector with filter operators and presets. */
 export type DateRangeFormField = Extract<FormFieldNode, { component: "date_range" }>;
 
+/** Rich text (HTML fragment) and time-of-day fields. */
+export type RichtextTimeFormField = Extract<FormFieldNode, { component: "richtext" | "time" }>;
+
+/** Option-backed autocomplete (static options, single value). */
+export type AutocompleteFormField = Extract<FormFieldNode, { component: "autocomplete" }>;
+
 /** Hidden field — not rendered, carries data. */
 export type HiddenFormField = Extract<FormFieldNode, { component: "hidden" }>;
 

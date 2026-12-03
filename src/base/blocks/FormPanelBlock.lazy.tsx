@@ -9,8 +9,7 @@
 
 import { lazy, Suspense, type ReactElement } from "react";
 
-import type { FormPanelBlockData } from "@/contracts/block-data";
-import type { BlockProps } from "@/engine/registries";
+import type { FormPanelBlockProps } from "@/base/blocks/FormPanelBlock";
 import { Skeleton } from "@/primitives/reui/skeleton";
 
 const LazyFormPanelBlock = lazy(() =>
@@ -29,7 +28,8 @@ function FormSkeleton(): ReactElement {
   );
 }
 
-export function FormPanelBlockLazy(props: BlockProps<FormPanelBlockData>): ReactElement {
+/** Same props as FormPanelBlock, `headingLevel` included; forwarded as is. */
+export function FormPanelBlockLazy(props: FormPanelBlockProps): ReactElement {
   return (
     <Suspense fallback={<FormSkeleton />}>
       <LazyFormPanelBlock {...props} />

@@ -6,7 +6,7 @@
  * (default: src/base/theme/tokens.css), resolves every `oklch()` value to sRGB
  * and measures the WCAG 2.x contrast ratio of each text/background pair the
  * library actually renders. Text pairs must reach 4.5:1 (AA, normal text);
- * non-text UI pairs (focus ring) must reach 3:1 (WCAG 1.4.11).
+ * non-text UI pairs (focus ring, input border) must reach 3:1 (WCAG 1.4.11).
  *
  * Pairs may be plain tokens or derived colors:
  *   - "token"                 the token value
@@ -62,6 +62,8 @@ export const TEXT_PAIRS = [
   ["sidebar-foreground", "sidebar"],
   ["sidebar-primary-foreground", "sidebar-primary"],
   ["sidebar-accent-foreground", "sidebar-accent"],
+  // Muted text (group labels, hints) on the hovered or active sidebar item
+  ["muted-foreground", "sidebar-accent"],
   // Status text (`text-{status}-text`): status pills, annotated cells, badge
   // `*-light` (tinted fill: `/10`, `dark:/20`) and `*-outline` variants
   // (`bg-background`, `dark:bg-input/30`).
@@ -84,8 +86,15 @@ export const TEXT_PAIRS = [
   ["destructive", "card"],
 ];
 
-/** Non-text UI pairs (WCAG 1.4.11, 3:1). */
-export const UI_PAIRS = [["ring", "background"]];
+/**
+ * Non-text UI pairs (WCAG 1.4.11, 3:1): the focus ring, and the `border-input`
+ * outline that marks a form control's bounds on the canvas and inside cards.
+ */
+export const UI_PAIRS = [
+  ["ring", "background"],
+  ["input", "background"],
+  ["input", "card"],
+];
 
 // ── Color math ───────────────────────────────────────────────────────────────
 

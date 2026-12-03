@@ -14,9 +14,33 @@ import { z, type ZodTypeAny } from "zod";
 
 import type { DocumentScope, DocumentType } from "@/base/form/fields/document-validation";
 import { extractFields, isFieldRequired, isFieldVisible } from "@/base/form/form-utils";
+import { richtextPlainText } from "@/base/form/richtext-text";
 import type { FormFieldNode, FormSchemaNode } from "@/contracts/block-data";
 
 type TranslateFn = TFunction;
+
+/**
+ * A missing or null value of a text-valued field reads as the empty string, so
+ * an optional field the host left out (or sent as null) still validates.
+ */
+function emptyAsString(schema: ZodTypeAny): ZodTypeAny {
+  return z.preprocess((val) => (val === undefined || val === null ? "" : val), schema);
+}
+
+/**
+ * A missing duration reads as null, and a numeric string ("7200") as its
+ * number, matching how the field shows it.
+ */
+function durationInput(schema: ZodTypeAny): ZodTypeAny {
+  return z.preprocess((val) => {
+    if (val === undefined) return null;
+    if (typeof val === "string" && val.trim() !== "") {
+      const parsed = Number(val);
+      return Number.isFinite(parsed) ? parsed : val;
+    }
+    return val;
+  }, schema);
+}
 
 /**
  * Build a Zod validator for a single form field based on its type and props.
@@ -96,6 +120,57 @@ function buildFieldSchema(
       return req ? n : n.nullable();
     }
 
+    case "richtext": {
+      // Required and length rules apply to the visible text, not the markup.
+      let s: ZodTypeAny = z.string();
+      if (req) {
+        s = s.refine(
+          (val) => richtextPlainText(val).trim().length > 0,
+          t("middag.ui.validation.required"),
+        );
+      }
+      const minLength = v?.minLength;
+      if (minLength) {
+        s = s.refine(
+          (val) => val === "" || richtextPlainText(val).length >= minLength,
+          t("middag.ui.validation.min_length", { min: minLength }),
+        );
+      }
+      const maxLength = v?.maxLength;
+      if (maxLength) {
+        s = s.refine(
+          (val) => richtextPlainText(val).length <= maxLength,
+          t("middag.ui.validation.max_length", { max: maxLength }),
+        );
+      }
+      return emptyAsString(s);
+    }
+
+    case "time": {
+      // 'HH:mm' (or 'HH:mm:ss' as stored by some hosts), 24-hour clock.
+      const pattern = /^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/;
+      const message = t("middag.ui.validation.time");
+      if (req) {
+        return emptyAsString(
+          z.string().min(1, t("middag.ui.validation.required")).regex(pattern, message),
+        );
+      }
+      return emptyAsString(z.string().regex(pattern, message).or(z.literal("")));
+    }
+
+    case "duration": {
+      const n = z
+        .number({ message: t("middag.ui.validation.required") })
+        .int(t("middag.ui.validation.integer"))
+        .min(0, t("middag.ui.validation.min_value", { min: 0 }));
+      return durationInput(req ? n : n.nullable());
+    }
+
+    case "autocomplete": {
+      const s = z.string();
+      return emptyAsString(req ? s.min(1, t("middag.ui.validation.required")) : s);
+    }
+
     case "select":
     case "radio":
     case "entity_picker": {
@@ -148,7 +223,7 @@ function buildFieldSchema(
       );
     }
 
-    // file, hidden, static, header, duration — no client validation
+    // file, hidden, static, header — no client validation
     default:
       return z.any();
   }

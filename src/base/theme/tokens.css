@@ -57,13 +57,13 @@
 
   /* ── Neutral (Surface & Structure) ── */
   --muted: oklch(0.97 0.001 286);
-  --muted-foreground: oklch(0.52 0.008 286);
+  --muted-foreground: oklch(0.51 0.008 286);
   --accent: oklch(0.97 0.001 286);
   --accent-foreground: oklch(0.21 0.014 285.82);
 
   /* ── Structure ── */
   --border: oklch(0.975 0.001 286);
-  --input: oklch(0.89 0.004 286);
+  --input: oklch(0.64 0.004 286);
   --ring: oklch(0.64 0.03 256.85);
 
   /* ── Overlays ── */
@@ -200,8 +200,9 @@
   --z-command: 100;
 
   /* ── Border Radius Scale (Maia) ──
-     Single source of the radius values: tailwind-theme.css, theme.css and the
-     named themes reference these, they do not redeclare them. */
+     Single source of the radius values: the rounded-* utilities read these
+     (unlayered, so they beat Tailwind's own defaults in the theme layer) and
+     the named themes do not redeclare them. */
   --radius-none: 0px;
   --radius-sm: 4px;
   --radius-md: 6px;
@@ -263,7 +264,7 @@
 
   /* ── Structure ── */
   --border: oklch(0.24 0.004 286.32);
-  --input: oklch(0.32 0.005 286.32);
+  --input: oklch(0.5 0.005 286.32);
   --ring: oklch(0.55 0.04 256.85);
 
   /* ── Overlays ── */

@@ -97,6 +97,8 @@ export type {
   DurationFormField,
   FileFormField,
   EntityPickerFormField,
+  RichtextTimeFormField,
+  AutocompleteFormField,
   PhoneFormField,
   DocumentFormField,
   CurrencyFormField,
@@ -202,9 +204,12 @@ export {
   toggleDir,
   initDir,
   onSystemThemeChange,
+  resolveInitialAppearance,
+  initDeclaredAppearance,
   type Appearance,
   type EffectiveTheme,
 } from "@/base/theme/appearance";
+export { useDeclaredAppearance } from "@/base/theme/useDeclaredAppearance";
 
 export {
   MIDDAGThemeProvider,
@@ -296,7 +301,7 @@ export { useRemember } from "@/base/hooks/useRemember";
 
 export { AuthShell } from "@/base/shell/AuthShell";
 export { BasicShell, type BasicShellProps, type BasicShellTitleTag } from "@/base/shell/BasicShell";
-export { ImmersiveShell } from "@/base/shell/ImmersiveShell";
+export { ImmersiveShell, type ImmersiveShellProps } from "@/base/shell/ImmersiveShell";
 
 // ── Shell partials (Community building blocks for custom shells) ────────────
 
@@ -316,7 +321,10 @@ export {
   type EditablePanelOpenOptions,
 } from "@/base/shell/partials/EditablePanelContext";
 export { EditablePanelProvider } from "@/base/shell/partials/EditablePanelProvider";
-export { InlineEditablePanel } from "@/base/shell/partials/InlineEditablePanel";
+export {
+  InlineEditablePanel,
+  type InlineEditablePanelProps,
+} from "@/base/shell/partials/InlineEditablePanel";
 
 // ── ReUI components (for consumer/mock shells) ────────────────────────────
 // These must be exported from the barrel so dist-mock can externalize them
@@ -390,6 +398,7 @@ export { ChartBlock } from "@/base/blocks/ChartBlock";
 // registerDefaults() or manually in an IIFE consumer. Import the raw component
 // from "@/base/blocks/FormPanelBlock" only if you need it without Suspense.
 export { FormPanelBlockLazy as FormPanelBlock } from "@/base/blocks/FormPanelBlock.lazy";
+export type { FormPanelBlockProps } from "@/base/blocks/FormPanelBlock";
 
 // FormField — the per-field router used by form_panel. Exported so consumers
 // (and @middag-io/react-pro) can render individual schema fields outside a full

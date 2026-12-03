@@ -97,7 +97,6 @@ function SidebarProvider({
     const saved = readSidebarCookie();
     if (saved !== null) _setOpen(saved);
     // Mount only: the cookie seeds the initial state, later toggles own it.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const open = openProp ?? _open;
   const setOpen = React.useCallback(
@@ -755,5 +754,7 @@ export {
   SidebarRail,
   SidebarSeparator,
   SidebarTrigger,
+  // The hook ships beside the provider it reads, as upstream ReUI has it.
+  // eslint-disable-next-line react-refresh/only-export-components
   useSidebar,
 };

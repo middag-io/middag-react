@@ -145,6 +145,12 @@ describe("useContractNotifications", () => {
     "javascript:alert(1)",
     "//evil.example/path",
     "/\\evil.example/path",
+    "\\\\evil.example/path",
+    "/\t/evil.example/path",
+    "/\n/evil.example/path",
+    " //evil.example/path",
+    "\u0000//evil.example/path",
+    "java\tscript:alert(1)",
     "data:text/html,x",
   ])("drops an action whose link is %s", (href) => {
     renderHook(() =>

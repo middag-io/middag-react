@@ -8,10 +8,12 @@
 import { lazy, Suspense, useId, type ReactElement, type ReactNode } from "react";
 import type { TFunction } from "i18next";
 
+// DateField, DocumentField, PhoneField and RichTextField are lazy-loaded — see below
+import { AutocompleteField } from "@/base/form/fields/AutocompleteField";
 import { CheckboxField } from "@/base/form/fields/CheckboxField";
 import { ColorField } from "@/base/form/fields/ColorField";
 import { CurrencyField } from "@/base/form/fields/CurrencyField";
-// DateField, DocumentField, PhoneField are lazy-loaded — see below
+import { DurationField } from "@/base/form/fields/DurationField";
 import { EntityPickerField } from "@/base/form/fields/EntityPickerField";
 import { FileUploadField } from "@/base/form/fields/FileUploadField";
 import { MultiSelectField } from "@/base/form/fields/MultiSelectField";
@@ -29,6 +31,7 @@ import { SwitchField } from "@/base/form/fields/SwitchField";
 import { TagsField } from "@/base/form/fields/TagsField";
 import { TextareaField } from "@/base/form/fields/TextareaField";
 import { TextField } from "@/base/form/fields/TextField";
+import { TimeField } from "@/base/form/fields/TimeField";
 import { isFieldDisabled, isFieldRequired } from "@/base/form/form-utils";
 import { useTranslation } from "@/i18n/useTranslation";
 import { fieldTestId } from "@/lib/test-ids";
@@ -57,6 +60,11 @@ const LazyDateRangeField = lazy(() =>
   import("@/base/form/fields/DateRangeField").then((m) => ({ default: m.DateRangeField })),
 );
 
+/** Lazy-loaded RichTextField — the Lexical editor loads only when a richtext field renders. */
+const LazyRichTextField = lazy(() =>
+  import("@/base/form/fields/RichTextField").then((m) => ({ default: m.RichTextField })),
+);
+
 function InputSkeleton() {
   return <Skeleton className="h-9 w-full rounded-md" />;
 }
@@ -72,6 +80,9 @@ export interface FieldOption {
  */
 export type FieldDescriptor = import("@/contracts/block-data").FormFieldNode;
 
+/** Duration props as the generated contract declares them. */
+type DurationProps = import("@/contracts/block-data").DurationFormField["props"];
+
 /**
  * Flattened props union for internal use in renderField().
  * This is the union of ALL possible props across all field variants —
@@ -80,6 +91,8 @@ export type FieldDescriptor = import("@/contracts/block-data").FormFieldNode;
  */
 type AnyFieldProps = import("@/contracts/block-data").FieldPropsBase &
   Partial<{
+    units: NonNullable<DurationProps["units"]>;
+    defaultUnit: NonNullable<DurationProps["defaultUnit"]>;
     options: Array<{ value: string; label: string }>;
     min: number;
     max: number;
@@ -472,6 +485,45 @@ function renderField(
         </Suspense>
       );
 
+    case "time":
+      return (
+        <TimeField
+          {...common}
+          value={value as string | null}
+          onChange={onChange as (v: string) => void}
+          placeholder={props.placeholder}
+          readOnly={props.readOnly}
+        />
+      );
+
+    case "duration":
+      return (
+        <DurationField
+          {...common}
+          labelId={labelId}
+          value={value}
+          onChange={onChange as (v: number | null) => void}
+          units={props.units}
+          defaultUnit={props.defaultUnit}
+          placeholder={props.placeholder}
+          readOnly={props.readOnly}
+        />
+      );
+
+    case "richtext":
+      return (
+        <Suspense fallback={<InputSkeleton />}>
+          <LazyRichTextField
+            {...common}
+            labelId={labelId}
+            value={value}
+            onChange={onChange as (v: string) => void}
+            placeholder={props.placeholder}
+            readOnly={props.readOnly}
+          />
+        </Suspense>
+      );
+
     case "file":
       return (
         <FileUploadField
@@ -502,6 +554,18 @@ function renderField(
           entityAvatarField={props.entityAvatarField}
           entitySubtitleField={props.entitySubtitleField}
           placeholder={props.placeholder}
+        />
+      );
+
+    case "autocomplete":
+      return (
+        <AutocompleteField
+          {...common}
+          value={value as string | null}
+          onChange={onChange as (v: string) => void}
+          options={props.options ?? []}
+          placeholder={props.placeholder}
+          readOnly={props.readOnly}
         />
       );
 
