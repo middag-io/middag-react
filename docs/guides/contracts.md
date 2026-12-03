@@ -1,181 +1,52 @@
 # Page Contracts
 
-A PageContract is a JSON object that fully describes a page. The backend builds it; the frontend renders it.
+A PageContract is a JSON object that fully describes a page. The backend builds it; this library renders it.
 
-## Contract Anatomy {#anatomy}
-
-Every contract follows the same hierarchical structure:
-
-```
-PageContract
- +-- version: "2"
- +-- shell: "product" | "immersive"
- +-- page
- |    +-- key, title, breadcrumbs, actions, filters
- +-- layout
-      +-- template: "stack" | "sidebar" | "dashboard" | "wizard"
-      +-- regions
-           +-- content: [ BlockDescriptor, ... ]
-           +-- main:    [ BlockDescriptor, ... ]
-           +-- aside:   [ BlockDescriptor, ... ]
-           +-- header:  [ BlockDescriptor, ... ]
-
-BlockDescriptor
- +-- type: "dense_table" | "form_panel" | ...
- +-- key:  unique string
- +-- data: { ... block-specific payload }
- +-- meta: { fullBleed?: boolean, lazyProp?: string, ... }
-```
-
-::: info Immutable at render time
-The contract is read-only once it reaches the frontend. All mutations happen on the backend, which sends a new contract via Inertia partial reload.
+::: tip Single source of truth
+The wire contract (the shape of `PageContract`, its blocks, actions, fields, shared props and the versioning rules) is specified once, in the [wire contract reference](https://docs.middag.dev/framework/reference/ui/wire-contract). This page covers only what is specific to the React client.
 :::
 
-## Shells {#shells}
+## Where the types come from {#types}
 
-The shell wraps the entire page and provides chrome (navigation, header, footer):
+The TypeScript types and Zod schemas are generated from the published JSON Schemas, so they match the wire reference by construction:
 
-| Shell       | Description                                    | Chrome                                                       |
-|-------------|------------------------------------------------|--------------------------------------------------------------|
-| `product`   | Full application shell with sidebar navigation | Offcanvas sidebar + top header + breadcrumbs + optional tabs |
-| `immersive` | Distraction-free shell for focused tasks       | Minimal top bar with close button                            |
+- `PageContract`, `PageMeta`, `LayoutDescriptor` and `BlockDescriptor` are exported from `@middag-io/react`. They are the generated wire types with `data` made generic (`BlockDescriptor<TData>`) and actions narrowed to the client's `PageAction`.
+- `SharedProps` (with `theme`, `auth`, `navigation`, `flash`) is exported from `@middag-io/react` as well.
+- The generated files are not edited by hand; they are refreshed from the schemas.
 
-The `product` shell provides zero padding on its content area. Layouts and blocks control all spacing (see [Layout Templates](/reference/layouts#padding-model)).
+The contract is read-only once it reaches the client. Every change happens on the backend, which sends a new contract through an Inertia visit or partial reload.
 
-When the Inertia shared prop `admin_tabs` is present, the `product` shell renders a tab bar between the page header and content area. The prop is premium wire: its type, `AdminTabs`, is published in `@middag-io/ui-contracts-pro`.
-
-## Layouts {#layouts}
-
-The layout defines how regions are arranged inside the shell content area:
-
-| Template    | Description                              | Regions                              |
-|-------------|------------------------------------------|--------------------------------------|
-| `stack`     | Single column, blocks stacked vertically | content, header?, footer?            |
-| `sidebar`   | Two-column layout (main + aside panel)   | main, aside, header?                 |
-| `dashboard` | Grid with metrics row and body content   | metrics, header?, content, aside?    |
-| `wizard`    | Multi-step form with progress indicator  | content (+ meta.steps, meta.actions) |
-
-See [Layout Templates](/reference/layouts) for detailed region documentation and the padding model.
-
-## Blocks Overview {#blocks}
-
-Blocks are the building blocks of every page. Each block type has a specific data shape. See the [Block Catalog](/reference/blocks) for full details.
-
-| Block Type          | Category      | Description                                      |
-|---------------------|---------------|--------------------------------------------------|
-| `dense_table`       | Data Display  | Sortable, filterable data table with row actions |
-| `detail_panel`      | Data Display  | Key-value detail view with sections              |
-| `card_grid`         | Data Display  | Grid of cards with status, actions, and metadata |
-| `link_list`         | Data Display  | Simple list of labeled links with optional icons |
-| `status_strip`      | Data Display  | Horizontal strip of status/metric badges         |
-| `activity_timeline` | Data Display  | Chronological list of events                     |
-| `form_panel`        | Forms         | Dynamic form with field groups and validation    |
-| `form_builder`      | Forms         | Drag-and-drop form field designer                |
-| `sentence_builder`  | Forms         | Natural language rule composer                   |
-| `condition_tree`    | Forms         | Nested AND/OR condition tree editor              |
-| `empty_state`       | Content       | Placeholder for empty or first-use states        |
-| `markdown_panel`    | Content       | Rendered markdown content block                  |
-| `tabbed_panel`      | Content       | Tabbed container for nested blocks               |
-| `action_grid`       | Content       | Grid of action cards (quick actions / shortcuts) |
-| `workflow_progress` | Data Display  | Linear workflow state indicator with timestamps  |
-| `metric_card`       | Visualization | Single KPI with trend indicator                  |
-| `chart_panel`       | Visualization | Multi-series chart (bar, line, area, pie)        |
-| `flow_editor`       | Visualization | Visual workflow/node graph editor                |
-| `kanban_board`      | Interactive   | Drag-and-drop kanban board with columns          |
-
-## Rendering Flow {#rendering}
-
-The journey from backend to rendered page:
+## Rendering flow {#rendering}
 
 ```
-1. Backend (PHP)        Build PageContract array/object
-                           |
-2. Inertia              Serialize to JSON, send as page props
-                           |
-3. ContractPage         Receive contract prop
-                           |
-4. Shell Registry       Resolve shell component (product/immersive)
-                           |
-5. Layout Registry      Resolve layout component (stack/sidebar/...)
-                           |
-6. Block Registry       For each BlockDescriptor in each region,
-                        resolve the block component by type
-                           |
-7. React Render         Shell > Layout > Blocks rendered as tree
+1. Inertia          page props arrive, with the contract under `contract`
+2. ContractPage     validates the contract shape
+3. Shell registry   contract.shell   -> shell component
+4. Layout registry  layout.template  -> layout component
+5. Block registry   each BlockDescriptor in each region -> block component
+6. React            Shell > Layout > Blocks
 ```
 
-::: info Custom registrations
-The registries are populated by `registerDefaults()`. You can also register custom shells, layouts, or blocks for extension-specific UIs.
-:::
+`registerDefaults()` fills the registries with the Community shells, layouts, blocks, form fields and table cells. `@middag-io/react-pro`'s `registerProDefaults()`, called after it, adds the Pro blocks and replaces the `product` shell. A host can register its own shells, layouts or blocks with `registerShell()`, `registerLayout()` and `registerBlock()`. An unknown block type renders a placeholder instead of breaking the page.
 
-## TypeScript Types
+## Shells in the Community client {#shells}
 
-```ts
-interface PageContract {
-    version: '2';
-    shell: 'product' | 'immersive' | (string & {});
-    page: PageMeta;
-    layout: LayoutDescriptor;
-    entities?: Record<string, string>;
-}
+| `contract.shell`             | Component        | Chrome                                                                                                                      |
+| ---------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `product` (default), `basic` | `BasicShell`     | Sidebar with the `navigation` shared prop, header with breadcrumbs, title, page actions and account menu, light/dark toggle |
+| `immersive`                  | `ImmersiveShell` | Slim top bar with a close button and the title                                                                              |
+| `auth`                       | `AuthShell`      | Centered card for sign-in pages                                                                                             |
 
-interface PageMeta {
-    key: string;
-    title: string;
-    subtitle?: string;
-    icon?: string;
-    badge?: PageBadge;
-    favoritable?: boolean;
-    breadcrumbs?: Breadcrumb[];
-    actions?: PageAction[];
-    filterTabs?: PageFilterTab[];
-    activeFilterTab?: string;
-}
+Both `BasicShell` and `ImmersiveShell`:
 
-interface LayoutDescriptor {
-    template: 'stack' | 'sidebar' | 'dashboard' | 'wizard' | (string & {});
-    regions: Record<string, BlockDescriptor[]>;
-    meta?: Record<string, unknown>;
-}
+- render the page title as the level-1 heading (`BasicShell` takes `titleAs` for hosts whose page already has an `h1`);
+- render a skip link to `#middag-main-content`, the main region; pass `skipLink={false}` when the host renders its own;
+- open in the appearance the server declares in `SharedProps.theme.appearance` (`system`, `light` or `dark`), ahead of host detection and an older stored choice. A toggle made by the user afterwards wins and is stored.
 
-interface BlockDescriptor<TData = Record<string, unknown>> {
-    type: string;       // block type key (e.g. 'dense_table')
-    key: string;        // unique key within the page
-    data: TData;        // typed data payload
-    variant?: string;
-    title?: string;
-    subtitle?: string;
-    actions?: PageAction[];
-    meta?: Record<string, unknown>;
-    // Reserved meta keys:
-    //   fullBleed: boolean  -- skip horizontal padding (edge-to-edge)
-    //   lazyProp: string    -- Inertia prop key for lazy-loaded data
-    //   loading: boolean    -- show loading skeleton
-}
-```
+The shells add no padding to their content area: layouts and blocks control all spacing (see the [padding model](/reference/layouts#padding-model)).
 
-See [API Reference](/reference/api) for complete type definitions.
+## See also
 
-## Action Hierarchy {#action-hierarchy}
-
-Page and block actions use a unified type hierarchy (SOLID principles):
-
-| Type                | Purpose                                                         |
-|---------------------|-----------------------------------------------------------------|
-| `ActionBase`        | Base: id, label, icon?, intent?, disabled?                      |
-| `ExecutableAction`  | POST/PUT/DELETE with optional confirmation (bulk, detail, grid) |
-| `ConditionalAction` | Row-level with visible_when/disabled_when/loading_when          |
-| `PageAction`        | Page-level actions (extends ActionBase)                         |
-
-```ts
-// Page-level actions (header buttons)
-actions?: PageAction[];
-
-// Row-level actions (DataTable rows)
-rowActions?: ConditionalAction[];
-
-// Bulk actions (DataTable multi-select)
-bulkActions?: ExecutableAction[];
-```
-
-`ExecutableAction` extends `ActionBase` with `href`, `method`, and `confirmation?: ActionConfirmation`. `ConditionalAction` extends `ExecutableAction` with `visible_when`, `disabled_when`, and `loading_when` callback props.
+- [Block Catalog](/reference/blocks): the blocks this library renders and their props.
+- [Layout Templates](/reference/layouts): regions and the padding model.
+- [API Reference](/reference/api): every exported type and function.
