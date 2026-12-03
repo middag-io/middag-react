@@ -3,6 +3,11 @@
 ## [0.55.0](https://github.com/middag-io/middag-react/compare/v0.54.0...v0.55.0) (2026-12-03)
 
 
+### Breaking changes
+
+* **badge:** remove the Badge variants focus, focus-light and focus-outline (no token backs them); jsx-a11y lints the badge and sidebar primitives ([ad77141](https://github.com/middag-io/middag-react/commit/ad771413abb5b54bf32ccf225abde738fe8de615))
+
+
 ### Features
 
 * **form:** let form panels and the editable panel set their heading level ([f21ceb7](https://github.com/middag-io/middag-react/commit/f21ceb761ca02f62c7edd493f76d4f4d438d47a2))
@@ -13,7 +18,6 @@
 
 ### Bug Fixes
 
-* **badge:** remove the focus variants and lint the badge and sidebar primitives ([ad77141](https://github.com/middag-io/middag-react/commit/ad771413abb5b54bf32ccf225abde738fe8de615))
 * **data-table:** open a clickable desktop row with the keyboard ([9e4ae87](https://github.com/middag-io/middag-react/commit/9e4ae879a6e758ae7420206e86a32cb49b098c5a))
 * **docs:** drop the stale version from the schema manifest ([6fe34a8](https://github.com/middag-io/middag-react/commit/6fe34a8f4c2741e9f0a9c0120513a48c6a05ef6c))
 * **engine:** read a notification link as a browser does before allowing it ([a3739fe](https://github.com/middag-io/middag-react/commit/a3739fe7fb2d0e77849938fd73aae07638ce34d3))
