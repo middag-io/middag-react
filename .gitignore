@@ -10,6 +10,7 @@ docs/.vitepress/dist/
 docs/.vitepress/cache/
 
 .docs-dist/
+.pages-dist/
 *.log
 .vite/
 .idea/
