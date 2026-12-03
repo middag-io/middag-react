@@ -42,6 +42,8 @@ import {
   type ParagraphNode,
 } from "lexical";
 
+import { browserUrlTarget } from "@/base/utils/url-target";
+
 // hast types, taken from the parser so no extra type package is needed.
 type Root = ReturnType<typeof fromHtml>;
 type RootContent = Root["children"][number];
@@ -72,10 +74,7 @@ export function isAllowedRichtextHref(href: unknown): boolean {
   // Read the target as a browser's URL parser does: tab, CR and LF are dropped
   // anywhere, and C0 controls and spaces at either end. Otherwise "/\t/host"
   // would pass as a relative URL and open as "//host".
-  const url = href
-    .replace(/[\t\n\r]/g, "")
-    // eslint-disable-next-line no-control-regex
-    .replace(/^[\u0000-\u0020]+|[\u0000-\u0020]+$/g, "");
+  const url = browserUrlTarget(href);
   if (url === "") return false;
   if (url.startsWith("//") || url.startsWith("/\\") || url.startsWith("\\")) return false;
   if (url.startsWith("/") || url.startsWith("?") || url.startsWith("#")) return true;

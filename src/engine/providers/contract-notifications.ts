@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { router } from "@inertiajs/react";
 import { toast } from "sonner";
 
+import { browserUrlTarget } from "@/base/utils/url-target";
 import type { Notification } from "@/contracts/generated";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
@@ -78,10 +79,7 @@ function isSafeHref(href: string): boolean {
   // Read the target as a browser's URL parser does: tab, CR and LF are dropped
   // anywhere, and C0 controls and spaces at either end. Otherwise "/\t/host"
   // would pass as a relative URL and open as "//host".
-  const url = href
-    .replace(/[\t\n\r]/g, "")
-    // eslint-disable-next-line no-control-regex
-    .replace(/^[\u0000-\u0020]+|[\u0000-\u0020]+$/g, "");
+  const url = browserUrlTarget(href);
   // "//host" and a slash or backslash read as a slash are protocol-relative for a browser.
   if (url.startsWith("//") || url.startsWith("/\\") || url.startsWith("\\")) return false;
   if (url.startsWith("/") || url.startsWith("?") || url.startsWith("#")) return true;
