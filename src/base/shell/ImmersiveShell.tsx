@@ -7,11 +7,15 @@
  *
  * The host can provide a `backHref` in the page contract to control
  * where the close button navigates (defaults to browser history back).
+ *
+ * The page title is the level-1 heading, and a skip link (opt out with
+ * `skipLink={false}`) jumps to the main region, #middag-main-content.
  */
 
 import { useCallback, type ReactElement } from "react";
 import { router, usePage } from "@inertiajs/react";
 
+import { useDeclaredAppearance } from "@/base/theme/useDeclaredAppearance";
 import type { PageMeta } from "@/contracts/page-contract";
 import type { SharedProps } from "@/contracts/shared-props";
 import type { ShellProps } from "@/engine/registries";
@@ -19,9 +23,15 @@ import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
 import { Toaster } from "@/primitives/reui/sonner";
 
-export function ImmersiveShell({ children }: ShellProps): ReactElement {
+export interface ImmersiveShellProps extends ShellProps {
+  /** Render the skip-to-content link (default true). Hosts that already render one pass false. */
+  skipLink?: boolean;
+}
+
+export function ImmersiveShell({ children, skipLink = true }: ImmersiveShellProps): ReactElement {
   const { t } = useTranslation();
   const { props } = usePage<SharedProps>();
+  useDeclaredAppearance((props as SharedProps).theme?.appearance);
 
   const page: PageMeta = (props as SharedProps & { contract?: { page?: PageMeta } }).contract
     ?.page ?? {
@@ -42,7 +52,19 @@ export function ImmersiveShell({ children }: ShellProps): ReactElement {
   }, [backHref]);
 
   return (
-    <div className="bg-background text-foreground flex min-h-screen flex-col">
+    <div className="bg-background text-foreground relative flex min-h-screen flex-col">
+      {/* First focusable element: lets keyboard users skip the top bar. Hidden
+          until focused by an unlayered rule in tailwind.css (see BasicShell). */}
+      {skipLink && (
+        <a
+          href="#middag-main-content"
+          data-slot="skip-link"
+          className="bg-background text-foreground focus-visible:ring-ring rounded-md px-3 py-2 text-sm font-medium shadow-md focus-visible:ring-2 focus-visible:outline-none"
+        >
+          {t("middag.ui.shell.skip_to_content")}
+        </a>
+      )}
+
       {/* Slim top bar */}
       <header className="border-border flex h-12 shrink-0 items-center gap-3 border-b px-4">
         <button
@@ -62,17 +84,22 @@ export function ImmersiveShell({ children }: ShellProps): ReactElement {
           </svg>
         </button>
 
+        {/* The page title is the level-1 heading; the wrapper carries the look
+            (tailwind.css resets host h1 styles on [data-slot="page-title"]). */}
         {page.title && (
-          <span className="text-foreground truncate text-sm font-medium">
-            {renderLabel(page.title, t)}
-          </span>
+          <div className="text-foreground min-w-0 text-sm font-medium">
+            <h1 data-slot="page-title" className="truncate">
+              {renderLabel(page.title, t)}
+            </h1>
+          </div>
         )}
       </header>
 
       {/* Full-bleed content */}
       <main
         id="middag-main-content"
-        className="flex min-h-0 flex-1 flex-col"
+        tabIndex={-1}
+        className="flex min-h-0 flex-1 flex-col focus:outline-none"
         aria-live="polite"
         aria-busy="false"
       >
