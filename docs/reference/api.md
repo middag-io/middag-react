@@ -264,18 +264,21 @@ function useTranslation(): { t; tAsync };
 
 ## Theme Functions {#theme}
 
-Appearance management with host detection and manual override. Three-tier resolution: manual > host (Moodle/WP) > OS.
+Appearance management with a server declaration, host detection and manual override. Resolution order: a server-declared appearance (`SharedProps.theme.appearance`) the user has not toggled since > manual choice > host (Moodle/WP) > OS. A toggle made under the same declaration wins on later loads; a different declaration wins again.
 
-| Function              | Signature                                 | Description                                                                                     |
-| --------------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `getStoredAppearance` | `() => Appearance`                        | Read stored preference from localStorage. Returns 'system' if none.                             |
-| `setAppearance`       | `(pref: Appearance) => void`              | Persist preference, resolve effective theme, apply to DOM.                                      |
-| `cycleAppearance`     | `() => Appearance`                        | Cycle: system > light > dark > system. Persists and applies.                                    |
-| `getEffectiveTheme`   | `(pref: Appearance) => 'light' \| 'dark'` | Resolve 'system' to concrete theme via host detection + OS.                                     |
-| `applyTheme`          | `(theme: EffectiveTheme) => void`         | Apply resolved theme to DOM (data-theme on .middag-root, class on html).                        |
-| `toggleDir`           | `() => 'ltr' \| 'rtl'`                    | Toggle document direction. Persists in localStorage.                                            |
-| `initDir`             | `() => void`                              | Restore persisted direction on page load.                                                       |
-| `onSystemThemeChange` | `(cb?: () => void) => () => void`         | Listen for OS theme changes. Only reacts when preference is 'system'. Returns cleanup function. |
+| Function                   | Signature                                 | Description                                                                                                                                                         |
+| -------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `getStoredAppearance`      | `() => Appearance`                        | Read stored preference from localStorage. Returns 'system' if none.                                                                                                 |
+| `setAppearance`            | `(pref: Appearance) => void`              | Persist preference, resolve effective theme, apply to DOM.                                                                                                          |
+| `cycleAppearance`          | `() => Appearance`                        | Cycle: system > light > dark > system. Persists and applies.                                                                                                        |
+| `getEffectiveTheme`        | `(pref: Appearance) => 'light' \| 'dark'` | Resolve 'system' to concrete theme via host detection + OS.                                                                                                         |
+| `applyTheme`               | `(theme: EffectiveTheme) => void`         | Apply resolved theme to DOM (data-theme on .middag-root, class on html).                                                                                            |
+| `toggleDir`                | `() => 'ltr' \| 'rtl'`                    | Toggle document direction. Persists in localStorage.                                                                                                                |
+| `initDir`                  | `() => void`                              | Restore persisted direction on page load.                                                                                                                           |
+| `onSystemThemeChange`      | `(cb?: () => void) => () => void`         | Listen for OS theme changes. Only reacts when preference is 'system'. Returns cleanup function.                                                                     |
+| `resolveInitialAppearance` | `(declared: unknown) => Appearance`       | Resolve the opening appearance from the server declaration and the stored choice. Stores a new declaration. Unknown values fall back to the stored choice.          |
+| `initDeclaredAppearance`   | `(declared: unknown) => void`             | Resolve as above and apply to the DOM. Does nothing without a known declaration.                                                                                    |
+| `useDeclaredAppearance`    | `(declared: unknown) => void`             | Hook for custom shells: runs `initDeclaredAppearance` in a layout effect, once per declared value. The built-in shells call it with `SharedProps.theme.appearance`. |
 
 See [Theme Guide](/guides/theme) for usage examples.
 

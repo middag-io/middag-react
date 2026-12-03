@@ -1,7 +1,10 @@
 /**
  * appearance — dark mode system with host detection + manual override.
  *
- * Three-tier resolution:
+ * Resolution:
+ *   0. Server-declared appearance (SharedProps.theme.appearance), read by
+ *      resolveInitialAppearance() — wins over the stored choice until the user
+ *      toggles while that same declaration is in force
  *   1. Manual override (user clicked toggle) → 'light' or 'dark'
  *   2. 'system' → detectHostTheme() (Moodle/WP classes, attrs, localStorage)
  *   3. 'system' + no host signal → OS prefers-color-scheme
@@ -49,6 +52,45 @@ export function getStoredAppearance(): Appearance {
     return stored;
   }
   return "system";
+}
+
+/** Storage key of the server declaration the stored choice was made under. */
+const DECLARED_KEY = "appearance-declared";
+
+function isAppearance(value: unknown): value is Appearance {
+  return value === "light" || value === "dark" || value === "system";
+}
+
+/**
+ * Resolve the initial appearance from the server declaration
+ * (SharedProps.theme.appearance) and the stored user choice.
+ *
+ * - No (or an unknown) declaration: the stored choice, as before.
+ * - A declaration the stored choice was not made under (first visit, or the
+ *   server now declares something else): the declaration wins and is stored,
+ *   so host detection and the OS only run when it says "system".
+ * - The same declaration as when the user last toggled: the user's toggle
+ *   wins, because it came later.
+ */
+export function resolveInitialAppearance(declared: unknown): Appearance {
+  if (!isAppearance(declared)) return getStoredAppearance();
+  const stored = getStorageItem("appearance");
+  if (isAppearance(stored) && getStorageItem(DECLARED_KEY) === declared) {
+    return stored;
+  }
+  setStorageItem(DECLARED_KEY, declared);
+  setStorageItem("appearance", declared);
+  return declared;
+}
+
+/**
+ * Apply the initial appearance declared by the server (see
+ * resolveInitialAppearance). Does nothing without a known declaration, so a
+ * host that declares none keeps its own bootstrap behaviour.
+ */
+export function initDeclaredAppearance(declared: unknown): void {
+  if (!isAppearance(declared)) return;
+  applyTheme(getEffectiveTheme(resolveInitialAppearance(declared)));
 }
 
 /**
