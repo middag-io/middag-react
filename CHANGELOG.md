@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.55.0](https://github.com/middag-io/middag-react/compare/v0.54.0...v0.55.0) (2026-12-03)
+
+
+### Features
+
+* **form:** let form panels and the editable panel set their heading level ([f21ceb7](https://github.com/middag-io/middag-react/commit/f21ceb761ca02f62c7edd493f76d4f4d438d47a2))
+* **form:** render the richtext, time, autocomplete and duration fields ([e9c1f44](https://github.com/middag-io/middag-react/commit/e9c1f44442d032e1e241c95a93ffcc34c4498b7e))
+* **shell:** give the immersive shell an h1 title and a skip link ([0135c59](https://github.com/middag-io/middag-react/commit/0135c59f2bfafab57708b2b0ca4a3703a8a1efca))
+* **theme:** open in the appearance the server declares in shared props ([ac2bb74](https://github.com/middag-io/middag-react/commit/ac2bb74984f2a8359381c935998783e5600b97f9))
+
+
+### Bug Fixes
+
+* **badge:** remove the focus variants and lint the badge and sidebar primitives ([ad77141](https://github.com/middag-io/middag-react/commit/ad771413abb5b54bf32ccf225abde738fe8de615))
+* **data-table:** open a clickable desktop row with the keyboard ([9e4ae87](https://github.com/middag-io/middag-react/commit/9e4ae879a6e758ae7420206e86a32cb49b098c5a))
+* **docs:** drop the stale version from the schema manifest ([6fe34a8](https://github.com/middag-io/middag-react/commit/6fe34a8f4c2741e9f0a9c0120513a48c6a05ef6c))
+* **engine:** read a notification link as a browser does before allowing it ([a3739fe](https://github.com/middag-io/middag-react/commit/a3739fe7fb2d0e77849938fd73aae07638ce34d3))
+* **engine:** trim link targets in linear time ([be76b58](https://github.com/middag-io/middag-react/commit/be76b58e69df9da0d5179c9aa9a4d04ce2a685f3))
+* **form:** name the slider thumbs and the date range controls ([6dd4b16](https://github.com/middag-io/middag-react/commit/6dd4b16ba4b45f188565f3736df27830c1ddcf80))
+* **theme:** input border and muted text contrast, no self-referencing radius tokens ([486568c](https://github.com/middag-io/middag-react/commit/486568caab311edbf2cdff9c12e5cbacaba48b75))
+
+
+### Documentation
+
+* richtext, time, autocomplete and duration fields ([2100e28](https://github.com/middag-io/middag-react/commit/2100e28704f6499c3f0047c1f949a51de9d3f3b3))
+
 ## [0.54.0](https://github.com/middag-io/middag-react/compare/v0.53.0...v0.54.0) (2026-12-03)
 
 
