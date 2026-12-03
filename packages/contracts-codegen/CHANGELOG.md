@@ -13,7 +13,6 @@
 
 * **contracts-codegen:** compare a schema the base mirror does not have yet as additions ([434ccac](https://github.com/middag-io/middag-react/commit/434ccacdcdaa645269e7cad8c52e1d02a52babcf))
 * **contracts-codegen:** emit the empty tuple in every def a recursive def reaches ([bc36b44](https://github.com/middag-io/middag-react/commit/bc36b44cdea1bcc18eb44e29ee5aecf9512bb95e))
-* **contracts-codegen:** keep sibling properties and typed payloads of a conditional allOf ([fd13245](https://github.com/middag-io/middag-react/commit/fd13245bb035d9c9fbb8d2458127473c0a3926a0))
 * **contracts-codegen:** keep sibling properties and typed payloads of a conditional allOf ([e49d842](https://github.com/middag-io/middag-react/commit/e49d8425dd4915ace1f9d13998a9d7c886d97a94))
 * **contracts-codegen:** quote the fallback refine message as a JSON string ([81f9688](https://github.com/middag-io/middag-react/commit/81f968861d4043e62913b6bf1e46a81f21841d23))
 * **contracts-codegen:** read the base schema list and refuse a removed schema ([86c239d](https://github.com/middag-io/middag-react/commit/86c239db7b0a172c0f2895b5040da5a306874cae))
