@@ -95,7 +95,9 @@ describe("emitZod", () => {
       },
       Loose: { type: "array", items: { type: "integer" }, minItems: 1 },
     });
-    expect(body).toContain('"units": z.tuple([z.number().int()]).rest(z.number().int()).optional()');
+    expect(body).toContain(
+      '"units": z.tuple([z.number().int()]).rest(z.number().int()).optional()',
+    );
     expect(body).toContain("export const LooseSchema = z.array(z.number().int()).min(1);");
   });
 
