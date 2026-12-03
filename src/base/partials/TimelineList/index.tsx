@@ -221,7 +221,7 @@ export function TimelineList({
   if (groups.length === 0 || groups.every((g) => g.entries.length === 0)) {
     return (
       <EmptyPlaceholder
-        variant="no-results"
+        variant="no_results"
         icon="clock"
         title={t("middag.ui.timeline.no_activity")}
         description={t("middag.ui.timeline.no_activity_description")}

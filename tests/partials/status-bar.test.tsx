@@ -10,10 +10,10 @@ import { I18nProvider } from "@/i18n/I18nProvider";
 describe("StatusBar", () => {
   afterEach(() => cleanup());
 
-  it("localizes the appearance enum in item aria-labels", () => {
+  it("localizes the tone enum in item aria-labels", () => {
     render(
       <I18nProvider>
-        <StatusBar items={[{ key: "errors", label: "Errors", value: "3", appearance: "danger" }]} />
+        <StatusBar items={[{ key: "errors", label: "Errors", value: "3", tone: "danger" }]} />
       </I18nProvider>,
     );
 
@@ -25,9 +25,7 @@ describe("StatusBar", () => {
   it("uses a localized container label instead of hardcoded PT", () => {
     render(
       <I18nProvider>
-        <StatusBar
-          items={[{ key: "ok", label: "Uptime", value: "99.9%", appearance: "success" }]}
-        />
+        <StatusBar items={[{ key: "ok", label: "Uptime", value: "99.9%", tone: "success" }]} />
       </I18nProvider>,
     );
 

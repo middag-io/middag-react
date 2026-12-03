@@ -20,3 +20,33 @@ export function isDangerIntent(intent: string | undefined | null): boolean {
   if (!intent) return false;
   return intent === "danger" || !KNOWN_ACTION_INTENTS.has(intent);
 }
+
+/** Button variants an action intent maps to. */
+export type IntentButtonVariant =
+  | "default"
+  | "outline"
+  | "destructive"
+  | "ghost"
+  | "secondary"
+  | "link";
+
+const INTENT_BUTTON_VARIANT: Readonly<Record<string, IntentButtonVariant>> = {
+  primary: "default",
+  secondary: "outline",
+  danger: "destructive",
+  ghost: "ghost",
+};
+
+/**
+ * Button variant for an action intent. A missing intent, or a known intent with
+ * no dedicated variant (success, warning, info, link), gets `fallback`; an unknown
+ * intent is styled as destructive (fail safe).
+ */
+export function buttonVariantForIntent(
+  intent: string | undefined | null,
+  fallback: IntentButtonVariant,
+): IntentButtonVariant {
+  if (!intent) return fallback;
+  if (isDangerIntent(intent)) return "destructive";
+  return INTENT_BUTTON_VARIANT[intent] ?? fallback;
+}

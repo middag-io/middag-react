@@ -104,6 +104,11 @@ describe("resolveActionTarget — panel kind", () => {
     expect(r).toEqual({ kind: "panel", url: "", method: "get", external: false });
   });
 
+  it("carries the panel size so it can prevail over the page drawer width", () => {
+    const r = resolveActionTarget({ target: { kind: "panel", size: "xl" } });
+    expect(r.size).toBe("xl");
+  });
+
   it("is not a navigation target (the shell opens the drawer, no route change)", () => {
     const r = resolveActionTarget({ target: { kind: "panel" } });
     expect(isNavigationTarget(r)).toBe(false);

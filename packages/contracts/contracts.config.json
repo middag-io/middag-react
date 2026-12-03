@@ -23,11 +23,12 @@
     "FieldType",
     "CardGridVariant",
     "DeltaDirection",
-    "StatusStripTone",
     "EmptyStateVariant",
     "TimestampFormat",
-    "StatusIntent",
-    "ConditionalActionVariant"
+    "ConditionalActionVariant",
+    "Tone",
+    "Size",
+    "Emphasis"
   ],
   "commands": {
     "generate": "npm run gen:contracts",

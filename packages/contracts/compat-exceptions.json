@@ -1,15 +1,166 @@
 [
   {
     "producerTag": "v2.0.0-rc.3",
-    "accept": [{ "path": "BlockDescriptor", "change": "allOf added" }],
+    "accept": [
+      {
+        "path": "BlockDescriptor",
+        "change": "allOf added"
+      }
+    ],
     "reason": "Last point before 2.0.0 to bind block data to typed payloads; the contract version stays \"2\" for 2.0.0."
   },
   {
     "producerTag": "v2.0.0-rc.3",
     "accept": [
-      { "path": "CardGridVariant", "change": "enum value \"store\" removed" },
-      { "path": "CardGridVariant", "change": "enum value \"connector\" removed" }
+      {
+        "path": "CardGridVariant",
+        "change": "enum value \"store\" removed"
+      },
+      {
+        "path": "CardGridVariant",
+        "change": "enum value \"connector\" removed"
+      }
     ],
     "reason": "The card grid variant becomes an open vocabulary: store and connector leave the known values, and CardGridBlockData.variant accepts any string, so every value the old schema accepted still validates. The generated CardGridVariant type widens to string."
+  },
+  {
+    "producerTag": "v2.0.0-rc.5",
+    "accept": [
+      {
+        "path": "ModalSize",
+        "change": "$def removed"
+      },
+      {
+        "path": "ActionTarget.oneOf[4].size",
+        "change": "$ref #/$defs/ModalSize -> #/$defs/Size"
+      }
+    ],
+    "reason": "ModalSize is renamed to Size and gains xs and xl; every modal size the old schema accepted still validates."
+  },
+  {
+    "producerTag": "v2.0.0-rc.5",
+    "accept": [
+      {
+        "path": "StatusIntent",
+        "change": "$def removed"
+      },
+      {
+        "path": "DenseTableColumnDef.statusMap.anyOf[0].{}",
+        "change": "$ref #/$defs/StatusIntent -> #/$defs/Tone"
+      },
+      {
+        "path": "RichStatusValue.appearance",
+        "change": "property removed"
+      },
+      {
+        "path": "RichStatusValue.tone",
+        "change": "new required property"
+      },
+      {
+        "path": "AnnotatedValue.badge.color",
+        "change": "property removed"
+      },
+      {
+        "path": "AnnotatedValue.badge.tone",
+        "change": "new required property"
+      },
+      {
+        "path": "AnnotatedValue.appearance",
+        "change": "property removed"
+      },
+      {
+        "path": "ProgressValue.appearance",
+        "change": "property removed"
+      },
+      {
+        "path": "StatusStripItem.appearance",
+        "change": "property removed"
+      },
+      {
+        "path": "StatusStripItem.tone",
+        "change": "new required property"
+      },
+      {
+        "path": "ActivityTimelineEntry.color",
+        "change": "property removed"
+      },
+      {
+        "path": "ActivityTimelineEntry.tone",
+        "change": "new required property"
+      }
+    ],
+    "reason": "One open Tone vocabulary (neutral, info, success, warning, danger) under the key tone replaces StatusIntent, appearance and the free color strings before 2.0.0; the client degrades an unknown tone to neutral."
+  },
+  {
+    "producerTag": "v2.0.0-rc.5",
+    "accept": [
+      {
+        "path": "StatusStripTone",
+        "change": "$def removed"
+      },
+      {
+        "path": "StatusStripBlockData.tone",
+        "change": "$ref #/$defs/StatusStripTone -> #/$defs/Tone"
+      }
+    ],
+    "reason": "The status strip tone is the accent of the whole strip and takes its values from Tone, which adds info."
+  },
+  {
+    "producerTag": "v2.0.0-rc.5",
+    "accept": [
+      {
+        "path": "Confirmation.variant",
+        "change": "property removed"
+      }
+    ],
+    "reason": "The free variant string of a confirmation is replaced by an optional intent; a neutral dialog sends no intent."
+  },
+  {
+    "producerTag": "v2.0.0-rc.5",
+    "accept": [
+      {
+        "path": "NavigationNode.badgeVariant",
+        "change": "property removed"
+      },
+      {
+        "path": "NavigationNode.statusColor",
+        "change": "property removed"
+      }
+    ],
+    "reason": "The navigation node keys become tone (Tone) and badgeEmphasis (Emphasis)."
+  },
+  {
+    "producerTag": "v2.0.0-rc.5",
+    "accept": [
+      {
+        "path": "EmptyStateVariant",
+        "change": "enum value \"first-use\" removed"
+      },
+      {
+        "path": "EmptyStateVariant",
+        "change": "enum value \"no-results\" removed"
+      }
+    ],
+    "reason": "Visual vocabularies use snake_case values: first-use and no-results become first_use and no_results."
+  },
+  {
+    "producerTag": "v2.0.0-rc.5",
+    "accept": [
+      {
+        "path": "ConditionOperator",
+        "change": "$def removed"
+      }
+    ],
+    "reason": "The unreferenced ConditionOperator $def leaves the bundle; FormCondition.operator carries every operator value."
+  },
+  {
+    "producerTag": "v2.0.0-rc.5",
+    "accept": [
+      {
+        "path": "FormFieldNode.oneOf[10].props",
+        "change": "$ref #/$defs/FieldPropsBase -> (none)"
+      }
+    ],
+    "reason": "The duration branch declares its own props (FieldPropsBase plus units and defaultUnit); every payload that was valid stays valid."
   }
 ]

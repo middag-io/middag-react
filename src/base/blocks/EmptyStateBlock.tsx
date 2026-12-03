@@ -15,7 +15,7 @@ import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
 
 /** Empty-state variants the placeholder draws; any other value gets the default look. */
-const EMPTY_STATE_VARIANTS = ["first-use", "no-results", "error", "permission"] as const;
+const EMPTY_STATE_VARIANTS = ["first_use", "no_results", "error", "permission"] as const;
 
 export function EmptyStateBlock({ block }: BlockProps<EmptyStateBlockData>): ReactElement {
   const { t } = useTranslation();

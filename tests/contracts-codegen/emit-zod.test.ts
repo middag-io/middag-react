@@ -80,6 +80,27 @@ describe("emitZod", () => {
     expect(body).toContain("export const LooseSchema = z.array(z.unknown()).max(0);");
   });
 
+  it("emits minItems as the non-empty tuple in every def a recursive def reaches", () => {
+    const { body } = emit({
+      Props: {
+        type: "object",
+        properties: { units: { type: "array", items: { type: "integer" }, minItems: 1 } },
+      },
+      Node: {
+        type: "object",
+        properties: {
+          props: { $ref: "#/$defs/Props" },
+          children: { type: "array", items: { $ref: "#/$defs/Node" } },
+        },
+      },
+      Loose: { type: "array", items: { type: "integer" }, minItems: 1 },
+    });
+    expect(body).toContain(
+      '"units": z.tuple([z.number().int()]).rest(z.number().int()).optional()',
+    );
+    expect(body).toContain("export const LooseSchema = z.array(z.number().int()).min(1);");
+  });
+
   it("imports a $ref of another contracts package", () => {
     const { body } = emit(
       {

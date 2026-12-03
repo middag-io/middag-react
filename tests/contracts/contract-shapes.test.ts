@@ -228,10 +228,10 @@ describe("block data shapes", () => {
 
   it("EmptyStateBlockData", () => {
     const data: EmptyStateBlockData = {
-      variant: "first-use",
+      variant: "first_use",
       description: "Create your first item",
     };
-    expect(data.variant).toBe("first-use");
+    expect(data.variant).toBe("first_use");
   });
 
   it("FormPanelBlockData", () => {
@@ -277,7 +277,7 @@ describe("block data shapes", () => {
               actor: "Admin",
               action: "created",
               icon: "add",
-              color: "success",
+              tone: "success",
               timestamp: 1735689600,
             },
           ],
@@ -295,7 +295,7 @@ describe("block data shapes", () => {
           key: "uptime",
           label: "Uptime",
           value: "99.9%",
-          appearance: "success",
+          tone: "success",
         },
       ],
     };

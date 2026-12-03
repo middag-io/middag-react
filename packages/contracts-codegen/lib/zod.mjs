@@ -244,8 +244,19 @@ export function emitZod({ defs, externals = {}, typesModule, aliases = {}, openE
         // recursive def carries a z.ZodType<T> annotation, so the inferred
         // output of that def and of every def it reaches must be that tuple
         // too. Other defs keep the plain array.
+        // The same holds for minItems without maxItems: the type is the
+        // non-empty tuple [T, ...T[]] (minItems elements, then the rest).
         if (node.maxItems === 0 && annotated.has(owner)) return "z.tuple([])";
-        let out = `z.array(${node.items !== undefined ? expr(node.items, owner, depth) : "z.unknown()"})`;
+        const item = node.items !== undefined ? expr(node.items, owner, depth) : "z.unknown()";
+        if (
+          annotated.has(owner) &&
+          Number.isInteger(node.minItems) &&
+          node.minItems > 0 &&
+          node.maxItems === undefined
+        ) {
+          return `z.tuple([${Array(node.minItems).fill(item).join(", ")}]).rest(${item})`;
+        }
+        let out = `z.array(${item})`;
         if (Number.isInteger(node.minItems)) out += `.min(${node.minItems})`;
         if (Number.isInteger(node.maxItems)) out += `.max(${node.maxItems})`;
         return out;

@@ -74,3 +74,74 @@ describe("BasicShell navigation links", () => {
     expect(link.getAttribute("prefetch")).toBe("hover");
   });
 });
+
+describe("BasicShell navigation tone and badge", () => {
+  afterEach(cleanup);
+
+  it("draws a status dot from the node tone", () => {
+    const { container } = renderNav([{ key: "q", label: "Queue", href: "/q", tone: "warning" }]);
+    const dot = container.querySelector("[data-testid='nav-tone-dot']");
+    expect(dot?.getAttribute("data-tone")).toBe("warning");
+    expect(dot?.className).toContain("bg-warning");
+  });
+
+  it("draws an unknown tone as neutral", () => {
+    const { container } = renderNav([{ key: "q", label: "Queue", href: "/q", tone: "plasma" }]);
+    const dot = container.querySelector("[data-testid='nav-tone-dot']");
+    expect(dot?.getAttribute("data-tone")).toBe("neutral");
+  });
+
+  it("names the tone for screen readers, not by colour alone", () => {
+    renderNav([{ key: "q", label: "Queue", href: "/q", tone: "danger" }]);
+    expect(screen.getByRole("link", { name: "Queue, critical" })).toBeDefined();
+  });
+
+  it("draws no dot without a tone", () => {
+    const { container } = renderNav([{ key: "q", label: "Queue", href: "/q" }]);
+    expect(container.querySelector("[data-testid='nav-tone-dot']")).toBeNull();
+  });
+
+  it("renders a strong badge as a solid fill in the node tone", () => {
+    renderNav([
+      { key: "q", label: "Queue", href: "/q", badge: "7", tone: "danger", badgeEmphasis: "strong" },
+    ]);
+    const badge = screen.getByText("7");
+    expect(badge.getAttribute("data-emphasis")).toBe("strong");
+    expect(badge.className).toContain("bg-destructive");
+    // The badge sits beside the link, so the link name is its label and tone.
+    expect(screen.getByRole("link", { name: "Queue, critical" })).toBeDefined();
+  });
+
+  it("gives a strong warning badge dark text for contrast", () => {
+    renderNav([
+      {
+        key: "q",
+        label: "Queue",
+        href: "/q",
+        badge: "3",
+        tone: "warning",
+        badgeEmphasis: "strong",
+      },
+    ]);
+    const badge = screen.getByText("3");
+    expect(badge.className).toContain("bg-warning");
+    expect(badge.className).toContain("text-warning-foreground");
+    expect(badge.className).not.toContain("text-white");
+  });
+
+  it("renders a subtle badge as a tinted pill", () => {
+    renderNav([
+      { key: "q", label: "Queue", href: "/q", badge: "7", tone: "info", badgeEmphasis: "subtle" },
+    ]);
+    const badge = screen.getByText("7");
+    expect(badge.getAttribute("data-emphasis")).toBe("subtle");
+    expect(badge.className).toContain("bg-info-subtle");
+  });
+
+  it("falls back to the subtle styling for an unknown emphasis", () => {
+    renderNav([{ key: "q", label: "Queue", href: "/q", badge: "7", badgeEmphasis: "loud" }]);
+    const badge = screen.getByText("7");
+    expect(badge.getAttribute("data-emphasis")).toBe("subtle");
+    expect(badge.className).toContain("bg-muted");
+  });
+});

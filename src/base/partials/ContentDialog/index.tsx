@@ -18,6 +18,8 @@
 import { type ReactElement } from "react";
 
 import { NavErrorBoundary } from "@/base/shell/partials/NavErrorBoundary";
+import { dialogSizeClass } from "@/base/utils/size";
+import type { Size } from "@/contracts/generated";
 import type { BlockDescriptor } from "@/contracts/page-contract";
 import { isLazyBlock, LazyBlock } from "@/engine/LazyBlock";
 import { resolveBlock } from "@/engine/registries";
@@ -25,15 +27,11 @@ import { useTranslation } from "@/i18n/useTranslation";
 import { cn } from "@/lib/utils";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/primitives/reui/dialog";
 
-/** Width the contract may ask for. What each one means is decided here. */
-export type ContentDialogSize = "sm" | "md" | "lg" | "full";
-
-const SIZE_CLASS: Record<ContentDialogSize, string> = {
-  sm: "sm:max-w-md",
-  md: "sm:max-w-2xl",
-  lg: "sm:max-w-4xl",
-  full: "sm:max-w-[min(72rem,calc(100vw-4rem))]",
-};
+/**
+ * Width the contract may ask for (open vocabulary). What each one means is
+ * decided in the shared size helper; an unknown size gets the default width.
+ */
+export type ContentDialogSize = Size;
 
 export interface ContentDialogProps {
   open: boolean;
@@ -83,7 +81,7 @@ export function ContentDialog({
   onClose,
   title,
   blocks,
-  size = "md",
+  size,
 }: ContentDialogProps): ReactElement {
   const { t } = useTranslation();
 
@@ -94,7 +92,7 @@ export function ContentDialog({
         if (!isOpen) onClose();
       }}
     >
-      <DialogContent className={cn(SIZE_CLASS[size], "max-h-[85vh] overflow-hidden")}>
+      <DialogContent className={cn(dialogSizeClass(size), "max-h-[85vh] overflow-hidden")}>
         <DialogHeader>
           <DialogTitle>{title ?? t("middag.ui.content_dialog.title")}</DialogTitle>
         </DialogHeader>

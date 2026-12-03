@@ -1,7 +1,7 @@
 /**
  * EmptyPlaceholder — contextual empty state with icon, title, description, and CTA.
  *
- * Variants: first-use, no-results, error, permission, compact, inline.
+ * Variants: first_use, no_results, error, permission, compact, inline.
  */
 
 import { lazy, Suspense, type ReactElement } from "react";
@@ -21,8 +21,8 @@ const DotLottieReact = lazy(() =>
 );
 
 export type EmptyPlaceholderVariant =
-  | "first-use"
-  | "no-results"
+  | "first_use"
+  | "no_results"
   | "error"
   | "permission"
   | "compact"
@@ -51,12 +51,12 @@ const VARIANT_CONFIG: Record<
   EmptyPlaceholderVariant,
   { iconSize: number; padding: string; maxDescWidth: string }
 > = {
-  "first-use": {
+  first_use: {
     iconSize: 56,
     padding: "py-20",
     maxDescWidth: "max-w-[380px]",
   },
-  "no-results": {
+  no_results: {
     iconSize: 32,
     padding: "py-12",
     maxDescWidth: "max-w-[360px]",
@@ -80,7 +80,7 @@ function resolveIconColor(variant: EmptyPlaceholderVariant): string {
 }
 
 export function EmptyPlaceholder({
-  variant = "first-use",
+  variant = "first_use",
   icon,
   lottieUrl,
   title,

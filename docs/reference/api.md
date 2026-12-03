@@ -420,8 +420,8 @@ interface NavigationNode {
   href?: string;
   badge?: string;
   entityType?: string; // resolved through registerEntityIcon()
-  badgeVariant?: string; // 'count' | 'alert'
-  statusColor?: string;
+  badgeEmphasis?: string; // Emphasis: 'subtle' | 'strong'
+  tone?: string; // Tone: 'neutral' | 'info' | 'success' | 'warning' | 'danger'
   target?: string;
   active?: true;
   drilldown?: true;
@@ -468,7 +468,7 @@ Data contracts for the registered block types. Each block component receives a `
 | `markdown_panel`    | MarkdownPanelBlockData    | Sanitized markdown rendering with syntax highlight and copy button.                    |
 | `link_list`         | LinkListBlockData         | Vertical list of links with icon, label, description.                                  |
 | `tabbed_panel`      | TabbedPanelBlockData      | Tab container that nests other blocks. Each tab has key, label, and blocks array.      |
-| `empty_state`       | EmptyStateBlockData       | Empty/error/first-use placeholder. Variants: first-use, no-results, error, permission. |
+| `empty_state`       | EmptyStateBlockData       | Empty/error/first-use placeholder. Variants: first_use, no_results, error, permission. |
 | `form_panel`        | FormPanelBlockData        | Schema-driven form with sections, groups, conditional fields, dirty tracking.          |
 | `action_grid`       | ActionGridBlockData       | Grid of action cards with icon, title, description, execute button.                    |
 | `condition_tree`    | ConditionTreeBlockData    | AND/OR tree for condition rules with nesting.                                          |

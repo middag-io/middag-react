@@ -88,7 +88,7 @@ export const tasksContract: PageContract = {
                 confirmation: {
                   title: "Delete task",
                   message: "Remove this task? This cannot be undone.",
-                  variant: "danger",
+                  intent: "danger",
                   confirmLabel: "Delete",
                   cancelLabel: "Cancel",
                 },

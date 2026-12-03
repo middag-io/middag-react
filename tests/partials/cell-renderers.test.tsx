@@ -55,8 +55,8 @@ describe("ProgressCell", () => {
     expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe("0");
   });
 
-  it("applies the semantic bar color from appearance", () => {
-    const { container } = renderCell({ value: 40, appearance: "success" });
+  it("applies the semantic bar color from the tone", () => {
+    const { container } = renderCell({ value: 40, tone: "success" });
     expect(container.querySelector(".bg-success")).not.toBeNull();
   });
 
@@ -196,12 +196,87 @@ describe("RichStatusCell", () => {
   it("renders the label from a structured status value", () => {
     render(
       <RichStatusCell
-        value={{ label: "Connected", appearance: "success" }}
+        value={{ label: "Connected", tone: "success" }}
         row={{}}
         column={{ key: "s" }}
       />,
     );
     expect(screen.getByText("Connected")).toBeDefined();
+  });
+
+  it("styles the pill from the tone", () => {
+    render(
+      <RichStatusCell value={{ label: "Down", tone: "danger" }} row={{}} column={{ key: "s" }} />,
+    );
+    expect(screen.getByText("Down").className).toContain("bg-destructive-subtle");
+  });
+
+  it("degrades an unknown tone to the neutral pill", () => {
+    render(
+      <RichStatusCell value={{ label: "Odd", tone: "plasma" }} row={{}} column={{ key: "s" }} />,
+    );
+    expect(screen.getByText("Odd").className).toContain("bg-muted");
+  });
+});
+
+describe("Tone readers", () => {
+  afterEach(() => cleanup());
+
+  it("maps statusMap tones (danger, neutral) and degrades an unknown one to neutral", () => {
+    const statusMap = { broken: "danger", parked: "neutral", odd: "destructive" };
+    const column = { key: "s", statusMap };
+    render(
+      <>
+        <StatusCell value="Broken" row={{}} column={column} />
+        <StatusCell value="parked" row={{}} column={column} />
+        <StatusCell value="odd" row={{}} column={column} />
+      </>,
+    );
+    expect(screen.getByText("Broken").className).toContain("bg-destructive-subtle");
+    expect(screen.getByText("parked").className).toContain("bg-muted");
+    expect(screen.getByText("odd").className).toContain("bg-muted");
+  });
+
+  it("colours the annotated text and its badge from their tones", () => {
+    render(
+      <AnnotatedCell
+        value={{ text: "Course A", tone: "warning", badge: { label: "N", tone: "success" } }}
+        row={{}}
+        column={{ key: "a" }}
+      />,
+    );
+    expect(screen.getByText("Course A").className).toContain("text-warning-text");
+    expect(screen.getByText("N").className).toContain("bg-success-subtle");
+  });
+
+  it("draws an annotated badge with an unknown tone as neutral", () => {
+    render(
+      <AnnotatedCell
+        value={{ text: "Course B", badge: { label: "Q", tone: "plasma" } }}
+        row={{}}
+        column={{ key: "a" }}
+      />,
+    );
+    expect(screen.getByText("Q").className).toContain("bg-muted");
+  });
+
+  it.each([
+    ["an unknown", { value: 10, tone: "plasma" }],
+    ["a missing", { value: 10 }],
+    ["the neutral", { value: 10, tone: "neutral" }],
+  ])("draws %s progress tone as the neutral primary bar", (_label, value) => {
+    const { container } = render(<ProgressCell value={value} row={{}} column={{ key: "p" }} />);
+    expect(container.querySelector(".bg-primary")).not.toBeNull();
+    expect(container.querySelector(".bg-muted-foreground")).toBeNull();
+  });
+
+  it.each([
+    ["an unknown", { text: "Course C", tone: "plasma" }],
+    ["a missing", { text: "Course C" }],
+    ["the neutral", { text: "Course C", tone: "neutral" }],
+  ])("draws annotated text with %s tone as neutral plain text", (_label, value) => {
+    render(<AnnotatedCell value={value} row={{}} column={{ key: "a" }} />);
+    expect(screen.getByText("Course C").className).toBe("font-medium");
   });
 });
 

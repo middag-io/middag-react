@@ -6,4 +6,4 @@
  * the frontend reads it from usePage<SharedProps>().props.navigation.
  */
 
-export type { NavigationNode, NavigationTree } from "@/contracts/generated";
+export type { Emphasis, NavigationNode, NavigationTree } from "@/contracts/generated";

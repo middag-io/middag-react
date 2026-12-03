@@ -52,7 +52,7 @@ const goldenContract = {
           type: "status_strip",
           key: "health",
           data: {
-            items: [{ key: "uptime", label: "Uptime", value: "99.9%", appearance: "success" }],
+            items: [{ key: "uptime", label: "Uptime", value: "99.9%", tone: "success" }],
           },
         },
         {

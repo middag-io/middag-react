@@ -114,7 +114,7 @@ describe("DenseTableBlock", () => {
           confirmation: {
             title: "Archive courses",
             message: "Archive the selected courses?",
-            variant: "danger" as const,
+            intent: "danger" as const,
           },
         },
       ],
@@ -219,9 +219,7 @@ describe("DenseTableBlock", () => {
     const data = {
       ...base,
       columns: [{ key: "name", label: "Name", maxWidth: 300 }, ...base.columns.slice(1)],
-      rows: [
-        { id: 1, name: long, email: "a@b.c", status: { label: "Active", appearance: "success" } },
-      ],
+      rows: [{ id: 1, name: long, email: "a@b.c", status: { label: "Active", tone: "success" } }],
     };
 
     const { container } = render(
@@ -462,5 +460,50 @@ describe("DenseTableBlock", () => {
     const hrefParams = new URLSearchParams(href.split("?")[1] ?? "");
     expect(href.startsWith("/people?")).toBe(true);
     expect([...hrefParams.keys()]).toEqual(["tab"]);
+  });
+});
+
+describe("DenseTableBlock — panel row action", () => {
+  afterEach(() => cleanup());
+
+  it("opens the editable panel for the row with the size of the action target", async () => {
+    const { DenseTableBlock } = await import("@/base/blocks/DenseTableBlock");
+    const { EditablePanelContext } = await import("@/base/shell/partials/EditablePanelContext");
+    const { I18nProvider } = await import("@/i18n/I18nProvider");
+    const open = vi.fn();
+    const data = {
+      ...denseTableData(),
+      rowActions: [
+        {
+          id: "edit",
+          label: "Edit",
+          intent: "secondary" as const,
+          target: { kind: "panel" as const, size: "lg" },
+        },
+      ],
+    };
+
+    render(
+      <I18nProvider>
+        <EditablePanelContext.Provider
+          value={{
+            enabled: true,
+            selectedId: null,
+            open,
+            close: vi.fn(),
+            descriptor: null,
+            loading: false,
+            saving: false,
+            submit: vi.fn(),
+            width: 440,
+          }}
+        >
+          <DenseTableBlock block={block("dense_table", "test-table-panel", data)} />
+        </EditablePanelContext.Provider>
+      </I18nProvider>,
+    );
+
+    fireEvent.click(screen.getAllByRole("button", { name: "Edit" })[0]);
+    expect(open).toHaveBeenCalledWith(1, { size: "lg" });
   });
 });

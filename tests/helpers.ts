@@ -48,8 +48,8 @@ export function statusStripData() {
     score: 85,
     tone: "success" as const,
     items: [
-      { key: "uptime", label: "Uptime", value: "99.9%", appearance: "success" as const },
-      { key: "errors", label: "Errors", value: "3", appearance: "warning" as const },
+      { key: "uptime", label: "Uptime", value: "99.9%", tone: "success" as const },
+      { key: "errors", label: "Errors", value: "3", tone: "warning" as const },
     ],
   };
 }
@@ -58,7 +58,7 @@ export function statusStripData() {
 
 export function emptyStateData() {
   return {
-    variant: "first-use" as const,
+    variant: "first_use" as const,
     icon: "inbox",
     description: "No items found",
   };
@@ -131,7 +131,7 @@ export function activityTimelineData() {
             target: "Document A",
             timestamp: 1705312200,
             icon: "add",
-            color: "success" as const,
+            tone: "success" as const,
           },
           {
             id: "2",
@@ -140,7 +140,7 @@ export function activityTimelineData() {
             target: "Document B",
             timestamp: 1705306800,
             icon: "edit",
-            color: "info" as const,
+            tone: "info" as const,
           },
         ],
       },
@@ -177,13 +177,13 @@ export function denseTableData() {
         id: 1,
         name: "Alice",
         email: "alice@example.com",
-        status: { label: "Active", appearance: "success" },
+        status: { label: "Active", tone: "success" },
       },
       {
         id: 2,
         name: "Bob",
         email: "bob@example.com",
-        status: { label: "Pending", appearance: "warning" },
+        status: { label: "Pending", tone: "warning" },
       },
     ],
     pagination: { page: 1, perPage: 10, total: 2, lastPage: 1 },

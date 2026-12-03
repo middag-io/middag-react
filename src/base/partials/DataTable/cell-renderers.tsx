@@ -14,8 +14,8 @@ import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { router } from "@inertiajs/core";
 
 import { getIcon } from "@/base/utils/icons";
-import { knownValue } from "@/base/utils/php-wire";
 import { formatTimestamp } from "@/base/utils/time";
+import { resolveTone, toneStyle, type KnownTone } from "@/base/utils/tone";
 import type {
   AnnotatedValue,
   LinkGroupItem,
@@ -31,30 +31,10 @@ import type { CellRendererProps } from "./cell-registry";
 import { sanitizeHtmlToReact } from "./sanitize-html";
 
 // ---------------------------------------------------------------------------
-// Status-to-badge mapping
+// Status-to-tone mapping
 // ---------------------------------------------------------------------------
 
-const STATUS_SEMANTICS = [
-  "success",
-  "warning",
-  "destructive",
-  "info",
-  "default",
-  "secondary",
-] as const;
-type StatusSemantic = (typeof STATUS_SEMANTICS)[number];
-
-/** Status pill classes using subtle bg + muted (darker) text for readable contrast. */
-const STATUS_PILL_CLASSES: Record<StatusSemantic, string> = {
-  success: "bg-success-subtle text-success-text",
-  warning: "bg-warning-subtle text-warning-text",
-  destructive: "bg-destructive-subtle text-destructive-text",
-  info: "bg-info-subtle text-info-text",
-  default: "bg-muted text-muted-foreground",
-  secondary: "bg-muted text-muted-foreground",
-};
-
-const DEFAULT_STATUS_MAP: Record<string, StatusSemantic> = {
+const DEFAULT_STATUS_MAP: Record<string, KnownTone> = {
   // ---- success ----
   active: "success",
   enabled: "success",
@@ -80,47 +60,47 @@ const DEFAULT_STATUS_MAP: Record<string, StatusSemantic> = {
   open: "warning",
   incomplete: "warning",
   outdated: "warning",
-  // ---- secondary ----
-  inactive: "secondary",
-  disabled: "secondary",
-  draft: "secondary",
-  archived: "secondary",
-  unknown: "secondary",
-  closed: "secondary",
-  no: "secondary",
-  // ---- destructive ----
-  error: "destructive",
-  failed: "destructive",
-  disconnected: "destructive",
-  cancelled: "destructive",
-  rejected: "destructive",
-  blocked: "destructive",
-  revoked: "destructive",
-  expired: "destructive",
-  abandoned: "destructive",
-  bounced: "destructive",
+  // ---- neutral ----
+  inactive: "neutral",
+  disabled: "neutral",
+  draft: "neutral",
+  archived: "neutral",
+  unknown: "neutral",
+  closed: "neutral",
+  no: "neutral",
+  // ---- danger ----
+  error: "danger",
+  failed: "danger",
+  disconnected: "danger",
+  cancelled: "danger",
+  rejected: "danger",
+  blocked: "danger",
+  revoked: "danger",
+  expired: "danger",
+  abandoned: "danger",
+  bounced: "danger",
   // PT-BR status labels (used by Moodle/WP consumers)
   ativo: "success",
   publicado: "success",
   "conclu\u00eddo": "success",
   pendente: "warning",
-  rascunho: "secondary",
-  arquivado: "secondary",
-  inativo: "secondary",
-  erro: "destructive",
-  falhou: "destructive",
+  rascunho: "neutral",
+  arquivado: "neutral",
+  inativo: "neutral",
+  erro: "danger",
+  falhou: "danger",
 };
 
-function resolveStatusSemantic(status: string, statusMap?: Record<string, string>): StatusSemantic {
+function resolveStatusTone(status: string, statusMap?: Record<string, string>): KnownTone {
   // The lookup is case-insensitive on both sides: the displayed value and the
   // caller's keys are lowercased, so `{ Aprovado: "success" }` matches "APROVADO".
   const callerMap = Object.fromEntries(
     Object.entries(statusMap ?? {}).map(([key, intent]) => [key.toLowerCase(), intent]),
   );
   const merged: Record<string, string> = { ...DEFAULT_STATUS_MAP, ...callerMap };
-  // statusMap values are an open enum: an intent this renderer does not know
-  // falls back to the neutral "secondary".
-  return knownValue(merged[status.toLowerCase()], STATUS_SEMANTICS) ?? "secondary";
+  // statusMap values are an open Tone: a tone this renderer does not know
+  // degrades to neutral.
+  return resolveTone(merged[status.toLowerCase()]);
 }
 
 // ---------------------------------------------------------------------------
@@ -130,8 +110,7 @@ function resolveStatusSemantic(status: string, statusMap?: Record<string, string
 export function StatusCell({ value, column }: CellRendererProps): ReactElement {
   if (value == null) return <span className="text-muted-foreground">&mdash;</span>;
   const str = String(value);
-  const semantic = resolveStatusSemantic(str, column.statusMap);
-  const pillClass = STATUS_PILL_CLASSES[semantic];
+  const pillClass = toneStyle(resolveStatusTone(str, column.statusMap)).pill;
   return (
     <span
       className={cn(
@@ -209,20 +188,11 @@ export function LinkCell({ value, row, column }: CellRendererProps): ReactElemen
 // Rich cell renderers (already CellRendererProps-compatible)
 // ---------------------------------------------------------------------------
 
-const APPEARANCE_TO_SEMANTIC: Record<string, StatusSemantic> = {
-  success: "success",
-  warning: "warning",
-  danger: "destructive",
-  info: "info",
-  neutral: "secondary",
-};
-
 export function RichStatusCell({ value }: CellRendererProps): ReactElement {
   if (value == null) return <span className="text-muted-foreground">&mdash;</span>;
 
   const data = value as RichStatusValue;
-  const semantic = APPEARANCE_TO_SEMANTIC[data.appearance] ?? "secondary";
-  const pillClass = STATUS_PILL_CLASSES[semantic];
+  const pillClass = toneStyle(data.tone).pill;
 
   return (
     <span
@@ -282,14 +252,6 @@ export function LinkGroupCell({ value }: CellRendererProps): ReactElement {
   );
 }
 
-const ANNOTATED_APPEARANCE: Record<string, string> = {
-  success: "text-success-text",
-  warning: "text-warning-text",
-  danger: "text-destructive-text",
-  info: "text-info-text",
-  neutral: "text-muted-foreground",
-};
-
 export function AnnotatedCell({ value }: CellRendererProps): ReactElement {
   if (value == null) return <span className="text-muted-foreground">&mdash;</span>;
 
@@ -299,14 +261,20 @@ export function AnnotatedCell({ value }: CellRendererProps): ReactElement {
   }
 
   const data = value as AnnotatedValue;
-  const colorClass = data.appearance ? ANNOTATED_APPEARANCE[data.appearance] : undefined;
+  // A missing, unknown or neutral tone is the neutral state, drawn as plain
+  // text: the annotated text is the cell's main content, so the neutral state
+  // must not mute it. Any other known tone colours the text.
+  const tone = resolveTone(data.tone);
+  const colorClass = tone === "neutral" ? undefined : toneStyle(tone).text;
 
   return (
     <div className="flex items-center gap-2">
       {data.badge && (
         <span
-          className="inline-flex size-[18px] shrink-0 items-center justify-center rounded text-[10px] font-bold text-white"
-          style={{ background: data.badge.color }}
+          className={cn(
+            "inline-flex size-[18px] shrink-0 items-center justify-center rounded text-[10px] font-bold",
+            toneStyle(data.badge.tone).pill,
+          )}
         >
           {data.badge.label}
         </span>
@@ -324,14 +292,6 @@ export function AnnotatedCell({ value }: CellRendererProps): ReactElement {
     </div>
   );
 }
-
-const PROGRESS_BAR_CLASSES: Record<string, string> = {
-  success: "bg-success",
-  warning: "bg-warning",
-  danger: "bg-destructive",
-  info: "bg-info",
-  neutral: "bg-primary",
-};
 
 export function ProgressCell({ value }: CellRendererProps): ReactElement {
   if (value == null) return <span className="text-muted-foreground">&mdash;</span>;
@@ -358,7 +318,11 @@ export function ProgressCell({ value }: CellRendererProps): ReactElement {
   const max = data.max != null && data.max > 0 ? data.max : 100;
   const pct = Math.max(0, Math.min(100, (data.value / max) * 100));
   const label = data.label ?? `${Math.round(pct)}%`;
-  const barClass = PROGRESS_BAR_CLASSES[data.appearance ?? "neutral"];
+  // A missing, unknown or neutral tone is the neutral state, which a progress
+  // bar fills with the primary colour (a grey bar would read as disabled).
+  // Any other known tone colours the bar.
+  const tone = resolveTone(data.tone);
+  const barClass = tone === "neutral" ? "bg-primary" : toneStyle(tone).solid;
 
   return (
     <div className="flex items-center gap-2">

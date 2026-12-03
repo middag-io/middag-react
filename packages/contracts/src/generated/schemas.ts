@@ -7,9 +7,9 @@
  * Regenerate:  npm run gen:contracts
  * Drift gate:  npm run gen:contracts:check
  *
- * @source middag-io/middag-php-ui@v2.0.0-rc.4 schema/{page-contract.json,fragment.json,shared-props.json,page-props.json}
+ * @source middag-io/middag-php-ui@v2.0.0-rc.5 schema/{page-contract.json,fragment.json,shared-props.json,page-props.json}
  * @contract-version 2
- * @hash d933e061f2adfe60
+ * @hash 754e9a4e1de046ce
  */
 import { z } from "zod";
 import type { ConditionalAction, DenseTableBlockData, FormSectionNode, FormGroupNode, FormSchemaNode, DetailPanelSectionDef, DetailPanelBlockData, CardGridBlockData, Tab, TabsBlockData, ActionGridItem, ActionGridBlockData, BlockDescriptor, ActionTarget, Action, NavigationNode } from "./types.js";
@@ -30,6 +30,8 @@ export const BreadcrumbSchema = z.object({
 
 export const HttpMethodSchema = z.enum(["get", "post", "put", "patch", "delete"]);
 
+export const SizeSchema = z.union([z.enum(["xs", "sm", "md", "lg", "xl", "full"]), z.string()]);
+
 export const PollConfigSchema = z.object({
   "endpoint": z.string(),
   "intervalMs": z.number().int(),
@@ -46,7 +48,7 @@ export const EntityRefSchema = z.object({
   "id": z.string(),
 });
 
-export const StatusIntentSchema = z.union([z.enum(["success", "warning", "destructive", "secondary", "info", "default"]), z.string()]);
+export const ToneSchema = z.union([z.enum(["neutral", "info", "success", "warning", "danger"]), z.string()]);
 
 export const ValueFormatSchema = z.union([z.enum(["text", "date", "datetime", "time", "number", "currency", "boolean", "badge"]), z.string()]);
 
@@ -61,7 +63,7 @@ export const DenseTableColumnDefSchema = z.object({
   "entity": EntityRefSchema.optional(),
   "minWidth": z.number().optional(),
   "maxWidth": z.number().optional(),
-  "statusMap": z.union([z.record(z.string(), StatusIntentSchema), z.tuple([])]).optional(),
+  "statusMap": z.union([z.record(z.string(), ToneSchema), z.tuple([])]).optional(),
   "format": ValueFormatSchema.optional(),
   "formatOptions": z.union([z.record(z.string(), z.unknown()), z.tuple([])]).optional(),
   "options": z.union([z.record(z.string(), z.unknown()), z.tuple([])]).optional(),
@@ -94,7 +96,7 @@ export const ActionIntentSchema = z.union([z.enum(["primary", "secondary", "dang
 export const ConfirmationSchema = z.object({
   "title": LabelSchema,
   "message": LabelSchema,
-  "variant": z.string(),
+  "intent": ActionIntentSchema.optional(),
   "confirmLabel": LabelSchema.optional(),
   "cancelLabel": LabelSchema.optional(),
 });
@@ -103,7 +105,7 @@ export const ConditionalActionVariantSchema = z.union([z.enum(["icon", "button"]
 
 export const FormConditionSchema = z.object({
   "field": z.string(),
-  "operator": z.enum(["equals", "not_equals", "in", "not_in"]),
+  "operator": z.enum(["equals", "not_equals", "in", "not_in", "gt", "gte", "lt", "lte", "truthy", "falsy", "exists", "empty", "matches"]),
   "value": z.union([z.string(), z.array(z.string())]),
 });
 
@@ -264,7 +266,10 @@ export const FormFieldNodeSchema = z.union([z.object({
   "kind": z.literal("field"),
   "key": z.string(),
   "component": z.literal("duration"),
-  "props": FieldPropsBaseSchema,
+  "props": z.intersection(FieldPropsBaseSchema, z.object({
+    "units": z.tuple([z.number().int().gte(1)]).rest(z.number().int().gte(1)).optional(),
+    "defaultUnit": z.number().int().gte(1).optional(),
+  })),
 }), z.object({
   "kind": z.literal("field"),
   "key": z.string(),
@@ -437,7 +442,7 @@ export const MetricCardBlockDataSchema = z.object({
   "compact": z.boolean().optional(),
 });
 
-export const EmptyStateVariantSchema = z.union([z.enum(["first-use", "no-results", "error", "permission"]), z.string()]);
+export const EmptyStateVariantSchema = z.union([z.enum(["first_use", "no_results", "error", "permission"]), z.string()]);
 
 export const EmptyStateBlockDataSchema = z.object({
   "variant": EmptyStateVariantSchema.optional(),
@@ -455,20 +460,18 @@ export const EmptyStateBlockDataSchema = z.object({
   }).optional(),
 });
 
-export const StatusStripToneSchema = z.union([z.enum(["success", "warning", "danger", "neutral"]), z.string()]);
-
 export const StatusStripItemSchema = z.object({
   "key": z.string(),
   "label": z.string(),
   "value": z.string(),
-  "appearance": z.enum(["success", "warning", "danger", "info", "neutral"]),
+  "tone": ToneSchema,
   "tooltip": z.string().optional(),
   "href": z.string().optional(),
 });
 
 export const StatusStripBlockDataSchema = z.object({
   "score": z.number().optional(),
-  "tone": StatusStripToneSchema.optional(),
+  "tone": ToneSchema.optional(),
   "items": z.array(StatusStripItemSchema),
 });
 
@@ -505,7 +508,7 @@ export const ActivityTimelineEntrySchema = z.object({
   "action": z.string(),
   "detail": z.string().optional(),
   "icon": z.string(),
-  "color": z.enum(["success", "info", "warning", "destructive", "neutral"]),
+  "tone": ToneSchema,
   "timestamp": z.number(),
   "read": z.boolean().optional(),
   "markReadHref": z.string().optional(),
@@ -780,8 +783,6 @@ export const BlockDescriptorSchema: z.ZodType<BlockDescriptor> = z.union([z.obje
   "remember": z.boolean().optional(),
 })]);
 
-export const ModalSizeSchema = z.enum(["sm", "md", "lg", "full"]);
-
 export const ActionTargetSchema: z.ZodType<ActionTarget> = z.union([z.object({
   "kind": z.literal("link"),
   "href": z.string(),
@@ -796,11 +797,12 @@ export const ActionTargetSchema: z.ZodType<ActionTarget> = z.union([z.object({
   "method": HttpMethodSchema,
 }), z.object({
   "kind": z.literal("panel"),
+  "size": SizeSchema.optional(),
 }), z.object({
   "kind": z.literal("modal"),
   "blocks": z.array(BlockDescriptorSchema),
   "title": LabelSchema.optional(),
-  "size": ModalSizeSchema.optional(),
+  "size": SizeSchema.optional(),
 })]);
 
 export const ActionSchema: z.ZodType<Action> = z.object({
@@ -898,6 +900,8 @@ export const IdentitySchema = z.object({
   "roles": z.array(z.string()).optional(),
 });
 
+export const EmphasisSchema = z.union([z.enum(["subtle", "strong"]), z.string()]);
+
 export const NavigationNodeSchema: z.ZodType<NavigationNode> = z.object({
   "key": z.string(),
   "label": LabelSchema,
@@ -905,8 +909,8 @@ export const NavigationNodeSchema: z.ZodType<NavigationNode> = z.object({
   "href": z.string().optional(),
   "badge": z.string().optional(),
   "entityType": z.string().optional(),
-  "badgeVariant": z.string().optional(),
-  "statusColor": z.string().optional(),
+  "badgeEmphasis": EmphasisSchema.optional(),
+  "tone": ToneSchema.optional(),
   "target": z.string().optional(),
   "active": z.literal(true).optional(),
   "drilldown": z.literal(true).optional(),
@@ -1037,7 +1041,7 @@ export const ActionResultSchema = z.object({
 
 export const RichStatusValueSchema = z.object({
   "label": z.string(),
-  "appearance": z.enum(["success", "warning", "danger", "info", "neutral"]),
+  "tone": ToneSchema,
   "icon": z.string().optional(),
 });
 
@@ -1045,17 +1049,17 @@ export const AnnotatedValueSchema = z.object({
   "text": z.string(),
   "badge": z.object({
     "label": z.string(),
-    "color": z.string(),
+    "tone": ToneSchema,
   }).optional(),
   "sublabel": z.string().optional(),
-  "appearance": z.enum(["success", "warning", "danger", "info", "neutral"]).optional(),
+  "tone": ToneSchema.optional(),
 });
 
 export const ProgressValueSchema = z.object({
   "value": z.number(),
   "max": z.number().optional(),
   "label": z.string().optional(),
-  "appearance": z.enum(["success", "warning", "danger", "info", "neutral"]).optional(),
+  "tone": ToneSchema.optional(),
 });
 
 export const LinkGroupItemSchema = z.object({
@@ -1066,8 +1070,6 @@ export const LinkGroupItemSchema = z.object({
 });
 
 export const ActionTargetKindSchema = z.enum(["link", "route", "request", "panel", "modal"]);
-
-export const ConditionOperatorSchema = z.enum(["eq", "neq", "in", "not_in", "gt", "gte", "lt", "lte", "truthy", "falsy", "exists", "empty", "matches"]);
 
 export const FieldTypeSchema = z.union([z.enum(["text", "textarea", "richtext", "password", "otp", "email", "url", "int", "float", "slider", "select", "multiselect", "native_select", "radio", "checkbox", "switch", "date", "datetime", "time", "duration", "file", "entity_picker", "autocomplete", "tags", "hidden", "static", "header"]), z.string()]);
 

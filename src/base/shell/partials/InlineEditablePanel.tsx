@@ -6,6 +6,7 @@ import type { TFunction } from "i18next";
 import { buildFormSchema } from "@/base/form/form-schema-builder";
 import { isFieldVisible } from "@/base/form/form-utils";
 import { FormField } from "@/base/form/FormField";
+import { drawerWidth } from "@/base/utils/size";
 import type { FormFieldNode, FormSchemaNode } from "@/contracts/block-data";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
@@ -97,6 +98,10 @@ function renderNodes(
   });
 }
 
+/** Drag range of the drawer resize handle, in pixels. */
+const MIN_RESIZE_WIDTH = 320;
+const MAX_RESIZE_WIDTH = 720;
+
 /**
  * InlineEditablePanel — the free editable-panel primitive's renderer. A resizable
  * right-side drawer that renders an EditablePanelDescriptor's form (reusing the
@@ -109,7 +114,7 @@ function renderNodes(
  */
 export function InlineEditablePanel(): ReactElement | null {
   const { t } = useTranslation();
-  const { enabled, selectedId, descriptor, loading, saving, submit, close, width } =
+  const { enabled, selectedId, descriptor, loading, saving, submit, close, width, size } =
     useEditablePanel();
 
   const [values, setValues] = useState<Values>(() =>
@@ -128,8 +133,18 @@ export function InlineEditablePanel(): ReactElement | null {
     setErrors({});
   }
 
+  // A size asked by the opening action prevails over the page drawer width.
+  const baseWidth = drawerWidth(size, width);
   const [resizeWidth, setResizeWidth] = useState<number | null>(null);
-  const effectiveWidth = resizeWidth ?? width;
+  // A manual resize lasts only while the same panel stays open with the same
+  // size: closing, opening another record or a new size drops it, so the size
+  // of the next opening wins. Same render-time pattern as the re-seed above.
+  const [resizedFor, setResizedFor] = useState({ selectedId, size });
+  if (resizedFor.selectedId !== selectedId || resizedFor.size !== size) {
+    setResizedFor({ selectedId, size });
+    setResizeWidth(null);
+  }
+  const effectiveWidth = resizeWidth ?? baseWidth;
 
   const setValue = useMemo(
     () => (key: string, value: unknown) => {
@@ -149,9 +164,13 @@ export function InlineEditablePanel(): ReactElement | null {
   const onResizeDown = (e: React.PointerEvent) => {
     e.preventDefault();
     const startX = e.clientX;
-    const startW = effectiveWidth;
+    const startW = typeof effectiveWidth === "number" ? effectiveWidth : window.innerWidth;
+    // The drag range reaches at least the opening width, so a large size
+    // (xl, full) does not snap down to the default maximum on the first drag.
+    const opened = typeof baseWidth === "number" ? baseWidth : window.innerWidth;
+    const maxW = Math.max(MAX_RESIZE_WIDTH, opened);
     const move = (ev: PointerEvent) => {
-      setResizeWidth(Math.min(720, Math.max(320, startW + (startX - ev.clientX))));
+      setResizeWidth(Math.min(maxW, Math.max(MIN_RESIZE_WIDTH, startW + (startX - ev.clientX))));
     };
     const up = () => {
       window.removeEventListener("pointermove", move);

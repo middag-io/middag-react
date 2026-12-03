@@ -12,6 +12,8 @@
 
 import { type ReactElement } from "react";
 
+import { buttonVariantForIntent } from "@/base/utils/action-intent";
+import type { ActionIntent } from "@/contracts/generated";
 import { useTranslation } from "@/i18n/useTranslation";
 import { TEST_IDS } from "@/lib/test-ids";
 import { Button } from "@/primitives/reui/button";
@@ -48,7 +50,12 @@ export interface ConfirmationDialogProps {
   onConfirm: () => void;
   title: string;
   message: string;
-  intent?: "danger" | "warning" | "default";
+  /**
+   * Action intent of the confirmed action. Absent: a neutral dialog with the
+   * default confirm button. Known: the confirm button is styled like that
+   * action intent. Unknown: styled as danger (fail safe).
+   */
+  intent?: ActionIntent;
   confirmLabel?: string;
   cancelLabel?: string;
   waiting?: boolean;
@@ -61,14 +68,14 @@ export function ConfirmationDialog({
   onConfirm,
   title,
   message,
-  intent = "default",
+  intent,
   confirmLabel,
   cancelLabel,
   waiting = false,
   waitingMessage,
 }: ConfirmationDialogProps): ReactElement {
   const { t } = useTranslation();
-  const confirmVariant = intent === "danger" ? "destructive" : "default";
+  const confirmVariant = buttonVariantForIntent(intent, "default");
 
   return (
     <Dialog

@@ -25,11 +25,13 @@ export type ActionMethod = HttpMethod;
 
 /**
  * Confirmation dialog shown before executing an action. Canonical `Confirmation`
- * (title/message/variant/labels) plus Pro polling-aware fields.
+ * (title, message, optional `intent`, labels) plus Pro polling-aware fields.
+ *
+ * `intent` is the ActionIntent of the confirmed action: absent means a neutral
+ * dialog, a known intent styles the confirm button like that action, and an
+ * unknown intent is treated as danger.
  */
 export interface ActionConfirmation extends Confirmation {
-  /** Pro semantic accent for the dialog. */
-  intent?: "danger" | "warning" | "default";
   /** Keep the dialog open until a polling cycle resolves. */
   waitForPolling?: boolean;
   /** Message shown while waiting for polling. */

@@ -7,9 +7,9 @@
  * Regenerate:  npm run gen:contracts
  * Drift gate:  npm run gen:contracts:check
  *
- * @source middag-io/middag-php-ui@v2.0.0-rc.4 schema/{page-contract.json,fragment.json,shared-props.json,page-props.json}
+ * @source middag-io/middag-php-ui@v2.0.0-rc.5 schema/{page-contract.json,fragment.json,shared-props.json,page-props.json}
  * @contract-version 2
- * @hash d933e061f2adfe60
+ * @hash 754e9a4e1de046ce
  */
 export type Label = string | Translatable;
 export type ActionTarget =
@@ -32,14 +32,16 @@ export type ActionTarget =
     }
   | {
       kind: "panel";
+      size?: Size;
     }
   | {
       kind: "modal";
       blocks: BlockDescriptor[];
       title?: Label;
-      size?: ModalSize;
+      size?: Size;
     };
 export type HttpMethod = "get" | "post" | "put" | "patch" | "delete";
+export type Size = "xs" | "sm" | "md" | "lg" | "xl" | "full" | (string & {});
 export type BlockDescriptor =
   | {
       type: "dense_table";
@@ -269,14 +271,7 @@ export type ColumnVariant =
   | "progress"
   | (string & {});
 export type TimestampFormat = "relative" | "datetime" | "date" | "time" | "iso" | (string & {});
-export type StatusIntent =
-  | "success"
-  | "warning"
-  | "destructive"
-  | "secondary"
-  | "info"
-  | "default"
-  | (string & {});
+export type Tone = "neutral" | "info" | "success" | "warning" | "danger" | (string & {});
 export type ValueFormat =
   | "text"
   | "date"
@@ -379,7 +374,13 @@ export type FormFieldNode =
       kind: "field";
       key: string;
       component: "duration";
-      props: FieldPropsBase;
+      props: FieldPropsBase & {
+        /**
+         * @minItems 1
+         */
+        units?: [number, ...number[]];
+        defaultUnit?: number;
+      };
     }
   | {
       kind: "field";
@@ -507,11 +508,9 @@ export type OptionFieldProps = FieldPropsBase & {
 };
 export type FieldError = string | (string | FieldMessage)[] | FieldMessage;
 export type DeltaDirection = "positive" | "negative" | "neutral" | (string & {});
-export type EmptyStateVariant = "first-use" | "no-results" | "error" | "permission" | (string & {});
-export type StatusStripTone = "success" | "warning" | "danger" | "neutral" | (string & {});
+export type EmptyStateVariant = "first_use" | "no_results" | "error" | "permission" | (string & {});
 export type CardGridVariant = "default" | (string & {});
 export type ChartType = "line" | "bar" | "area" | (string & {});
-export type ModalSize = "sm" | "md" | "lg" | "full";
 export type NotificationLevel = "success" | "info" | "warning" | "error" | (string & {});
 /**
  * Provisional: outside the support promise until a first-party client reads it; may change or be removed in any release.
@@ -525,6 +524,7 @@ export type FragmentKind =
   | "inspector"
   | "notifications"
   | "custom";
+export type Emphasis = "subtle" | "strong" | (string & {});
 export type ThemeMode = "light" | "dark" | "system" | (string & {});
 export type FilterType =
   | "select"
@@ -560,20 +560,6 @@ export type FileValue =
  */
 export type RegionUpdateMode = "replace" | "append" | "prepend" | "remove" | "update";
 export type ActionTargetKind = "link" | "route" | "request" | "panel" | "modal";
-export type ConditionOperator =
-  | "eq"
-  | "neq"
-  | "in"
-  | "not_in"
-  | "gt"
-  | "gte"
-  | "lt"
-  | "lte"
-  | "truthy"
-  | "falsy"
-  | "exists"
-  | "empty"
-  | "matches";
 export type FieldType =
   | "text"
   | "textarea"
@@ -730,7 +716,7 @@ export interface DenseTableColumnDef {
   maxWidth?: number;
   statusMap?:
     | {
-        [k: string]: StatusIntent;
+        [k: string]: Tone;
       }
     | [];
   format?: ValueFormat;
@@ -787,13 +773,26 @@ export interface ConditionalAction {
 export interface Confirmation {
   title: Label;
   message: Label;
-  variant: string;
+  intent?: ActionIntent;
   confirmLabel?: Label;
   cancelLabel?: Label;
 }
 export interface FormCondition {
   field: string;
-  operator: "equals" | "not_equals" | "in" | "not_in";
+  operator:
+    | "equals"
+    | "not_equals"
+    | "in"
+    | "not_in"
+    | "gt"
+    | "gte"
+    | "lt"
+    | "lte"
+    | "truthy"
+    | "falsy"
+    | "exists"
+    | "empty"
+    | "matches";
   value: string | string[];
 }
 export interface EmptyStateDef {
@@ -940,14 +939,14 @@ export interface EmptyStateBlockData {
 }
 export interface StatusStripBlockData {
   score?: number;
-  tone?: StatusStripTone;
+  tone?: Tone;
   items: StatusStripItem[];
 }
 export interface StatusStripItem {
   key: string;
   label: string;
   value: string;
-  appearance: "success" | "warning" | "danger" | "info" | "neutral";
+  tone: Tone;
   tooltip?: string;
   href?: string;
 }
@@ -990,7 +989,7 @@ export interface ActivityTimelineEntry {
   action: string;
   detail?: string;
   icon: string;
-  color: "success" | "info" | "warning" | "destructive" | "neutral";
+  tone: Tone;
   timestamp: number;
   read?: boolean;
   markReadHref?: string;
@@ -1153,8 +1152,8 @@ export interface NavigationNode {
   href?: string;
   badge?: string;
   entityType?: string;
-  badgeVariant?: string;
-  statusColor?: string;
+  badgeEmphasis?: Emphasis;
+  tone?: Tone;
   target?: string;
   active?: true;
   drilldown?: true;
@@ -1270,23 +1269,23 @@ export interface ActionResult {
 }
 export interface RichStatusValue {
   label: string;
-  appearance: "success" | "warning" | "danger" | "info" | "neutral";
+  tone: Tone;
   icon?: string;
 }
 export interface AnnotatedValue {
   text: string;
   badge?: {
     label: string;
-    color: string;
+    tone: Tone;
   };
   sublabel?: string;
-  appearance?: "success" | "warning" | "danger" | "info" | "neutral";
+  tone?: Tone;
 }
 export interface ProgressValue {
   value: number;
   max?: number;
   label?: string;
-  appearance?: "success" | "warning" | "danger" | "info" | "neutral";
+  tone?: Tone;
 }
 export interface LinkGroupItem {
   icon: string;
