@@ -7,9 +7,9 @@
  * Regenerate:  npm run gen:contracts
  * Drift gate:  npm run gen:contracts:check
  *
- * @source middag-io/middag-php-ui@v2.0.0-rc.3 schema/{page-contract.json,fragment.json,shared-props.json,page-props.json}
+ * @source middag-io/middag-php-ui@v2.0.0-rc.4 schema/{page-contract.json,fragment.json,shared-props.json,page-props.json}
  * @contract-version 2
- * @hash a8753f5b367f8bd7
+ * @hash d933e061f2adfe60
  */
 import { z } from "zod";
 import type { ConditionalAction, DenseTableBlockData, FormSectionNode, FormGroupNode, FormSchemaNode, DetailPanelSectionDef, DetailPanelBlockData, CardGridBlockData, Tab, TabsBlockData, ActionGridItem, ActionGridBlockData, BlockDescriptor, ActionTarget, Action, NavigationNode } from "./types.js";
@@ -836,7 +836,7 @@ export const NotificationSchema = z.object({
   "message": LabelSchema,
   "dismissible": z.boolean(),
   "title": LabelSchema.optional(),
-  "timeout": z.number().int().optional(),
+  "timeout": z.number().int().gte(0).optional(),
   "action": ActionSchema.optional(),
 });
 
