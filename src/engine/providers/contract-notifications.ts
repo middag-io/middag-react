@@ -75,16 +75,22 @@ function durationOf(timeout: number | undefined): number | undefined {
 
 /** Only http(s) and relative URLs may become a toast action. */
 function isSafeHref(href: string): boolean {
-  // "//host" and a slash followed by a backslash are protocol-relative for a browser,
-  // which reads the backslash as a slash.
-  if (href.startsWith("//") || href.startsWith("/\\")) return false;
-  if (href.startsWith("/") || href.startsWith("?") || href.startsWith("#")) return true;
+  // Read the target as a browser's URL parser does: tab, CR and LF are dropped
+  // anywhere, and C0 controls and spaces at either end. Otherwise "/\t/host"
+  // would pass as a relative URL and open as "//host".
+  const url = href
+    .replace(/[\t\n\r]/g, "")
+    // eslint-disable-next-line no-control-regex
+    .replace(/^[\u0000-\u0020]+|[\u0000-\u0020]+$/g, "");
+  // "//host" and a slash or backslash read as a slash are protocol-relative for a browser.
+  if (url.startsWith("//") || url.startsWith("/\\") || url.startsWith("\\")) return false;
+  if (url.startsWith("/") || url.startsWith("?") || url.startsWith("#")) return true;
 
   try {
-    const { protocol } = new URL(href);
+    const { protocol } = new URL(url);
     return protocol === "http:" || protocol === "https:";
   } catch {
     // No scheme: a relative reference.
-    return !/^[a-z][a-z0-9+.-]*:/i.test(href);
+    return url !== "" && !/^[a-z][a-z0-9+.-]*:/i.test(url);
   }
 }
