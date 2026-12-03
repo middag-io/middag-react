@@ -40,7 +40,7 @@ function isPhpTruthy(value: unknown): boolean {
  * binary and octal literals are not numeric for PHP, so they are rejected
  * here even though `Number()` would parse them.
  */
-const NUMERIC_STRING = /^\s*[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?\s*$/;
+const NUMERIC_STRING = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
 
 /**
  * A finite number for a number, a boolean (1 or 0) or a decimal numeric
@@ -53,8 +53,9 @@ function toFiniteNumber(value: unknown): number | null {
   } else if (typeof value === "boolean") {
     parsed = value ? 1 : 0;
   } else if (typeof value === "string") {
-    if (!NUMERIC_STRING.test(value)) return null;
-    parsed = Number(value);
+    const trimmed = value.trim();
+    if (!NUMERIC_STRING.test(trimmed)) return null;
+    parsed = Number(trimmed);
   } else {
     return null;
   }
