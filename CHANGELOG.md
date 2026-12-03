@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.54.0](https://github.com/middag-io/middag-react/compare/v0.53.0...v0.54.0) (2026-12-03)
+
+
+### Features
+
+* **engine:** evaluate every form condition operator as the PHP server does ([2afb139](https://github.com/middag-io/middag-react/commit/2afb139f6cac5a2574fc3197733fc025d9544694))
+* **engine:** read the shared tone, intent, size and emphasis vocabulary ([fa78158](https://github.com/middag-io/middag-react/commit/fa7815837d13618e2ce26f3d74054a7c5ae34f1d))
+* **ui-contracts:** mirror the middag-php-ui v2.0.0-rc.5 schemas ([cd911fc](https://github.com/middag-io/middag-react/commit/cd911fc5351b4e6bb0cc6a4c34c1198243c46a93))
+
+
+### Bug Fixes
+
+* **contracts-codegen:** emit minItems as the non-empty tuple in recursive defs ([d107cb3](https://github.com/middag-io/middag-react/commit/d107cb347ba1cfb8663a96c8be6c55b9efcc9506))
+* **engine:** use an unambiguous numeric pattern in the condition evaluator ([2c1b467](https://github.com/middag-io/middag-react/commit/2c1b4676fd602b7ab8bfd2d94b67feb3140b9cbc))
+
 ## [0.53.0](https://github.com/middag-io/middag-react/compare/v0.52.0...v0.53.0) (2026-12-03)
 
 
