@@ -7,9 +7,9 @@
  * Regenerate:  npm run gen:contracts
  * Drift gate:  npm run gen:contracts:check
  *
- * @source middag-io/middag-php-ui@v2.0.0-rc.3 schema/{page-contract.json,fragment.json,shared-props.json,page-props.json}
+ * @source middag-io/middag-php-ui@v2.0.0-rc.4 schema/{page-contract.json,fragment.json,shared-props.json,page-props.json}
  * @contract-version 2
- * @hash a8753f5b367f8bd7
+ * @hash d933e061f2adfe60
  */
 export type Label = string | Translatable;
 export type ActionTarget =
@@ -1095,6 +1095,9 @@ export interface Notification {
   message: Label;
   dismissible: boolean;
   title?: Label;
+  /**
+   * Auto-dismiss delay in milliseconds; 0 keeps the notification until dismissed.
+   */
   timeout?: number;
   action?: Action;
 }
@@ -1116,7 +1119,7 @@ export interface Fragment {
   customType?: string;
 }
 /**
- * The props of a page response: the contract plus the page-level settings that travel next to it. overlay and editablePanel are rendered by the open-source client; help and inspector are the open layer that carries data to a commercial client. The root is open so a host can merge its own props.
+ * The props of a page response: the contract plus the page-level settings that travel next to it. overlay is rendered by the open-source client; editablePanel is rendered by a shell that mounts the editable panel (the open-source client exports the components, none of its shells mounts them); help and inspector are the open layer that carries data to a commercial client. The root is open so a host can merge its own props.
  */
 export interface PageProps {
   contract: PageContract;
