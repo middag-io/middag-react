@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/middag-io/middag-react/compare/ui-contracts-codegen-v0.3.0...ui-contracts-codegen-v0.3.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* **contracts-codegen:** emit minItems as the non-empty tuple in recursive defs ([d107cb3](https://github.com/middag-io/middag-react/commit/d107cb347ba1cfb8663a96c8be6c55b9efcc9506))
+
 ## [0.3.0](https://github.com/middag-io/middag-react/compare/ui-contracts-codegen-v0.2.0...ui-contracts-codegen-v0.3.0) (2026-12-03)
 
 
