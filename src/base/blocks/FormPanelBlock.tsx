@@ -60,6 +60,7 @@ function defaultValueForField(
     case "currency":
     case "slider":
     case "rating":
+    case "duration":
       return null;
     case "checkbox":
     case "switch":

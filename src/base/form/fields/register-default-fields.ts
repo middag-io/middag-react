@@ -11,12 +11,14 @@
  */
 
 // Import all built-in field components
+import { AutocompleteField } from "./AutocompleteField";
 import { CheckboxField } from "./CheckboxField";
 import { ColorField } from "./ColorField";
 import { CurrencyField } from "./CurrencyField";
 // DateField and DocumentField are NOT registered here — they're lazy-loaded
 // in FormField.tsx to avoid bundling date-fns+react-day-picker (~115KB) and
 // validator.js (~28KB) in the main chunk. Same pattern as PhoneField.
+import { DurationField } from "./DurationField";
 import { EntityPickerField } from "./EntityPickerField";
 import { registerFieldComponent } from "./field-registry";
 import { FileUploadField } from "./FileUploadField";
@@ -35,6 +37,7 @@ import { SwitchField } from "./SwitchField";
 import { TagsField } from "./TagsField";
 import { TextareaField } from "./TextareaField";
 import { TextField } from "./TextField";
+import { TimeField } from "./TimeField";
 
 let registered = false;
 
@@ -67,12 +70,16 @@ export function registerDefaultFields(): void {
 
   // Note: "date" and "datetime" are NOT registered here — they're lazy-loaded
   // in FormField.tsx to avoid bundling date-fns+react-day-picker (~115KB).
+  // Time and duration have no heavy dependencies and are registered eagerly.
+  registerFieldComponent("time", TimeField);
+  registerFieldComponent("duration", DurationField);
 
   // Specialized
   // Note: "document" is NOT registered here — it's lazy-loaded in FormField.tsx
   // to avoid bundling validator.js (~28KB) in the main chunk.
   registerFieldComponent("currency", CurrencyField);
   registerFieldComponent("entity_picker", EntityPickerField);
+  registerFieldComponent("autocomplete", AutocompleteField);
   registerFieldComponent("slug", SlugField);
   registerFieldComponent("tags", TagsField);
   registerFieldComponent("file", FileUploadField);
@@ -83,4 +90,8 @@ export function registerDefaultFields(): void {
   // Note: "phone" is NOT registered here — it's lazy-loaded in FormField.tsx
   // to avoid bundling libphonenumber-js (~40KB) in the main chunk.
   // Custom renderers that need phone support should lazy-import PhoneField.
+
+  // Note: "richtext" is NOT registered here — it's lazy-loaded in FormField.tsx
+  // to avoid bundling the Lexical editor in the main chunk. Custom renderers
+  // that need rich text should lazy-import RichTextField.
 }

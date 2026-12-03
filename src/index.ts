@@ -97,6 +97,8 @@ export type {
   DurationFormField,
   FileFormField,
   EntityPickerFormField,
+  RichtextTimeFormField,
+  AutocompleteFormField,
   PhoneFormField,
   DocumentFormField,
   CurrencyFormField,

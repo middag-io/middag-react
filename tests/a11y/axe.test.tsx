@@ -191,7 +191,27 @@ describe("FormField", () => {
     },
     { key: "notify", component: "checkbox", props: { label: "Notify me" } },
     { key: "bio", component: "textarea", props: { label: "Bio", helpText: "Optional" } },
+    { key: "about", component: "richtext", props: { label: "About", helpText: "Shown publicly" } },
+    { key: "starts", component: "time", props: { label: "Starts at" } },
+    {
+      key: "country",
+      component: "autocomplete",
+      props: {
+        label: "Country",
+        options: [
+          { value: "br", label: "Brazil" },
+          { value: "pt", label: "Portugal" },
+        ],
+      },
+    },
+    { key: "length", component: "duration", props: { label: "Length" } },
   ] as FieldDescriptor[];
+
+  function initialValue(component: string): unknown {
+    if (component === "checkbox") return false;
+    if (component === "duration") return null;
+    return "";
+  }
 
   function renderForm(errors: Record<string, string> = {}, headingLevel?: 2 | 3): void {
     render(
@@ -201,7 +221,7 @@ describe("FormField", () => {
             <FormField
               key={field.key}
               field={field}
-              value={field.component === "checkbox" ? false : ""}
+              value={initialValue(field.component)}
               onChange={vi.fn()}
               error={errors[field.key]}
               headingLevel={headingLevel}
@@ -212,14 +232,27 @@ describe("FormField", () => {
     );
   }
 
-  it("has no serious or critical axe violations, with and without errors", async () => {
-    renderForm();
-    expect(await blockingViolations(document.body)).toEqual([]);
-    cleanup();
+  it(
+    "has no serious or critical axe violations, with and without errors",
+    { timeout: 15000 },
+    async () => {
+      renderForm();
+      await screen.findByRole("textbox", { name: "About" }, { timeout: 5000 });
+      expect(await blockingViolations(document.body)).toEqual([]);
+      cleanup();
 
-    renderForm({ name: "Name is required", email: "Invalid email" });
-    expect(await blockingViolations(document.body)).toEqual([]);
-  });
+      renderForm({
+        name: "Name is required",
+        email: "Invalid email",
+        about: "Too short",
+        starts: "Enter a time as HH:mm",
+        country: "Pick a country",
+        length: "Must be at least 0",
+      });
+      await screen.findByRole("textbox", { name: "About" }, { timeout: 5000 });
+      expect(await blockingViolations(document.body)).toEqual([]);
+    },
+  );
 
   it("points aria-describedby only at elements that are rendered", () => {
     renderForm({ email: "Invalid email" });
@@ -255,6 +288,14 @@ describe("FormField", () => {
         { key: "score", component: "rating", props: { label: "Score", required: true } },
         { key: "level", component: "slider", props: { label: "Level", required: true } },
         { key: "period", component: "date_range", props: { label: "Period", required: true } },
+        { key: "body", component: "richtext", props: { label: "Body", required: true } },
+        { key: "at", component: "time", props: { label: "At", required: true } },
+        {
+          key: "pick",
+          component: "autocomplete",
+          props: { label: "Pick", required: true, options },
+        },
+        { key: "span", component: "duration", props: { label: "Span", required: true } },
       ] as FieldDescriptor[];
       render(
         <I18nProvider>
@@ -281,6 +322,16 @@ describe("FormField", () => {
       expect(
         await screen.findByRole("group", { name: name("Period") }, { timeout: 5000 }),
       ).toBeDefined();
+      expect(
+        await screen.findByRole("textbox", { name: name("Body") }, { timeout: 5000 }),
+      ).toBeDefined();
+      // A time input has no ARIA role; its label carries the required hint.
+      const at = screen.getByLabelText(/^At\b/);
+      expect(at.getAttribute("aria-required")).toBe("true");
+      expect(document.querySelector(`label[for="${at.id}"]`)?.textContent).toMatch(/\(required\)/);
+      expect(screen.getByRole("combobox", { name: name("Pick") })).toBeDefined();
+      expect(screen.getByRole("group", { name: name("Span") })).toBeDefined();
+      expect(screen.getByRole("spinbutton", { name: name("Span") })).toBeDefined();
       // The visual asterisk stays and is hidden from assistive tech.
       for (const star of screen.getAllByText("*")) {
         expect(star.getAttribute("aria-hidden")).toBe("true");
@@ -288,7 +339,7 @@ describe("FormField", () => {
       // The slider thumb and the date-range selector carry older primitive
       // violations (unnamed thumb and preset buttons) tracked separately; the
       // other fields must be clean.
-      for (const key of ["title", "start", "tags", "kind", "score"]) {
+      for (const key of ["title", "start", "tags", "kind", "score", "body", "at", "pick", "span"]) {
         const wrapper = screen.getByTestId(`field-${key}`);
         expect(await blockingViolations(wrapper), key).toEqual([]);
       }

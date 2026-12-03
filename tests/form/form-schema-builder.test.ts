@@ -168,4 +168,165 @@ describe("buildFormSchema", () => {
     const enabled = buildShape(nodes, { mode: "manual" });
     expect(enabled.safeParse({ mode: "manual", note: "" }).success).toBe(false);
   });
+
+  it("checks time as 'HH:mm' (or 'HH:mm:ss'), required or optionally empty", () => {
+    const optional = buildShape([
+      { kind: "field", key: "at", component: "time", props: { label: "At" } },
+    ]);
+    for (const at of ["", "00:00", "09:30", "23:59", "14:30:15"]) {
+      expect(optional.safeParse({ at }).success, at).toBe(true);
+    }
+    for (const at of ["24:00", "9:30", "12:60", "12:30:60", "noon", "12h30"]) {
+      const result = optional.safeParse({ at });
+      expect(result.success, at).toBe(false);
+      expect(result.error?.issues[0].message).toBe("middag.ui.validation.time");
+    }
+
+    const required = buildShape([
+      { kind: "field", key: "at", component: "time", props: { label: "At", required: true } },
+    ]);
+    const empty = required.safeParse({ at: "" });
+    expect(empty.success).toBe(false);
+    expect(empty.error?.issues[0].message).toBe("middag.ui.validation.required");
+    expect(required.safeParse({ at: "08:00" }).success).toBe(true);
+  });
+
+  it("requires an autocomplete choice only when required", () => {
+    const options = [{ value: "a", label: "A" }];
+    const required = buildShape([
+      {
+        kind: "field",
+        key: "pick",
+        component: "autocomplete",
+        props: { label: "Pick", required: true, options },
+      },
+    ]);
+    expect(required.safeParse({ pick: "" }).success).toBe(false);
+    expect(required.safeParse({ pick: "a" }).success).toBe(true);
+
+    const optional = buildShape([
+      { kind: "field", key: "pick", component: "autocomplete", props: { label: "Pick", options } },
+    ]);
+    expect(optional.safeParse({ pick: "" }).success).toBe(true);
+  });
+
+  it("checks duration as whole seconds >= 0, nullable when optional", () => {
+    const optional = buildShape([
+      { kind: "field", key: "len", component: "duration", props: { label: "Length" } },
+    ]);
+    expect(optional.safeParse({ len: null }).success).toBe(true);
+    expect(optional.safeParse({ len: 0 }).success).toBe(true);
+    expect(optional.safeParse({ len: 3600 }).success).toBe(true);
+    expect(optional.safeParse({ len: -60 }).success).toBe(false);
+    expect(optional.safeParse({ len: 1.5 }).success).toBe(false);
+    expect(optional.safeParse({ len: "" }).success).toBe(false);
+
+    const required = buildShape([
+      {
+        kind: "field",
+        key: "len",
+        component: "duration",
+        props: { label: "Length", required: true },
+      },
+    ]);
+    const empty = required.safeParse({ len: null });
+    expect(empty.success).toBe(false);
+    expect(empty.error?.issues[0].message).toBe("middag.ui.validation.required");
+    expect(required.safeParse({ len: 60 }).success).toBe(true);
+  });
+
+  it("checks richtext required and length rules on the visible text", () => {
+    const required = buildShape([
+      {
+        kind: "field",
+        key: "body",
+        component: "richtext",
+        props: { label: "Body", required: true },
+      },
+    ]);
+    for (const body of ["", "<p></p>", "<p> </p>", "<p><br></p>", "   "]) {
+      expect(required.safeParse({ body }).success, body).toBe(false);
+    }
+    expect(required.safeParse({ body: "<p>Hi</p>" }).success).toBe(true);
+    expect(required.safeParse({ body: "plain text" }).success).toBe(true);
+
+    const optional = buildShape([
+      { kind: "field", key: "body", component: "richtext", props: { label: "Body" } },
+    ]);
+    expect(optional.safeParse({ body: "" }).success).toBe(true);
+
+    const bounded = buildShape([
+      {
+        kind: "field",
+        key: "body",
+        component: "richtext",
+        props: { label: "Body", validation: { minLength: 3, maxLength: 5 } },
+      },
+    ]);
+    // Markup does not count: "<p><strong>ab</strong></p>" is 2 visible characters.
+    expect(bounded.safeParse({ body: "<p><strong>ab</strong></p>" }).success).toBe(false);
+    expect(bounded.safeParse({ body: '<p><a href="https://x.example">abc</a></p>' }).success).toBe(
+      true,
+    );
+    const long = bounded.safeParse({ body: "<p>abcdef</p>" });
+    expect(long.success).toBe(false);
+    expect(long.error?.issues[0].message).toBe("middag.ui.validation.max_length");
+    expect(bounded.safeParse({ body: "" }).success).toBe(true);
+  });
+
+  it("accepts optional time, duration, richtext and autocomplete fields left out or null", () => {
+    const nodes: FormSchemaNode[] = [
+      { kind: "field", key: "t", component: "time", props: { label: "T" } },
+      { kind: "field", key: "d", component: "duration", props: { label: "D" } },
+      { kind: "field", key: "r", component: "richtext", props: { label: "R" } },
+      { kind: "field", key: "a", component: "autocomplete", props: { label: "A", options: [] } },
+    ];
+    const schema = buildShape(nodes);
+    const missing = schema.safeParse({});
+    expect(missing.success).toBe(true);
+    expect(missing.data).toEqual({ t: "", d: null, r: "", a: "" });
+    const nulls = schema.safeParse({ t: null, d: null, r: null, a: null });
+    expect(nulls.success).toBe(true);
+    expect(nulls.data).toEqual({ t: "", d: null, r: "", a: "" });
+  });
+
+  it("asks for required time, duration, richtext and autocomplete fields left out or null", () => {
+    const nodes: FormSchemaNode[] = [
+      { kind: "field", key: "t", component: "time", props: { label: "T", required: true } },
+      { kind: "field", key: "d", component: "duration", props: { label: "D", required: true } },
+      { kind: "field", key: "r", component: "richtext", props: { label: "R", required: true } },
+      {
+        kind: "field",
+        key: "a",
+        component: "autocomplete",
+        props: { label: "A", options: [], required: true },
+      },
+    ];
+    const schema = buildShape(nodes);
+    for (const values of [{}, { t: null, d: null, r: null, a: null }]) {
+      const result = schema.safeParse(values);
+      expect(result.success).toBe(false);
+      const byKey: Record<string, string> = {};
+      for (const issue of result.error?.issues ?? []) {
+        byKey[String(issue.path[0])] ??= issue.message;
+      }
+      expect(byKey).toEqual({
+        t: "middag.ui.validation.required",
+        d: "middag.ui.validation.required",
+        r: "middag.ui.validation.required",
+        a: "middag.ui.validation.required",
+      });
+    }
+  });
+
+  it("reads a numeric string duration as its number", () => {
+    const schema = buildShape([
+      { kind: "field", key: "len", component: "duration", props: { label: "L", required: true } },
+    ]);
+    const result = schema.safeParse({ len: "7200" });
+    expect(result.success).toBe(true);
+    expect(result.data).toEqual({ len: 7200 });
+    expect(schema.safeParse({ len: "1.5" }).success).toBe(false);
+    expect(schema.safeParse({ len: "two hours" }).success).toBe(false);
+  });
 });
