@@ -542,3 +542,24 @@ interface HelpShortcut {
   action: string;
 }
 ```
+
+## Types: Inspector response {#types-inspector-response}
+
+The data an inspector provider puts in `InspectorContext` for the selected item. It is not part of the wire schema: the page props only carry the `InspectorData` descriptor (endpoint, width and optional poll), and the provider fetches this response from that endpoint.
+
+```ts
+interface InspectorResponse {
+  title: string;
+  subtitle?: string;
+  badge?: string;
+  tone?: Tone;            // 'neutral' | 'info' | 'success' | 'warning' | 'danger'; unknown renders as neutral
+  badgeEmphasis?: Emphasis; // 'subtle' (default) | 'strong'; unknown renders as subtle
+  headerActions?: InspectorHeaderAction[];
+  activityCount?: number;
+  sections: InspectorSection[];
+}
+```
+
+| Export                 | Description                                                                                                                                                          |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `InspectorStatusBadge` | Renders `badge` coloured by `tone` and weighted by `badgeEmphasis`, through the same Tone styling as table and navigation badges. Renders nothing without a `badge`. |

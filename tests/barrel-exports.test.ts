@@ -144,6 +144,7 @@ const EXPECTED_EXPORTS = [
   "Input",
   "InspectorContext",
   "InspectorSectionContent",
+  "InspectorStatusBadge",
   "Label",
   "LazyBlock",
   "LinkCell",
