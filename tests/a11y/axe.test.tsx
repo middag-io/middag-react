@@ -1,5 +1,5 @@
 /**
- * Accessibility gate: axe-core over the shell, DataTable, FormField and Badge.
+ * Accessibility gate: axe-core over the shells, DataTable, FormField and Badge.
  *
  * No serious or critical violation is allowed. A few behaviors axe cannot see
  * (skip link order, focus-revealed row actions, describedby targets) are
@@ -16,6 +16,7 @@ import { FormField, type FieldDescriptor } from "@/base/form/FormField";
 import { DataTable } from "@/base/partials/DataTable";
 import type { DataTableColumn, DataTableRowAction } from "@/base/partials/DataTable/types";
 import { BasicShell, type BasicShellProps } from "@/base/shell/BasicShell";
+import { ImmersiveShell } from "@/base/shell/ImmersiveShell";
 import { I18nProvider } from "@/i18n/I18nProvider";
 import { Badge } from "@/primitives/reui/badge";
 
@@ -336,10 +337,19 @@ describe("FormField", () => {
       for (const star of screen.getAllByText("*")) {
         expect(star.getAttribute("aria-hidden")).toBe("true");
       }
-      // The slider thumb and the date-range selector carry older primitive
-      // violations (unnamed thumb and preset buttons) tracked separately; the
-      // other fields must be clean.
-      for (const key of ["title", "start", "tags", "kind", "score", "body", "at", "pick", "span"]) {
+      for (const key of [
+        "title",
+        "start",
+        "tags",
+        "kind",
+        "score",
+        "level",
+        "period",
+        "body",
+        "at",
+        "pick",
+        "span",
+      ]) {
         const wrapper = screen.getByTestId(`field-${key}`);
         expect(await blockingViolations(wrapper), key).toEqual([]);
       }
@@ -353,6 +363,141 @@ describe("FormField", () => {
 
     renderForm({}, 3);
     expect(screen.getByRole("heading", { level: 3, name: "Profile" })).toBeDefined();
+  });
+});
+
+describe("FormField primitives", () => {
+  function renderField(field: FieldDescriptor, value: unknown, error?: string): void {
+    render(
+      <I18nProvider>
+        <FormField field={field} value={value} onChange={vi.fn()} error={error} />
+      </I18nProvider>,
+    );
+  }
+
+  const options = [
+    { value: "a", label: "Alpha" },
+    { value: "b", label: "Beta" },
+  ];
+
+  it("names every slider thumb by the field label", async () => {
+    for (const error of [undefined, "Too high"]) {
+      renderField(
+        {
+          key: "level",
+          component: "slider",
+          props: { label: "Level", helpText: "From 0 to 100", required: true },
+        } as FieldDescriptor,
+        40,
+        error,
+      );
+      const thumb = screen.getByRole("slider", { name: /^Level\b/ });
+      expect(thumb.getAttribute("aria-describedby")).toBeTruthy();
+      expect(thumb.getAttribute("aria-invalid")).toBe(error ? "true" : null);
+      // The root has no role: no ARIA state belongs on it.
+      const root = document.querySelector('[data-slot="slider"]');
+      expect(root?.hasAttribute("aria-required")).toBe(false);
+      expect(root?.hasAttribute("aria-invalid")).toBe(false);
+      expect(await blockingViolations(document.body)).toEqual([]);
+      cleanup();
+    }
+
+    renderField(
+      {
+        key: "range",
+        component: "slider",
+        props: { label: "Range", multiple: true },
+      } as FieldDescriptor,
+      [10, 90],
+    );
+    expect(screen.getByRole("slider", { name: "Range minimum" })).toBeDefined();
+    expect(screen.getByRole("slider", { name: "Range maximum" })).toBeDefined();
+    expect(await blockingViolations(document.body)).toEqual([]);
+  });
+
+  it("names the date-range input and its icon buttons", { timeout: 15000 }, async () => {
+    renderField(
+      {
+        key: "period",
+        component: "date_range",
+        props: { label: "Period", helpText: "Pick a range", required: true },
+      } as FieldDescriptor,
+      { period: "day", startDate: new Date(2020, 0, 10), endDate: new Date(2020, 0, 20) },
+      "Pick a valid period",
+    );
+    const input = await screen.findByRole("textbox", { name: /^Period\b/ }, { timeout: 5000 });
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    expect(input.getAttribute("aria-required")).toBe("true");
+    expect(screen.getByRole("button", { name: "Previous month" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "Next month" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "Clear dates" })).toBeDefined();
+    for (const button of screen.getAllByRole("button")) {
+      expect(button.textContent?.trim() || button.getAttribute("aria-label")).toBeTruthy();
+    }
+    expect(await blockingViolations(document.body)).toEqual([]);
+  });
+
+  it("has no serious or critical axe violations in the multiselect", async () => {
+    renderField(
+      {
+        key: "tags",
+        component: "multiselect",
+        props: { label: "Tags", helpText: "Pick any", required: true, options },
+      } as FieldDescriptor,
+      ["a"],
+      "Pick at least two",
+    );
+    expect(screen.getByRole("group", { name: /^Tags\b/ })).toBeDefined();
+    expect(await blockingViolations(document.body)).toEqual([]);
+  });
+
+  it(
+    "has no serious or critical axe violations in the date field",
+    { timeout: 15000 },
+    async () => {
+      renderField(
+        {
+          key: "start",
+          component: "date",
+          props: { label: "Start", helpText: "First day", required: true },
+        } as FieldDescriptor,
+        "2020-01-10",
+        "Pick a date",
+      );
+      await screen.findByRole("button", { name: /^Start\b/ }, { timeout: 5000 });
+      expect(await blockingViolations(document.body)).toEqual([]);
+    },
+  );
+});
+
+describe("ImmersiveShell", () => {
+  it("has no serious or critical axe violations", async () => {
+    document.documentElement.lang = "en";
+    document.title = "Setup wizard";
+    mockUsePage.mockReturnValue({
+      props: propsWithContract(
+        {
+          version: "2",
+          shell: "immersive",
+          page: { key: "wizard", title: "Setup wizard", breadcrumbs: [], actions: [] },
+          layout: { template: "stack", regions: {} },
+        },
+        {} as never,
+      ),
+      url: "/wizard",
+    });
+    render(
+      <I18nProvider>
+        <ImmersiveShell>
+          <p>Wizard body</p>
+        </ImmersiveShell>
+      </I18nProvider>,
+    );
+    await screen.findByText("Wizard body");
+
+    expect(screen.getByRole("heading", { name: "Setup wizard" })).toBeDefined();
+    expect(screen.getAllByRole("main")).toHaveLength(1);
+    expect(await blockingViolations(document)).toEqual([]);
   });
 });
 

@@ -44,6 +44,11 @@ export interface DateSelectorI18nConfig {
   cancel: string;
   clear: string;
   today: string;
+  // Accessible names of the icon-only month navigation buttons. Optional so a
+  // config written before they existed still type-checks; unset falls back to
+  // DEFAULT_DATE_SELECTOR_I18N.
+  previousMonth?: string;
+  nextMonth?: string;
   // Filter types
   filterTypes: {
     is: string;
@@ -80,6 +85,8 @@ export const DEFAULT_DATE_SELECTOR_I18N: DateSelectorI18nConfig = {
   cancel: "Cancel",
   clear: "Clear",
   today: "Today",
+  previousMonth: "Previous month",
+  nextMonth: "Next month",
   filterTypes: {
     is: "is",
     before: "before",
@@ -555,6 +562,9 @@ interface DateSelectorFilterToggleProps {
   className?: string;
 }
 
+// The filter toggle and the period tabs drive state, not tab panels: there is
+// no TabsContent, so each trigger drops the aria-controls Radix points at a
+// panel that is never rendered.
 function DateSelectorFilterToggle({
   value,
   onChange,
@@ -588,6 +598,7 @@ function DateSelectorFilterToggle({
             value="is"
             aria-label={i18n.filterTypes.is}
             className="py-1 font-normal"
+            aria-controls={undefined}
           >
             {i18n.filterTypes.is}
           </TabsTrigger>
@@ -596,6 +607,7 @@ function DateSelectorFilterToggle({
           value="before"
           aria-label={i18n.filterTypes.before}
           className="py-1 font-normal"
+          aria-controls={undefined}
         >
           {i18n.filterTypes.before}
         </TabsTrigger>
@@ -603,6 +615,7 @@ function DateSelectorFilterToggle({
           value="after"
           aria-label={i18n.filterTypes.after}
           className="py-1 font-normal"
+          aria-controls={undefined}
         >
           {i18n.filterTypes.after}
         </TabsTrigger>
@@ -611,6 +624,7 @@ function DateSelectorFilterToggle({
             value="between"
             aria-label={i18n.filterTypes.between}
             className="py-1 font-normal"
+            aria-controls={undefined}
           >
             {i18n.filterTypes.between}
           </TabsTrigger>
@@ -675,6 +689,7 @@ function DateSelectorPeriodTabs({
               value={tab.value}
               aria-label={tab.label}
               className="px-1 py-1 font-normal sm:px-2.5"
+              aria-controls={undefined}
             >
               {tab.label}
             </TabsTrigger>
@@ -704,6 +719,7 @@ function DateSelectorPeriodTabs({
                   className="size-8.5"
                   onClick={() => onMonthChange(new Date())}
                   title={i18n.today}
+                  aria-label={i18n.today}
                 >
                   {isFuture ? (
                     <HugeiconsIcon icon={ArrowMoveUpLeftIcon} strokeWidth={2} />
@@ -720,6 +736,7 @@ function DateSelectorPeriodTabs({
               variant="ghost"
               className="size-8.5"
               onClick={() => onMonthChange(subMonths(calendarMonth, 1))}
+              aria-label={i18n.previousMonth ?? DEFAULT_DATE_SELECTOR_I18N.previousMonth}
             >
               <HugeiconsIcon
                 icon={ArrowLeft01Icon}
@@ -731,6 +748,7 @@ function DateSelectorPeriodTabs({
               variant="ghost"
               className="size-8.5"
               onClick={() => onMonthChange(addMonths(calendarMonth, 1))}
+              aria-label={i18n.nextMonth ?? DEFAULT_DATE_SELECTOR_I18N.nextMonth}
             >
               <HugeiconsIcon
                 icon={ArrowRight01Icon}
@@ -1030,6 +1048,14 @@ export interface DateSelectorProps {
   dayDateFormat?: string;
   dayDateFormats?: string[];
   weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  /**
+   * Extra attributes for the text input (id, aria-labelledby, aria-describedby,
+   * aria-invalid...), so a form field can name and describe it.
+   */
+  inputProps?: Omit<
+    ComponentProps<typeof Input>,
+    "type" | "value" | "readOnly" | "placeholder" | "onFocus" | "onBlur" | "onChange"
+  >;
 }
 
 export function DateSelector({
@@ -1053,6 +1079,7 @@ export function DateSelector({
   dayDateFormat = "MM/dd/yyyy",
   dayDateFormats,
   weekStartsOn,
+  inputProps,
 }: DateSelectorProps) {
   const mergedI18n = useMemo(
     () => ({ ...DEFAULT_DATE_SELECTOR_I18N, ...i18nOverride }),
@@ -1234,6 +1261,7 @@ export function DateSelector({
         {showInput && (
           <div className="relative">
             <Input
+              {...inputProps}
               type="text"
               value={inputHint ? inputValue : displayValue}
               readOnly={!inputHint}
@@ -1248,6 +1276,7 @@ export function DateSelector({
               <button
                 type="button"
                 onClick={clearSelection}
+                aria-label={mergedI18n.clear}
                 className={cn(
                   // Base Styles
                   "absolute end-2.5 top-1/2 size-4 -translate-y-1/2 cursor-pointer rounded-xs",

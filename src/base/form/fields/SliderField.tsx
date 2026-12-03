@@ -8,6 +8,7 @@
 
 import type { ReactElement } from "react";
 
+import { useTranslation } from "@/i18n/useTranslation";
 import { Slider } from "@/primitives/reui/slider";
 
 export interface SliderFieldProps {
@@ -23,7 +24,7 @@ export interface SliderFieldProps {
   error?: string;
   helpTextId?: string;
   errorId?: string;
-  /** Id of the visible label (FormField renders it); names the group for assistive tech. */
+  /** Id of the visible label (FormField renders it); names the group and the thumbs. */
   labelId?: string;
 }
 
@@ -36,7 +37,6 @@ export function SliderField({
   step = 1,
   multiple = false,
   disabled,
-  required,
   error,
   helpTextId,
   errorId,
@@ -53,10 +53,25 @@ export function SliderField({
         : [min]
       : [value];
 
+  const { t } = useTranslation();
+  const boundIds = [`${id}-min`, `${id}-max`];
+
   const display = multiple ? arrayValue.join(" – ") : String(arrayValue[0] ?? min);
 
   return (
+    // The thumbs (role="slider") carry the name, description and invalid
+    // state. Required is not an ARIA state of a slider: the label says it.
     <div role="group" aria-labelledby={labelId} className="flex items-center gap-4">
+      {multiple && (
+        <>
+          <span id={boundIds[0]} hidden>
+            {t("middag.ui.form.slider_min")}
+          </span>
+          <span id={boundIds[1]} hidden>
+            {t("middag.ui.form.slider_max")}
+          </span>
+        </>
+      )}
       <Slider
         id={id}
         value={arrayValue}
@@ -65,9 +80,13 @@ export function SliderField({
         step={step}
         disabled={disabled}
         onValueChange={(vals: number[]) => onChange(multiple ? vals : (vals[0] ?? min))}
-        aria-invalid={error ? true : undefined}
-        aria-required={required || undefined}
-        aria-describedby={describedBy}
+        getThumbProps={(index) => ({
+          "aria-labelledby":
+            [labelId, multiple ? boundIds[index] : undefined].filter(Boolean).join(" ") ||
+            undefined,
+          "aria-describedby": describedBy,
+          "aria-invalid": error ? true : undefined,
+        })}
       />
       <span
         aria-hidden="true"

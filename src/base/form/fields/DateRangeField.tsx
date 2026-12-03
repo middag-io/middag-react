@@ -5,8 +5,9 @@
  * Lazy-loaded in FormField.tsx — date-fns is in the lazy chunk.
  */
 
-import { useCallback, type ReactElement } from "react";
+import { useCallback, useMemo, type ReactElement } from "react";
 
+import { useTranslation } from "@/i18n/useTranslation";
 import {
   DateSelector,
   type DateSelectorFilterType,
@@ -42,6 +43,17 @@ export function DateRangeField({
   const describedBy =
     [error ? errorId : undefined, helpTextId].filter(Boolean).join(" ") || undefined;
 
+  const { t } = useTranslation();
+  const i18n = useMemo(
+    () => ({
+      clear: t("middag.ui.form.date_range_clear"),
+      today: t("middag.ui.form.date_range_today"),
+      previousMonth: t("middag.ui.form.date_range_previous_month"),
+      nextMonth: t("middag.ui.form.date_range_next_month"),
+    }),
+    [t],
+  );
+
   const handleChange = useCallback(
     (val: DateSelectorValue) => {
       onChange(val);
@@ -50,22 +62,25 @@ export function DateRangeField({
   );
 
   return (
+    // The group carries the name. The text input (a textbox, which supports
+    // them) carries the name, description, required and invalid states.
     <div role="group" aria-labelledby={labelId}>
-      <div
-        id={id}
-        aria-required={required || undefined}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy}
-      >
-        <DateSelector
-          value={value as DateSelectorValue | undefined}
-          onChange={handleChange}
-          allowRange
-          defaultFilterType={(operator as DateSelectorFilterType) ?? "is"}
-          presetMode={operator ? (operator as DateSelectorFilterType) : undefined}
-          showInput
-        />
-      </div>
+      <DateSelector
+        value={value as DateSelectorValue | undefined}
+        onChange={handleChange}
+        allowRange
+        defaultFilterType={(operator as DateSelectorFilterType) ?? "is"}
+        presetMode={operator ? (operator as DateSelectorFilterType) : undefined}
+        showInput
+        i18n={i18n}
+        inputProps={{
+          id,
+          "aria-labelledby": labelId,
+          "aria-describedby": describedBy,
+          "aria-required": required || undefined,
+          "aria-invalid": error ? true : undefined,
+        }}
+      />
     </div>
   );
 }

@@ -43,6 +43,8 @@ const translations: Record<string, Partial<DateSelectorI18nConfig>> = {
     cancel: "Cancelar",
     clear: "Limpiar",
     today: "Hoy",
+    previousMonth: "Mes anterior",
+    nextMonth: "Mes siguiente",
     filterTypes: {
       is: "es",
       before: "antes de",
@@ -105,6 +107,8 @@ const translations: Record<string, Partial<DateSelectorI18nConfig>> = {
     cancel: "Annuler",
     clear: "Effacer",
     today: "Aujourd'hui",
+    previousMonth: "Mois précédent",
+    nextMonth: "Mois suivant",
     filterTypes: {
       is: "est",
       before: "avant",
@@ -167,6 +171,8 @@ const translations: Record<string, Partial<DateSelectorI18nConfig>> = {
     cancel: "Abbrechen",
     clear: "Löschen",
     today: "Heute",
+    previousMonth: "Vorheriger Monat",
+    nextMonth: "Nächster Monat",
     filterTypes: {
       is: "ist",
       before: "vor",

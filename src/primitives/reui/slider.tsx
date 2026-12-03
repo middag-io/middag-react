@@ -3,14 +3,29 @@ import { Slider as SliderPrimitive } from "radix-ui";
 
 import { cn } from "@/lib/utils";
 
+type SliderThumbProps = Omit<
+  React.ComponentProps<typeof SliderPrimitive.Thumb>,
+  "className"
+>;
+
+interface SliderProps extends React.ComponentProps<typeof SliderPrimitive.Root> {
+  /**
+   * Attributes for each thumb (the element with role="slider"), by index: its
+   * accessible name (aria-label / aria-labelledby), aria-describedby and
+   * aria-invalid belong there, not on the root, which has no role.
+   */
+  getThumbProps?: (index: number) => SliderThumbProps;
+}
+
 function Slider({
   className,
   defaultValue,
   value,
   min = 0,
   max = 100,
+  getThumbProps,
   ...props
-}: React.ComponentProps<typeof SliderPrimitive.Root>) {
+}: SliderProps) {
   const _values = React.useMemo(
     () =>
       Array.isArray(value)
@@ -49,6 +64,7 @@ function Slider({
       </SliderPrimitive.Track>
       {Array.from({ length: _values.length }, (_, index) => (
         <SliderPrimitive.Thumb
+          {...getThumbProps?.(index)}
           data-slot="slider-thumb"
           key={index}
           className="block size-4 shrink-0 rounded-full border border-primary bg-white shadow-sm ring-ring/50 transition-[color,box-shadow] hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50"
@@ -58,4 +74,4 @@ function Slider({
   );
 }
 
-export { Slider };
+export { Slider, type SliderProps, type SliderThumbProps };
