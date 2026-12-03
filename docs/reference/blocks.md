@@ -261,7 +261,7 @@ Placeholder for empty datasets or first-use onboarding.
   type: 'empty_state',
   key: 'no-connectors',
   data: {
-    variant: 'first-use',
+    variant: 'first_use',
     icon: 'plug',
     title: 'No connectors yet',
     description: 'Connect your first external system to start syncing data.',

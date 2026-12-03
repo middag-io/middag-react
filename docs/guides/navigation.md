@@ -20,8 +20,8 @@ interface NavigationNode {
     href?: string;
     badge?: string;
     entityType?: string;
-    badgeVariant?: string;   // 'count' | 'alert'
-    statusColor?: string;
+    badgeEmphasis?: string;  // Emphasis: 'subtle' | 'strong'
+    tone?: string;           // Tone: 'neutral' | 'info' | 'success' | 'warning' | 'danger'
     target?: string;
     active?: true;
     drilldown?: true;
@@ -56,7 +56,6 @@ $nav->group('main', 'Main', 'home', [
 $nav->group('config', 'Configuration', 'settings', [
     $nav->link('connectors', 'Connectors', '/connectors', 'plug')
         ->drilldown()
-        ->statusColor('var(--success)')
         ->children([
             $nav->link('connectors.list', 'All Connectors', '/connectors'),
             $nav->link('connectors.sap', 'SAP SF', '/connectors/sap-sf'),
@@ -106,11 +105,11 @@ In production, the backend resolves the active key and sends it in `activeKey`. 
 | `entityType`   | string               | No       |         | Auto-resolves icon if icon is not set, through `registerEntityIcon()`.                 |
 | `href`         | string               | No       |         | Navigation URL. Omit for non-navigable group nodes.                                    |
 | `badge`        | string               | No       |         | Badge value shown next to the label. E.g. "12", "new".                                 |
-| `badgeVariant` | string               | No       | "count" | "count" renders muted text; "alert" renders a red pill.                                |
+| `badgeEmphasis` | string              | No       | "subtle" | `Emphasis`: "subtle" renders a tinted pill; "strong" a solid pill. Unknown values render as subtle. |
 | `drilldown`    | boolean              | No       |         | When true, clicking replaces the sidebar with this node's children plus a back button. |
 | `collapsible`  | boolean              | No       |         | When true, the group renders with a toggle to expand/collapse its children.            |
 | `defaultOpen`  | boolean              | No       | false   | Whether a collapsible group starts expanded on first render.                           |
-| `statusColor`  | string               | No       |         | CSS color for a status dot next to drilldown titles.                                   |
+| `tone`         | string               | No       |         | `Tone` of the node status: a status dot plus screen-reader text. Unknown values render as neutral. |
 | `target`       | string               | No       |         | Link target (e.g. "_blank"). External http(s) URLs are detected automatically.         |
 | `children`     | NavigationNode[]     | No       |         | Child nodes. Supports up to 3 levels of depth.                                         |
 
