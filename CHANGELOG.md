@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.56.1](https://github.com/middag-io/middag-react/compare/v0.56.0...v0.56.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* **blocks:** show a translated default title on an empty state without one, never the variant ([63113ff](https://github.com/middag-io/middag-react/commit/63113ff3746759d305687209c5025d5af0f32616))
+
 ## [0.56.0](https://github.com/middag-io/middag-react/compare/v0.55.0...v0.56.0) (2026-12-03)
 
 
