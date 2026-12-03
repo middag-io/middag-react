@@ -22,7 +22,7 @@ import { router } from "@inertiajs/core";
 
 import { buildFormSchema } from "@/base/form/form-schema-builder";
 import { extractFields, isFieldRequired, isFieldVisible } from "@/base/form/form-utils";
-import { FormField } from "@/base/form/FormField";
+import { FormField, type HeadingLevel } from "@/base/form/FormField";
 import { EmptyPlaceholder } from "@/base/partials/EmptyPlaceholder";
 import { FormSection } from "@/base/partials/FormSection";
 import type { FormErrors, FormPanelBlockData, FormSchemaNode } from "@/contracts/block-data";
@@ -88,13 +88,16 @@ function SchemaRenderer({
   errors,
   onChange,
   sourceValues,
+  headingLevel,
 }: {
   nodes: FormSchemaNode[];
   values: Record<string, unknown>;
   errors: Record<string, string>;
   onChange: (key: string, value: unknown) => void;
   sourceValues: Record<string, unknown>;
+  headingLevel: HeadingLevel;
 }): ReactElement {
+  const Heading = `h${headingLevel}` as const;
   const { t } = useTranslation();
   return (
     <>
@@ -110,6 +113,7 @@ function SchemaRenderer({
                 onChange={(val) => onChange(node.key, val)}
                 error={errors[node.key]}
                 sourceValues={sourceValues}
+                headingLevel={headingLevel}
               />
             );
           }
@@ -131,6 +135,7 @@ function SchemaRenderer({
                   errors={errors}
                   onChange={onChange}
                   sourceValues={sourceValues}
+                  headingLevel={headingLevel}
                 />
               </FormSection>
             );
@@ -146,6 +151,7 @@ function SchemaRenderer({
                   errors={errors}
                   onChange={onChange}
                   sourceValues={sourceValues}
+                  headingLevel={headingLevel}
                 />
               </div>
             );
@@ -153,7 +159,7 @@ function SchemaRenderer({
             return (
               <div key={`header-${index}`} className="space-y-2">
                 <Separator />
-                <h4 className="text-foreground text-base font-semibold">{node.label}</h4>
+                <Heading className="text-foreground text-base font-semibold">{node.label}</Heading>
               </div>
             );
           default:
@@ -166,7 +172,15 @@ function SchemaRenderer({
 
 // ── FormPanelBlock ───────────────────────────────────────────────────────────
 
-export function FormPanelBlock({ block }: BlockProps<FormPanelBlockData>): ReactElement {
+export interface FormPanelBlockProps extends BlockProps<FormPanelBlockData> {
+  /**
+   * Level of the headings the schema's header nodes render (default 4). Set it
+   * to fit the page outline the form sits in, so headings do not skip levels.
+   */
+  headingLevel?: HeadingLevel;
+}
+
+export function FormPanelBlock({ block, headingLevel = 4 }: FormPanelBlockProps): ReactElement {
   const { t } = useTranslation();
   const { data } = block;
   const allFields = useMemo(() => extractFields(data.schema), [data.schema]);
@@ -426,6 +440,7 @@ export function FormPanelBlock({ block }: BlockProps<FormPanelBlockData>): React
           errors={displayErrors}
           onChange={handleFieldChange}
           sourceValues={currentValues}
+          headingLevel={headingLevel}
         />
 
         {/* Actions */}

@@ -47,7 +47,10 @@ const descriptor = (values: Record<string, unknown>): EditablePanelDescriptor =>
   values,
 });
 
-async function renderPanel(overrides: Partial<EditablePanelContextValue>) {
+async function renderPanel(
+  overrides: Partial<EditablePanelContextValue>,
+  headingLevel?: 2 | 3 | 4 | 5 | 6,
+) {
   const { EditablePanelContext } = await import("@/base/shell/partials/EditablePanelContext");
   const { InlineEditablePanel } = await import("@/base/shell/partials/InlineEditablePanel");
   const { I18nProvider } = await import("@/i18n/I18nProvider");
@@ -68,7 +71,7 @@ async function renderPanel(overrides: Partial<EditablePanelContextValue>) {
   render(
     <I18nProvider>
       <EditablePanelContext.Provider value={ctx}>
-        <InlineEditablePanel />
+        <InlineEditablePanel headingLevel={headingLevel} />
       </EditablePanelContext.Provider>
     </I18nProvider>,
   );
@@ -80,6 +83,20 @@ describe("InlineEditablePanel", () => {
   afterEach(() => {
     cleanup();
     vi.clearAllMocks();
+  });
+
+  it("renders schema headers at the requested level (default 4)", async () => {
+    const withHeader = (values: Record<string, unknown>): EditablePanelDescriptor => ({
+      ...descriptor(values),
+      schema: [{ kind: "header", label: "Details" }, ...schema],
+    });
+    await renderPanel({ descriptor: withHeader({}) });
+    expect(screen.getByRole("heading", { level: 4, name: "Details" })).toBeDefined();
+    cleanup();
+
+    await renderPanel({ descriptor: withHeader({}) }, 3);
+    expect(screen.getByRole("heading", { level: 3, name: "Details" })).toBeDefined();
+    expect(screen.queryByRole("heading", { level: 4, name: "Details" })).toBeNull();
   });
 
   it("renders nothing when the context is disabled", async () => {

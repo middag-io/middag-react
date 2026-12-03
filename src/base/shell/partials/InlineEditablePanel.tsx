@@ -5,7 +5,7 @@ import type { TFunction } from "i18next";
 
 import { buildFormSchema } from "@/base/form/form-schema-builder";
 import { isFieldVisible } from "@/base/form/form-utils";
-import { FormField } from "@/base/form/FormField";
+import { FormField, type HeadingLevel } from "@/base/form/FormField";
 import { drawerWidth } from "@/base/utils/size";
 import type { FormFieldNode, FormSchemaNode } from "@/contracts/block-data";
 import { renderLabel } from "@/i18n/render-label";
@@ -49,7 +49,9 @@ function renderNodes(
   errors: Record<string, string>,
   setValue: (key: string, value: unknown) => void,
   t: TFunction,
+  headingLevel: HeadingLevel,
 ): ReactNode {
+  const Heading = `h${headingLevel}` as const;
   return nodes.map((node, index) => {
     switch (node.kind) {
       case "field": {
@@ -62,14 +64,15 @@ function renderNodes(
             onChange={(val) => setValue(node.key, val)}
             error={errors[node.key]}
             sourceValues={values}
+            headingLevel={headingLevel}
           />
         );
       }
       case "header":
         return (
-          <h4 key={`header-${index}`} className="text-foreground pt-2 text-sm font-semibold">
+          <Heading key={`header-${index}`} className="text-foreground pt-2 text-sm font-semibold">
             {node.label}
-          </h4>
+          </Heading>
         );
       case "section": {
         const sectionLabel = renderLabel(node.label, t);
@@ -80,7 +83,7 @@ function renderNodes(
                 {sectionLabel}
               </div>
             )}
-            {renderNodes(node.children, values, errors, setValue, t)}
+            {renderNodes(node.children, values, errors, setValue, t, headingLevel)}
           </section>
         );
       }
@@ -90,7 +93,7 @@ function renderNodes(
             key={node.id}
             className={cn(node.columns === 2 ? "grid grid-cols-2 gap-3" : "space-y-3")}
           >
-            {renderNodes(node.children, values, errors, setValue, t)}
+            {renderNodes(node.children, values, errors, setValue, t, headingLevel)}
           </div>
         );
       default:
@@ -113,7 +116,17 @@ const MAX_RESIZE_WIDTH = 720;
  * the context. Mount once inside the shell (a fixed overlay, so it does not need
  * to sit in any particular flex slot).
  */
-export function InlineEditablePanel(): ReactElement | null {
+export interface InlineEditablePanelProps {
+  /**
+   * Level of the headings the schema's header nodes render (default 4; the
+   * panel title is an h3). Set it to fit the page outline.
+   */
+  headingLevel?: HeadingLevel;
+}
+
+export function InlineEditablePanel({
+  headingLevel = 4,
+}: InlineEditablePanelProps = {}): ReactElement | null {
   const { t } = useTranslation();
   const { enabled, selectedId, descriptor, loading, saving, submit, close, width, size } =
     useEditablePanel();
@@ -244,7 +257,7 @@ export function InlineEditablePanel(): ReactElement | null {
             </div>
           ) : (
             <div className="space-y-3.5">
-              {renderNodes(descriptor.schema, values, errors, setValue, t)}
+              {renderNodes(descriptor.schema, values, errors, setValue, t, headingLevel)}
             </div>
           )}
         </div>
