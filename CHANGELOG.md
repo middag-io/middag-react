@@ -3,6 +3,11 @@
 ## [0.56.0](https://github.com/middag-io/middag-react/compare/v0.55.0...v0.56.0) (2026-12-03)
 
 
+### Breaking changes
+
+* **inspector:** `InspectorResponse.badgeVariant` is removed; use `tone` (`destructive` becomes `danger`).
+
+
 ### Features
 
 * inspector status badge uses the shared Tone and Emphasis vocabulary ([637b3c6](https://github.com/middag-io/middag-react/commit/637b3c6ed1ce9f1768c48695674b63ac385ebc68))
