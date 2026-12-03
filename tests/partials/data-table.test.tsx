@@ -351,3 +351,52 @@ describe("DataTable server param changes keep the current query", () => {
     });
   });
 });
+
+describe("DataTable desktop row click", () => {
+  beforeEach(() => setMatchMedia(false));
+  afterEach(() => cleanup());
+
+  function renderDesktop(onRowClick?: (row: Row) => void) {
+    render(
+      <I18nProvider>
+        <DataTable columns={columns} rows={rows} rowKey={(r) => r.id} onRowClick={onRowClick} />
+      </I18nProvider>,
+    );
+    return screen.getByText("Alice").closest("tr") as HTMLTableRowElement;
+  }
+
+  it("reaches a clickable row by keyboard and opens it with Enter or Space", () => {
+    const onRowClick = vi.fn();
+    const row = renderDesktop(onRowClick);
+
+    expect(row.getAttribute("tabindex")).toBe("0");
+    expect(row.className).toContain("cursor-pointer");
+    // The row keeps its table semantics.
+    expect(row.getAttribute("role")).toBeNull();
+
+    fireEvent.keyDown(row, { key: "Enter" });
+    fireEvent.keyDown(row, { key: " " });
+    fireEvent.keyDown(row, { key: "a" });
+    expect(onRowClick).toHaveBeenCalledTimes(2);
+    expect(onRowClick).toHaveBeenCalledWith(rows[0]);
+
+    fireEvent.click(row);
+    expect(onRowClick).toHaveBeenCalledTimes(3);
+  });
+
+  it("ignores Enter pressed on a control inside the row", () => {
+    const onRowClick = vi.fn();
+    const row = renderDesktop(onRowClick);
+    const cell = row.querySelector("td") as HTMLTableCellElement;
+
+    fireEvent.keyDown(cell, { key: "Enter" });
+    expect(onRowClick).not.toHaveBeenCalled();
+  });
+
+  it("is neither focusable nor styled as clickable without onRowClick", () => {
+    const row = renderDesktop();
+
+    expect(row.hasAttribute("tabindex")).toBe(false);
+    expect(row.className).not.toContain("cursor-pointer");
+  });
+});
