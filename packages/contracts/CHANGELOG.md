@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.6.0](https://github.com/middag-io/middag-react/compare/ui-contracts-v0.5.0...ui-contracts-v0.6.0) (2026-12-03)
+
+
+### Features
+
+* **contracts-codegen:** accept a listed compat break for an exact producer tag and report removed conditionals as relaxations ([1b80528](https://github.com/middag-io/middag-react/commit/1b805287ec9c639798d9fa010e585d72ac68a801))
+* **contracts:** publish the wire schemas at their versioned ids ([1a625a0](https://github.com/middag-io/middag-react/commit/1a625a00797508e0bdabc3802d6106e9d21486d8))
+* **ui-contracts:** mirror middag-io/ui v2.0.0-rc.3 with the page props schema ([6174a2e](https://github.com/middag-io/middag-react/commit/6174a2e9cb070c5e4d472bc050a9e7e21be20e7e))
+
+
+### Bug Fixes
+
+* **contracts-codegen:** keep sibling properties and typed payloads of a conditional allOf ([fd13245](https://github.com/middag-io/middag-react/commit/fd13245bb035d9c9fbb8d2458127473c0a3926a0))
+* **ui-contracts:** mirror the middag-php-ui v2.0.0-rc.4 schemas ([3130fd9](https://github.com/middag-io/middag-react/commit/3130fd9e5aac0745b382a1c2fc8552d9cd0e49da))
+
 ## [0.5.0](https://github.com/middag-io/middag-react/compare/ui-contracts-v0.4.0...ui-contracts-v0.5.0) (2026-11-25)
 
 
