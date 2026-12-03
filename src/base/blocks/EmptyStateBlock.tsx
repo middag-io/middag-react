@@ -17,17 +17,32 @@ import { useTranslation } from "@/i18n/useTranslation";
 /** Empty-state variants the placeholder draws; any other value gets the default look. */
 const EMPTY_STATE_VARIANTS = ["first_use", "no_results", "error", "permission"] as const;
 
+/**
+ * The title shown when the block carries none: the translated default of a
+ * known variant, otherwise the generic default. The variant value itself is
+ * never shown.
+ */
+function defaultTitle(
+  variant: (typeof EMPTY_STATE_VARIANTS)[number] | undefined,
+  t: (key: string) => string,
+): string {
+  return variant
+    ? t(`middag.ui.empty_state.title_${variant}`)
+    : t("middag.ui.empty_state.default_title");
+}
+
 export function EmptyStateBlock({ block }: BlockProps<EmptyStateBlockData>): ReactElement {
   const { t } = useTranslation();
   const { data, title } = block;
+  const variant = knownValue(data.variant, EMPTY_STATE_VARIANTS);
 
   return (
     <div role="status">
       <EmptyPlaceholder
-        variant={knownValue(data.variant, EMPTY_STATE_VARIANTS)}
+        variant={variant}
         icon={data.icon}
         lottieUrl={data.lottieUrl}
-        title={renderLabel(title ?? data.variant ?? t("middag.ui.empty_state.default_title"), t)}
+        title={renderLabel(title ?? defaultTitle(variant, t), t)}
         description={data.description}
         cta={
           data.cta
