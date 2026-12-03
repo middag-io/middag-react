@@ -310,6 +310,7 @@ export {
   useInspector,
   InspectorContext,
   InspectorSectionContent,
+  InspectorStatusBadge,
   type InspectorResponse,
   type InspectorContextValue,
 } from "@/base/shell/partials/InspectorContext";

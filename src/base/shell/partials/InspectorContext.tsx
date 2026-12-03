@@ -2,6 +2,10 @@
 
 import { createContext, useContext } from "react";
 
+import { resolveEmphasis, resolveTone, toneBadgeClass } from "@/base/utils/tone";
+import type { Emphasis, Tone } from "@/contracts/generated";
+import { cn } from "@/lib/utils";
+
 // ── Types ────────────────────────────────────────────────────────────────────
 
 export interface InspectorAction {
@@ -38,8 +42,17 @@ export interface InspectorResponse {
   subtitle?: string;
   /** Status badge shown in status row below header. */
   badge?: string;
-  /** Badge variant: 'success' | 'warning' | 'destructive' | 'info'. */
-  badgeVariant?: "success" | "warning" | "destructive" | "info";
+  /**
+   * Semantic colour of the status badge (`Tone`: neutral | info | success |
+   * warning | danger). Missing or unknown values render as `neutral`.
+   */
+  tone?: Tone;
+  /**
+   * Weight of the status badge (`Emphasis`: subtle | strong). `subtle` (the
+   * default) is the tinted pill, `strong` the solid pill. Unknown values render
+   * as `subtle`.
+   */
+  badgeEmphasis?: Emphasis;
   /** Header-level actions (e.g. sync button). */
   headerActions?: InspectorHeaderAction[];
   /** Activity item count (shown on activity tab). */
@@ -82,6 +95,38 @@ export function useInspector(): InspectorContextValue {
 }
 
 // ── Generic inspector content renderer (exported for InlineInspector) ───────
+
+/**
+ * The status badge of an inspector response, coloured by its `tone` and
+ * weighted by its `badgeEmphasis` through the shared Tone helper, so it looks
+ * like every other tone-coloured badge. Renders nothing without a `badge`.
+ */
+export function InspectorStatusBadge({
+  data,
+  className,
+}: {
+  data: Pick<InspectorResponse, "badge" | "tone" | "badgeEmphasis">;
+  className?: string;
+}) {
+  if (!data.badge) {
+    return null;
+  }
+
+  return (
+    <span
+      data-testid="inspector-status-badge"
+      data-tone={resolveTone(data.tone)}
+      data-emphasis={resolveEmphasis(data.badgeEmphasis)}
+      className={cn(
+        "inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold",
+        toneBadgeClass(data.tone, data.badgeEmphasis),
+        className,
+      )}
+    >
+      {data.badge}
+    </span>
+  );
+}
 
 export function InspectorFieldValue({ field }: { field: InspectorField }) {
   if (field.value === null || field.value === "") {

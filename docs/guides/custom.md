@@ -121,6 +121,24 @@ function App({ children }) {
 }
 ```
 
+### Inspector data {#inspector-data}
+
+Blocks such as DenseTable and CardGrid call `useInspector()` to open the inspector for a selected row. The open-source engine exports the context but no provider: a host that renders its own inspector fills `InspectorContext` with an `InspectorResponse`. Colour the status badge with a `tone` and weight it with `badgeEmphasis`, the same vocabulary as navigation badges, and draw it with `InspectorStatusBadge` so it matches every other tone-coloured badge:
+
+```tsx
+import { InspectorStatusBadge, type InspectorResponse } from '@middag-io/react';
+
+const data: InspectorResponse = {
+    title: 'Payments connector',
+    badge: 'Failing',
+    tone: 'danger',          // Tone: unknown or missing renders as neutral
+    badgeEmphasis: 'strong', // Emphasis: 'subtle' (default) | 'strong'
+    sections: [],
+};
+
+<InspectorStatusBadge data={data} />;
+```
+
 ## Theme Detection
 
 For custom hosts, MIDDAG falls back to OS `prefers-color-scheme` when no host-specific detection is available. You can also set the theme explicitly:
