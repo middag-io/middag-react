@@ -67,11 +67,8 @@
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
 
-  /* Radius values live in tokens.css (the unlayered :root value is the one
-     that renders); the utilities only point at them. */
-  --radius-sm: var(--radius-sm);
-  --radius-md: var(--radius-md);
-  --radius-lg: var(--radius-lg);
-  --radius-xl: var(--radius-xl);
-  --radius-2xl: var(--radius-2xl);
+  /* Radius: no --radius-* mapping here. The rounded-* utilities read
+     var(--radius-*) directly, the unlayered :root values in tokens.css win,
+     and without tokens.css Tailwind's own defaults apply (a self-reference
+     here would resolve to nothing under :host or without tokens.css). */
 }
