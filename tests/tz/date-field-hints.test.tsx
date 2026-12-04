@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import "../setup";
 
+// Runs in UTC, America/Sao_Paulo and America/New_York (vitest projects).
+
 import { DateField } from "@/base/form/fields/DateField";
 import { FormFieldNodeSchema } from "@/contracts/generated/schemas";
 import { I18nProvider } from "@/i18n/I18nProvider";
@@ -72,6 +74,44 @@ describe("DateField hints", () => {
   });
 });
 
+describe("DateField time on a day change and the time step", () => {
+  it("clamps the kept time to the time of min on the day of min", () => {
+    const { grid, onChange } = renderDate({
+      mode: "datetime",
+      value: "2026-03-11T07:00",
+      min: "2026-03-10T08:30",
+      max: "2026-03-12T18:00",
+    });
+    fireEvent.click(dayButton(grid, "2026-03-10"));
+    expect(onChange).toHaveBeenLastCalledWith("2026-03-10T08:30");
+    // On the day of max, a time under the time of max is kept.
+    fireEvent.click(dayButton(grid, "2026-03-12"));
+    expect(onChange).toHaveBeenLastCalledWith("2026-03-12T07:00");
+  });
+
+  it("clamps the kept time to the time of max on the day of max", () => {
+    const { grid, onChange } = renderDate({
+      mode: "datetime",
+      value: "2026-03-11T19:00",
+      min: "2026-03-10T08:30",
+      max: "2026-03-12T18:00",
+    });
+    fireEvent.click(dayButton(grid, "2026-03-12"));
+    expect(onChange).toHaveBeenLastCalledWith("2026-03-12T18:00");
+  });
+
+  it("omits the step when the grid from 00:00 would differ from the grid from min", () => {
+    renderDate({
+      mode: "datetime",
+      value: "2026-03-11T09:30",
+      min: "2026-03-10T08:30",
+      step: 3600,
+    });
+    const time = document.querySelector('input[type="time"]') as HTMLInputElement;
+    expect(time.getAttribute("step")).toBeNull();
+  });
+});
+
 describe("generated FormFieldNodeSchema", () => {
   it("keeps the date hints beside the base props", () => {
     const parsed = FormFieldNodeSchema.parse({
@@ -91,6 +131,9 @@ describe("generated FormFieldNodeSchema", () => {
     expect(
       FormFieldNodeSchema.safeParse({ ...node, props: { label: "L", max: "tomorrow" } }).success,
     ).toBe(false);
+    expect(FormFieldNodeSchema.safeParse({ ...node, props: { label: "L", step: 0 } }).success).toBe(
+      false,
+    );
   });
 
   it("leaves a branch with only the base $ref as before", () => {

@@ -18,7 +18,14 @@ import { Calendar } from "@/primitives/reui/calendar";
 import { Input } from "@/primitives/reui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/primitives/reui/popover";
 
-import { isDayDisabled, keepsSeconds, resolveDateHints, sameDay } from "./date-hints";
+import {
+  clampTime,
+  isDayDisabled,
+  keepsSeconds,
+  resolveDateHints,
+  sameDay,
+  timeInputStep,
+} from "./date-hints";
 
 export interface DateFieldProps {
   id: string;
@@ -108,9 +115,10 @@ export function DateField({
       const dateStr = format(date, DATE_FORMAT);
       if (mode === "datetime") {
         // A new day with no time yet starts at the lower bound when it is the bound's day.
+        // The time kept from the previous day is clamped to the bounds of the new one.
         const start =
           hints.minDay && hints.minTime && sameDay(date, hints.minDay) ? hints.minTime : "00:00";
-        onChange(`${dateStr}T${timePart || start}`);
+        onChange(`${dateStr}T${clampTime(timePart || start, date, hints)}`);
       } else {
         onChange(dateStr);
       }
@@ -186,7 +194,7 @@ export function DateField({
                 type="time"
                 value={timePart}
                 onChange={handleTimeChange}
-                step={hints.step}
+                step={timeInputStep(hints)}
                 min={timeMin}
                 max={timeMax}
                 placeholder={t("middag.ui.form.time_placeholder")}
