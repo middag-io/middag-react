@@ -468,6 +468,9 @@ function renderField(
             value={value as string}
             onChange={onChange as (v: string) => void}
             placeholder={props.placeholder}
+            min={props.min}
+            max={props.max}
+            step={props.step}
           />
         </Suspense>
       );
@@ -481,6 +484,9 @@ function renderField(
             value={value as string}
             onChange={onChange as (v: string) => void}
             placeholder={props.placeholder}
+            min={props.min}
+            max={props.max}
+            step={props.step}
           />
         </Suspense>
       );
