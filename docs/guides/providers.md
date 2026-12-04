@@ -112,31 +112,23 @@ function ActionBar() {
 
 ## FlashProvider {#flash-provider}
 
-Auto-converts `flash` shared props into Sonner toast notifications. Supports four severity levels: success, error, info, and warning.
+Auto-converts `flash` shared props into Sonner toast notifications. Supports four severity levels: `success`, `error`, `info` and `warning`. Each level is a list of messages, and every message becomes one toast. A level that is not a list, and any item that is not a string, is ignored.
 
 ::: tip Zero configuration
 Just wrap your app with `<FlashProvider>` and flash messages from the backend will appear as toasts automatically. No additional setup is needed.
 :::
 
 ```php
-// Backend (PHP) -- set flash messages
+// Backend (PHP) -- each level is a list: one toast per message
 $this->flash('success', 'Record saved successfully.');
 $this->flash('error', 'Failed to delete the record.');
+
+// The shared prop the client receives:
+// { success: ['Record saved successfully.'], error: ['Failed to delete the record.'] }
 
 // Frontend -- FlashProvider reads flash prop on each
 // Inertia navigation and fires the appropriate toast.
 // No code needed in your components.
-```
-
-Flash supports a structured `toast` variant for custom duration:
-
-```php
-// Backend
-$this->flash('toast', [
-    'severity' => 'info',
-    'message'  => 'Processing will take a few minutes.',
-    'duration' => 10000,  // 10 seconds
-]);
 ```
 
 ## ScopeProvider {#scope-provider}

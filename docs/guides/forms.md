@@ -66,16 +66,16 @@ The client sanitises `richtext` HTML when it loads it and before it sends it, bu
 
 ### Common Field Props
 
-| Prop            | Type                 | Default    | Description                                        |
-| --------------- | -------------------- | ---------- | -------------------------------------------------- |
-| `label`         | string               | (required) | Field label displayed above the input.             |
-| `placeholder`   | string               |            | Placeholder text inside the input.                 |
-| `helpText`      | string               |            | Help text displayed below the input.               |
-| `required`      | boolean              | false      | Whether the field is required.                     |
-| `disabled`      | boolean              | false      | Whether the field is disabled.                     |
-| `options`       | `{ value, label }[]` |            | Options for select, multiselect, and radio fields. |
-| `min`           | number               |            | Minimum value for number fields.                   |
-| `max`           | number               |            | Maximum value for number fields.                   |
+| Prop           | Type                 | Default    | Description                                        |
+| -------------- | -------------------- | ---------- | -------------------------------------------------- |
+| `label`        | string               | (required) | Field label displayed above the input.             |
+| `placeholder`  | string               |            | Placeholder text inside the input.                 |
+| `helpText`     | string               |            | Help text displayed below the input.               |
+| `required`     | boolean              | false      | Whether the field is required.                     |
+| `disabled`     | boolean              | false      | Whether the field is disabled.                     |
+| `options`      | `{ value, label }[]` |            | Options for select, multiselect, and radio fields. |
+| `min`          | number               |            | Minimum value for number fields.                   |
+| `max`          | number               |            | Maximum value for number fields.                   |
 | `visibleWhen`  | FormCondition        |            | Show field only when condition is met.             |
 | `hiddenWhen`   | FormCondition        |            | Hide field when condition is met.                  |
 | `requiredWhen` | FormCondition        |            | Make field required when condition is met.         |
