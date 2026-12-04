@@ -12,7 +12,6 @@
 * **contracts-codegen:** fail closed on an enum without x-enum-policy and report policy changes ([618e1af](https://github.com/middag-io/middag-react/commit/618e1af1b68ca79faba5360b1beeaba30b488b86))
 * **contracts-codegen:** report a new value of a control enum as a break in the compat gate ([8eadfca](https://github.com/middag-io/middag-react/commit/8eadfca8fc1f15f8e37fac161280305a37ac07a5))
 * **contracts-codegen:** run the producer conformance vectors and report widened types and new oneOf/anyOf alternatives as breaks ([3166661](https://github.com/middag-io/middag-react/commit/3166661d25dde93b9c9f4b1b43ed386b2c3cff3d))
-* read the middag-io/ui 2.0.0-rc.7 wire contract ([a68a329](https://github.com/middag-io/middag-react/commit/a68a3295f0295869b59a9a66d77151448dc4cb16))
 * render a flash level as a list of toasts and send an empty optional field as null ([3d251b1](https://github.com/middag-io/middag-react/commit/3d251b162121df50a8765083d77f27810f1258a4))
 * **ui-contracts:** mirror middag-io/ui v2.0.0-rc.7 ([21edeb1](https://github.com/middag-io/middag-react/commit/21edeb1756225094597f15962c46be8e21a0b6d0))
 * **ui-contracts:** mirror the php-ui wire contract with camelCase keys and flash lists ([1ec2f9d](https://github.com/middag-io/middag-react/commit/1ec2f9d11bc27f4e4e52ed33db0a80b77d2c701b))
