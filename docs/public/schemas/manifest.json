@@ -46,7 +46,7 @@
     {
       "id": "shared-props",
       "title": "Shared Props Contract",
-      "description": "Inertia shared props (auth, theme, flash, errors, csrf_token, locale, scope, navigation) sent on every request, generated from middag-php-ui. Consumed by providers.",
+      "description": "Inertia shared props (auth, theme, flash, errors, csrfToken, locale, scope, navigation) sent on every request, generated from middag-php-ui. Consumed by providers.",
       "path": "shared-props.json",
       "url": "https://ui-docs.middag.io/schemas/ui/2/shared-props.json",
       "usage": "Understand global data available on every page via usePage<SharedProps>().props."
