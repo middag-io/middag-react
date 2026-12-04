@@ -20,7 +20,11 @@ const contract = (defs: Record<string, unknown>, version = "1") => ({ version, d
 describe("compareContracts", () => {
   const base = contract({
     Page: obj(
-      { title: { type: "string" }, kind: { enum: ["a", "b"] }, size: { type: "integer" } },
+      {
+        title: { type: "string" },
+        kind: { enum: ["a", "b"], "x-enum-policy": "open" },
+        size: { type: "integer" },
+      },
       ["title"],
     ),
     Old: { type: "string" },
@@ -41,7 +45,7 @@ describe("compareContracts", () => {
       Page: obj(
         {
           title: { type: "string" },
-          kind: { enum: ["a", "b", "c"] },
+          kind: { enum: ["a", "b", "c"], "x-enum-policy": "open" },
           size: { type: "integer" },
           note: { type: "string" },
         },
@@ -93,6 +97,28 @@ describe("compareContracts", () => {
       );
       expect(report).toMatchObject({ level: "additive", ok: true, breaks: [] });
       expect(report.additions).toEqual(['Page.kind: enum value "c" added']);
+    });
+
+    it("treats an enum without the annotation as control: a new value breaks", () => {
+      const report = compareContracts(withPolicy(["a", "b"]), withPolicy(["a", "b", "c"]), {
+        producerTag: "v2.0.0-rc.7",
+      });
+      expect(report.level).toBe("breaking");
+      expect(report.breaks).toEqual(['Page.kind: enum value "c" added']);
+      expect(report.additions).toEqual([]);
+      expect(report.ok).toBe(false);
+    });
+
+    it("reports a policy change from open to control as a break", () => {
+      const report = compareContracts(withPolicy(["a"], "open"), withPolicy(["a"], "control"));
+      expect(report.level).toBe("breaking");
+      expect(report.breaks).toEqual(["Page.kind: enum policy open -> control"]);
+    });
+
+    it("reports a policy change from control to open as an addition", () => {
+      const report = compareContracts(withPolicy(["a"], "control"), withPolicy(["a"], "open"));
+      expect(report).toMatchObject({ level: "additive", breaks: [] });
+      expect(report.additions).toEqual(["Page.kind: enum policy control -> open"]);
     });
 
     it("does not break when the annotation is only added", () => {

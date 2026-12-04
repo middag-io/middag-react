@@ -18,9 +18,12 @@
  * change; a stale entry fails.
  *
  * A new $def, a new optional property or a new enum value is additive, except
- * a new value in an enum annotated `"x-enum-policy": "control"` (a vocabulary
- * the client acts on, not one it degrades): that is a break. `"open"` and no
- * annotation keep a new value additive. So is
+ * a new value in an enum that is not annotated `"x-enum-policy": "open"` (a
+ * vocabulary the client degrades on an unknown value): an enum without the
+ * annotation fails closed and is treated as `"control"`, one the client acts
+ * on, so a new value is a break. A policy change from `"open"` to `"control"`
+ * tightens the contract and is a break; `"control"` to `"open"` is an addition.
+ * Widening is additive too: so is
  * widening a `$ref X` into an `anyOf`/`oneOf` that still has `$ref X` as a
  * branch: every value the old schema accepted is still accepted.
  *
@@ -171,8 +174,11 @@ function compareNode(base, next, path, breaks, additions, relaxations) {
       // `x-enum-policy` tells how a consumer treats a value it does not know:
       // "open" degrades it, so a new value is additive; "control" drives
       // behaviour, so a client built before the value cannot handle it and
-      // adding one breaks. An enum without the annotation stays additive.
-      const policy = next["x-enum-policy"] ?? base["x-enum-policy"];
+      // adding one breaks. A missing annotation fails closed as "control".
+      const policyOf = (node) => (node["x-enum-policy"] === "open" ? "open" : "control");
+      const basePolicy = policyOf(base);
+      const nextPolicy = policyOf(next);
+      const policy = next["x-enum-policy"] === undefined ? basePolicy : nextPolicy;
       const old = new Set(base.enum.map((e) => JSON.stringify(e)));
       for (const value of next.enum) {
         if (!old.has(JSON.stringify(value))) {
@@ -180,6 +186,11 @@ function compareNode(base, next, path, breaks, additions, relaxations) {
           if (policy === "control") breaks.push(line);
           else additions.push(line);
         }
+      }
+      if (base["x-enum-policy"] === "open" && next["x-enum-policy"] !== "open") {
+        breaks.push(`${describe(path)}: enum policy open -> control`);
+      } else if (base["x-enum-policy"] !== "open" && next["x-enum-policy"] === "open") {
+        additions.push(`${describe(path)}: enum policy control -> open`);
       }
     }
   }
