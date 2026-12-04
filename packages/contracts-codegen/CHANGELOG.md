@@ -8,7 +8,6 @@
 * **contracts-codegen:** fail closed on an enum without x-enum-policy and report policy changes ([618e1af](https://github.com/middag-io/middag-react/commit/618e1af1b68ca79faba5360b1beeaba30b488b86))
 * **contracts-codegen:** report a new value of a control enum as a break in the compat gate ([8eadfca](https://github.com/middag-io/middag-react/commit/8eadfca8fc1f15f8e37fac161280305a37ac07a5))
 * **contracts-codegen:** run the producer conformance vectors and report widened types and new oneOf/anyOf alternatives as breaks ([3166661](https://github.com/middag-io/middag-react/commit/3166661d25dde93b9c9f4b1b43ed386b2c3cff3d))
-* read the middag-io/ui 2.0.0-rc.7 wire contract ([a68a329](https://github.com/middag-io/middag-react/commit/a68a3295f0295869b59a9a66d77151448dc4cb16))
 
 ## [0.3.1](https://github.com/middag-io/middag-react/compare/ui-contracts-codegen-v0.3.0...ui-contracts-codegen-v0.3.1) (2026-12-03)
 
