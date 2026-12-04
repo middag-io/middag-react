@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.8.0](https://github.com/middag-io/middag-react/compare/ui-contracts-v0.7.0...ui-contracts-v0.8.0) (2026-12-04)
+
+
+### ⚠ BREAKING CHANGES
+
+* **ui-contracts:** hosts must send the camelCase keys and flash lists.
+
+### Features
+
+* **ui-contracts:** mirror middag-io/ui v2.0.0-rc.7 ([21edeb1](https://github.com/middag-io/middag-react/commit/21edeb1756225094597f15962c46be8e21a0b6d0))
+* **ui-contracts:** mirror the php-ui wire contract with camelCase keys and flash lists ([1ec2f9d](https://github.com/middag-io/middag-react/commit/1ec2f9d11bc27f4e4e52ed33db0a80b77d2c701b))
+
 ## [0.7.0](https://github.com/middag-io/middag-react/compare/ui-contracts-v0.6.0...ui-contracts-v0.7.0) (2026-12-03)
 
 
