@@ -17,7 +17,10 @@
  * exceptions file (see {@link applyExceptions}): exact tag, exact path and
  * change; a stale entry fails.
  *
- * A new $def, a new optional property or a new enum value is additive. So is
+ * A new $def, a new optional property or a new enum value is additive, except
+ * a new value in an enum annotated `"x-enum-policy": "control"` (a vocabulary
+ * the client acts on, not one it degrades): that is a break. `"open"` and no
+ * annotation keep a new value additive. So is
  * widening a `$ref X` into an `anyOf`/`oneOf` that still has `$ref X` as a
  * branch: every value the old schema accepted is still accepted.
  *
@@ -165,10 +168,17 @@ function compareNode(base, next, path, breaks, additions, relaxations) {
           breaks.push(`${describe(path)}: enum value ${JSON.stringify(value)} removed`);
         }
       }
+      // `x-enum-policy` tells how a consumer treats a value it does not know:
+      // "open" degrades it, so a new value is additive; "control" drives
+      // behaviour, so a client built before the value cannot handle it and
+      // adding one breaks. An enum without the annotation stays additive.
+      const policy = next["x-enum-policy"] ?? base["x-enum-policy"];
       const old = new Set(base.enum.map((e) => JSON.stringify(e)));
       for (const value of next.enum) {
         if (!old.has(JSON.stringify(value))) {
-          additions.push(`${describe(path)}: enum value ${JSON.stringify(value)} added`);
+          const line = `${describe(path)}: enum value ${JSON.stringify(value)} added`;
+          if (policy === "control") breaks.push(line);
+          else additions.push(line);
         }
       }
     }

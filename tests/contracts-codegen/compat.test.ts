@@ -61,6 +61,54 @@ describe("compareContracts", () => {
     );
   });
 
+  describe("x-enum-policy", () => {
+    const withPolicy = (values: string[], policy?: string) =>
+      contract({
+        Page: obj({
+          kind: { enum: values, ...(policy ? { "x-enum-policy": policy } : {}) },
+        }),
+      });
+
+    it("reports a new value of a control enum as a break", () => {
+      const report = compareContracts(
+        withPolicy(["a", "b"], "control"),
+        withPolicy(["a", "b", "c"], "control"),
+        { producerTag: "v2.0.0-rc.7" },
+      );
+      expect(report.level).toBe("breaking");
+      expect(report.breaks).toEqual(['Page.kind: enum value "c" added']);
+      expect(report.additions).toEqual([]);
+      expect(report.ok).toBe(false);
+    });
+
+    it("reads the policy from the base side when the new side drops it", () => {
+      const report = compareContracts(withPolicy(["a"], "control"), withPolicy(["a", "b"]));
+      expect(report.breaks).toEqual(['Page.kind: enum value "b" added']);
+    });
+
+    it("keeps a new value of an open enum additive", () => {
+      const report = compareContracts(
+        withPolicy(["a", "b"], "open"),
+        withPolicy(["a", "b", "c"], "open"),
+      );
+      expect(report).toMatchObject({ level: "additive", ok: true, breaks: [] });
+      expect(report.additions).toEqual(['Page.kind: enum value "c" added']);
+    });
+
+    it("does not break when the annotation is only added", () => {
+      const report = compareContracts(withPolicy(["a"]), withPolicy(["a"], "control"));
+      expect(report.level).not.toBe("breaking");
+    });
+
+    it("still reports a removed value of a control enum as removed", () => {
+      const report = compareContracts(
+        withPolicy(["a", "b"], "control"),
+        withPolicy(["a"], "control"),
+      );
+      expect(report.breaks).toEqual(['Page.kind: enum value "b" removed']);
+    });
+  });
+
   it("flags removals, new required fields and narrowed types", () => {
     const next = contract({
       Page: obj(
