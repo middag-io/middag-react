@@ -375,7 +375,7 @@ interface SharedProps {
   theme?: SharedTheme;
   flash?: FlashMessages;
   errors?: FormErrors | FormErrorBags; // a flat map, or one map per Inertia error bag
-  csrf_token?: string;
+  csrfToken?: string;
   locale?: string; // e.g. 'pt-BR', 'en'
   scope?: Record<string, unknown>;
   navigation?: NavigationTree;

@@ -177,7 +177,7 @@ describe("FormPanelBlock", () => {
     await waitFor(() => expect(screen.getByLabelText("Slug")).toHaveValue("my-first-post"));
   });
 
-  it("shows fields controlled by boolean visible_when conditions", async () => {
+  it("shows fields controlled by boolean visibleWhen conditions", async () => {
     const { FormPanelBlock } = await import("@/base/blocks/FormPanelBlock");
     const { I18nProvider } = await import("@/i18n/I18nProvider");
     const data: FormPanelBlockData = {
@@ -196,7 +196,7 @@ describe("FormPanelBlock", () => {
           component: "email",
           props: {
             label: "Notification email",
-            visible_when: { field: "email_notifications", operator: "equals", value: "true" },
+            visibleWhen: { field: "email_notifications", operator: "equals", value: "true" },
           },
         },
       ],
@@ -214,7 +214,7 @@ describe("FormPanelBlock", () => {
     expect(screen.getByLabelText("Notification email")).toBeInTheDocument();
   });
 
-  it("blocks submit when required_when makes an empty field required", async () => {
+  it("blocks submit when requiredWhen makes an empty field required", async () => {
     const { FormPanelBlock } = await import("@/base/blocks/FormPanelBlock");
     const { I18nProvider } = await import("@/i18n/I18nProvider");
     const data: FormPanelBlockData = {
@@ -233,7 +233,7 @@ describe("FormPanelBlock", () => {
           component: "text",
           props: {
             label: "Reason",
-            required_when: { field: "escalate", operator: "equals", value: "true" },
+            requiredWhen: { field: "escalate", operator: "equals", value: "true" },
           },
         },
       ],
@@ -256,7 +256,7 @@ describe("FormPanelBlock", () => {
     expect(mockRouter.post).not.toHaveBeenCalled();
   });
 
-  it("allows submit when required_when does not apply", async () => {
+  it("allows submit when requiredWhen does not apply", async () => {
     const { FormPanelBlock } = await import("@/base/blocks/FormPanelBlock");
     const { I18nProvider } = await import("@/i18n/I18nProvider");
     const data: FormPanelBlockData = {
@@ -275,7 +275,7 @@ describe("FormPanelBlock", () => {
           component: "text",
           props: {
             label: "Reason",
-            required_when: { field: "escalate", operator: "equals", value: "true" },
+            requiredWhen: { field: "escalate", operator: "equals", value: "true" },
           },
         },
       ],
@@ -295,7 +295,7 @@ describe("FormPanelBlock", () => {
     await waitFor(() => expect(mockRouter.post).toHaveBeenCalledTimes(1));
   });
 
-  it("disables a field when disabled_when matches current values", async () => {
+  it("disables a field when disabledWhen matches current values", async () => {
     const { FormPanelBlock } = await import("@/base/blocks/FormPanelBlock");
     const { I18nProvider } = await import("@/i18n/I18nProvider");
     const data: FormPanelBlockData = {
@@ -314,7 +314,7 @@ describe("FormPanelBlock", () => {
           component: "text",
           props: {
             label: "Note",
-            disabled_when: { field: "auto", operator: "equals", value: "true" },
+            disabledWhen: { field: "auto", operator: "equals", value: "true" },
           },
         },
       ],

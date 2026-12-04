@@ -162,5 +162,105 @@
       }
     ],
     "reason": "The duration branch declares its own props (FieldPropsBase plus units and defaultUnit); every payload that was valid stays valid."
+  },
+  {
+    "producerTag": "v2.0.0-rc.7",
+    "accept": [
+      {
+        "path": "FlashMessages.success",
+        "change": "type \"string\" removed"
+      },
+      {
+        "path": "FlashMessages.error",
+        "change": "type \"string\" removed"
+      },
+      {
+        "path": "FlashMessages.info",
+        "change": "type \"string\" removed"
+      },
+      {
+        "path": "FlashMessages.warning",
+        "change": "type \"string\" removed"
+      }
+    ],
+    "reason": "A flash level carries a list of messages instead of one string, so several messages of the same level are no longer lost; the client renders every message of the list."
+  },
+  {
+    "producerTag": "v2.0.0-rc.7",
+    "accept": [
+      {
+        "path": "SharedProps.csrf_token",
+        "change": "property removed"
+      }
+    ],
+    "reason": "csrf_token is renamed to csrfToken: The CSRF token key follows the camelCase wire rule, and the open wire objects accept only camelCase keys."
+  },
+  {
+    "producerTag": "v2.0.0-rc.7",
+    "accept": [
+      {
+        "path": "FieldPropsBase.visible_when",
+        "change": "property removed"
+      },
+      {
+        "path": "ConditionalAction.visible_when",
+        "change": "property removed"
+      }
+    ],
+    "reason": "visible_when is renamed to visibleWhen: The visibility condition key follows the camelCase wire rule, and the open wire objects accept only camelCase keys."
+  },
+  {
+    "producerTag": "v2.0.0-rc.7",
+    "accept": [
+      {
+        "path": "FieldPropsBase.hidden_when",
+        "change": "property removed"
+      }
+    ],
+    "reason": "hidden_when is renamed to hiddenWhen: The hidden condition key follows the camelCase wire rule, and the open wire objects accept only camelCase keys."
+  },
+  {
+    "producerTag": "v2.0.0-rc.7",
+    "accept": [
+      {
+        "path": "FieldPropsBase.required_when",
+        "change": "property removed"
+      }
+    ],
+    "reason": "required_when is renamed to requiredWhen: The required condition key follows the camelCase wire rule, and the open wire objects accept only camelCase keys."
+  },
+  {
+    "producerTag": "v2.0.0-rc.7",
+    "accept": [
+      {
+        "path": "FieldPropsBase.disabled_when",
+        "change": "property removed"
+      },
+      {
+        "path": "ConditionalAction.disabled_when",
+        "change": "property removed"
+      }
+    ],
+    "reason": "disabled_when is renamed to disabledWhen: The disabled condition key follows the camelCase wire rule, and the open wire objects accept only camelCase keys."
+  },
+  {
+    "producerTag": "v2.0.0-rc.7",
+    "accept": [
+      {
+        "path": "ConditionalAction.loading_when",
+        "change": "property removed"
+      }
+    ],
+    "reason": "loading_when is renamed to loadingWhen: The loading condition key follows the camelCase wire rule, and the open wire objects accept only camelCase keys."
+  },
+  {
+    "producerTag": "v2.0.0-rc.7",
+    "accept": [
+      {
+        "path": "ConditionalAction.disabled_reason_field",
+        "change": "property removed"
+      }
+    ],
+    "reason": "disabled_reason_field is renamed to disabledReasonField: The disabled reason field key follows the camelCase wire rule, and the open wire objects accept only camelCase keys."
   }
 ]

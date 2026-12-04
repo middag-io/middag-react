@@ -38,14 +38,14 @@ describe("isFieldVisible", () => {
     expect(isFieldVisible(header, {})).toBe(true);
   });
 
-  it("hides when hidden_when matches", () => {
-    const f = field("x", { hidden_when: { field: "mode", operator: "equals", value: "auto" } });
+  it("hides when hiddenWhen matches", () => {
+    const f = field("x", { hiddenWhen: { field: "mode", operator: "equals", value: "auto" } });
     expect(isFieldVisible(f, { mode: "auto" })).toBe(false);
     expect(isFieldVisible(f, { mode: "manual" })).toBe(true);
   });
 
-  it("hides when visible_when does not match", () => {
-    const f = field("x", { visible_when: { field: "mode", operator: "equals", value: "auto" } });
+  it("hides when visibleWhen does not match", () => {
+    const f = field("x", { visibleWhen: { field: "mode", operator: "equals", value: "auto" } });
     expect(isFieldVisible(f, { mode: "manual" })).toBe(false);
     expect(isFieldVisible(f, { mode: "auto" })).toBe(true);
   });
@@ -60,8 +60,8 @@ describe("isFieldDisabled", () => {
     expect(isFieldDisabled(field("x", { disabled: true }), {})).toBe(true);
   });
 
-  it("applies disabled_when conditionally", () => {
-    const f = field("x", { disabled_when: { field: "mode", operator: "equals", value: "auto" } });
+  it("applies disabledWhen conditionally", () => {
+    const f = field("x", { disabledWhen: { field: "mode", operator: "equals", value: "auto" } });
     expect(isFieldDisabled(f, { mode: "auto" })).toBe(true);
     expect(isFieldDisabled(f, { mode: "manual" })).toBe(false);
   });
@@ -78,8 +78,8 @@ describe("isFieldRequired", () => {
     expect(isFieldRequired(field("x", { required: true }), {})).toBe(true);
   });
 
-  it("applies required_when conditionally", () => {
-    const f = field("x", { required_when: { field: "type", operator: "equals", value: "other" } });
+  it("applies requiredWhen conditionally", () => {
+    const f = field("x", { requiredWhen: { field: "type", operator: "equals", value: "other" } });
     expect(isFieldRequired(f, { type: "other" })).toBe(true);
     expect(isFieldRequired(f, { type: "self" })).toBe(false);
   });
@@ -87,10 +87,29 @@ describe("isFieldRequired", () => {
   it("never treats a disabled field as required (UX deadlock guard)", () => {
     const f = field("x", {
       required: true,
-      disabled_when: { field: "mode", operator: "equals", value: "auto" },
+      disabledWhen: { field: "mode", operator: "equals", value: "auto" },
     });
     // disabled wins even though required is set
     expect(isFieldRequired(f, { mode: "auto" })).toBe(false);
     expect(isFieldRequired(f, { mode: "manual" })).toBe(true);
+  });
+});
+
+describe("renamed condition keys", () => {
+  const match = { field: "mode", operator: "equals", value: "auto" };
+  const values = { mode: "auto" };
+
+  it("reads the camelCase keys of a field", () => {
+    expect(isFieldVisible(field("x", { hiddenWhen: match }), values)).toBe(false);
+    expect(isFieldVisible(field("x", { visibleWhen: match }), { mode: "manual" })).toBe(false);
+    expect(isFieldDisabled(field("x", { disabledWhen: match }), values)).toBe(true);
+    expect(isFieldRequired(field("x", { requiredWhen: match }), values)).toBe(true);
+  });
+
+  it("ignores the snake_case names (no fallback)", () => {
+    expect(isFieldVisible(field("x", { hidden_when: match }), values)).toBe(true);
+    expect(isFieldVisible(field("x", { visible_when: match }), { mode: "manual" })).toBe(true);
+    expect(isFieldDisabled(field("x", { disabled_when: match }), values)).toBe(false);
+    expect(isFieldRequired(field("x", { required_when: match }), values)).toBe(false);
   });
 });

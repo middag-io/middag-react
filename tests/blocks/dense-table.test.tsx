@@ -507,3 +507,72 @@ describe("DenseTableBlock — panel row action", () => {
     expect(open).toHaveBeenCalledWith(1, { size: "lg" });
   });
 });
+
+describe("DenseTableBlock — conditional row actions", () => {
+  afterEach(() => cleanup());
+
+  async function renderWith(action: Record<string, unknown>) {
+    const { DenseTableBlock } = await import("@/base/blocks/DenseTableBlock");
+    const { I18nProvider } = await import("@/i18n/I18nProvider");
+    const data = {
+      ...denseTableData(),
+      rows: [
+        { id: 1, name: "Alice", email: "a@example.com", archived: true, why: "Archived" },
+        { id: 2, name: "Bob", email: "b@example.com", archived: false, why: "" },
+      ],
+      rowActions: [
+        {
+          id: "edit",
+          label: "Edit",
+          intent: "secondary" as const,
+          target: { kind: "link" as const, href: "/people/{id}" },
+          ...action,
+        },
+      ],
+    };
+    render(
+      <I18nProvider>
+        <DenseTableBlock block={block("dense_table", "test-table-conditional", data)} />
+      </I18nProvider>,
+    );
+  }
+
+  const archived = { field: "archived", operator: "equals", value: "true" };
+
+  it("hides the action on rows matching visibleWhen negated", async () => {
+    await renderWith({ visibleWhen: { field: "archived", operator: "equals", value: "false" } });
+    expect(screen.getAllByRole("button", { name: "Edit" })).toHaveLength(1);
+  });
+
+  it("disables the action on rows matching disabledWhen", async () => {
+    await renderWith({ disabledWhen: archived });
+    const buttons = screen.getAllByRole("button", { name: "Edit" });
+    expect(buttons).toHaveLength(2);
+    expect((buttons[0] as HTMLButtonElement).disabled).toBe(true);
+    expect((buttons[1] as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it("disables the action while loadingWhen matches", async () => {
+    await renderWith({ loadingWhen: archived });
+    const buttons = screen.getAllByRole("button", { name: "Edit" });
+    expect((buttons[0] as HTMLButtonElement).disabled).toBe(true);
+    expect((buttons[1] as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it("shows the row value named by disabledReasonField as the title of a disabled action", async () => {
+    await renderWith({ disabledWhen: archived, disabledReasonField: "why" });
+    expect(screen.getAllByTitle("Archived")).toHaveLength(1);
+  });
+
+  it("does not read the old disabled_reason_field key", async () => {
+    await renderWith({ disabledWhen: archived, disabled_reason_field: "why" });
+    expect(screen.queryByTitle("Archived")).toBeNull();
+  });
+
+  it("does not read the old snake_case condition keys", async () => {
+    await renderWith({ visible_when: archived, disabled_when: archived, loading_when: archived });
+    const buttons = screen.getAllByRole("button", { name: "Edit" });
+    expect(buttons).toHaveLength(2);
+    expect((buttons[0] as HTMLButtonElement).disabled).toBe(false);
+  });
+});

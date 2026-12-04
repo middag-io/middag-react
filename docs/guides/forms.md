@@ -76,10 +76,10 @@ The client sanitises `richtext` HTML when it loads it and before it sends it, bu
 | `options`       | `{ value, label }[]` |            | Options for select, multiselect, and radio fields. |
 | `min`           | number               |            | Minimum value for number fields.                   |
 | `max`           | number               |            | Maximum value for number fields.                   |
-| `visible_when`  | FormCondition        |            | Show field only when condition is met.             |
-| `hidden_when`   | FormCondition        |            | Hide field when condition is met.                  |
-| `required_when` | FormCondition        |            | Make field required when condition is met.         |
-| `disabled_when` | FormCondition        |            | Disable field when condition is met.               |
+| `visibleWhen`  | FormCondition        |            | Show field only when condition is met.             |
+| `hiddenWhen`   | FormCondition        |            | Hide field when condition is met.                  |
+| `requiredWhen` | FormCondition        |            | Make field required when condition is met.         |
+| `disabledWhen` | FormCondition        |            | Disable field when condition is met.               |
 
 ## Conditional Fields {#conditional-fields}
 
@@ -92,7 +92,7 @@ Fields can be shown, hidden, required, or disabled based on other field values u
     component: 'email',
     props: {
         label: 'Notification Email',
-        visible_when: {
+        visibleWhen: {
             field: 'email_notifications',
             operator: 'equals',
             value: 'true',

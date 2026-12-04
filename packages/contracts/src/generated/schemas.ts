@@ -7,9 +7,9 @@
  * Regenerate:  npm run gen:contracts
  * Drift gate:  npm run gen:contracts:check
  *
- * @source middag-io/middag-php-ui@v2.0.0-rc.5 schema/{page-contract.json,fragment.json,shared-props.json,page-props.json}
+ * @source middag-io/ui schema/{page-contract.json,fragment.json,shared-props.json,page-props.json}
  * @contract-version 2
- * @hash 754e9a4e1de046ce
+ * @hash 9792aca17b402340
  */
 import { z } from "zod";
 import type { ConditionalAction, DenseTableBlockData, FormSectionNode, FormGroupNode, FormSchemaNode, DetailPanelSectionDef, DetailPanelBlockData, CardGridBlockData, Tab, TabsBlockData, ActionGridItem, ActionGridBlockData, BlockDescriptor, ActionTarget, Action, NavigationNode } from "./types.js";
@@ -120,10 +120,10 @@ export const ConditionalActionSchema: z.ZodType<ConditionalAction> = z.object({
   "disabled": z.literal(true).optional(),
   "loading": z.literal(true).optional(),
   "variant": ConditionalActionVariantSchema.optional(),
-  "visible_when": FormConditionSchema.optional(),
-  "disabled_when": FormConditionSchema.optional(),
-  "loading_when": FormConditionSchema.optional(),
-  "disabled_reason_field": z.string().optional(),
+  "visibleWhen": FormConditionSchema.optional(),
+  "disabledWhen": FormConditionSchema.optional(),
+  "loadingWhen": FormConditionSchema.optional(),
+  "disabledReasonField": z.string().optional(),
 });
 
 export const EmptyStateDefSchema = z.object({
@@ -178,10 +178,10 @@ export const FieldPropsBaseSchema = z.object({
   "disabled": z.boolean().optional(),
   "readOnly": z.boolean().optional(),
   "validation": FormFieldValidationSchema.optional(),
-  "visible_when": FormConditionSchema.optional(),
-  "hidden_when": FormConditionSchema.optional(),
-  "disabled_when": FormConditionSchema.optional(),
-  "required_when": FormConditionSchema.optional(),
+  "visibleWhen": FormConditionSchema.optional(),
+  "hiddenWhen": FormConditionSchema.optional(),
+  "disabledWhen": FormConditionSchema.optional(),
+  "requiredWhen": FormConditionSchema.optional(),
 });
 
 export const OptionFieldPropsSchema = z.intersection(FieldPropsBaseSchema, z.object({
@@ -943,10 +943,10 @@ export const SharedThemeSchema = z.object({
 });
 
 export const FlashMessagesSchema = z.object({
-  "success": z.string().optional(),
-  "error": z.string().optional(),
-  "info": z.string().optional(),
-  "warning": z.string().optional(),
+  "success": z.array(z.string()).min(1).optional(),
+  "error": z.array(z.string()).min(1).optional(),
+  "info": z.array(z.string()).min(1).optional(),
+  "warning": z.array(z.string()).min(1).optional(),
 });
 
 export const FormErrorBagsSchema = z.record(z.string(), FormErrorsSchema);
@@ -956,7 +956,7 @@ export const SharedPropsSchema = z.object({
   "theme": SharedThemeSchema.optional(),
   "flash": FlashMessagesSchema.optional(),
   "errors": z.union([FormErrorsSchema, FormErrorBagsSchema]).optional(),
-  "csrf_token": z.string().optional(),
+  "csrfToken": z.string().optional(),
   "locale": z.string().optional(),
   "scope": z.record(z.string(), z.unknown()).optional(),
   "navigation": NavigationTreeSchema.optional(),

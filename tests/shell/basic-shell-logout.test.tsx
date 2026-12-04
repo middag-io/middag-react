@@ -30,7 +30,7 @@ function renderShell(authExtra: Record<string, unknown>, topLevel?: Record<strin
       version: "0.0.0-test",
       scope: {},
       navigation: { tree: [], activeKey: "", footer: [] },
-      csrf_token: "tok-123",
+      csrfToken: "tok-123",
       ...topLevel,
     },
     url: "/dashboard",
@@ -90,5 +90,14 @@ describe("BasicShell logout", () => {
     openUserMenu();
 
     expect(screen.queryByRole("menuitem", { name: "Sign out" })).toBeNull();
+  });
+
+  it("does not read the old csrf_token key", () => {
+    renderShell({ logoutUrl: "/auth/logout" }, { csrfToken: undefined, csrf_token: "old-token" });
+    openUserMenu();
+
+    fireEvent.click(screen.getByRole("menuitem", { name: "Sign out" }));
+
+    expect(mockRouter.post).toHaveBeenCalledWith("/auth/logout", {});
   });
 });

@@ -226,8 +226,8 @@ export function FormPanelBlock({ block, headingLevel = 4 }: FormPanelBlockProps)
   const currentValues: DynamicFormValues = (watchedValues as DynamicFormValues) ?? defaultValues;
 
   // Rebuild Zod schema when the conditional state of any field changes.
-  // Visibility (visible_when/hidden_when) and required state (required_when,
-  // which is also suppressed by disabled_when) both change the generated schema,
+  // Visibility (visibleWhen/hiddenWhen) and required state (requiredWhen,
+  // which is also suppressed by disabledWhen) both change the generated schema,
   // so the key must track both — not visibility alone.
   const schemaStateKey = allFields
     .map(

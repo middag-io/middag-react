@@ -194,8 +194,8 @@ export function FormField({
   const helpTextId = props.helpText ? `${fieldId}-help` : undefined;
 
   // Resolve conditional state against the current sibling field values.
-  // `sourceValues` carries the full form value map, so disabled_when /
-  // required_when can be evaluated here.
+  // `sourceValues` carries the full form value map, so disabledWhen /
+  // requiredWhen can be evaluated here.
   const effectiveDisabled = isFieldDisabled(field, sourceValues);
   const effectiveRequired = isFieldRequired(field, sourceValues);
 

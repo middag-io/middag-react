@@ -85,7 +85,7 @@ interface SharedProps {
         warning?: string;
     };
     errors?: FormErrors | FormErrorBags;
-    csrf_token?: string;
+    csrfToken?: string;
     locale?: string;     // e.g. 'en', 'pt-BR'
     scope?: Record<string, unknown>;
 }

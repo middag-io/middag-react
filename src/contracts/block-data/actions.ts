@@ -65,11 +65,11 @@ export interface ConditionalAction extends Action {
   /** Row action display variant. */
   variant?: "icon" | "button";
   /** Show this action only when condition is met (evaluated per row). */
-  visible_when?: FormCondition;
+  visibleWhen?: FormCondition;
   /** Disable this action when condition is met (evaluated per row). */
-  disabled_when?: FormCondition;
+  disabledWhen?: FormCondition;
   /** Show loading spinner when condition is met (evaluated per row). */
-  loading_when?: FormCondition;
+  loadingWhen?: FormCondition;
   /** Field name in row data containing a tooltip reason when disabled. */
-  disabled_reason_field?: string;
+  disabledReasonField?: string;
 }
