@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.9.0](https://github.com/middag-io/middag-react/compare/ui-contracts-v0.8.0...ui-contracts-v0.9.0) (2026-12-04)
+
+
+### Features
+
+* **ui-contracts:** mirror middag-io/ui v2.0.0-rc.8 ([c047ad9](https://github.com/middag-io/middag-react/commit/c047ad9d3f7780b72b309774e40ba8f1c88344e6))
+
+
+### Bug Fixes
+
+* **contracts-codegen:** emit exclusive bounds and keep identifiers beside a $ref ([bdb5c17](https://github.com/middag-io/middag-react/commit/bdb5c176c59646b9931752e83022b0971efd3f71))
+
 ## [0.8.0](https://github.com/middag-io/middag-react/compare/ui-contracts-v0.7.0...ui-contracts-v0.8.0) (2026-12-04)
 
 
