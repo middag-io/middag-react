@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.58.0](https://github.com/middag-io/middag-react/compare/v0.57.0...v0.58.0) (2026-12-04)
+
+
+### Features
+
+* **contracts-codegen:** read a $ref with sibling properties as an intersection ([3f88fc3](https://github.com/middag-io/middag-react/commit/3f88fc3fb6fa006488cad9cac015be0baabcd6f0))
+* **form:** min, max and step date hints on the date and datetime fields ([ee55e26](https://github.com/middag-io/middag-react/commit/ee55e2601856de339216207e9764e992fe415922))
+* **ui-contracts:** mirror middag-io/ui v2.0.0-rc.8 ([c047ad9](https://github.com/middag-io/middag-react/commit/c047ad9d3f7780b72b309774e40ba8f1c88344e6))
+
+
+### Bug Fixes
+
+* **contracts-codegen:** emit exclusive bounds and keep identifiers beside a $ref ([bdb5c17](https://github.com/middag-io/middag-react/commit/bdb5c176c59646b9931752e83022b0971efd3f71))
+* **form:** time grid, clamp and calendar years of the date hints ([2f23572](https://github.com/middag-io/middag-react/commit/2f2357251ba8825616fcf05cb0b605c7ad5d8b60))
+
 ## [0.57.0](https://github.com/middag-io/middag-react/compare/v0.56.1...v0.57.0) (2026-12-04)
 
 
