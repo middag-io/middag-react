@@ -68,4 +68,24 @@ describe("FlashProvider", () => {
 
     expect(toast.error).toHaveBeenCalledTimes(2);
   });
+
+  it("ignores a level that is a bare string", () => {
+    mount({ success: "Saved", error: ["Nope"] });
+
+    expect(toast.success).not.toHaveBeenCalled();
+    expect(toast.error.mock.calls).toEqual([["Nope"]]);
+  });
+
+  it("ignores a level that is an object without throwing", () => {
+    expect(() => mount({ info: { message: "x" }, warning: ["Careful"] })).not.toThrow();
+
+    expect(toast.info).not.toHaveBeenCalled();
+    expect(toast.warning.mock.calls).toEqual([["Careful"]]);
+  });
+
+  it("skips non-string items inside a list", () => {
+    mount({ success: ["Saved", 42, null, { a: 1 }, "Synced"] });
+
+    expect(toast.success.mock.calls).toEqual([["Saved"], ["Synced"]]);
+  });
 });

@@ -28,11 +28,16 @@ export function FlashProvider({ children }: { children: ReactNode }) {
     if (JSON.stringify(flash) === JSON.stringify(lastFlashRef.current)) return;
     lastFlashRef.current = flash;
 
-    // Each level carries a list of messages: one toast per message.
-    for (const message of flash.success ?? []) toast.success(message);
-    for (const message of flash.error ?? []) toast.error(message);
-    for (const message of flash.info ?? []) toast.info(message);
-    for (const message of flash.warning ?? []) toast.warning(message);
+    // Each level carries a list of messages: one toast per message. A level
+    // that is not an array is ignored, and so is any non-string item.
+    const fire = (level: unknown, show: (message: string) => unknown) => {
+      if (!Array.isArray(level)) return;
+      for (const message of level) if (typeof message === "string") show(message);
+    };
+    fire(flash.success, toast.success);
+    fire(flash.error, toast.error);
+    fire(flash.info, toast.info);
+    fire(flash.warning, toast.warning);
   }, [flash]);
 
   return <>{children}</>;
