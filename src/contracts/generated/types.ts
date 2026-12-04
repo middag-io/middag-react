@@ -7,9 +7,9 @@
  * Regenerate:  npm run gen:contracts
  * Drift gate:  npm run gen:contracts:check
  *
- * @source middag-io/middag-php-ui@v2.0.0-rc.7 schema/{page-contract.json,fragment.json,shared-props.json,page-props.json}
+ * @source middag-io/middag-php-ui@v2.0.0-rc.8 schema/{page-contract.json,fragment.json,shared-props.json,page-props.json}
  * @contract-version 2
- * @hash be726dc41c6cd037
+ * @hash 83855a0dd199e7c9
  */
 export type Label = string | Translatable;
 export type ActionTarget =
@@ -368,7 +368,20 @@ export type FormFieldNode =
       kind: "field";
       key: string;
       component: "date" | "datetime";
-      props: FieldPropsBase;
+      props: FieldPropsBase & {
+        /**
+         * ISO date (YYYY-MM-DD) for `date`; ISO local date-time without a zone (YYYY-MM-DDTHH:MM or YYYY-MM-DDTHH:MM:SS) for `datetime`; year 0001 to 9999. The schema accepts either form on both components; the producer (FormFieldNode) refuses the form of the other component.
+         */
+        min?: string;
+        /**
+         * ISO date (YYYY-MM-DD) for `date`; ISO local date-time without a zone (YYYY-MM-DDTHH:MM or YYYY-MM-DDTHH:MM:SS) for `datetime`; year 0001 to 9999. The schema accepts either form on both components; the producer (FormFieldNode) refuses the form of the other component.
+         */
+        max?: string;
+        /**
+         * Step of the native input: a whole number of days (at least 1) for `date`, a finite number of seconds for `datetime`. The schema accepts any positive number on both; the producer (FormFieldNode) refuses a fractional step on `date`.
+         */
+        step?: number;
+      };
     }
   | {
       kind: "field";

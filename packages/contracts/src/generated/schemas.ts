@@ -7,9 +7,9 @@
  * Regenerate:  npm run gen:contracts
  * Drift gate:  npm run gen:contracts:check
  *
- * @source middag-io/middag-php-ui@v2.0.0-rc.7 schema/{page-contract.json,fragment.json,shared-props.json,page-props.json}
+ * @source middag-io/middag-php-ui@v2.0.0-rc.8 schema/{page-contract.json,fragment.json,shared-props.json,page-props.json}
  * @contract-version 2
- * @hash be726dc41c6cd037
+ * @hash 83855a0dd199e7c9
  */
 import { z } from "zod";
 import type { ConditionalAction, DenseTableBlockData, FormSectionNode, FormGroupNode, FormSchemaNode, DetailPanelSectionDef, DetailPanelBlockData, CardGridBlockData, Tab, TabsBlockData, ActionGridItem, ActionGridBlockData, BlockDescriptor, ActionTarget, Action, NavigationNode } from "./types.js";
@@ -261,7 +261,11 @@ export const FormFieldNodeSchema = z.union([z.object({
   "kind": z.literal("field"),
   "key": z.string(),
   "component": z.enum(["date", "datetime"]),
-  "props": FieldPropsBaseSchema,
+  "props": z.intersection(FieldPropsBaseSchema, z.object({
+    "min": z.string().regex(new RegExp("^(?!0000)\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}(:\\d{2})?)?$")).optional(),
+    "max": z.string().regex(new RegExp("^(?!0000)\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}(:\\d{2})?)?$")).optional(),
+    "step": z.number().optional(),
+  })),
 }), z.object({
   "kind": z.literal("field"),
   "key": z.string(),
