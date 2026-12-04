@@ -9,7 +9,6 @@
 
 ### Features
 
-* read the middag-io/ui 2.0.0-rc.7 wire contract ([a68a329](https://github.com/middag-io/middag-react/commit/a68a3295f0295869b59a9a66d77151448dc4cb16))
 * **ui-contracts:** mirror middag-io/ui v2.0.0-rc.7 ([21edeb1](https://github.com/middag-io/middag-react/commit/21edeb1756225094597f15962c46be8e21a0b6d0))
 * **ui-contracts:** mirror the php-ui wire contract with camelCase keys and flash lists ([1ec2f9d](https://github.com/middag-io/middag-react/commit/1ec2f9d11bc27f4e4e52ed33db0a80b77d2c701b))
 
