@@ -13,8 +13,18 @@
  * only annotations beside it is left as it is, so its output does not change.
  */
 
-/** Keywords that carry no validation: they stay on the outer node. */
+/**
+ * Keywords that carry no validation of the instance: annotations, identifiers
+ * and embedded definitions (and `format`, an annotation in 2020-12 by
+ * default). They stay on the outer node.
+ */
 const ANNOTATIONS = new Set([
+  "$id",
+  "$anchor",
+  "$dynamicAnchor",
+  "$schema",
+  "$defs",
+  "format",
   "$comment",
   "title",
   "description",

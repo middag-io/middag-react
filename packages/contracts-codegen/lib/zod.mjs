@@ -246,6 +246,8 @@ export function emitZod({
         let out = primitive(type);
         if (typeof node.minimum === "number") out += `.gte(${node.minimum})`;
         if (typeof node.maximum === "number") out += `.lte(${node.maximum})`;
+        if (typeof node.exclusiveMinimum === "number") out += `.gt(${node.exclusiveMinimum})`;
+        if (typeof node.exclusiveMaximum === "number") out += `.lt(${node.exclusiveMaximum})`;
         return out;
       }
       case "array": {

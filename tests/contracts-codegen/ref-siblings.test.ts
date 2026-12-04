@@ -41,6 +41,19 @@ describe("liftRefSiblings", () => {
     });
   });
 
+  it("keeps identifiers, embedded defs and format on the outer node", () => {
+    const node = {
+      $ref: "#/$defs/Base",
+      $id: "https://example.test/a",
+      $anchor: "a",
+      $dynamicAnchor: "b",
+      $schema: "https://json-schema.org/draft/2020-12/schema",
+      $defs: { Other: { type: "string" } },
+      format: "date",
+    };
+    expect(liftRefSiblings(node)).toEqual(node);
+  });
+
   it("refuses a $ref with an allOf beside it", () => {
     expect(() => liftRefSiblings({ $ref: "#/$defs/Base", allOf: [{}] })).toThrow(/allOf/);
   });
@@ -66,5 +79,15 @@ describe("emitZod with a $ref and sibling properties", () => {
     expect(emit({ $ref: "#/$defs/Base", description: "Base props." })).toContain(
       '"props": BaseSchema.optional()',
     );
+  });
+});
+
+describe("emitZod exclusive bounds", () => {
+  it("emits gt for exclusiveMinimum and lt for exclusiveMaximum", () => {
+    const { body } = emitZod({
+      defs: { Step: { type: "number", exclusiveMinimum: 0, exclusiveMaximum: 10 } },
+      typesModule: "./types.js",
+    });
+    expect(body).toContain("z.number().gt(0).lt(10)");
   });
 });

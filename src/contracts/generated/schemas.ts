@@ -264,7 +264,7 @@ export const FormFieldNodeSchema = z.union([z.object({
   "props": z.intersection(FieldPropsBaseSchema, z.object({
     "min": z.string().regex(new RegExp("^(?!0000)\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}(:\\d{2})?)?$")).optional(),
     "max": z.string().regex(new RegExp("^(?!0000)\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}(:\\d{2})?)?$")).optional(),
-    "step": z.number().optional(),
+    "step": z.number().gt(0).optional(),
   })),
 }), z.object({
   "kind": z.literal("field"),
