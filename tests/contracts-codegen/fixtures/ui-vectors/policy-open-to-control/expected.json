@@ -1,0 +1,4 @@
+{
+  "verdict": "break",
+  "kinds": ["enum-policy-tightened"]
+}

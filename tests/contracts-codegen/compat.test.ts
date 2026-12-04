@@ -566,4 +566,62 @@ describe("compareContracts", () => {
       });
     });
   });
+
+  describe("widened types and new oneOf/anyOf alternatives", () => {
+    const only = (def: unknown) => contract({ Thing: def });
+    const verdict = (base: unknown, next: unknown) => {
+      const report = compareContracts(only(base), only(next));
+      return { breaks: report.breaks, additions: report.additions };
+    };
+    const kind = (value: string) => ({
+      type: "object",
+      properties: { kind: { const: value } },
+      required: ["kind"],
+    });
+
+    it("breaks on a type added to an existing type set", () => {
+      expect(verdict({ type: "string" }, { type: ["string", "null"] }).breaks).toEqual([
+        'Thing: type "null" added',
+      ]);
+    });
+
+    it("keeps integer to number accepted and reports a swap once", () => {
+      expect(verdict({ type: "integer" }, { type: "number" }).breaks).toEqual([]);
+      expect(verdict({ type: "string" }, { type: "array" }).breaks).toEqual([
+        'Thing: type "string" removed',
+      ]);
+    });
+
+    it("breaks on a new anyOf alternative", () => {
+      expect(
+        verdict({ anyOf: [{ type: "string" }] }, { anyOf: [{ type: "string" }, { type: "null" }] })
+          .breaks,
+      ).toEqual(["Thing: anyOf gained 1 alternative(s)"]);
+    });
+
+    it("breaks on a new oneOf alternative that may overlap", () => {
+      expect(
+        verdict({ oneOf: [{ type: "object" }] }, { oneOf: [{ type: "object" }, kind("b")] }).breaks,
+      ).toEqual(["Thing: oneOf[1] alternative may overlap"]);
+    });
+
+    it("breaks on a oneOf alternative behind a $ref, which cannot be proven disjoint", () => {
+      expect(
+        verdict({ oneOf: [kind("a")] }, { oneOf: [kind("a"), { $ref: "#/$defs/Other" }] }).breaks,
+      ).toEqual(["Thing: oneOf[1] alternative may overlap"]);
+    });
+
+    it("accepts a oneOf alternative disjoint by type or by a required const", () => {
+      expect(
+        verdict(
+          { oneOf: [{ type: "string" }] },
+          { oneOf: [{ type: "string" }, { type: "number" }] },
+        ),
+      ).toEqual({ breaks: [], additions: ["Thing: oneOf[1] alternative added"] });
+      expect(verdict({ oneOf: [kind("a")] }, { oneOf: [kind("a"), kind("b")] })).toEqual({
+        breaks: [],
+        additions: ["Thing: oneOf[1] alternative added"],
+      });
+    });
+  });
 });

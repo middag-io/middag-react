@@ -102,6 +102,31 @@ export function isProvisional(def) {
   );
 }
 
+/** The values a const/enum pins down, or null when the schema does not pin any. */
+function valueSet(node) {
+  if (!node || typeof node !== "object") return null;
+  if (node.const !== undefined) return [JSON.stringify(node.const)];
+  if (Array.isArray(node.enum)) return node.enum.map((v) => JSON.stringify(v));
+  return null;
+}
+
+/** Whether two schemas provably accept no value in common (false when unsure). */
+function provablyDisjoint(a, b) {
+  if (!a || !b || typeof a !== "object" || typeof b !== "object") return false;
+  if (a.$ref !== undefined || b.$ref !== undefined) return false;
+  const ta = typeSet(a);
+  const tb = typeSet(b);
+  if (ta && tb && ![...ta].some((t) => tb.has(t) || (t === "integer" && tb.has("number")))) {
+    return true;
+  }
+  const va = valueSet(a);
+  const vb = valueSet(b);
+  if (va && vb && !va.some((v) => vb.includes(v))) return true;
+  // A property both alternatives require, with disjoint values or types.
+  const requiredByBoth = (a.required ?? []).filter((key) => (b.required ?? []).includes(key));
+  return requiredByBoth.some((key) => provablyDisjoint(a.properties?.[key], b.properties?.[key]));
+}
+
 const describe = (path) => (path.length ? path.join(".") : "(root)");
 
 function typeSet(node) {
@@ -204,6 +229,16 @@ function compareNode(base, next, path, breaks, additions, relaxations) {
         breaks.push(`${describe(path)}: type "${t}" removed`);
       }
     }
+    // A type added to the set widens what the producer may emit: a reader
+    // built on the base type never handles it (the same reason a new value in
+    // a control enum is a break). `integer` to `number` stays accepted. Only a
+    // pure widening is reported here: a type swap already breaks on the type it
+    // removed, and reporting the new one too would double-count the same change.
+    if ([...baseTypes].every((t) => nextTypes.has(t))) {
+      for (const t of nextTypes) {
+        if (!baseTypes.has(t)) breaks.push(`${describe(path)}: type "${t}" added`);
+      }
+    }
   }
 
   // Conditional keywords can narrow what a property accepts (a typed payload
@@ -237,6 +272,20 @@ function compareNode(base, next, path, breaks, additions, relaxations) {
     }
     if (key === "allOf" && b.length > a.length) {
       breaks.push(`${describe(path)}: allOf gained ${b.length - a.length} member(s)`);
+    }
+    // A new alternative widens what the producer may emit, so a reader built
+    // on the base misses it. A `oneOf` one that is provably disjoint from every
+    // other alternative is only additive; one that may overlap makes values
+    // match two alternatives, which `oneOf` rejects.
+    if (key === "anyOf" && b.length > a.length) {
+      breaks.push(`${describe(path)}: anyOf gained ${b.length - a.length} alternative(s)`);
+    }
+    if (key === "oneOf" && b.length > a.length) {
+      for (let i = a.length; i < b.length; i++) {
+        const disjoint = b.every((other, j) => j === i || provablyDisjoint(b[i], other));
+        if (disjoint) additions.push(`${describe(path)}: oneOf[${i}] alternative added`);
+        else breaks.push(`${describe(path)}: oneOf[${i}] alternative may overlap`);
+      }
     }
     const shared = Math.min(a.length, b.length);
     for (let i = 0; i < shared; i++)
