@@ -1,4 +1,4 @@
-/* global fetch, structuredClone */
+/* global fetch */
 /**
  * @middag-io/ui-contracts-codegen — TypeScript types and zod schemas from the
  * MIDDAG wire JSON Schemas.
@@ -16,6 +16,7 @@ import { compile } from "json-schema-to-typescript";
 
 import { compareContracts } from "./compat.mjs";
 import { expandConditionals } from "./conditional.mjs";
+import { liftRefSiblings } from "./ref-siblings.mjs";
 import { assertOpenEnums, collectRefs, emitZod, resolveRef } from "./zod.mjs";
 
 export {
@@ -26,6 +27,7 @@ export {
   PROVISIONAL_PREFIX,
 } from "./compat.mjs";
 export { emitZod } from "./zod.mjs";
+export { liftRefSiblings } from "./ref-siblings.mjs";
 
 export const CONFIG_FILE = "contracts.config.json";
 export const SCHEMA_DIR = "schema";
@@ -210,7 +212,7 @@ function header({ summary, config, source, version, hash }) {
 }
 
 async function emitTypes(defs, config, banner) {
-  const prepared = expandConditionals(structuredClone(defs));
+  const prepared = expandConditionals(liftRefSiblings(defs));
   assertOpenEnums(prepared, config.openEnums);
   for (const name of config.openEnums) {
     // string & {} keeps editor autocomplete on the known members.

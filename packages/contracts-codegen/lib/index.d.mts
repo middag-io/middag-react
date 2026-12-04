@@ -121,6 +121,11 @@ export function emitZod(options: {
   aliases?: Record<string, string>;
   openEnums?: string[];
 }): { body: string; order: string[]; recursive: string[] };
+/**
+ * A copy of a schema in which every `$ref` with validation siblings is an
+ * `allOf` of the `$ref` and those siblings; annotations stay on the outer node.
+ */
+export function liftRefSiblings<T>(node: T): T;
 export function mirror(
   packageDir: string,
   options: { repository: string; ref: string; path?: string; token?: string },

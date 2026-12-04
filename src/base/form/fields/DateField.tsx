@@ -2,10 +2,14 @@
  * DateField — date/datetime input with Calendar popover.
  *
  * Uses ReUI Calendar + Popover + date-fns format/parse.
- * Value: ISO 8601 string (YYYY-MM-DD for date, YYYY-MM-DDTHH:mm for datetime).
+ * Value: ISO 8601 string (YYYY-MM-DD for date, YYYY-MM-DDTHH:mm[:ss] for datetime).
+ *
+ * The `min`, `max` and `step` hints of the contract disable the days out of
+ * range (and, for `date`, off the step grid) on the Calendar, and reach the
+ * native time input as attributes. See date-hints.ts.
  */
 
-import { useCallback, useState, type ReactElement } from "react";
+import { useCallback, useMemo, useState, type ReactElement } from "react";
 import { format, isValid, parse } from "date-fns";
 
 import { useTranslation } from "@/i18n/useTranslation";
@@ -13,6 +17,15 @@ import { Button } from "@/primitives/reui/button";
 import { Calendar } from "@/primitives/reui/calendar";
 import { Input } from "@/primitives/reui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/primitives/reui/popover";
+
+import {
+  clampTime,
+  isDayDisabled,
+  keepsSeconds,
+  resolveDateHints,
+  sameDay,
+  timeInputStep,
+} from "./date-hints";
 
 export interface DateFieldProps {
   id: string;
@@ -25,6 +38,12 @@ export interface DateFieldProps {
   error?: string;
   helpTextId?: string;
   errorId?: string;
+  /** ISO lower bound, in the format of the mode (contract hint). */
+  min?: unknown;
+  /** ISO upper bound, in the format of the mode (contract hint). */
+  max?: unknown;
+  /** Step: days for `date`, seconds for `datetime` (contract hint). */
+  step?: unknown;
 }
 
 const DATE_FORMAT = "yyyy-MM-dd";
@@ -54,9 +73,14 @@ export function DateField({
   error,
   helpTextId,
   errorId,
+  min,
+  max,
+  step,
 }: DateFieldProps): ReactElement {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const hints = useMemo(() => resolveDateHints({ min, max, step }, mode), [min, max, step, mode]);
+  const withSeconds = mode === "datetime" && keepsSeconds(hints);
 
   const describedBy =
     [error ? errorId : undefined, helpTextId].filter(Boolean).join(" ") || undefined;
@@ -67,7 +91,19 @@ export function DateField({
 
   // Time portion (for datetime mode)
   const timePart =
-    mode === "datetime" && value?.includes("T") ? value.split("T")[1]?.slice(0, 5) : "";
+    mode === "datetime" && value?.includes("T")
+      ? (value.split("T")[1]?.slice(0, withSeconds ? 8 : 5) ?? "")
+      : "";
+
+  // The time bounds apply on the day of the bound only.
+  const timeMin =
+    selectedDate && hints.minDay && hints.minTime && sameDay(selectedDate, hints.minDay)
+      ? hints.minTime
+      : undefined;
+  const timeMax =
+    selectedDate && hints.maxDay && hints.maxTime && sameDay(selectedDate, hints.maxDay)
+      ? hints.maxTime
+      : undefined;
 
   const handleDateSelect = useCallback(
     (date: Date | undefined) => {
@@ -78,13 +114,17 @@ export function DateField({
       }
       const dateStr = format(date, DATE_FORMAT);
       if (mode === "datetime") {
-        onChange(`${dateStr}T${timePart || "00:00"}`);
+        // A new day with no time yet starts at the lower bound when it is the bound's day.
+        // The time kept from the previous day is clamped to the bounds of the new one.
+        const start =
+          hints.minDay && hints.minTime && sameDay(date, hints.minDay) ? hints.minTime : "00:00";
+        onChange(`${dateStr}T${clampTime(timePart || start, date, hints)}`);
       } else {
         onChange(dateStr);
       }
       if (mode === "date") setOpen(false);
     },
-    [onChange, mode, timePart],
+    [onChange, mode, timePart, hints],
   );
 
   const handleTimeChange = useCallback(
@@ -142,6 +182,10 @@ export function DateField({
             selected={selectedDate}
             onSelect={handleDateSelect}
             captionLayout="dropdown"
+            defaultMonth={selectedDate}
+            disabled={(day: Date) => isDayDisabled(day, hints, mode)}
+            startMonth={hints.minDay}
+            endMonth={hints.maxDay}
           />
 
           {mode === "datetime" && (
@@ -150,6 +194,9 @@ export function DateField({
                 type="time"
                 value={timePart}
                 onChange={handleTimeChange}
+                step={timeInputStep(hints)}
+                min={timeMin}
+                max={timeMax}
                 placeholder={t("middag.ui.form.time_placeholder")}
                 className="h-8 w-auto"
               />

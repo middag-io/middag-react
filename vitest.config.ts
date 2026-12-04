@@ -48,11 +48,26 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
-    include: ["tests/**/*.test.{ts,tsx}"],
     setupFiles: ["./vitest.setup.ts"],
     // Pin the timezone so local-calendar logic (time.ts relative/group labels)
     // is deterministic across developer machines and CI.
     env: { TZ: "UTC" },
+    // The whole suite runs in UTC. The tests under tests/tz/ run again in two
+    // zones west of Greenwich, one without DST (Sao Paulo) and one with it
+    // (New York), where a date read as UTC falls on the previous day.
+    projects: [
+      // `include` lives in each project: with `extends: true` a project's
+      // include is added to the root one, not put in its place.
+      { extends: true, test: { name: "utc", include: ["tests/**/*.test.{ts,tsx}"] } },
+      ...["America/Sao_Paulo", "America/New_York"].map((tz) => ({
+        extends: true,
+        test: {
+          name: `tz:${tz}`,
+          include: ["tests/tz/**/*.test.{ts,tsx}"],
+          env: { TZ: tz },
+        },
+      })),
+    ],
     coverage: {
       provider: "v8",
       // Measure the published library surface only. Read-only synced trees

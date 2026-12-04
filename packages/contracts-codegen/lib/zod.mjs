@@ -14,6 +14,7 @@
  */
 
 import { hasConditional, NOT_IN, splitConditional } from "./conditional.mjs";
+import { liftRefSiblings } from "./ref-siblings.mjs";
 
 const LOCAL_REF = /^#\/\$defs\/(.+)$/;
 
@@ -104,7 +105,15 @@ function union(members) {
  * @param {string[]} [options.openEnums]              top-level string-enum $defs that also accept any other string
  * @returns {{ body: string, order: string[], recursive: string[] }}
  */
-export function emitZod({ defs, externals = {}, typesModule, aliases = {}, openEnums = [] }) {
+export function emitZod({
+  defs: rawDefs,
+  externals = {},
+  typesModule,
+  aliases = {},
+  openEnums = [],
+}) {
+  // Both generators read a $ref with validation siblings as an intersection.
+  const defs = liftRefSiblings(rawDefs);
   assertOpenEnums(defs, openEnums);
   const names = Object.keys(defs);
   const externalImports = new Map();
@@ -237,6 +246,8 @@ export function emitZod({ defs, externals = {}, typesModule, aliases = {}, openE
         let out = primitive(type);
         if (typeof node.minimum === "number") out += `.gte(${node.minimum})`;
         if (typeof node.maximum === "number") out += `.lte(${node.maximum})`;
+        if (typeof node.exclusiveMinimum === "number") out += `.gt(${node.exclusiveMinimum})`;
+        if (typeof node.exclusiveMaximum === "number") out += `.lt(${node.exclusiveMaximum})`;
         return out;
       }
       case "array": {
