@@ -143,6 +143,71 @@ describe("FormPanelBlock", () => {
     );
   });
 
+  it("sends an empty optional text field as null, never as an empty string", async () => {
+    const { FormPanelBlock } = await import("@/base/blocks/FormPanelBlock");
+    const { I18nProvider } = await import("@/i18n/I18nProvider");
+    const data: FormPanelBlockData = {
+      action: "/api/profile",
+      method: "post",
+      schema: [
+        { kind: "field", key: "name", component: "text", props: { label: "Name", required: true } },
+        { kind: "field", key: "nickname", component: "text", props: { label: "Nickname" } },
+        { kind: "field", key: "bio", component: "textarea", props: { label: "Bio" } },
+      ],
+      values: { name: "Alice", bio: "Hello" },
+      errors: {},
+      meta: { submitLabel: "Save", validation: "both" },
+    };
+
+    render(
+      <I18nProvider>
+        <FormPanelBlock block={block("form_panel", "empty-optional", data)} />
+      </I18nProvider>,
+    );
+
+    fireEvent.submit(screen.getByRole("form"));
+
+    await waitFor(() => expect(mockRouter.post).toHaveBeenCalledTimes(1));
+    const payload = mockRouter.post.mock.calls[0][1] as Record<string, unknown>;
+    expect(payload).toEqual({ name: "Alice", nickname: null, bio: "Hello" });
+    expect(Object.values(payload)).not.toContain("");
+  });
+
+  it("keeps the empty value of a conditionally required field for the server to reject", async () => {
+    const { FormPanelBlock } = await import("@/base/blocks/FormPanelBlock");
+    const { I18nProvider } = await import("@/i18n/I18nProvider");
+    const data: FormPanelBlockData = {
+      action: "/api/profile",
+      method: "post",
+      schema: [
+        { kind: "field", key: "name", component: "text", props: { label: "Name" } },
+        {
+          kind: "field",
+          key: "reason",
+          component: "text",
+          props: {
+            label: "Reason",
+            requiredWhen: { field: "name", operator: "equals", value: "Alice" },
+          },
+        },
+      ],
+      values: { name: "Alice" },
+      errors: {},
+      meta: { submitLabel: "Save", validation: "server" },
+    };
+
+    render(
+      <I18nProvider>
+        <FormPanelBlock block={block("form_panel", "empty-cond", data)} />
+      </I18nProvider>,
+    );
+
+    fireEvent.submit(screen.getByRole("form"));
+
+    await waitFor(() => expect(mockRouter.post).toHaveBeenCalledTimes(1));
+    expect(mockRouter.post.mock.calls[0][1]).toEqual({ name: "Alice", reason: "" });
+  });
+
   it("uses the current source field value when auto-generating slugs", async () => {
     const { FormPanelBlock } = await import("@/base/blocks/FormPanelBlock");
     const { I18nProvider } = await import("@/i18n/I18nProvider");

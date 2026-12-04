@@ -319,7 +319,15 @@ export function FormPanelBlock({ block, headingLevel = 4 }: FormPanelBlockProps)
 
       // Filter to visible fields only
       const visibleFields = allFields.filter((f) => isFieldVisible(f, payload));
-      const visiblePayload = Object.fromEntries(visibleFields.map((f) => [f.key, payload[f.key]]));
+      // An optional field the user left empty is sent as null: the wire never
+      // carries "" for "no value" (a required field keeps its value so the
+      // server can reject it).
+      const visiblePayload = Object.fromEntries(
+        visibleFields.map((f) => {
+          const value = payload[f.key];
+          return [f.key, value === "" && !isFieldRequired(f, payload) ? null : value];
+        }),
+      );
 
       // Force multipart encoding when any value is a File so Inertia streams
       // the upload (and onProgress reports real bytes-sent percentages).
