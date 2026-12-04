@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.5.0](https://github.com/middag-io/middag-react/compare/ui-contracts-codegen-v0.4.0...ui-contracts-codegen-v0.5.0) (2026-12-04)
+
+
+### Features
+
+* **contracts-codegen:** read a $ref with sibling properties as an intersection ([3f88fc3](https://github.com/middag-io/middag-react/commit/3f88fc3fb6fa006488cad9cac015be0baabcd6f0))
+
+
+### Bug Fixes
+
+* **contracts-codegen:** emit exclusive bounds and keep identifiers beside a $ref ([bdb5c17](https://github.com/middag-io/middag-react/commit/bdb5c176c59646b9931752e83022b0971efd3f71))
+
 ## [0.4.0](https://github.com/middag-io/middag-react/compare/ui-contracts-codegen-v0.3.1...ui-contracts-codegen-v0.4.0) (2026-12-04)
 
 
