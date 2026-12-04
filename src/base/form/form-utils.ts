@@ -27,10 +27,10 @@ export function extractFields(nodes: FormSchemaNode[]): FormFieldNode[] {
 export function isFieldVisible(field: FormFieldNode, values: Record<string, unknown>): boolean {
   if (field.component === "header") return true;
   const { props } = field;
-  if (props.hidden_when && evaluateCondition(props.hidden_when, values)) {
+  if (props.hiddenWhen && evaluateCondition(props.hiddenWhen, values)) {
     return false;
   }
-  if (props.visible_when && !evaluateCondition(props.visible_when, values)) {
+  if (props.visibleWhen && !evaluateCondition(props.visibleWhen, values)) {
     return false;
   }
   return true;
@@ -38,14 +38,14 @@ export function isFieldVisible(field: FormFieldNode, values: Record<string, unkn
 
 /**
  * Check if a field is disabled given current form values.
- * Combines the static `disabled` prop with the conditional `disabled_when` rule.
+ * Combines the static `disabled` prop with the conditional `disabledWhen` rule.
  * Headers are never disabled (they have no conditional props).
  */
 export function isFieldDisabled(field: FormFieldNode, values: Record<string, unknown>): boolean {
   if (field.component === "header") return false;
   const { props } = field;
   if (props.disabled) return true;
-  if (props.disabled_when && evaluateCondition(props.disabled_when, values)) {
+  if (props.disabledWhen && evaluateCondition(props.disabledWhen, values)) {
     return true;
   }
   return false;
@@ -53,7 +53,7 @@ export function isFieldDisabled(field: FormFieldNode, values: Record<string, unk
 
 /**
  * Check if a field is required given current form values.
- * Combines the static `required` prop with the conditional `required_when` rule.
+ * Combines the static `required` prop with the conditional `requiredWhen` rule.
  *
  * A disabled field is never treated as required: the user cannot fill it, so
  * enforcing required would make the form impossible to submit (UX deadlock).
@@ -64,7 +64,7 @@ export function isFieldRequired(field: FormFieldNode, values: Record<string, unk
   if (isFieldDisabled(field, values)) return false;
   const { props } = field;
   if (props.required) return true;
-  if (props.required_when && evaluateCondition(props.required_when, values)) {
+  if (props.requiredWhen && evaluateCondition(props.requiredWhen, values)) {
     return true;
   }
   return false;

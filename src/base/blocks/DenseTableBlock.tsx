@@ -317,23 +317,23 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
         }
       },
       hidden: (row: Record<string, unknown>) => {
-        if (action.visible_when) {
-          return !evaluateCondition(action.visible_when, row);
+        if (action.visibleWhen) {
+          return !evaluateCondition(action.visibleWhen, row);
         }
         return false;
       },
       disabled: (row: Record<string, unknown>) => {
-        if (action.loading_when && evaluateCondition(action.loading_when, row)) return true;
-        if (action.disabled_when && evaluateCondition(action.disabled_when, row)) return true;
+        if (action.loadingWhen && evaluateCondition(action.loadingWhen, row)) return true;
+        if (action.disabledWhen && evaluateCondition(action.disabledWhen, row)) return true;
         return false;
       },
       loading: (row: Record<string, unknown>) => {
-        if (action.loading_when) return evaluateCondition(action.loading_when, row);
+        if (action.loadingWhen) return evaluateCondition(action.loadingWhen, row);
         return false;
       },
       disabledReason: (row: Record<string, unknown>) => {
-        if (action.disabled_reason_field)
-          return String(row[action.disabled_reason_field] ?? "") || undefined;
+        if (action.disabledReasonField)
+          return String(row[action.disabledReasonField] ?? "") || undefined;
         return undefined;
       },
     };

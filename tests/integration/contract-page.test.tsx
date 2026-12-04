@@ -384,7 +384,7 @@ describe("ContractPage integration", () => {
     mockUsePage.mockReturnValue(
       makePageProps(contract, {
         auth: loginGolden.props.auth,
-        csrf_token: loginGolden.props.csrf_token,
+        csrfToken: loginGolden.props.csrfToken,
       }),
     );
 

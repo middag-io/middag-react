@@ -49,8 +49,8 @@ const taskFormSchema: FormSchemaNode[] = [
     props: {
       label: "Done reason",
       helpText: "Shown only when status is Done.",
-      visible_when: { field: "status", operator: "equals", value: "done" },
-      required_when: { field: "status", operator: "equals", value: "done" },
+      visibleWhen: { field: "status", operator: "equals", value: "done" },
+      requiredWhen: { field: "status", operator: "equals", value: "done" },
     },
   },
   { kind: "field", key: "due_on", component: "date", props: { label: "Due date" } },

@@ -226,8 +226,8 @@ export function FormPanelBlock({ block, headingLevel = 4 }: FormPanelBlockProps)
   const currentValues: DynamicFormValues = (watchedValues as DynamicFormValues) ?? defaultValues;
 
   // Rebuild Zod schema when the conditional state of any field changes.
-  // Visibility (visible_when/hidden_when) and required state (required_when,
-  // which is also suppressed by disabled_when) both change the generated schema,
+  // Visibility (visibleWhen/hiddenWhen) and required state (requiredWhen,
+  // which is also suppressed by disabledWhen) both change the generated schema,
   // so the key must track both — not visibility alone.
   const schemaStateKey = allFields
     .map(
@@ -319,7 +319,15 @@ export function FormPanelBlock({ block, headingLevel = 4 }: FormPanelBlockProps)
 
       // Filter to visible fields only
       const visibleFields = allFields.filter((f) => isFieldVisible(f, payload));
-      const visiblePayload = Object.fromEntries(visibleFields.map((f) => [f.key, payload[f.key]]));
+      // An optional field the user left empty is sent as null: the wire never
+      // carries "" for "no value" (a required field keeps its value so the
+      // server can reject it).
+      const visiblePayload = Object.fromEntries(
+        visibleFields.map((f) => {
+          const value = payload[f.key];
+          return [f.key, value === "" && !isFieldRequired(f, payload) ? null : value];
+        }),
+      );
 
       // Force multipart encoding when any value is a File so Inertia streams
       // the upload (and onProgress reports real bytes-sent percentages).

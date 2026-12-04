@@ -7,9 +7,9 @@
  * Regenerate:  npm run gen:contracts
  * Drift gate:  npm run gen:contracts:check
  *
- * @source middag-io/middag-php-ui@v2.0.0-rc.5 schema/{page-contract.json,fragment.json,shared-props.json,page-props.json}
+ * @source middag-io/middag-php-ui@v2.0.0-rc.7 schema/{page-contract.json,fragment.json,shared-props.json,page-props.json}
  * @contract-version 2
- * @hash 754e9a4e1de046ce
+ * @hash be726dc41c6cd037
  */
 export type Label = string | Translatable;
 export type ActionTarget =
@@ -534,6 +534,9 @@ export type FilterType =
   | "boolean"
   | "number_range"
   | (string & {});
+/**
+ * HTML5-style client hints for a field: required, min, max, minLength, maxLength, pattern and step. They are not a mapping of server-side validator constraints, and the ui validates nothing.
+ */
 export type FieldConstraints =
   | {
       required?: true;
@@ -541,6 +544,9 @@ export type FieldConstraints =
       max?: number;
       minLength?: number;
       maxLength?: number;
+      /**
+       * A regular expression pattern without delimiters or flags, in the common ECMAScript/PCRE subset (the same rule as the `matches` condition operator); the client tests it against the whole field value.
+       */
       pattern?: string;
       step?: string;
     }
@@ -654,6 +660,9 @@ export interface PageMeta {
 export interface Translatable {
   key: string;
   domain: string;
+  /**
+   * Placeholder values for interpolation: an object that is name-keyed, without delimiter ('count', not '%count%' or '{{ count }}'). The ui does not resolve translations.
+   */
   params?: {
     [k: string]: unknown;
   };
@@ -765,10 +774,10 @@ export interface ConditionalAction {
   disabled?: true;
   loading?: true;
   variant?: ConditionalActionVariant;
-  visible_when?: FormCondition;
-  disabled_when?: FormCondition;
-  loading_when?: FormCondition;
-  disabled_reason_field?: string;
+  visibleWhen?: FormCondition;
+  disabledWhen?: FormCondition;
+  loadingWhen?: FormCondition;
+  disabledReasonField?: string;
 }
 export interface Confirmation {
   title: Label;
@@ -817,6 +826,9 @@ export interface PollConfig {
   pauseWhenHidden: boolean;
   stopAfterMs?: number;
 }
+/**
+ * A form panel. Submission rule: an optional empty field is sent as null or omitted, never as an empty string in JSON.
+ */
 export interface FormPanelBlockData {
   action: string;
   method: "post" | "put" | "patch";
@@ -853,14 +865,17 @@ export interface FieldPropsBase {
   disabled?: boolean;
   readOnly?: boolean;
   validation?: FormFieldValidation;
-  visible_when?: FormCondition;
-  hidden_when?: FormCondition;
-  disabled_when?: FormCondition;
-  required_when?: FormCondition;
+  visibleWhen?: FormCondition;
+  hiddenWhen?: FormCondition;
+  disabledWhen?: FormCondition;
+  requiredWhen?: FormCondition;
 }
 export interface FormFieldValidation {
   minLength?: number;
   maxLength?: number;
+  /**
+   * A regular expression pattern without delimiters or flags, in the common ECMAScript/PCRE subset (the same rule as the `matches` condition operator); the client tests it against the whole field value.
+   */
   pattern?: string;
   patternMessage?: string;
 }
@@ -899,6 +914,9 @@ export interface FieldMessage {
   message: string;
   key: string;
   domain: string;
+  /**
+   * Placeholder values for interpolation: an object that is name-keyed, without delimiter ('count', not '%count%' or '{{ count }}'). The ui does not resolve translations.
+   */
   params?: {
     [k: string]: unknown;
   };
@@ -1174,7 +1192,7 @@ export interface SharedProps {
    * Validation errors of the current request: a FormErrors map or, when the request carried the X-Inertia-Error-Bag header, a FormErrorBags map of bag name to FormErrors. The wire is not self-describing: the reader that sent the header reads errors[bag]; any other reader treats the map as flat.
    */
   errors?: FormErrors | FormErrorBags;
-  csrf_token?: string;
+  csrfToken?: string;
   locale?: string;
   scope?: {
     [k: string]: unknown;
@@ -1198,10 +1216,22 @@ export interface SharedTheme {
   };
 }
 export interface FlashMessages {
-  success?: string;
-  error?: string;
-  info?: string;
-  warning?: string;
+  /**
+   * @minItems 1
+   */
+  success?: [string, ...string[]];
+  /**
+   * @minItems 1
+   */
+  error?: [string, ...string[]];
+  /**
+   * @minItems 1
+   */
+  info?: [string, ...string[]];
+  /**
+   * @minItems 1
+   */
+  warning?: [string, ...string[]];
 }
 /**
  * Validation errors scoped to error bags: bag name to FormErrors.

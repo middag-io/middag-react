@@ -1,0 +1,4 @@
+{
+  "verdict": "break",
+  "kinds": ["allOf-tightened"]
+}

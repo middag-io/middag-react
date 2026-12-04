@@ -20,7 +20,11 @@ const contract = (defs: Record<string, unknown>, version = "1") => ({ version, d
 describe("compareContracts", () => {
   const base = contract({
     Page: obj(
-      { title: { type: "string" }, kind: { enum: ["a", "b"] }, size: { type: "integer" } },
+      {
+        title: { type: "string" },
+        kind: { enum: ["a", "b"], "x-enum-policy": "open" },
+        size: { type: "integer" },
+      },
       ["title"],
     ),
     Old: { type: "string" },
@@ -41,7 +45,7 @@ describe("compareContracts", () => {
       Page: obj(
         {
           title: { type: "string" },
-          kind: { enum: ["a", "b", "c"] },
+          kind: { enum: ["a", "b", "c"], "x-enum-policy": "open" },
           size: { type: "integer" },
           note: { type: "string" },
         },
@@ -59,6 +63,76 @@ describe("compareContracts", () => {
         "New: $def added",
       ]),
     );
+  });
+
+  describe("x-enum-policy", () => {
+    const withPolicy = (values: string[], policy?: string) =>
+      contract({
+        Page: obj({
+          kind: { enum: values, ...(policy ? { "x-enum-policy": policy } : {}) },
+        }),
+      });
+
+    it("reports a new value of a control enum as a break", () => {
+      const report = compareContracts(
+        withPolicy(["a", "b"], "control"),
+        withPolicy(["a", "b", "c"], "control"),
+        { producerTag: "v2.0.0-rc.7" },
+      );
+      expect(report.level).toBe("breaking");
+      expect(report.breaks).toEqual(['Page.kind: enum value "c" added']);
+      expect(report.additions).toEqual([]);
+      expect(report.ok).toBe(false);
+    });
+
+    it("reads the policy from the base side when the new side drops it", () => {
+      const report = compareContracts(withPolicy(["a"], "control"), withPolicy(["a", "b"]));
+      expect(report.breaks).toEqual(['Page.kind: enum value "b" added']);
+    });
+
+    it("keeps a new value of an open enum additive", () => {
+      const report = compareContracts(
+        withPolicy(["a", "b"], "open"),
+        withPolicy(["a", "b", "c"], "open"),
+      );
+      expect(report).toMatchObject({ level: "additive", ok: true, breaks: [] });
+      expect(report.additions).toEqual(['Page.kind: enum value "c" added']);
+    });
+
+    it("treats an enum without the annotation as control: a new value breaks", () => {
+      const report = compareContracts(withPolicy(["a", "b"]), withPolicy(["a", "b", "c"]), {
+        producerTag: "v2.0.0-rc.7",
+      });
+      expect(report.level).toBe("breaking");
+      expect(report.breaks).toEqual(['Page.kind: enum value "c" added']);
+      expect(report.additions).toEqual([]);
+      expect(report.ok).toBe(false);
+    });
+
+    it("reports a policy change from open to control as a break", () => {
+      const report = compareContracts(withPolicy(["a"], "open"), withPolicy(["a"], "control"));
+      expect(report.level).toBe("breaking");
+      expect(report.breaks).toEqual(["Page.kind: enum policy open -> control"]);
+    });
+
+    it("reports a policy change from control to open as an addition", () => {
+      const report = compareContracts(withPolicy(["a"], "control"), withPolicy(["a"], "open"));
+      expect(report).toMatchObject({ level: "additive", breaks: [] });
+      expect(report.additions).toEqual(["Page.kind: enum policy control -> open"]);
+    });
+
+    it("does not break when the annotation is only added", () => {
+      const report = compareContracts(withPolicy(["a"]), withPolicy(["a"], "control"));
+      expect(report.level).not.toBe("breaking");
+    });
+
+    it("still reports a removed value of a control enum as removed", () => {
+      const report = compareContracts(
+        withPolicy(["a", "b"], "control"),
+        withPolicy(["a"], "control"),
+      );
+      expect(report.breaks).toEqual(['Page.kind: enum value "b" removed']);
+    });
   });
 
   it("flags removals, new required fields and narrowed types", () => {
@@ -489,6 +563,64 @@ describe("compareContracts", () => {
 
       it("does not call an entry stale once the base mirror is that tag", () => {
         expect(run("v2.0.0-rc.3", [rc3], plain as never, "v2.0.0-rc.3").ok).toBe(true);
+      });
+    });
+  });
+
+  describe("widened types and new oneOf/anyOf alternatives", () => {
+    const only = (def: unknown) => contract({ Thing: def });
+    const verdict = (base: unknown, next: unknown) => {
+      const report = compareContracts(only(base), only(next));
+      return { breaks: report.breaks, additions: report.additions };
+    };
+    const kind = (value: string) => ({
+      type: "object",
+      properties: { kind: { const: value } },
+      required: ["kind"],
+    });
+
+    it("breaks on a type added to an existing type set", () => {
+      expect(verdict({ type: "string" }, { type: ["string", "null"] }).breaks).toEqual([
+        'Thing: type "null" added',
+      ]);
+    });
+
+    it("keeps integer to number accepted and reports a swap once", () => {
+      expect(verdict({ type: "integer" }, { type: "number" }).breaks).toEqual([]);
+      expect(verdict({ type: "string" }, { type: "array" }).breaks).toEqual([
+        'Thing: type "string" removed',
+      ]);
+    });
+
+    it("breaks on a new anyOf alternative", () => {
+      expect(
+        verdict({ anyOf: [{ type: "string" }] }, { anyOf: [{ type: "string" }, { type: "null" }] })
+          .breaks,
+      ).toEqual(["Thing: anyOf gained 1 alternative(s)"]);
+    });
+
+    it("breaks on a new oneOf alternative that may overlap", () => {
+      expect(
+        verdict({ oneOf: [{ type: "object" }] }, { oneOf: [{ type: "object" }, kind("b")] }).breaks,
+      ).toEqual(["Thing: oneOf[1] alternative may overlap"]);
+    });
+
+    it("breaks on a oneOf alternative behind a $ref, which cannot be proven disjoint", () => {
+      expect(
+        verdict({ oneOf: [kind("a")] }, { oneOf: [kind("a"), { $ref: "#/$defs/Other" }] }).breaks,
+      ).toEqual(["Thing: oneOf[1] alternative may overlap"]);
+    });
+
+    it("accepts a oneOf alternative disjoint by type or by a required const", () => {
+      expect(
+        verdict(
+          { oneOf: [{ type: "string" }] },
+          { oneOf: [{ type: "string" }, { type: "number" }] },
+        ),
+      ).toEqual({ breaks: [], additions: ["Thing: oneOf[1] alternative added"] });
+      expect(verdict({ oneOf: [kind("a")] }, { oneOf: [kind("a"), kind("b")] })).toEqual({
+        breaks: [],
+        additions: ["Thing: oneOf[1] alternative added"],
       });
     });
   });

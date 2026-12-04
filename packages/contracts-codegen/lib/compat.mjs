@@ -17,7 +17,13 @@
  * exceptions file (see {@link applyExceptions}): exact tag, exact path and
  * change; a stale entry fails.
  *
- * A new $def, a new optional property or a new enum value is additive. So is
+ * A new $def, a new optional property or a new enum value is additive, except
+ * a new value in an enum that is not annotated `"x-enum-policy": "open"` (a
+ * vocabulary the client degrades on an unknown value): an enum without the
+ * annotation fails closed and is treated as `"control"`, one the client acts
+ * on, so a new value is a break. A policy change from `"open"` to `"control"`
+ * tightens the contract and is a break; `"control"` to `"open"` is an addition.
+ * Widening is additive too: so is
  * widening a `$ref X` into an `anyOf`/`oneOf` that still has `$ref X` as a
  * branch: every value the old schema accepted is still accepted.
  *
@@ -96,6 +102,31 @@ export function isProvisional(def) {
   );
 }
 
+/** The values a const/enum pins down, or null when the schema does not pin any. */
+function valueSet(node) {
+  if (!node || typeof node !== "object") return null;
+  if (node.const !== undefined) return [JSON.stringify(node.const)];
+  if (Array.isArray(node.enum)) return node.enum.map((v) => JSON.stringify(v));
+  return null;
+}
+
+/** Whether two schemas provably accept no value in common (false when unsure). */
+function provablyDisjoint(a, b) {
+  if (!a || !b || typeof a !== "object" || typeof b !== "object") return false;
+  if (a.$ref !== undefined || b.$ref !== undefined) return false;
+  const ta = typeSet(a);
+  const tb = typeSet(b);
+  if (ta && tb && ![...ta].some((t) => tb.has(t) || (t === "integer" && tb.has("number")))) {
+    return true;
+  }
+  const va = valueSet(a);
+  const vb = valueSet(b);
+  if (va && vb && !va.some((v) => vb.includes(v))) return true;
+  // A property both alternatives require, with disjoint values or types.
+  const requiredByBoth = (a.required ?? []).filter((key) => (b.required ?? []).includes(key));
+  return requiredByBoth.some((key) => provablyDisjoint(a.properties?.[key], b.properties?.[key]));
+}
+
 const describe = (path) => (path.length ? path.join(".") : "(root)");
 
 function typeSet(node) {
@@ -165,11 +196,26 @@ function compareNode(base, next, path, breaks, additions, relaxations) {
           breaks.push(`${describe(path)}: enum value ${JSON.stringify(value)} removed`);
         }
       }
+      // `x-enum-policy` tells how a consumer treats a value it does not know:
+      // "open" degrades it, so a new value is additive; "control" drives
+      // behaviour, so a client built before the value cannot handle it and
+      // adding one breaks. A missing annotation fails closed as "control".
+      const policyOf = (node) => (node["x-enum-policy"] === "open" ? "open" : "control");
+      const basePolicy = policyOf(base);
+      const nextPolicy = policyOf(next);
+      const policy = next["x-enum-policy"] === undefined ? basePolicy : nextPolicy;
       const old = new Set(base.enum.map((e) => JSON.stringify(e)));
       for (const value of next.enum) {
         if (!old.has(JSON.stringify(value))) {
-          additions.push(`${describe(path)}: enum value ${JSON.stringify(value)} added`);
+          const line = `${describe(path)}: enum value ${JSON.stringify(value)} added`;
+          if (policy === "control") breaks.push(line);
+          else additions.push(line);
         }
+      }
+      if (base["x-enum-policy"] === "open" && next["x-enum-policy"] !== "open") {
+        breaks.push(`${describe(path)}: enum policy open -> control`);
+      } else if (base["x-enum-policy"] !== "open" && next["x-enum-policy"] === "open") {
+        additions.push(`${describe(path)}: enum policy control -> open`);
       }
     }
   }
@@ -181,6 +227,16 @@ function compareNode(base, next, path, breaks, additions, relaxations) {
       // integer narrows number; number widening integer is fine.
       if (!nextTypes.has(t) && !(t === "integer" && nextTypes.has("number"))) {
         breaks.push(`${describe(path)}: type "${t}" removed`);
+      }
+    }
+    // A type added to the set widens what the producer may emit: a reader
+    // built on the base type never handles it (the same reason a new value in
+    // a control enum is a break). `integer` to `number` stays accepted. Only a
+    // pure widening is reported here: a type swap already breaks on the type it
+    // removed, and reporting the new one too would double-count the same change.
+    if ([...baseTypes].every((t) => nextTypes.has(t))) {
+      for (const t of nextTypes) {
+        if (!baseTypes.has(t)) breaks.push(`${describe(path)}: type "${t}" added`);
       }
     }
   }
@@ -216,6 +272,20 @@ function compareNode(base, next, path, breaks, additions, relaxations) {
     }
     if (key === "allOf" && b.length > a.length) {
       breaks.push(`${describe(path)}: allOf gained ${b.length - a.length} member(s)`);
+    }
+    // A new alternative widens what the producer may emit, so a reader built
+    // on the base misses it. A `oneOf` one that is provably disjoint from every
+    // other alternative is only additive; one that may overlap makes values
+    // match two alternatives, which `oneOf` rejects.
+    if (key === "anyOf" && b.length > a.length) {
+      breaks.push(`${describe(path)}: anyOf gained ${b.length - a.length} alternative(s)`);
+    }
+    if (key === "oneOf" && b.length > a.length) {
+      for (let i = a.length; i < b.length; i++) {
+        const disjoint = b.every((other, j) => j === i || provablyDisjoint(b[i], other));
+        if (disjoint) additions.push(`${describe(path)}: oneOf[${i}] alternative added`);
+        else breaks.push(`${describe(path)}: oneOf[${i}] alternative may overlap`);
+      }
     }
     const shared = Math.min(a.length, b.length);
     for (let i = 0; i < shared; i++)

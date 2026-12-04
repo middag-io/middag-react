@@ -26,7 +26,7 @@ describe("buildFormSchema", () => {
     expect(optional.safeParse({ name: "" }).success).toBe(true);
   });
 
-  it("applies required_when only when the controlling field matches", () => {
+  it("applies requiredWhen only when the controlling field matches", () => {
     const nodes: FormSchemaNode[] = [
       { kind: "field", key: "type", component: "text", props: { label: "Type" } },
       {
@@ -35,7 +35,7 @@ describe("buildFormSchema", () => {
         component: "text",
         props: {
           label: "Reason",
-          required_when: { field: "type", operator: "equals", value: "other" },
+          requiredWhen: { field: "type", operator: "equals", value: "other" },
         },
       },
     ];
@@ -105,7 +105,7 @@ describe("buildFormSchema", () => {
         props: {
           label: "Seats",
           required: true,
-          visible_when: { field: "plan", operator: "equals", value: "team" },
+          visibleWhen: { field: "plan", operator: "equals", value: "team" },
         },
       },
     ];
@@ -147,7 +147,7 @@ describe("buildFormSchema", () => {
     expect((await optional.safeParseAsync({ doc: "" })).success).toBe(true);
   });
 
-  it("suppresses required when disabled_when makes the field unfillable", () => {
+  it("suppresses required when disabledWhen makes the field unfillable", () => {
     const nodes: FormSchemaNode[] = [
       { kind: "field", key: "mode", component: "text", props: { label: "Mode" } },
       {
@@ -157,7 +157,7 @@ describe("buildFormSchema", () => {
         props: {
           label: "Note",
           required: true,
-          disabled_when: { field: "mode", operator: "equals", value: "auto" },
+          disabledWhen: { field: "mode", operator: "equals", value: "auto" },
         },
       },
     ];

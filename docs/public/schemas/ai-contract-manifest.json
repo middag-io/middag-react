@@ -65,7 +65,7 @@
       "id": "shared-props",
       "title": "Shared Props Contract",
       "url": "https://ui-docs.middag.io/schemas/ui/2/shared-props.json",
-      "description": "Inertia shared props sent on every request: auth (user + capabilities), theme (strings + appearance), flash (success/error/info/warning messages), errors, csrf_token, locale, scope (extension data), navigation.",
+      "description": "Inertia shared props sent on every request: auth (user + capabilities), theme (strings + appearance), flash (success/error/info/warning messages), errors, csrfToken, locale, scope (extension data), navigation.",
       "x-ai-purpose": "Global data available on every page. AI agents can assume these props exist when generating pages. Auth capabilities drive <Can>/<Cannot> gates."
     },
     {

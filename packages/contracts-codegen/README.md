@@ -57,6 +57,20 @@ middag-contracts-gen verify-source [--package <dir>]
 - `verify-source` fetches the files at the recorded commit and compares them
   with the mirror.
 
+### Enum policy
+
+A producer enum may carry `"x-enum-policy": "open" | "control"`. An `open` enum
+is a vocabulary the client degrades on an unknown value, so a new value is
+additive. A `control` enum is one the client acts on, so a new value is a break
+(`<path>: enum value "x" added`) that needs a version bump or a listed
+exception. The check fails closed: an enum without the annotation is treated as
+`control`, so a new value is a break.
+
+A change of policy is reported too: `open` to `control` (or `open` to no
+annotation) tightens the contract and is a break
+(`<path>: enum policy open -> control`); `control` (or no annotation) to `open`
+is an addition.
+
 ### Compat exceptions
 
 A producer release that has to break the wire on purpose, without bumping

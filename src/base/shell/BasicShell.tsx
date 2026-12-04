@@ -221,14 +221,14 @@ export function BasicShell({
 
   // Header-right chrome inputs. `actions` are the contract's page-level actions
   // (Edit, back, etc.) — previously destructured into `page` but never rendered.
-  // `logoutUrl`/`csrf_token` are optional shared props the app supplies.
+  // `logoutUrl`/`csrfToken` are optional shared props the app supplies.
   const auth: SharedAuth | null | undefined = (props as SharedProps).auth;
   const actions = page.actions ?? [];
   // Canonical source is `auth.logoutUrl`; a top-level `logoutUrl` shared prop
   // is accepted as a fallback for hosts that inject it outside the auth object.
   const logoutUrl =
     auth?.logoutUrl ?? ((props as Record<string, unknown>).logoutUrl as string | undefined);
-  const csrfToken = (props as Record<string, unknown>).csrf_token as string | undefined;
+  const csrfToken = (props as Record<string, unknown>).csrfToken as string | undefined;
 
   return (
     <SidebarProvider>

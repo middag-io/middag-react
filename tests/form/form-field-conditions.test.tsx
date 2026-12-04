@@ -14,53 +14,53 @@ function wrap(ui: ReactElement) {
 
 const noop = () => {};
 
-describe("FormField conditional state (disabled_when / required_when)", () => {
+describe("FormField conditional state (disabledWhen / requiredWhen)", () => {
   afterEach(() => cleanup());
 
-  it("disables the input when disabled_when matches sibling values", () => {
+  it("disables the input when disabledWhen matches sibling values", () => {
     const field: FormFieldNode = {
       kind: "field",
       key: "note",
       component: "text",
-      props: { label: "Note", disabled_when: { field: "mode", operator: "equals", value: "auto" } },
+      props: { label: "Note", disabledWhen: { field: "mode", operator: "equals", value: "auto" } },
     };
     wrap(<FormField field={field} value="" onChange={noop} sourceValues={{ mode: "auto" }} />);
     expect(screen.getByLabelText("Note")).toBeDisabled();
   });
 
-  it("keeps the input enabled when disabled_when does not match", () => {
+  it("keeps the input enabled when disabledWhen does not match", () => {
     const field: FormFieldNode = {
       kind: "field",
       key: "note",
       component: "text",
-      props: { label: "Note", disabled_when: { field: "mode", operator: "equals", value: "auto" } },
+      props: { label: "Note", disabledWhen: { field: "mode", operator: "equals", value: "auto" } },
     };
     wrap(<FormField field={field} value="" onChange={noop} sourceValues={{ mode: "manual" }} />);
     expect(screen.getByLabelText("Note")).not.toBeDisabled();
   });
 
-  it("marks the input required when required_when matches", () => {
+  it("marks the input required when requiredWhen matches", () => {
     const field: FormFieldNode = {
       kind: "field",
       key: "reason",
       component: "text",
       props: {
         label: "Reason",
-        required_when: { field: "type", operator: "equals", value: "other" },
+        requiredWhen: { field: "type", operator: "equals", value: "other" },
       },
     };
     wrap(<FormField field={field} value="" onChange={noop} sourceValues={{ type: "other" }} />);
     expect(screen.getByLabelText(/Reason/)).toHaveAttribute("aria-required", "true");
   });
 
-  it("does not mark required when required_when does not match", () => {
+  it("does not mark required when requiredWhen does not match", () => {
     const field: FormFieldNode = {
       kind: "field",
       key: "reason",
       component: "text",
       props: {
         label: "Reason",
-        required_when: { field: "type", operator: "equals", value: "other" },
+        requiredWhen: { field: "type", operator: "equals", value: "other" },
       },
     };
     wrap(<FormField field={field} value="" onChange={noop} sourceValues={{ type: "standard" }} />);
@@ -75,7 +75,7 @@ describe("FormField conditional state (disabled_when / required_when)", () => {
       props: {
         label: "Note",
         required: true,
-        disabled_when: { field: "mode", operator: "equals", value: "auto" },
+        disabledWhen: { field: "mode", operator: "equals", value: "auto" },
       },
     };
     wrap(<FormField field={field} value="" onChange={noop} sourceValues={{ mode: "auto" }} />);

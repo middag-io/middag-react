@@ -46,7 +46,7 @@ function durationInput(schema: ZodTypeAny): ZodTypeAny {
  * Build a Zod validator for a single form field based on its type and props.
  *
  * `required` is the effective required state already resolved by the caller
- * (static `required` prop OR a matching `required_when` condition), not the raw
+ * (static `required` prop OR a matching `requiredWhen` condition), not the raw
  * `props.required`.
  */
 function buildFieldSchema(

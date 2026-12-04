@@ -146,7 +146,7 @@
           "action": "string — form submit URL",
           "method": "post | put | patch",
           "schema": "FormSchemaNode[] — recursive tree of field, section, group, header nodes",
-          "FormFieldNode": "{ kind: field, key, component, props: { label, placeholder?, helpText?, required?, validation?, documentType?, documentScope?, defaultCountry?, fixedCountry?, currency?, autocompleteHref?, entityAvatarField?, entitySubtitleField?, visible_when?, hidden_when?, ... } }",
+          "FormFieldNode": "{ kind: field, key, component, props: { label, placeholder?, helpText?, required?, validation?, documentType?, documentScope?, defaultCountry?, fixedCountry?, currency?, autocompleteHref?, entityAvatarField?, entitySubtitleField?, visibleWhen?, hiddenWhen?, ... } }",
           "values": "Record<string, unknown>",
           "errors": "Record<string, string>",
           "meta": "{ submitLabel?, cancelLabel?, cancelHref?, validation?: client | server | both }"

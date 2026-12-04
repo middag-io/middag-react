@@ -1,7 +1,8 @@
 /**
  * FlashProvider — consumes Inertia flash messages and displays Sonner toasts.
  *
- * Flash messages are server-sent one-shot notifications (success/error/info/warning).
+ * Flash messages are server-sent one-shot notifications (success/error/info/warning),
+ * each level a list of messages.
  * This provider listens to flash prop changes on each Inertia navigation and
  * fires the appropriate toast. Does not re-fire if flash is unchanged.
  */
@@ -27,10 +28,16 @@ export function FlashProvider({ children }: { children: ReactNode }) {
     if (JSON.stringify(flash) === JSON.stringify(lastFlashRef.current)) return;
     lastFlashRef.current = flash;
 
-    if (flash.success) toast.success(flash.success);
-    if (flash.error) toast.error(flash.error);
-    if (flash.info) toast.info(flash.info);
-    if (flash.warning) toast.warning(flash.warning);
+    // Each level carries a list of messages: one toast per message. A level
+    // that is not an array is ignored, and so is any non-string item.
+    const fire = (level: unknown, show: (message: string) => unknown) => {
+      if (!Array.isArray(level)) return;
+      for (const message of level) if (typeof message === "string") show(message);
+    };
+    fire(flash.success, toast.success);
+    fire(flash.error, toast.error);
+    fire(flash.info, toast.info);
+    fire(flash.warning, toast.warning);
   }, [flash]);
 
   return <>{children}</>;

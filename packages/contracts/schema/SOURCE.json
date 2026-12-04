@@ -1,12 +1,12 @@
 {
   "repository": "middag-io/middag-php-ui",
-  "ref": "v2.0.0-rc.5",
-  "sha": "e179d66d2c1a42f1471148e2803bd1c2683fa14d",
+  "ref": "v2.0.0-rc.7",
+  "sha": "ca58b936848ec4666683df06479879a09b0e0c8c",
   "path": "schema",
   "files": {
-    "page-contract.json": "6adbb11cd1aca64727571b8de262e0899b8e2fa34d02d0edab3e0d7f2293a89b",
-    "fragment.json": "dac15c9c6e0f3eea193977b93cca10d21a3efc745f4f7ca7ef939b62cab40acd",
-    "shared-props.json": "20fde1b9b5732bd812e90b0bbc8fb66ba3edc6a05309d8afac25e763ada867a9",
-    "page-props.json": "257ec1dea5fd923fc754e732297a1e1ecffecba11762d8b883d3d4d887f409fe"
+    "page-contract.json": "69b44466e6523d4189650457ada1645da00987b7bc365ad92702cd87d83e161a",
+    "fragment.json": "3805748c90d6f49fce078044ffea0c24d721c115004181e4f720411d07feb45d",
+    "shared-props.json": "0071265175a9394f1073a6cccb369a3d570457fcb4ca0648b84083f6eb3a7ba7",
+    "page-props.json": "085b433c8a8adfd3a0f9f6388c5a70f92ef655f3443b67d6c13f42b0eb72be81"
   }
 }

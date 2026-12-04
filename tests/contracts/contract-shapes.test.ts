@@ -154,10 +154,10 @@ describe("SharedProps shape", () => {
       appearance: "dark",
     };
     const flash: FlashMessages = {
-      success: "Saved",
-      error: "Failed",
-      info: "Note",
-      warning: "Careful",
+      success: ["Saved", "Synced"],
+      error: ["Failed"],
+      info: ["Note"],
+      warning: ["Careful"],
     };
     const shared: SharedProps = {
       navigation: {
@@ -175,7 +175,7 @@ describe("SharedProps shape", () => {
     expect(shared.auth?.id).toBe("1");
     expect(shared.auth?.capabilities).toHaveLength(2);
     expect(shared.theme?.appearance).toBe("dark");
-    expect(shared.flash?.success).toBe("Saved");
+    expect(shared.flash?.success).toEqual(["Saved", "Synced"]);
     expect(shared.locale).toBe("pt-BR");
   });
 });
