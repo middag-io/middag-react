@@ -540,6 +540,53 @@ Set these properties in your host adapter or inline style:
 
 For Moodle, `--host-header-height` is typically `50px` and `--host-sidebar-width` is `0px` (Moodle uses a top navigation, not a sidebar).
 
+### Host CSS isolation {#host-css-isolation}
+
+The library's Tailwind rules live in cascade layers (`theme`, `base`, `components`, `utilities`). Host CSS (Moodle Boost, WordPress admin) is unlayered, and an unlayered rule beats every layered rule whatever its specificity: Boost's reboot `header { display: block }` used to beat the `flex` utility on the shell header.
+
+`style.css` therefore ships one unlayered rule:
+
+```css
+.middag-root *,
+.middag-root ::before,
+.middag-root ::after {
+  all: revert-layer;
+}
+```
+
+Inside `.middag-root` it rolls every unlayered declaration it outranks back to the library layers. Where the library sets nothing for a property, the value comes from inheritance, presentation attributes (SVG `fill`, `stroke`, `width`) or the browser default. The rule:
+
+- does not reset custom properties, `!important` declarations or inline `style` attributes;
+- does not change anything outside `.middag-root`;
+- comes before the library's own unlayered host compatibility rules (skip link, page title, sidebar), which win over it by order.
+
+What still wins over the library inside the root:
+
+| Host rule | Example | Result |
+|---|---|---|
+| Type selector, (0,0,1) | `header { display: block }` | Loses, wherever it loads |
+| Class or attribute selector, (0,1,0) | `.card { display: block }` | Loses only if the host stylesheet loads **before** `style.css` |
+| (0,1,1) or more | `input[type="text"]`, `a:hover`, `button:not(:disabled)` | Wins |
+| Any `!important` declaration | Bootstrap utilities such as `.px-3`, `.bg-primary`, `.border` | Wins |
+
+Unlayered CSS that a consumer writes for elements inside `.middag-root` now loses to the library's layers unless it has specificity (0,2,0) or more, or is put in a cascade layer.
+
+#### Load order {#host-css-load-order}
+
+The (0,1,0) case depends on the library stylesheet loading after the host's:
+
+- **Moodle 4.5.** `$PAGE->requires->css()` adds a sheet after the theme sheets: `page_requirements_manager::get_css_code()` prints `cssthemeurls + cssurls`, theme first (`lib/classes/output/requirements/page_requirements_manager.php`). A `<link>` printed in the page body after `$OUTPUT->header()` also comes after the theme. A plugin `styles.css` does **not**: Moodle builds the theme bundle as plugin sheets first, then the theme SCSS (`theme_config::get_css_files()`, `lib/classes/output/theme_config.php`), so Boost's class rules load after it and win.
+- **WordPress admin (6.x, 7.x).** `admin-header.php` enqueues the core `colors` style (which pulls `wp-admin` and `buttons`) before it fires `admin_enqueue_scripts`, and `print_admin_styles()` on `admin_print_styles` prints the queue in that order. With script concatenation, the core `load-styles.php` link is printed before the other handles. A plugin's `wp_enqueue_style()` from `admin_enqueue_scripts` therefore loads after the core admin CSS. Other plugins' styles can still load after it.
+
+#### Browser support {#host-css-browser-support}
+
+`revert-layer` ships in Chrome and Edge 99, Firefox 97 and Safari 15.4 (iOS 15.4), all from early 2022. Moodle 4.5 supports standards-compliant browsers kept up to date, and WordPress supports the last two versions of the major browsers, so every supported browser has it. A browser without it drops the declaration and renders as before this rule.
+
+#### Not covered
+
+- Content portaled to `document.body` (Radix dialogs, popovers, menus) is outside `.middag-root` unless the host mounts it in a container with that class.
+- Bootstrap utility classes whose names match Tailwind's (`px-3`, `bg-primary`, `border`) are `!important` in Moodle Boost and still win.
+
 ---
 
 ## Density {#density}
