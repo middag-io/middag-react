@@ -143,6 +143,28 @@ Radix Tabs unmounts inactive tab content by default. Combined with lazy loading,
 }
 ```
 
+## Table State in the URL {#table-state-in-the-url}
+
+A server-mode `dense_table` (any `dense_table` whose `meta.clientSide` is not `true`) keeps its state in the query string under its block key, so it never collides with the host's own parameters (WordPress reads `page` for its admin screen) or with another table on the same page. For a block with `key: 'tickets'`:
+
+| State | Parameter |
+|---|---|
+| page (1-based) | `tickets[page]` |
+| page size | `tickets[per_page]` |
+| sort column / direction | `tickets[sort]`, `tickets[direction]` (`asc` or `desc`) |
+| search | `tickets[search]` |
+| filter, one value | `tickets[filter][<field>]` |
+| filter, multiselect | `tickets[filter][<field>][]`, once per value |
+
+- Each change writes the table's whole state. A state without a value (no search, no sort, a cleared filter) is left out of the URL; `page` and `per_page` are always written.
+- The table rewrites only the parameters that start with `tickets[`. Every other parameter of the page URL stays as it is. The top-level `page`, `per_page`, `sort`, `direction`, `search` and `filter[...]` are neither read nor written.
+- A change of sort, search, filter or page size goes back to page 1.
+- Each change of page, page size, sort or filter adds a browser history entry; search writes are debounced, and the writes of one typing burst replace each other. Back and forward restore the table, and the search box re-reads `tickets[search]`.
+- Names and values are encoded as `application/x-www-form-urlencoded`.
+- A client-side table (`meta.clientSide: true`) writes nothing to the URL but reads `tickets[search]` once on load, so a link such as `?tickets[search]=urgent` opens it filtered.
+
+The server reads the state with `$request->query->all('tickets')`. The key rules (pattern, reserved names, one key per table on a page) are part of the `middag-io/ui` contract.
+
 ## Exported Components {#exported-components}
 
 The standard Community blocks (registered by registerDefaults()) are exported from the barrel for selective registration:
