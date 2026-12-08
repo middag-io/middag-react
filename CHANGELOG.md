@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.59.0](https://github.com/middag-io/middag-react/compare/v0.58.0...v0.59.0) (2026-12-08)
+
+
+### ⚠ BREAKING CHANGES
+
+* **blocks:** the table no longer reads or writes the top-level page, per_page, sort, direction, search and filter[...] parameters, and a cleared filter is no longer sent as an empty value. Server readers move to $request->query->all('<key>'); links using ?search= move to ?<key>[search]=.
+
+### Features
+
+* **blocks:** keep server-mode table state under the block key ([7a1d77c](https://github.com/middag-io/middag-react/commit/7a1d77c189bb39de35c50f45c8484f9862e499f8))
+* **css:** isolate the app root from unlayered host CSS ([4c3e218](https://github.com/middag-io/middag-react/commit/4c3e218b7c3e4ec7d21d1b37c1307a5bf50ca327))
+
+
+### Build System
+
+* **deps:** pin @remixicon/react 4.8.0 as a dev dependency ([7f2f5bd](https://github.com/middag-io/middag-react/commit/7f2f5bdc6c0ce00a2b6c5721c820175ab7d6d944))
+
+
+### Documentation
+
+* load the library stylesheet in the head and name the only portal inside the root ([46c140b](https://github.com/middag-io/middag-react/commit/46c140b5360c321a2bbba321bf5e1ba26ff4b72a))
+
 ## [0.58.0](https://github.com/middag-io/middag-react/compare/v0.57.0...v0.58.0) (2026-12-04)
 
 
