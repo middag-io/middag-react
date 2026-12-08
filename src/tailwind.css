@@ -19,8 +19,9 @@
  *   properties (font, color) still come from the host page around the root.
  *
  * PORTALS:
- *   Modals, popovers, toasts render in #middag-portals (also .middag-root),
- *   keeping them inside the isolation boundary.
+ *   Only the sonner toasts render in #middag-portals (also .middag-root).
+ *   Radix dialogs, popovers and menus portal to document.body, outside the
+ *   isolation boundary.
  */
 /* source("../src") pins Tailwind's automatic content detection to the engine
    sources: the shipped stylesheet must never bake utilities scanned from

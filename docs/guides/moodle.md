@@ -128,7 +128,7 @@ The Boost header is Moodle's primary navigation — it contains the site menu, c
 :::
 
 ::: tip Load style.css after the theme
-Load the library stylesheet with `$PAGE->requires->css()` or a `<link>` printed after `$OUTPUT->header()`, not as the plugin's `styles.css`: Moodle puts plugin `styles.css` files before the Boost SCSS in the theme bundle, so Boost class rules would beat the library inside `.middag-root`. See [Host CSS isolation](/guides/theme#host-css-isolation).
+Load the library stylesheet in the page head with `$PAGE->requires->css()`, called before `$OUTPUT->header()`. Do not ship it as the plugin's `styles.css`: Moodle puts plugin `styles.css` files before the Boost SCSS in the theme bundle, so Boost class rules would beat the library inside `.middag-root`. A `<link>` printed in the page body is not supported either. See [Host CSS isolation](/guides/theme#host-css-isolation).
 :::
 
 ## i18n with core/str {#i18n}
