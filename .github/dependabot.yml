@@ -17,3 +17,18 @@ updates:
     commit-message:
       prefix: chore
       include: scope
+
+  # npm: no version-update PRs (the limit is 0); the entry carries the ignore
+  # rules, which security updates honour too.
+  - package-ecosystem: npm
+    directories:
+      - /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    ignore:
+      # 4.8.0 is the last Apache-2.0 release. 4.9.0 and later ship under the
+      # "Remix Icon License v1.0", which this Apache-2.0 library cannot take.
+      - dependency-name: "@remixicon/react"
+        versions:
+          - ">=4.9.0"

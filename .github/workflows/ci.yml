@@ -127,6 +127,12 @@ jobs:
       - name: Build @middag-io/react (dist-lib)
         run: npm run build
 
+      # @remixicon/react is a dev-only dependency pinned at 4.8.0, the last
+      # Apache-2.0 release, for the example gallery the build excludes. The
+      # build must carry no module or import of it.
+      - name: Guard dist-lib against Remix Icon
+        run: npm run build:check-remixicon
+
       # Same guard as the release: the public npm copy (staged without
       # publishConfig/scripts) must keep the source dependencies, files and
       # exports (scripts/npm-public-package.mjs).
