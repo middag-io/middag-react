@@ -18,32 +18,37 @@ import { isDangerIntent } from "@/base/utils/action-intent";
 import { evaluateCondition } from "@/base/utils/conditions";
 import { interpolate } from "@/base/utils/interpolate";
 import { knownValue, mapOrUndefined, normalizeFilters, normalizeRows } from "@/base/utils/php-wire";
+import {
+  readTableSearch,
+  tableHref,
+  type TableFilterValue,
+  type TableQueryState,
+} from "@/base/utils/table-query";
 import type { ActionConfirmation, DenseTableBlockData } from "@/contracts/block-data";
 import type { BlockProps } from "@/engine/registries";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
 import { resolveActionTarget } from "@/lib/actions/resolve-action-target";
 
-/** Query keys the server-mode table writes on every request. */
-const TABLE_OWNED_PARAMS = new Set(["page", "per_page", "sort", "direction", "search"]);
-const TABLE_FILTER_PARAM_PREFIX = "filter[";
-
-function isTableOwnedParam(key: string): boolean {
-  return TABLE_OWNED_PARAMS.has(key) || key.startsWith(TABLE_FILTER_PARAM_PREFIX);
-}
-
 /**
- * The page's query string without the params the table owns, as `?...` or "".
- * The table sends its full state on each request, so whatever it leaves out
- * (a cleared sort, a removed filter) has to be absent from the request too.
+ * Debounced search writes closer together than this replace the history entry
+ * of the previous one, so typing a word adds one entry rather than one per
+ * pause between keys.
  */
-function pageQueryWithoutTableParams(search: string): string {
-  const kept = new URLSearchParams();
-  new URLSearchParams(search).forEach((value, key) => {
-    if (!isTableOwnedParam(key)) kept.append(key, value);
-  });
-  const query = kept.toString();
-  return query ? `?${query}` : "";
+const SEARCH_HISTORY_WINDOW_MS = 1500;
+
+function sameFilters(
+  a: Record<string, TableFilterValue>,
+  b: Record<string, TableFilterValue>,
+): boolean {
+  const norm = (f: Record<string, TableFilterValue>) =>
+    JSON.stringify(
+      Object.entries(f)
+        .filter(([, v]) => (Array.isArray(v) ? v.length > 0 : v !== ""))
+        .map(([k, v]) => [k, Array.isArray(v) ? v : [v], Array.isArray(v)])
+        .sort(([x], [y]) => String(x).localeCompare(String(y))),
+    );
+  return norm(a) === norm(b);
 }
 
 /** Row action variants the table draws; any other value falls back to the icon. */
@@ -62,15 +67,26 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
   // the single `contract` prop, so that is the default; the block key is not a
   // page prop and asking for it reloaded nothing.
   const reloadKey = (meta?.partialReloadKey as string | undefined) ?? "contract";
-  // Seed the search box from the URL ?search= param. clientSide tables filter
-  // in-browser, so tag-chip links (e.g. /tickets?search=<tag>) and shareable
-  // search URLs filter on load. Server mode sends the full query on every
-  // change, and the contract does not echo the search, so the URL is the only
-  // place the current search survives a reload.
-  const initialSearch =
-    typeof window !== "undefined"
-      ? (new URLSearchParams(window.location.search).get("search") ?? "")
-      : "";
+  // The search box shows `<key>[search]` from the URL. The contract does not
+  // echo the search, so the URL is where it survives a reload; a client-side
+  // table reads it once on load, so a deep link can open it filtered.
+  const [urlSearch, setUrlSearch] = useState(() =>
+    typeof window !== "undefined" ? readTableSearch(window.location.search, key) : "",
+  );
+
+  // Server mode re-reads the URL when it changes under the table: back and
+  // forward, or an Inertia visit that lands on this same page. The box then
+  // never shows a search the table no longer applies.
+  useEffect(() => {
+    if (clientSide || typeof window === "undefined") return;
+    const reread = () => setUrlSearch(readTableSearch(window.location.search, key));
+    window.addEventListener("popstate", reread);
+    const stopNavigate = router.on("navigate", reread);
+    return () => {
+      window.removeEventListener("popstate", reread);
+      stopNavigate();
+    };
+  }, [clientSide, key]);
 
   const { select, selectedId, enabled: inspectorEnabled } = useInspector();
   const { open: openPanel, enabled: panelEnabled } = useEditablePanel();
@@ -130,54 +146,70 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
     }
   }, [inspectorEnabled, rows, rowKeyField, select]);
 
+  // When the last write was a search, and when: a debounced search within the
+  // window replaces that entry instead of adding one.
+  const lastSearchWriteRef = useRef<number | null>(null);
+
   const handleParamChange = useCallback(
     (params: DataTableParamChange) => {
-      const queryParams: Record<string, string | number> = {};
+      const appliedFilters: Record<string, TableFilterValue> = filters?.applied ?? {};
+      // What the table shows now: the contract's echo, and the URL's search.
+      const current = {
+        page: data.pagination?.page ?? 1,
+        perPage: data.pagination?.perPage,
+        sort: data.sort?.column ?? undefined,
+        direction: data.sort?.column ? (data.sort.direction ?? "asc") : undefined,
+        search: urlSearch,
+        filters: appliedFilters,
+      };
+      // DataTable speaks a 0-based pageIndex; the block contract is 1-based.
+      const next: TableQueryState & { page: number; search: string } = {
+        page: params.page !== undefined ? params.page + 1 : current.page,
+        perPage: params.perPage ?? current.perPage,
+        sort: params.sort === undefined ? current.sort : params.sort ? params.sort.key : undefined,
+        direction:
+          params.sort === undefined
+            ? current.direction
+            : params.sort
+              ? params.sort.direction
+              : undefined,
+        search: params.search ?? current.search,
+        filters: params.filters ?? current.filters,
+      };
 
-      // DataTable speaks 0-based pageIndex; the block contract is 1-based (see the
-      // `page - 1` when feeding `pagination` below, and `'page' => 1` for a first
-      // page in the PHP builders). Without this conversion the block read 1-based
-      // and wrote 0-based, so paging never advanced: the server echoed page N, the
-      // block rendered it as N-1, and the next click re-sent the same N.
-      if (params.page !== undefined) queryParams.page = params.page + 1;
-      if (params.perPage !== undefined) queryParams.per_page = params.perPage;
-      if (params.sort?.key) {
-        queryParams.sort = params.sort.key;
-        queryParams.direction = params.sort.direction;
-      }
-      if (params.search !== undefined) queryParams.search = params.search;
-      if (params.filters) {
-        // A filter the user just cleared has to be sent as an empty value, not
-        // left out. This request is a partial patch merged onto the query the
-        // server already holds, so a key that merely stops appearing is
-        // indistinguishable from one this request had no opinion about — the old
-        // value survives and clearing does nothing on screen. Removing the only
-        // active filter sends `filters: {}`, which used to produce no key at all.
-        // Seed every currently applied key as empty, then let the ones that
-        // survived overwrite their own entry.
-        Object.keys(filters?.applied ?? {}).forEach((k) => {
-          queryParams[`filter[${k}]`] = "";
-        });
-        Object.entries(params.filters).forEach(([k, v]) => {
-          queryParams[`filter[${k}]`] = Array.isArray(v) ? v.join(",") : v;
-        });
+      const sortChanged = next.sort !== current.sort || next.direction !== current.direction;
+      const searchChanged = next.search !== current.search;
+      const filtersChanged = !sameFilters(next.filters, current.filters);
+      const perPageChanged = next.perPage !== current.perPage;
+      // Any change but the page itself starts over on page 1.
+      if (sortChanged || searchChanged || filtersChanged || perPageChanged) next.page = 1;
+      const pageChanged = next.page !== current.page;
+      if (!sortChanged && !searchChanged && !filtersChanged && !perPageChanged && !pageChanged) {
+        // The toolbar echoing the state it already shows (e.g. the box after
+        // a back navigation re-read the URL): nothing to write.
+        return;
       }
 
-      // Inertia builds the request URL from the href plus these params, with
-      // the params winning on matching keys. Keep the page's own query string
-      // in the href so params the table does not govern (tabs, collection,
-      // groups, ...) survive a sort/search/filter/page change. Strip the keys
-      // the table owns from it first: the params above carry their current
-      // values, and a value the user just cleared (a removed sort) must not
-      // come back from a stale copy in the URL.
-      const href = window.location.pathname + pageQueryWithoutTableParams(window.location.search);
-      router.get(href, queryParams as Record<string, string>, {
+      const now = Date.now();
+      const searchOnly = searchChanged && !sortChanged && !filtersChanged && !perPageChanged;
+      const replace =
+        searchOnly &&
+        lastSearchWriteRef.current !== null &&
+        now - lastSearchWriteRef.current < SEARCH_HISTORY_WINDOW_MS;
+      lastSearchWriteRef.current = searchOnly ? now : null;
+      setUrlSearch(next.search);
+
+      // The href carries the whole query: the page's own params verbatim and
+      // the table's full state under its key, no data for Inertia to merge.
+      router.visit(tableHref(window.location, key, next), {
+        method: "get",
         preserveState: true,
         preserveScroll: true,
         only: [reloadKey],
+        ...(replace ? { replace: true } : {}),
       });
     },
-    [reloadKey, filters?.applied],
+    [key, reloadKey, filters?.applied, data.pagination, data.sort, urlSearch],
   );
 
   // The toolbar's star. The action comes from the contract already carrying the
@@ -397,7 +429,7 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
         onRowClick={inspectorEnabled || data.rowHref ? handleRowClick : undefined}
         selectedRowKey={inspectorEnabled && selectedId ? String(selectedId) : undefined}
         isLoading={isLoading}
-        searchValue={initialSearch}
+        searchValue={urlSearch}
         searchPlaceholder={data.searchPlaceholder}
         emptyStateIcon={data.emptyState?.icon}
         emptyStateTitle={data.emptyState?.title}

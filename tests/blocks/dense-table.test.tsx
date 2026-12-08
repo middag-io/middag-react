@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import "../setup";
@@ -140,42 +140,6 @@ describe("DenseTableBlock", () => {
     expect(screen.getByText("Archive the selected courses?")).toBeDefined();
   });
 
-  it("sends a cleared filter as an empty value instead of dropping the key", async () => {
-    const { DenseTableBlock } = await import("@/base/blocks/DenseTableBlock");
-    const { I18nProvider } = await import("@/i18n/I18nProvider");
-    const { mockRouter } = await import("../setup");
-
-    const data = {
-      ...denseTableData(),
-      filters: {
-        available: [
-          {
-            key: "status",
-            label: "Status",
-            type: "select" as const,
-            options: [{ value: "active", label: "Active" }],
-          },
-        ],
-        applied: { status: "active" },
-      },
-    };
-
-    render(
-      <I18nProvider>
-        <DenseTableBlock block={block("dense_table", "test-table-filter-clear", data)} />
-      </I18nProvider>,
-    );
-
-    mockRouter.get.mockClear();
-    fireEvent.click(screen.getByRole("button", { name: /Remove filter Status/ }));
-
-    // The request is a partial patch merged onto the query the server already
-    // holds. Omitting the key reads as "no opinion" and leaves the old value in
-    // place, so the only active filter could never be cleared.
-    const params = mockRouter.get.mock.calls[0][1] as Record<string, unknown>;
-    expect(params["filter[status]"]).toBe("");
-  });
-
   it("hides the save-as-view control until the contract declares its action", async () => {
     const { DenseTableBlock } = await import("@/base/blocks/DenseTableBlock");
     const { I18nProvider } = await import("@/i18n/I18nProvider");
@@ -248,10 +212,12 @@ describe("DenseTableBlock", () => {
     expect(th.style.maxWidth).toBe("300px");
   });
 
-  it("keeps sort and filters in the request when paging", async () => {
+  it("pages under the block key and keeps sort, filters and the host's params", async () => {
     const { DenseTableBlock } = await import("@/base/blocks/DenseTableBlock");
     const { I18nProvider } = await import("@/i18n/I18nProvider");
     const { mockRouter } = await import("../setup");
+
+    history.replaceState(null, "", "/admin.php?page=acme&route=%2Ftickets");
 
     const data = {
       ...denseTableData(),
@@ -271,21 +237,174 @@ describe("DenseTableBlock", () => {
 
     render(
       <I18nProvider>
-        <DenseTableBlock block={block("dense_table", "test-table-pager-query", data)} />
+        <DenseTableBlock block={block("dense_table", "tickets", data)} />
       </I18nProvider>,
     );
 
-    mockRouter.get.mockClear();
+    mockRouter.visit.mockClear();
     fireEvent.click(screen.getByRole("button", { name: "Next page" }));
 
-    const params = mockRouter.get.mock.calls[0][1] as Record<string, unknown>;
-    expect(params).toMatchObject({
-      page: 2,
-      per_page: 10,
-      sort: "name",
-      direction: "asc",
-      "filter[status]": "active",
+    const [href, options] = mockRouter.visit.mock.calls[0] as [string, Record<string, unknown>];
+    expect(href.startsWith("/admin.php?page=acme&route=%2Ftickets&")).toBe(true);
+    const query = new URLSearchParams(href.split("?")[1]);
+    expect(Object.fromEntries(query)).toEqual({
+      page: "acme",
+      route: "/tickets",
+      "tickets[page]": "2",
+      "tickets[per_page]": "10",
+      "tickets[sort]": "name",
+      "tickets[direction]": "asc",
+      "tickets[filter][status]": "active",
     });
+    expect(options).toMatchObject({ method: "get", preserveState: true, preserveScroll: true });
+    expect(options.replace).not.toBe(true);
+    expect(mockRouter.get).not.toHaveBeenCalled();
+  });
+
+  it("sorts from the header under the block key, back on page 1", async () => {
+    const { DenseTableBlock } = await import("@/base/blocks/DenseTableBlock");
+    const { I18nProvider } = await import("@/i18n/I18nProvider");
+    const { mockRouter } = await import("../setup");
+
+    history.replaceState(null, "", "/admin.php?page=acme&route=%2Ftickets&tickets%5Bpage%5D=2");
+
+    const data = {
+      ...denseTableData(),
+      pagination: { page: 2, perPage: 10, total: 30, lastPage: 3 },
+    };
+
+    render(
+      <I18nProvider>
+        <DenseTableBlock block={block("dense_table", "tickets", data)} />
+      </I18nProvider>,
+    );
+
+    mockRouter.visit.mockClear();
+    // asc -> desc
+    fireEvent.click(screen.getByRole("button", { name: /Name/ }));
+
+    const query = new URLSearchParams((mockRouter.visit.mock.calls[0][0] as string).split("?")[1]);
+    expect(query.get("tickets[sort]")).toBe("name");
+    expect(query.get("tickets[direction]")).toBe("desc");
+    expect(query.getAll("tickets[page]")).toEqual(["1"]);
+    expect(query.getAll("page")).toEqual(["acme"]);
+    expect(query.has("sort")).toBe(false);
+    expect(query.has("direction")).toBe(false);
+  });
+
+  it("removes a cleared filter from the URL instead of sending it empty", async () => {
+    const { DenseTableBlock } = await import("@/base/blocks/DenseTableBlock");
+    const { I18nProvider } = await import("@/i18n/I18nProvider");
+    const { mockRouter } = await import("../setup");
+
+    history.replaceState(
+      null,
+      "",
+      "/admin.php?page=acme&tickets%5Bfilter%5D%5Bstatus%5D=active&tickets%5Bpage%5D=2",
+    );
+
+    const data = {
+      ...denseTableData(),
+      pagination: { page: 2, perPage: 10, total: 30, lastPage: 3 },
+      filters: {
+        available: [
+          {
+            key: "status",
+            label: "Status",
+            type: "select" as const,
+            options: [{ value: "active", label: "Active" }],
+          },
+        ],
+        applied: { status: "active" },
+      },
+    };
+
+    render(
+      <I18nProvider>
+        <DenseTableBlock block={block("dense_table", "tickets", data)} />
+      </I18nProvider>,
+    );
+
+    mockRouter.visit.mockClear();
+    fireEvent.click(screen.getByRole("button", { name: /Remove filter Status/ }));
+
+    // The table rewrites its whole `tickets[...]` set from the current state, so
+    // an absent filter is unset: no empty `tickets[filter][status]=` is needed.
+    const href = mockRouter.visit.mock.calls[0][0] as string;
+    const query = new URLSearchParams(href.split("?")[1]);
+    expect([...query.keys()]).toEqual([
+      "page",
+      "tickets[page]",
+      "tickets[per_page]",
+      "tickets[sort]",
+      "tickets[direction]",
+    ]);
+    expect(query.get("tickets[page]")).toBe("1");
+  });
+
+  it("writes the typed search once per debounce, then replaces it within the window", async () => {
+    const { DenseTableBlock } = await import("@/base/blocks/DenseTableBlock");
+    const { I18nProvider } = await import("@/i18n/I18nProvider");
+    const { mockRouter } = await import("../setup");
+
+    vi.useFakeTimers();
+    try {
+      history.replaceState(null, "", "/admin.php?page=acme&route=%2Ftickets");
+      render(
+        <I18nProvider>
+          <DenseTableBlock block={block("dense_table", "tickets", denseTableData())} />
+        </I18nProvider>,
+      );
+      mockRouter.visit.mockClear();
+
+      const input = screen.getByPlaceholderText("Search...");
+      for (const value of ["l", "la", "lat"]) {
+        fireEvent.change(input, { target: { value } });
+        act(() => vi.advanceTimersByTime(100));
+      }
+      act(() => vi.advanceTimersByTime(300));
+      // One write for the burst of keys, as a new history entry.
+      expect(mockRouter.visit).toHaveBeenCalledTimes(1);
+      let [href, options] = mockRouter.visit.mock.calls[0] as [string, Record<string, unknown>];
+      let query = new URLSearchParams(href.split("?")[1]);
+      expect(query.get("tickets[search]")).toBe("lat");
+      expect(query.get("tickets[page]")).toBe("1");
+      expect(query.has("search")).toBe(false);
+      expect(query.getAll("page")).toEqual(["acme"]);
+      expect(options.replace).not.toBe(true);
+
+      fireEvent.change(input, { target: { value: "late" } });
+      act(() => vi.advanceTimersByTime(300));
+      expect(mockRouter.visit).toHaveBeenCalledTimes(2);
+      [href, options] = mockRouter.visit.mock.calls[1] as [string, Record<string, unknown>];
+      query = new URLSearchParams(href.split("?")[1]);
+      expect(query.get("tickets[search]")).toBe("late");
+      expect(options.replace).toBe(true);
+      // The box keeps what was typed.
+      expect((input as HTMLInputElement).value).toBe("late");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("re-reads the search box from the URL on back", async () => {
+    const { DenseTableBlock } = await import("@/base/blocks/DenseTableBlock");
+    const { I18nProvider } = await import("@/i18n/I18nProvider");
+
+    history.replaceState(null, "", "/admin.php?page=acme&tickets%5Bsearch%5D=late");
+    render(
+      <I18nProvider>
+        <DenseTableBlock block={block("dense_table", "tickets", denseTableData())} />
+      </I18nProvider>,
+    );
+    const input = screen.getByPlaceholderText("Search...") as HTMLInputElement;
+    expect(input.value).toBe("late");
+
+    act(() => {
+      history.pushState(null, "", "/admin.php?page=acme&tickets%5Bsearch%5D=early");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+    expect(input.value).toBe("early");
   });
 
   it("reloads the contract prop when partialReloadKey is not set", async () => {
@@ -304,10 +423,10 @@ describe("DenseTableBlock", () => {
       </I18nProvider>,
     );
 
-    mockRouter.get.mockClear();
+    mockRouter.visit.mockClear();
     fireEvent.click(screen.getByRole("button", { name: "Next page" }));
 
-    const options = mockRouter.get.mock.calls[0][2] as { only: string[] };
+    const options = mockRouter.visit.mock.calls[0][1] as { only: string[] };
     expect(options.only).toEqual(["contract"]);
   });
 
@@ -331,135 +450,11 @@ describe("DenseTableBlock", () => {
       </I18nProvider>,
     );
 
-    mockRouter.get.mockClear();
+    mockRouter.visit.mockClear();
     fireEvent.click(screen.getByRole("button", { name: "Next page" }));
 
-    const options = mockRouter.get.mock.calls[0][2] as { only: string[] };
+    const options = mockRouter.visit.mock.calls[0][1] as { only: string[] };
     expect(options.only).toEqual(["tickets"]);
-  });
-
-  it("keeps the page's own query params in the request href", async () => {
-    const { DenseTableBlock } = await import("@/base/blocks/DenseTableBlock");
-    const { I18nProvider } = await import("@/i18n/I18nProvider");
-    const { mockRouter } = await import("../setup");
-
-    history.replaceState(null, "", "/people?tab=active&collection=staff&page=1");
-
-    const data = {
-      ...denseTableData(),
-      pagination: { page: 1, perPage: 10, total: 30, lastPage: 3 },
-    };
-
-    render(
-      <I18nProvider>
-        <DenseTableBlock block={block("dense_table", "test-table-query-href", data)} />
-      </I18nProvider>,
-    );
-
-    mockRouter.get.mockClear();
-    fireEvent.click(screen.getByRole("button", { name: "Next page" }));
-
-    const href = mockRouter.get.mock.calls[0][0] as string;
-    const params = mockRouter.get.mock.calls[0][1] as Record<string, unknown>;
-    // Inertia builds the final URL from the href plus the data. Passing only
-    // the pathname drops page params the table does not govern, so paginating
-    // resets ?tab= and ?collection= back to their defaults.
-    expect(href).toContain("tab=active");
-    expect(href).toContain("collection=staff");
-    // The table's own params travel as data, which Inertia merges over the
-    // href's query — so the stale page=1 in the URL cannot win over page 2.
-    expect(params.page).toBe(2);
-  });
-
-  it("replaces the URL's sort with the table's when the sort is set", async () => {
-    const { DenseTableBlock } = await import("@/base/blocks/DenseTableBlock");
-    const { I18nProvider } = await import("@/i18n/I18nProvider");
-    const { mockRouter } = await import("../setup");
-
-    history.replaceState(null, "", "/people?tab=active&sort=name&direction=asc");
-
-    render(
-      <I18nProvider>
-        <DenseTableBlock block={block("dense_table", "test-table-sort-set", denseTableData())} />
-      </I18nProvider>,
-    );
-
-    mockRouter.get.mockClear();
-    // asc -> desc
-    fireEvent.click(screen.getByRole("button", { name: /Name/ }));
-
-    const href = mockRouter.get.mock.calls[0][0] as string;
-    const params = mockRouter.get.mock.calls[0][1] as Record<string, unknown>;
-    const hrefParams = new URLSearchParams(href.split("?")[1] ?? "");
-    expect(params.sort).toBe("name");
-    expect(params.direction).toBe("desc");
-    expect(hrefParams.has("sort")).toBe(false);
-    expect(hrefParams.has("direction")).toBe(false);
-    expect(hrefParams.get("tab")).toBe("active");
-  });
-
-  it("drops sort and direction from the request when the sort is cleared", async () => {
-    const { DenseTableBlock } = await import("@/base/blocks/DenseTableBlock");
-    const { I18nProvider } = await import("@/i18n/I18nProvider");
-    const { mockRouter } = await import("../setup");
-
-    history.replaceState(null, "", "/people?tab=active&collection=staff&sort=name&direction=desc");
-
-    const data = {
-      ...denseTableData(),
-      sort: { column: "name" as string | null, direction: "desc" as "asc" | "desc" | null },
-    };
-
-    render(
-      <I18nProvider>
-        <DenseTableBlock block={block("dense_table", "test-table-sort-cleared", data)} />
-      </I18nProvider>,
-    );
-
-    mockRouter.get.mockClear();
-    // desc -> cleared
-    fireEvent.click(screen.getByRole("button", { name: /Name/ }));
-
-    const href = mockRouter.get.mock.calls[0][0] as string;
-    const params = mockRouter.get.mock.calls[0][1] as Record<string, unknown>;
-    const hrefParams = new URLSearchParams(href.split("?")[1] ?? "");
-    expect(params).not.toHaveProperty("sort");
-    expect(params).not.toHaveProperty("direction");
-    expect(hrefParams.has("sort")).toBe(false);
-    expect(hrefParams.has("direction")).toBe(false);
-    expect(hrefParams.get("tab")).toBe("active");
-    expect(hrefParams.get("collection")).toBe("staff");
-  });
-
-  it("drops a removed filter and stale table params from the href", async () => {
-    const { DenseTableBlock } = await import("@/base/blocks/DenseTableBlock");
-    const { I18nProvider } = await import("@/i18n/I18nProvider");
-    const { mockRouter } = await import("../setup");
-
-    history.replaceState(
-      null,
-      "",
-      "/people?tab=active&page=3&per_page=25&search=old&filter%5Bstatus%5D=active",
-    );
-
-    const data = {
-      ...denseTableData(),
-      pagination: { page: 1, perPage: 10, total: 30, lastPage: 3 },
-    };
-
-    render(
-      <I18nProvider>
-        <DenseTableBlock block={block("dense_table", "test-table-owned-params", data)} />
-      </I18nProvider>,
-    );
-
-    mockRouter.get.mockClear();
-    fireEvent.click(screen.getByRole("button", { name: "Next page" }));
-
-    const href = mockRouter.get.mock.calls[0][0] as string;
-    const hrefParams = new URLSearchParams(href.split("?")[1] ?? "");
-    expect(href.startsWith("/people?")).toBe(true);
-    expect([...hrefParams.keys()]).toEqual(["tab"]);
   });
 });
 
