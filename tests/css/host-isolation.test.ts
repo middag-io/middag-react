@@ -1,0 +1,237 @@
+// @vitest-environment node
+/**
+ * Host CSS isolation, checked in a real browser engine.
+ *
+ * jsdom does not implement cascade layers, so this suite compiles the
+ * library stylesheet (src/tailwind.css) with the Tailwind CLI and loads it
+ * in Chromium next to host-like rules, in a set order. It pins:
+ *   - an unlayered host type rule (Moodle's reboot `header`) loses to a
+ *     layered utility inside .middag-root and still wins outside it;
+ *   - a host class rule (0,1,0) loses inside the root only if its stylesheet
+ *     loads before the library's, and a (0,2,0) rule always wins;
+ *   - the library's own unlayered host compatibility rules still apply;
+ *   - pseudo-elements, SVG presentation attributes, custom properties and
+ *     form controls behave as the isolation rule documents.
+ *
+ * The browser comes from playwright-core: its own Chromium when installed,
+ * else the local Google Chrome. Without either the suite is skipped locally
+ * and fails in CI.
+ */
+
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { chromium, type Browser, type Page } from "playwright-core";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+const ROOT = path.resolve(__dirname, "../..");
+
+function compileLibraryCss(): string {
+  const require = createRequire(import.meta.url);
+  const pkg = require.resolve("@tailwindcss/cli/package.json");
+  const bin = path.join(
+    path.dirname(pkg),
+    (require(pkg) as { bin: { tailwindcss: string } }).bin.tailwindcss,
+  );
+  const dir = mkdtempSync(path.join(tmpdir(), "middag-css-"));
+  const out = path.join(dir, "style.css");
+  try {
+    execFileSync(process.execPath, [bin, "-i", path.join(ROOT, "src/tailwind.css"), "-o", out], {
+      cwd: ROOT,
+      stdio: "pipe",
+    });
+    return readFileSync(out, "utf8");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+async function launch(): Promise<Browser | null> {
+  try {
+    return await chromium.launch();
+  } catch {
+    try {
+      return await chromium.launch({ channel: "chrome" });
+    } catch (error) {
+      if (process.env.CI) throw error;
+      return null;
+    }
+  }
+}
+
+let browser: Browser | null = null;
+let page: Page;
+let libraryCss = "";
+
+beforeAll(async () => {
+  browser = await launch();
+  if (!browser) {
+    console.warn("host-isolation: no Chromium or Chrome found, suite skipped");
+    return;
+  }
+  libraryCss = compileLibraryCss();
+  page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+}, 60_000);
+
+afterAll(async () => {
+  await browser?.close();
+});
+
+/** Renders `body` with the stylesheets in the given order. */
+async function render(sheets: string[], body: string): Promise<void> {
+  const styles = sheets.map((css) => `<style>${css}</style>`).join("");
+  await page.setContent(`<!doctype html><html><head>${styles}</head><body>${body}</body></html>`);
+}
+
+function style(selector: string, property: string, pseudo?: string): Promise<string> {
+  return page.evaluate(
+    ([sel, prop, pse]) => {
+      const el = document.querySelector(sel);
+      if (!el) throw new Error(`no element for ${sel}`);
+      return getComputedStyle(el, pse ?? null).getPropertyValue(prop);
+    },
+    [selector, property, pseudo] as const,
+  );
+}
+
+// Moodle Boost's reboot (theme/boost/scss/bootstrap/_reboot.scss) and a
+// Bootstrap-like component class, both unlayered.
+const REBOOT = `
+  article, aside, figcaption, figure, footer, header, hgroup, main, nav, section { display: block; }
+  h1, h2, h3, h4, h5, h6 { margin-top: 0; margin-bottom: .5rem; }
+  input, button, select, optgroup, textarea { margin: 0; font-family: inherit; font-size: 20px; line-height: 3; }
+  button { border-radius: 0; }
+  p::before { content: "host"; }
+  svg { fill: red; }
+  div { --host-token: 7px; }
+`;
+const CARD = `.card { display: block; }`;
+
+describe("host CSS isolation", () => {
+  it("a host type rule loses to a utility inside .middag-root and wins outside", async (ctx) => {
+    if (!browser) return ctx.skip();
+    await render(
+      [REBOOT, libraryCss],
+      `<header id="out" class="flex">x</header>
+       <div class="middag-root"><header id="in" class="flex h-14">x</header></div>`,
+    );
+    expect(await style("#in", "display")).toBe("flex");
+    expect(await style("#in", "height")).toBe("56px");
+    expect(await style("#out", "display")).toBe("block");
+  });
+
+  it("a host class rule loaded before the library loses inside the root", async (ctx) => {
+    if (!browser) return ctx.skip();
+    await render(
+      [CARD, libraryCss],
+      `<div class="card flex" id="out">x</div>
+       <div class="middag-root"><div class="card flex" id="in">x</div></div>`,
+    );
+    expect(await style("#in", "display")).toBe("flex");
+    expect(await style("#out", "display")).toBe("block");
+  });
+
+  it("a host class rule loaded after the library still wins (load-order limit)", async (ctx) => {
+    if (!browser) return ctx.skip();
+    await render(
+      [libraryCss, CARD],
+      `<div class="middag-root"><div class="card flex" id="in">x</div></div>`,
+    );
+    expect(await style("#in", "display")).toBe("block");
+  });
+
+  it("a host rule of specificity (0,2,0) wins wherever it loads", async (ctx) => {
+    if (!browser) return ctx.skip();
+    await render(
+      [`.middag-root .card { display: block; }`, libraryCss],
+      `<div class="middag-root"><div class="card flex" id="in">x</div></div>`,
+    );
+    expect(await style("#in", "display")).toBe("block");
+  });
+
+  it("keeps the library's unlayered host compatibility rules", async (ctx) => {
+    if (!browser) return ctx.skip();
+    await render(
+      [REBOOT, libraryCss],
+      `<div class="middag-root">
+         <a data-slot="skip-link" href="#main" id="skip">Skip</a>
+         <h1 data-slot="page-title" id="title">Title</h1>
+       </div>`,
+    );
+    expect(await style("#skip", "position")).toBe("absolute");
+    expect(await style("#skip", "width")).toBe("1px");
+    expect(await style("#title", "margin-bottom")).toBe("0px");
+  });
+
+  it("reverts host pseudo-element rules, keeps SVG attributes and custom properties", async (ctx) => {
+    if (!browser) return ctx.skip();
+    await render(
+      [REBOOT, libraryCss],
+      `<p id="out">x</p>
+       <div class="middag-root" id="root">
+         <p id="in">x</p>
+         <svg id="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M0 0h24"/></svg>
+         <div id="tok">x</div>
+       </div>`,
+    );
+    expect(await style("#in", "content", "::before")).toBe("none");
+    expect(await style("#out", "content", "::before")).toBe('"host"');
+    // The host `svg { fill: red }` is reverted to the presentation attribute.
+    expect(await style("#icon", "fill")).toBe("none");
+    expect(await style("#icon", "stroke-width")).toBe("2px");
+    expect(await style("#icon", "width")).toBe("24px");
+    // `all` never resets custom properties.
+    expect(await style("#tok", "--host-token")).toBe("7px");
+  });
+
+  it("keeps the library look of form controls and does not fall back to browser defaults", async (ctx) => {
+    if (!browser) return ctx.skip();
+    const markup = `<div class="middag-root" style="font-size: 16px; line-height: 24px; color: rgb(1, 2, 3)">
+         <input id="input" class="h-9 rounded-md border px-3 text-sm">
+         <input id="check" type="checkbox">
+         <select id="select" class="h-9 appearance-none rounded-md border px-3 text-sm"><option>a</option></select>
+         <select id="native" class="h-9 rounded-md border px-3 text-sm"><option>a</option></select>
+         <textarea id="textarea" class="rounded-md border px-3 text-sm"></textarea>
+         <button id="button" class="h-9 rounded-md px-4 text-sm">Save</button>
+         <button id="bare" type="button">Bare</button>
+       </div>`;
+    const ids = ["#input", "#check", "#select", "#native", "#textarea", "#button", "#bare"];
+    const properties = [
+      "appearance",
+      "font-family",
+      "font-size",
+      "font-weight",
+      "line-height",
+      "color",
+      "background-color",
+      "border-top-width",
+      "border-top-style",
+      "border-top-left-radius",
+      "padding-left",
+      "margin-top",
+      "height",
+    ];
+    const snapshot = async () => {
+      const out: Record<string, string> = {};
+      for (const id of ids)
+        for (const prop of properties) out[`${id} ${prop}`] = await style(id, prop);
+      return out;
+    };
+
+    // With the host reboot loaded first, every control computes exactly as
+    // with the library alone.
+    await render([libraryCss], markup);
+    const alone = await snapshot();
+    await render([REBOOT, libraryCss], markup);
+    expect(await snapshot()).toEqual(alone);
+
+    // No utility on the bare button: preflight's `font: inherit` applies, not
+    // the host's 20px nor the browser's 13.333px.
+    expect(alone["#bare font-size"]).toBe("16px");
+    expect(alone["#bare color"]).toBe("rgb(1, 2, 3)");
+    expect(alone["#button font-size"]).toBe("14px");
+    expect(alone["#button border-top-left-radius"]).toBe("6px");
+  });
+});

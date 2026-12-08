@@ -127,6 +127,10 @@ Moodle's Boost theme provides a top header bar (~50px) for global navigation, us
 The Boost header is Moodle's primary navigation — it contains the site menu, course switcher, messaging, and user profile. Never hide, overlay, or replace it. MIDDAG renders exclusively in the content area below.
 :::
 
+::: tip Load style.css after the theme
+Load the library stylesheet in the page head with `$PAGE->requires->css()`, called before `$OUTPUT->header()`. Do not ship it as the plugin's `styles.css`: Moodle puts plugin `styles.css` files before the Boost SCSS in the theme bundle, so Boost class rules would beat the library inside `.middag-root`. A `<link>` printed in the page body is not supported either. See [Host CSS isolation](/guides/theme#host-css-isolation).
+:::
+
 ## i18n with core/str {#i18n}
 
 Moodle uses `get_string(key, component)` for translations. The MIDDAG i18n system bridges this with two strategies:

@@ -40,6 +40,10 @@ export default defineConfig({
 Use the Vite manifest (`manifest.json`) to resolve hashed filenames when calling `wp_enqueue_script()` and `wp_enqueue_style()` in PHP.
 :::
 
+::: tip Load order
+Enqueue the stylesheet from `admin_enqueue_scripts`: WordPress prints it after the core admin CSS, so host class rules lose to the library inside `.middag-root`. Core form rules such as `input[type="text"]` have a higher specificity and still apply. See [Host CSS isolation](/guides/theme#host-css-isolation).
+:::
+
 ## Entry Point {#entry-point}
 
 Create your app entry point. WordPress plugins typically build as IIFE (single JS file) via `wp_enqueue_script()`. Use **selective registration** instead of `registerDefaults()` to avoid bundling heavy dependencies.

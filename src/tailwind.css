@@ -10,12 +10,18 @@
  *   utilities don't leak outward.
  *
  * INWARD (Moodle → MIDDAG):
- *   `all: initial` on .middag-root blocks ALL inherited Moodle/Bootstrap styles.
- *   Our scoped reset then re-establishes the expected baseline for React.
+ *   Host CSS is unlayered, and an unlayered rule beats any layered one, so a
+ *   host `header { display: block }` would beat the `flex` utility. The host
+ *   isolation rule below (`all: revert-layer` on everything inside
+ *   .middag-root) rolls host declarations of specificity up to (0,1,0) back
+ *   to the library layers. A host class rule only loses if the host's
+ *   stylesheet loads before this one; (0,2,0) or more always wins. Inherited
+ *   properties (font, color) still come from the host page around the root.
  *
  * PORTALS:
- *   Modals, popovers, toasts render in #middag-portals (also .middag-root),
- *   keeping them inside the isolation boundary.
+ *   Only the sonner toasts render in #middag-portals (also .middag-root).
+ *   Radix dialogs, popovers and menus portal to document.body, outside the
+ *   isolation boundary.
  */
 /* source("../src") pins Tailwind's automatic content detection to the engine
    sources: the shipped stylesheet must never bake utilities scanned from
@@ -227,6 +233,27 @@
  */
 .collapse:not(.middag-root .collapse, .middag-root.collapse) {
   visibility: visible !important;
+}
+
+/* ── Host isolation ──────────────────────────────────────────────────────
+ * Unlayered host CSS beats every rule in a cascade layer, whatever its
+ * specificity, so Moodle's reboot `header { display: block }` used to win
+ * over the `flex` utility. Inside the app root this rolls every unlayered
+ * declaration of specificity (0,1,0) or less ((0,1,1) on ::before and
+ * ::after) back to the library layers
+ * (theme, base, components, utilities); where those set nothing, the
+ * value falls back to inheritance, presentation attributes and the
+ * browser defaults. It does not touch custom properties, !important
+ * declarations or inline styles, and leaves the page outside the root
+ * alone. A host class rule (0,1,0) only loses if its stylesheet loads
+ * before this one. Must stay ahead of the host compatibility rules below,
+ * which win over it by order at equal specificity.
+ * Pseudo-elements are listed outside :is(), which cannot hold them.
+ */
+.middag-root *,
+.middag-root ::before,
+.middag-root ::after {
+  all: revert-layer;
 }
 
 /* ── Host compatibility ──────────────────────────────────────────────────
