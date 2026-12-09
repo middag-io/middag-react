@@ -36,6 +36,8 @@
 @import "./base/theme/tailwind-theme.css";
 /* Design decision tokens and utilities (type-*, rounded-small…, tag-highlight-N…). */
 @import "./base/theme/design-tokens.css";
+/* Component look and motion from the design decisions (data-slot based). */
+@import "./base/theme/component-decisions.css";
 
 /* Force Tailwind to scan all component sources for utility classes.
    Some components (sidebar, sheet) use dynamic cn() class construction

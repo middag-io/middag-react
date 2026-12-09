@@ -729,3 +729,10 @@ with `theme.css` get the utilities on demand:
 Highlight colors have no meaning: use them to tell apart things of the same
 kind (categories, tags, projects), never for status. Each theme sets its own
 nine on its theme class; the defaults are the classic theme's.
+
+`src/base/theme/component-decisions.css` (in `style.css`) adjusts the ReUI
+primitives through their `data-slot` attributes without editing them: a 2px
+focus ring drawn over the border (one ring on compound fields, none on
+`InputPlain`), flat cards, bordered subtle badges, toasts colored by type,
+open/close motion on Sheet, and appear/progress motion on Timeline. All motion
+uses transform and opacity and respects `prefers-reduced-motion`.
