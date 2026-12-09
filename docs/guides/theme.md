@@ -324,6 +324,7 @@ import "@middag-io/react/themes/classic.css";
 import "@middag-io/react/themes/enterprise.css";
 import "@middag-io/react/themes/soft.css";
 import "@middag-io/react/themes/midnight.css";
+import "@middag-io/react/themes/middag.css"; // MIDDAG brand theme
 ```
 
 ```ts
@@ -709,3 +710,22 @@ type Appearance = 'system' | 'light' | 'dark';
 type EffectiveTheme = 'light' | 'dark';
 type AsyncStringResolver = (key: string, component?: string) => Promise<string>;
 ```
+
+## Design decision tokens and utilities
+
+`src/base/theme/design-tokens.css` (imported by `style.css` and `theme.css`) adds
+the tokens from the MIDDAG design decisions. Hosts that build their own Tailwind
+with `theme.css` get the utilities on demand:
+
+| Group | Tokens | Utilities |
+| --- | --- | --- |
+| Typography | `--type-*-size`, `--type-*-line`, `--type-weight-*` | `type-heading-2xl` … `type-heading-2xs`, `type-body-lg`, `type-body`, `type-body-sm`, `type-label`, `type-metric-lg/md/sm`, `type-code-block`, `type-code-inline` |
+| Radius scale | `--radius-small`, `--radius-medium`, `--radius-large`, `--radius-round` (from the theme's `--radius`) | `rounded-small`, `rounded-medium`, `rounded-large`, `rounded-round` |
+| Highlight colors | `--highlight-1` … `--highlight-9`, each with `-subtle`, `-border`, `-text` | `tag-highlight-1` … `tag-highlight-9` |
+| State and layout | `--opacity-disabled`, `--border-width`, `--border-width-selected`, `--border-width-focused`, `--content-narrow` | `opacity-disabled`, `max-w-content`, `max-w-content-narrow` |
+| Motion and layers | the existing `--duration-*` and `--z-*` | `duration-fast/normal/moderate/slow`, `z-sticky` … `z-toast` |
+| Dialog widths | `--dialog-width-sm/md/lg/xl` (400, 600, 800, 968px), `--dialog-padding` | used by `dialogSizeClass` |
+
+Highlight colors have no meaning: use them to tell apart things of the same
+kind (categories, tags, projects), never for status. Each theme sets its own
+nine on its theme class; the defaults are the classic theme's.

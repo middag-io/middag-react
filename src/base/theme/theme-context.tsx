@@ -14,10 +14,10 @@ import { createContext, useContext, useMemo, type ReactNode } from "react";
 
 // ── Theme IDs ───────────────────────────────────────────────────────────────
 
-export type ThemeId = "classic" | "enterprise" | "soft" | "midnight";
+export type ThemeId = "classic" | "enterprise" | "soft" | "midnight" | "middag";
 
 // eslint-disable-next-line react-refresh/only-export-components
-export const THEME_IDS: ThemeId[] = ["classic", "enterprise", "soft", "midnight"];
+export const THEME_IDS: ThemeId[] = ["classic", "enterprise", "soft", "midnight", "middag"];
 
 // ── Component overrides ─────────────────────────────────────────────────────
 
@@ -87,6 +87,15 @@ const THEME_OVERRIDES: Record<ThemeId, ThemeOverrides> = {
     table: { density: "compact", stripedRows: false },
     card: { bordered: true },
   },
+  // MIDDAG brand theme (themes/middag.css): classic components, flat bordered cards.
+  middag: {
+    id: "middag",
+    badge: { variant: "default", rounded: false },
+    button: { size: "default" },
+    tabs: { variant: "default" },
+    table: { density: "comfortable", stripedRows: false },
+    card: { bordered: true },
+  },
 };
 
 // ── Context ─────────────────────────────────────────────────────────────────
@@ -118,6 +127,7 @@ export const THEME_CLASSES: Record<ThemeId, string> = {
   enterprise: "theme-enterprise",
   soft: "theme-soft",
   midnight: "theme-midnight",
+  middag: "theme-middag",
 };
 
 // ── Sidebar dimensions per theme ────────────────────────────────────────────
@@ -127,6 +137,7 @@ export const THEME_SIDEBAR_DIMS: Record<ThemeId, { width: string; icon: string }
   enterprise: { width: "248px", icon: "56px" },
   soft: { width: "272px", icon: "64px" },
   midnight: { width: "240px", icon: "52px" },
+  middag: { width: "260px", icon: "60px" },
 };
 
 // ── Provider ────────────────────────────────────────────────────────────────
