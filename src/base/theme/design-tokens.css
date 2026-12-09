@@ -1,0 +1,366 @@
+/* =============================================================================
+ * MIDDAG React — Design decision tokens and utilities
+ * -----------------------------------------------------------------------------
+ * Tokens and Tailwind utilities from the MIDDAG design decisions (adapted from
+ * the Atlassian Design System). Values here are theme-independent, except the
+ * highlight colors, whose defaults are the classic theme's.
+ *
+ *   - Full typography styles (size + line height + weight + family), in px:
+ *     type-heading-2xl … type-heading-2xs, type-body-lg/-/-sm, type-label,
+ *     type-metric-lg/md/sm, type-code-block, type-code-inline.
+ *   - Weights only by token: 400 text, 500 next to an icon, 700 headings and numbers.
+ *   - Named disabled opacity (0.5), border widths (1px default, 2px selected and
+ *     focused) and a narrow content width (864px) for long reading.
+ *   - Duration and layer utilities, so no one writes a bare number.
+ *   - A four-step radius scale and nine highlight colors per theme.
+ *   - Named dialog widths.
+ *
+ * Imported by tailwind.css (the shipped stylesheet) and theme.css (hosts that
+ * build their own Tailwind), so the utilities exist in both.
+ * ============================================================================= */
+
+:root {
+  /* ── Typography: weights ───────────────────────────────────────────────── */
+  --type-weight-regular: 400; /* paragraphs */
+  --type-weight-medium: 500; /* text next to an icon, labels */
+  --type-weight-bold: 700; /* headings and key figures */
+
+  /* ── Typography: size and line height per style (the family is set by the
+   * utility, so it follows the element's theme) ─────────────────────────── */
+  --type-heading-2xl-size: 32px;
+  --type-heading-2xl-line: 36px;
+  --type-heading-xl-size: 28px;
+  --type-heading-xl-line: 32px;
+  --type-heading-lg-size: 24px;
+  --type-heading-lg-line: 28px;
+  --type-heading-md-size: 20px;
+  --type-heading-md-line: 24px;
+  --type-heading-sm-size: 16px;
+  --type-heading-sm-line: 20px;
+  --type-heading-xs-size: 14px;
+  --type-heading-xs-line: 20px;
+  --type-heading-2xs-size: 12px;
+  --type-heading-2xs-line: 16px;
+  --type-body-lg-size: 16px;
+  --type-body-lg-line: 24px;
+  --type-body-size: 14px;
+  --type-body-line: 20px;
+  --type-body-sm-size: 12px;
+  --type-body-sm-line: 16px;
+  --type-label-size: 14px;
+  --type-label-line: 20px;
+  --type-metric-lg-size: 28px;
+  --type-metric-lg-line: 32px;
+  --type-metric-md-size: 24px;
+  --type-metric-md-line: 28px;
+  --type-metric-sm-size: 16px;
+  --type-metric-sm-line: 20px;
+  --type-code-block-size: 12px;
+  --type-code-block-line: 20px;
+
+  /* ── Opacity ───────────────────────────────────────────────────────────── */
+  --opacity-disabled: 0.5;
+
+  /* ── Borders ───────────────────────────────────────────────────────────── */
+  --border-width: 1px;
+  --border-width-selected: 2px;
+  --border-width-focused: 2px;
+
+  /* ── Layout ────────────────────────────────────────────────────────────── */
+  --content-narrow: 864px;
+}
+
+/* ── Typography utilities: one class per style ───────────────────────────── */
+@utility type-heading-2xl {
+  font-family: var(--font-heading, var(--font-sans));
+  font-size: var(--type-heading-2xl-size);
+  line-height: var(--type-heading-2xl-line);
+  font-weight: var(--type-weight-bold);
+  letter-spacing: -0.01em;
+}
+@utility type-heading-xl {
+  font-family: var(--font-heading, var(--font-sans));
+  font-size: var(--type-heading-xl-size);
+  line-height: var(--type-heading-xl-line);
+  font-weight: var(--type-weight-bold);
+  letter-spacing: -0.01em;
+}
+@utility type-heading-lg {
+  font-family: var(--font-heading, var(--font-sans));
+  font-size: var(--type-heading-lg-size);
+  line-height: var(--type-heading-lg-line);
+  font-weight: var(--type-weight-bold);
+  letter-spacing: -0.005em;
+}
+@utility type-heading-md {
+  font-family: var(--font-heading, var(--font-sans));
+  font-size: var(--type-heading-md-size);
+  line-height: var(--type-heading-md-line);
+  font-weight: var(--type-weight-bold);
+}
+@utility type-heading-sm {
+  font-family: var(--font-heading, var(--font-sans));
+  font-size: var(--type-heading-sm-size);
+  line-height: var(--type-heading-sm-line);
+  font-weight: var(--type-weight-bold);
+}
+@utility type-heading-xs {
+  font-family: var(--font-heading, var(--font-sans));
+  font-size: var(--type-heading-xs-size);
+  line-height: var(--type-heading-xs-line);
+  font-weight: var(--type-weight-bold);
+}
+@utility type-heading-2xs {
+  font-family: var(--font-heading, var(--font-sans));
+  font-size: var(--type-heading-2xs-size);
+  line-height: var(--type-heading-2xs-line);
+  font-weight: var(--type-weight-bold);
+}
+@utility type-body-lg {
+  font-family: var(--font-sans);
+  font-size: var(--type-body-lg-size);
+  line-height: var(--type-body-lg-line);
+  font-weight: var(--type-weight-regular);
+}
+@utility type-body {
+  font-family: var(--font-sans);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  font-weight: var(--type-weight-regular);
+}
+@utility type-body-sm {
+  font-family: var(--font-sans);
+  font-size: var(--type-body-sm-size);
+  line-height: var(--type-body-sm-line);
+  font-weight: var(--type-weight-regular);
+}
+@utility type-label {
+  font-family: var(--font-sans);
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-line);
+  font-weight: var(--type-weight-medium);
+}
+@utility type-metric-lg {
+  font-family: var(--font-heading, var(--font-sans));
+  font-size: var(--type-metric-lg-size);
+  line-height: var(--type-metric-lg-line);
+  font-weight: var(--type-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+@utility type-metric-md {
+  font-family: var(--font-heading, var(--font-sans));
+  font-size: var(--type-metric-md-size);
+  line-height: var(--type-metric-md-line);
+  font-weight: var(--type-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+@utility type-metric-sm {
+  font-family: var(--font-sans);
+  font-size: var(--type-metric-sm-size);
+  line-height: var(--type-metric-sm-line);
+  font-weight: var(--type-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+@utility type-code-block {
+  font-family: var(--font-mono);
+  font-size: var(--type-code-block-size);
+  line-height: var(--type-code-block-line);
+  font-weight: var(--type-weight-regular);
+}
+/* Code inside running text: inherits size and line height from the sentence. */
+@utility type-code-inline {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+}
+
+/* ── State and layout utilities ───────────────────────────────────────────── */
+@utility opacity-disabled {
+  opacity: var(--opacity-disabled);
+}
+@utility max-w-content {
+  max-width: var(--content-max-width, 1280px);
+}
+@utility max-w-content-narrow {
+  max-width: var(--content-narrow);
+}
+
+/* ── Motion utilities (the duration tokens in tokens.css) ─────────────────── */
+@utility duration-fast {
+  transition-duration: var(--duration-fast, 100ms);
+}
+@utility duration-normal {
+  transition-duration: var(--duration-normal, 150ms);
+}
+@utility duration-moderate {
+  transition-duration: var(--duration-moderate, 200ms);
+}
+@utility duration-slow {
+  transition-duration: var(--duration-slow, 300ms);
+}
+
+/* ── Layer utilities (the z-index scale in tokens.css) ────────────────────── */
+@utility z-sticky {
+  z-index: var(--z-sticky, 10);
+}
+@utility z-dropdown {
+  z-index: var(--z-dropdown, 20);
+}
+@utility z-overlay {
+  z-index: var(--z-overlay, 30);
+}
+@utility z-popover {
+  z-index: var(--z-popover, 40);
+}
+@utility z-modal {
+  z-index: var(--z-modal, 50);
+}
+@utility z-toast {
+  z-index: var(--z-toast, 60);
+}
+
+/* ── Radius scale ────────────────────────────────────────────────────────────
+ * Four steps derived from each theme's base radius (--radius), so every theme keeps
+ * its character. Which step a component uses is decided per component. The older
+ * fixed scale (--radius-sm … --radius-2xl, rounded-sm …) keeps working.
+ * Also declared on the theme class, so the math uses the active theme's --radius. */
+:root,
+[class*="theme-"] {
+  --radius-small: calc(var(--radius) * 0.5);
+  --radius-medium: var(--radius);
+  --radius-large: calc(var(--radius) * 1.5);
+  --radius-round: 9999px;
+}
+@utility rounded-small {
+  border-radius: var(--radius-small);
+}
+@utility rounded-medium {
+  border-radius: var(--radius-medium);
+}
+@utility rounded-large {
+  border-radius: var(--radius-large);
+}
+@utility rounded-round {
+  border-radius: var(--radius-round);
+}
+
+/* ── Highlight colors ────────────────────────────────────────────────────────
+ * Colors with no meaning, only to tell apart things of the same kind (categories,
+ * tags, projects). Nine per theme, numbered --highlight-1 … --highlight-9. Other
+ * themes set their own nine on their theme class. For status (success, error…) use
+ * the semantic roles, never these. */
+:root,
+.theme-classic {
+  --highlight-1: #2563eb;
+  --highlight-2: #0d9488;
+  --highlight-3: #16a34a;
+  --highlight-4: #d97706;
+  --highlight-5: #ea580c;
+  --highlight-6: #dc2626;
+  --highlight-7: #7c3aed;
+  --highlight-8: #db2777;
+  --highlight-9: #6b7280;
+}
+
+/* Levels of each color, mixed over the theme background: subtle (tag fill), border
+ * (outline) and text (text on subtle, at least 4.5:1). Declared on the theme class so
+ * they use the active theme's background and mode. */
+:root,
+[class*="theme-"] {
+  --highlight-1-subtle: color-mix(in oklab, var(--highlight-1) 16%, var(--background));
+  --highlight-1-border: color-mix(in oklab, var(--highlight-1) 45%, var(--background));
+  --highlight-1-text: color-mix(in oklab, var(--highlight-1) 58%, black);
+  --highlight-2-subtle: color-mix(in oklab, var(--highlight-2) 16%, var(--background));
+  --highlight-2-border: color-mix(in oklab, var(--highlight-2) 45%, var(--background));
+  --highlight-2-text: color-mix(in oklab, var(--highlight-2) 58%, black);
+  --highlight-3-subtle: color-mix(in oklab, var(--highlight-3) 16%, var(--background));
+  --highlight-3-border: color-mix(in oklab, var(--highlight-3) 45%, var(--background));
+  --highlight-3-text: color-mix(in oklab, var(--highlight-3) 58%, black);
+  --highlight-4-subtle: color-mix(in oklab, var(--highlight-4) 16%, var(--background));
+  --highlight-4-border: color-mix(in oklab, var(--highlight-4) 45%, var(--background));
+  --highlight-4-text: color-mix(in oklab, var(--highlight-4) 58%, black);
+  --highlight-5-subtle: color-mix(in oklab, var(--highlight-5) 16%, var(--background));
+  --highlight-5-border: color-mix(in oklab, var(--highlight-5) 45%, var(--background));
+  --highlight-5-text: color-mix(in oklab, var(--highlight-5) 58%, black);
+  --highlight-6-subtle: color-mix(in oklab, var(--highlight-6) 16%, var(--background));
+  --highlight-6-border: color-mix(in oklab, var(--highlight-6) 45%, var(--background));
+  --highlight-6-text: color-mix(in oklab, var(--highlight-6) 58%, black);
+  --highlight-7-subtle: color-mix(in oklab, var(--highlight-7) 16%, var(--background));
+  --highlight-7-border: color-mix(in oklab, var(--highlight-7) 45%, var(--background));
+  --highlight-7-text: color-mix(in oklab, var(--highlight-7) 58%, black);
+  --highlight-8-subtle: color-mix(in oklab, var(--highlight-8) 16%, var(--background));
+  --highlight-8-border: color-mix(in oklab, var(--highlight-8) 45%, var(--background));
+  --highlight-8-text: color-mix(in oklab, var(--highlight-8) 58%, black);
+  --highlight-9-subtle: color-mix(in oklab, var(--highlight-9) 16%, var(--background));
+  --highlight-9-border: color-mix(in oklab, var(--highlight-9) 45%, var(--background));
+  --highlight-9-text: color-mix(in oklab, var(--highlight-9) 58%, black);
+}
+:root.dark,
+:root.dark [class*="theme-"],
+[data-theme="dark"],
+[data-theme="dark"] [class*="theme-"] {
+  --highlight-1-text: color-mix(in oklab, var(--highlight-1) 58%, white);
+  --highlight-2-text: color-mix(in oklab, var(--highlight-2) 58%, white);
+  --highlight-3-text: color-mix(in oklab, var(--highlight-3) 58%, white);
+  --highlight-4-text: color-mix(in oklab, var(--highlight-4) 58%, white);
+  --highlight-5-text: color-mix(in oklab, var(--highlight-5) 58%, white);
+  --highlight-6-text: color-mix(in oklab, var(--highlight-6) 58%, white);
+  --highlight-7-text: color-mix(in oklab, var(--highlight-7) 58%, white);
+  --highlight-8-text: color-mix(in oklab, var(--highlight-8) 58%, white);
+  --highlight-9-text: color-mix(in oklab, var(--highlight-9) 58%, white);
+}
+
+/* Highlight tag: tag-highlight-1 … tag-highlight-9. */
+@utility tag-highlight-1 {
+  background-color: var(--highlight-1-subtle);
+  border: var(--border-width, 1px) solid var(--highlight-1-border);
+  color: var(--highlight-1-text);
+}
+@utility tag-highlight-2 {
+  background-color: var(--highlight-2-subtle);
+  border: var(--border-width, 1px) solid var(--highlight-2-border);
+  color: var(--highlight-2-text);
+}
+@utility tag-highlight-3 {
+  background-color: var(--highlight-3-subtle);
+  border: var(--border-width, 1px) solid var(--highlight-3-border);
+  color: var(--highlight-3-text);
+}
+@utility tag-highlight-4 {
+  background-color: var(--highlight-4-subtle);
+  border: var(--border-width, 1px) solid var(--highlight-4-border);
+  color: var(--highlight-4-text);
+}
+@utility tag-highlight-5 {
+  background-color: var(--highlight-5-subtle);
+  border: var(--border-width, 1px) solid var(--highlight-5-border);
+  color: var(--highlight-5-text);
+}
+@utility tag-highlight-6 {
+  background-color: var(--highlight-6-subtle);
+  border: var(--border-width, 1px) solid var(--highlight-6-border);
+  color: var(--highlight-6-text);
+}
+@utility tag-highlight-7 {
+  background-color: var(--highlight-7-subtle);
+  border: var(--border-width, 1px) solid var(--highlight-7-border);
+  color: var(--highlight-7-text);
+}
+@utility tag-highlight-8 {
+  background-color: var(--highlight-8-subtle);
+  border: var(--border-width, 1px) solid var(--highlight-8-border);
+  color: var(--highlight-8-text);
+}
+@utility tag-highlight-9 {
+  background-color: var(--highlight-9-subtle);
+  border: var(--border-width, 1px) solid var(--highlight-9-border);
+  color: var(--highlight-9-text);
+}
+
+/* ── Dialog widths ─────────────────────────────────────────────────────────── */
+:root {
+  --dialog-width-sm: 400px;
+  --dialog-width-md: 600px;
+  --dialog-width-lg: 800px;
+  --dialog-width-xl: 968px;
+  --dialog-padding: var(--space-6, 24px);
+}

@@ -14,6 +14,7 @@
  */
 
 @import "./base/theme/tokens.css";
+@import "./base/theme/design-tokens.css";
 
 @custom-variant dark (&:is(.dark *));
 

@@ -1,0 +1,302 @@
+/* =============================================================================
+ * MIDDAG React — Theme: middag (brand)
+ * -----------------------------------------------------------------------------
+ * The MIDDAG brand theme: the five Adobe Color "Middag" colors, Inter and
+ * Inter Tight, rounder corners and blue-tinted shadows.
+ *
+ *   primary → cyan #04C4D9 · info → indigo #555BD9 · success → green #05F283
+ *   warning → yellow #F2C438 · destructive → coral #F26B5E
+ *
+ * Fills use the dark steps of each scale so white text reaches AA; the vivid
+ * brand colors stay in charts, the gradient and focus. Warning follows the
+ * engine pattern (bright yellow, dark text).
+ *
+ * Fonts are not bundled: the host loads Inter and Inter Tight (for example
+ * @fontsource-variable/inter and @fontsource-variable/inter-tight); without them
+ * the stack falls back to the system UI font.
+ *
+ * Usage:
+ *   import "@middag-io/react/style.css";
+ *   import "@middag-io/react/themes/middag.css";
+ *
+ *   <body class="theme-middag">  (on body, so Radix portals are covered)
+ * ============================================================================= */
+
+/* ---------------------------------------------------------------------------
+ * LIGHT MODE
+ * ------------------------------------------------------------------------- */
+.theme-middag {
+  /* --- Brand scales (Adobe Color "Middag", 50 … 950) ---------------------- */
+  --middag-indigo: #555bd9;
+  --middag-indigo-50: oklch(0.975 0.023 275.94);
+  --middag-indigo-100: oklch(0.945 0.045 275.94);
+  --middag-indigo-200: oklch(0.895 0.085 275.94);
+  --middag-indigo-300: oklch(0.825 0.133 275.94);
+  --middag-indigo-400: oklch(0.745 0.17 275.94);
+  --middag-indigo-500: oklch(0.665 0.189 275.94);
+  --middag-indigo-600: #555bd9;
+  --middag-indigo-700: oklch(0.49 0.17 275.94);
+  --middag-indigo-800: oklch(0.415 0.142 275.94);
+  --middag-indigo-900: oklch(0.345 0.114 275.94);
+  --middag-indigo-950: oklch(0.265 0.085 275.94);
+  --middag-cyan: #04c4d9;
+  --middag-cyan-50: oklch(0.975 0.015 208.41);
+  --middag-cyan-100: oklch(0.945 0.031 208.41);
+  --middag-cyan-200: oklch(0.895 0.058 208.41);
+  --middag-cyan-300: oklch(0.825 0.09 208.41);
+  --middag-cyan-400: #04c4d9;
+  --middag-cyan-500: oklch(0.665 0.129 208.41);
+  --middag-cyan-600: oklch(0.575 0.129 208.41);
+  --middag-cyan-700: oklch(0.49 0.116 208.41);
+  --middag-cyan-800: oklch(0.415 0.097 208.41);
+  --middag-cyan-900: oklch(0.345 0.077 208.41);
+  --middag-cyan-950: oklch(0.265 0.058 208.41);
+  --middag-green: #05f283;
+  --middag-green-50: oklch(0.975 0.026 152.93);
+  --middag-green-100: oklch(0.945 0.052 152.93);
+  --middag-green-200: oklch(0.895 0.098 152.93);
+  --middag-green-300: #05f283;
+  --middag-green-400: oklch(0.745 0.195 152.93);
+  --middag-green-500: oklch(0.665 0.217 152.93);
+  --middag-green-600: oklch(0.575 0.217 152.93);
+  --middag-green-700: oklch(0.49 0.195 152.93);
+  --middag-green-800: oklch(0.415 0.163 152.93);
+  --middag-green-900: oklch(0.345 0.13 152.93);
+  --middag-green-950: oklch(0.265 0.098 152.93);
+  --middag-yellow: #f2c438;
+  --middag-yellow-50: oklch(0.975 0.019 89.47);
+  --middag-yellow-100: oklch(0.945 0.037 89.47);
+  --middag-yellow-200: oklch(0.895 0.07 89.47);
+  --middag-yellow-300: #f2c438;
+  --middag-yellow-400: oklch(0.745 0.14 89.47);
+  --middag-yellow-500: oklch(0.665 0.156 89.47);
+  --middag-yellow-600: oklch(0.575 0.156 89.47);
+  --middag-yellow-700: oklch(0.49 0.14 89.47);
+  --middag-yellow-800: oklch(0.415 0.117 89.47);
+  --middag-yellow-900: oklch(0.345 0.093 89.47);
+  --middag-yellow-950: oklch(0.265 0.07 89.47);
+  --middag-coral: #f26b5e;
+  --middag-coral-50: oklch(0.975 0.02 27.82);
+  --middag-coral-100: oklch(0.945 0.041 27.82);
+  --middag-coral-200: oklch(0.895 0.076 27.82);
+  --middag-coral-300: oklch(0.825 0.118 27.82);
+  --middag-coral-400: oklch(0.745 0.152 27.82);
+  --middag-coral-500: #f26b5e;
+  --middag-coral-600: oklch(0.575 0.169 27.82);
+  --middag-coral-700: oklch(0.49 0.152 27.82);
+  --middag-coral-800: oklch(0.415 0.127 27.82);
+  --middag-coral-900: oklch(0.345 0.101 27.82);
+  --middag-coral-950: oklch(0.265 0.076 27.82);
+
+  /* --- Tokens -------------------------------------------------------------- */
+  --primary: var(--middag-cyan-700);
+  --primary-foreground: oklch(0.99 0 0);
+  --primary-subtle: var(--middag-cyan-50);
+  --primary-muted: var(--middag-cyan-200);
+  --secondary: oklch(0.965 0.008 276);
+  --secondary-foreground: oklch(0.32 0.03 276);
+  --accent: var(--middag-cyan-50);
+  --accent-foreground: var(--middag-cyan-800);
+  --success: var(--middag-green-700);
+  --success-foreground: oklch(0.99 0 0);
+  --success-subtle: var(--middag-green-50);
+  --success-muted: var(--middag-green-800);
+  --warning: var(--middag-yellow);
+  --warning-foreground: var(--middag-yellow-950);
+  --warning-subtle: var(--middag-yellow-50);
+  --warning-muted: var(--middag-yellow-800);
+  --destructive: var(--middag-coral-600);
+  --destructive-foreground: oklch(0.99 0 0);
+  --destructive-subtle: var(--middag-coral-50);
+  --destructive-muted: var(--middag-coral-700);
+  --info: var(--middag-indigo);
+  --info-foreground: oklch(0.99 0 0);
+  --info-subtle: var(--middag-indigo-50);
+  --info-muted: var(--middag-indigo-800);
+  --success-text: var(--success-muted);
+  --info-text: var(--info-muted);
+  --warning-text: var(--warning-muted);
+  --destructive-text: var(--destructive-muted);
+  --background: oklch(0.992 0.003 276);
+  --foreground: oklch(0.21 0.025 276);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.21 0.025 276);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.21 0.025 276);
+  --muted: oklch(0.965 0.006 276);
+  --muted-foreground: oklch(0.52 0.02 276);
+  --border: oklch(0.92 0.008 276);
+  --input: oklch(0.87 0.012 276);
+  --ring: var(--middag-cyan-400);
+  --invert: oklch(0.21 0.025 276);
+  --invert-foreground: oklch(0.985 0 0);
+  --sidebar: oklch(0.98 0.005 276);
+  --sidebar-foreground: oklch(0.4 0.025 276);
+  --sidebar-primary: var(--middag-cyan-700);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-accent: var(--middag-cyan-50);
+  --sidebar-accent-foreground: var(--middag-cyan-800);
+  --sidebar-hover: oklch(0.955 0.008 276);
+  --sidebar-border: oklch(0.92 0.008 276);
+  --chart-1: var(--middag-cyan);
+  --chart-2: var(--middag-indigo);
+  --chart-3: var(--middag-green);
+  --chart-4: var(--middag-yellow);
+  --chart-5: var(--middag-coral);
+  --font-sans:
+    "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    sans-serif;
+  --font-heading: "Inter Tight Variable", "Inter Tight", var(--font-sans);
+  --gradient-brand: linear-gradient(
+    120deg,
+    var(--middag-indigo) 0%,
+    var(--middag-cyan) 45%,
+    var(--middag-green) 100%
+  );
+  --gradient-accent: var(--middag-coral);
+  --radius: 0.875rem;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-2xl: 24px;
+  --shadow-xs: 0 1px 2px oklch(0.35 0.1 208 / 0.06);
+  --shadow-sm: 0 1px 3px oklch(0.35 0.1 208 / 0.08), 0 1px 2px oklch(0.35 0.1 208 / 0.05);
+  --shadow-md: 0 6px 12px oklch(0.35 0.1 208 / 0.08), 0 2px 4px oklch(0.35 0.1 208 / 0.05);
+  --shadow-lg: 0 14px 28px oklch(0.35 0.1 208 / 0.11), 0 4px 8px oklch(0.35 0.1 208 / 0.05);
+  --shadow-xl: 0 24px 40px oklch(0.35 0.1 208 / 0.14), 0 8px 12px oklch(0.35 0.1 208 / 0.05);
+  --shadow-2xl: 0 32px 64px oklch(0.35 0.1 208 / 0.2);
+  --duration-normal: 160ms;
+  --duration-moderate: 220ms;
+  --ease-default: cubic-bezier(0.2, 0, 0, 1);
+  --size-button-sm: 32px;
+  --size-button-md: 38px;
+  --size-button-lg: 46px;
+  --size-input: 38px;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-subtle: var(--primary-subtle);
+  --color-primary-muted: var(--primary-muted);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-subtle: var(--destructive-subtle);
+  --color-destructive-muted: var(--destructive-muted);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-subtle: var(--success-subtle);
+  --color-success-muted: var(--success-muted);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-warning-muted: var(--warning-muted);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-info-subtle: var(--info-subtle);
+  --color-info-muted: var(--info-muted);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-hover: var(--sidebar-hover);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--ring);
+  --color-invert: var(--invert);
+  --color-invert-foreground: var(--invert-foreground);
+
+  /* --- Highlight colors (design-tokens.css) ------------------------------ */
+  --highlight-1: #555bd9;
+  --highlight-2: #04c4d9;
+  --highlight-3: #05c46b;
+  --highlight-4: #f2c438;
+  --highlight-5: #f26b5e;
+  --highlight-6: #9b5de5;
+  --highlight-7: #e0559f;
+  --highlight-8: #f28a30;
+  --highlight-9: #8a8fa8;
+}
+
+/* Apply the font on the theme element itself (the variable alone does not
+   change the inherited font). */
+.theme-middag {
+  font-family: var(--font-sans);
+}
+
+/* ---------------------------------------------------------------------------
+ * DARK MODE
+ * ------------------------------------------------------------------------- */
+:root.dark .theme-middag,
+[data-theme="dark"] .theme-middag {
+  --primary: var(--middag-cyan);
+  --primary-foreground: var(--middag-cyan-950);
+  --primary-subtle: oklch(0.26 0.05 208);
+  --primary-muted: var(--middag-cyan-300);
+  --secondary: oklch(0.25 0.025 276);
+  --secondary-foreground: oklch(0.9 0.01 276);
+  --accent: oklch(0.26 0.05 208);
+  --accent-foreground: var(--middag-cyan-200);
+  --success-subtle: oklch(0.24 0.05 153);
+  --success-muted: var(--middag-green-300);
+  --warning-subtle: oklch(0.25 0.04 89);
+  --warning-muted: var(--middag-yellow-300);
+  --destructive-subtle: oklch(0.25 0.05 28);
+  --destructive-muted: var(--middag-coral-300);
+  --info-subtle: oklch(0.26 0.07 276);
+  --info-muted: var(--middag-indigo-300);
+  --background: oklch(0.155 0.022 276);
+  --foreground: oklch(0.95 0.008 276);
+  --card: oklch(0.195 0.025 276);
+  --card-foreground: oklch(0.95 0.008 276);
+  --popover: oklch(0.21 0.026 276);
+  --popover-foreground: oklch(0.95 0.008 276);
+  --muted: oklch(0.23 0.022 276);
+  --muted-foreground: oklch(0.7 0.018 276);
+  --border: oklch(0.28 0.022 276);
+  --input: oklch(0.34 0.024 276);
+  --ring: var(--middag-cyan-400);
+  --invert: oklch(0.95 0.008 276);
+  --invert-foreground: oklch(0.18 0.02 276);
+  --sidebar: oklch(0.17 0.022 276);
+  --sidebar-foreground: oklch(0.75 0.015 276);
+  --sidebar-primary: var(--middag-cyan);
+  --sidebar-primary-foreground: var(--middag-cyan-950);
+  --sidebar-accent: oklch(0.26 0.05 208);
+  --sidebar-accent-foreground: var(--middag-cyan-200);
+  --sidebar-hover: oklch(0.21 0.022 276);
+  --sidebar-border: oklch(0.26 0.022 276);
+  --chart-2: var(--middag-indigo-400);
+  --shadow-xs: 0 1px 2px oklch(0 0 0 / 0.25);
+  --shadow-sm: 0 2px 4px oklch(0 0 0 / 0.3);
+  --shadow-md: 0 6px 12px oklch(0 0 0 / 0.35);
+  --shadow-lg: 0 14px 28px oklch(0 0 0 / 0.45);
+  --shadow-xl: 0 24px 40px oklch(0 0 0 / 0.5);
+  --shadow-2xl: 0 32px 64px oklch(0 0 0 / 0.6);
+}
+
+/* Dark: the coral destructive fill is light, so white text fails contrast;
+   use the token's dark foreground instead. */
+:root.dark .theme-middag .bg-destructive.text-white,
+[data-theme="dark"] .theme-middag .bg-destructive.text-white {
+  color: var(--destructive-foreground);
+}

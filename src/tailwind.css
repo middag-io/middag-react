@@ -34,6 +34,8 @@
 /* Compile-time utility→token mapping, shared with the react-pro CSS build
    (@middag-io/react-pro/style.css). See the contract header for why. */
 @import "./base/theme/tailwind-theme.css";
+/* Design decision tokens and utilities (type-*, rounded-small…, tag-highlight-N…). */
+@import "./base/theme/design-tokens.css";
 
 /* Force Tailwind to scan all component sources for utility classes.
    Some components (sidebar, sheet) use dynamic cn() class construction

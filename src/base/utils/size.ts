@@ -19,13 +19,16 @@ export function resolveSize(size: Size | null | undefined): KnownSize | undefine
   return knownValue(size, KNOWN_SIZES);
 }
 
-/** Max-width class of a dialog for each size. */
+/**
+ * Max-width class of a dialog for each size. sm…xl read the named dialog widths
+ * (400, 600, 800 and 968px, `--dialog-width-*` in design-tokens.css).
+ */
 const DIALOG_SIZE_CLASS: Record<KnownSize, string> = {
   xs: "sm:max-w-sm",
-  sm: "sm:max-w-md",
-  md: "sm:max-w-2xl",
-  lg: "sm:max-w-4xl",
-  xl: "sm:max-w-5xl",
+  sm: "sm:max-w-(--dialog-width-sm)",
+  md: "sm:max-w-(--dialog-width-md)",
+  lg: "sm:max-w-(--dialog-width-lg)",
+  xl: "sm:max-w-(--dialog-width-xl)",
   full: "sm:max-w-[min(72rem,calc(100vw-4rem))]",
 };
 

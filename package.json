@@ -69,6 +69,7 @@
     "./theme/*.css": "./dist-lib/base/theme/*.css",
     "./theme/*.txt": "./dist-lib/base/theme/*.txt",
     "./themes/classic.css": "./src/base/theme/themes/classic.css",
+    "./themes/middag.css": "./src/base/theme/themes/middag.css",
     "./schemas/*.json": "./docs/public/schemas/*.json"
   },
   "files": [
