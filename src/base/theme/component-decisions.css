@@ -1,0 +1,302 @@
+/* =============================================================================
+ * MIDDAG React — Component design decisions
+ * -----------------------------------------------------------------------------
+ * Look and motion adjustments for the ReUI primitives, from the MIDDAG design
+ * decisions. They live here, not in src/primitives/reui/ (synced from ReUI), and
+ * target the primitives through their data-slot attributes.
+ *
+ * Specificity: these rules are unlayered and imported at the top of
+ * tailwind.css, before the host isolation rule (`.middag-root * { all:
+ * revert-layer }`, specificity (0,1,0), (0,1,1) on ::before/::after). A rule
+ * here at that same specificity would be rolled back by it inside the app root,
+ * so every selector is at least (0,2,0) (0,2,1 on pseudo-elements); a repeated
+ * attribute such as `[data-slot="card"][data-slot]` is there only for that.
+ *
+ * Motion uses only transform and opacity, the duration tokens, and stops (or
+ * falls back to a fade) under prefers-reduced-motion.
+ * ============================================================================= */
+
+/* ── Focus: a 2px ring in the focus color, drawn over the border ─────────────
+ * Replaces the 3px ring at 50%. The outline follows the element's radius and
+ * covers its 1px border instead of floating 2px away from it. */
+:where(
+    button,
+    a,
+    input,
+    textarea,
+    select,
+    summary,
+    [role],
+    [tabindex],
+    [data-slot]
+  ):focus-visible:not([data-focus-ring="none"]) {
+  --tw-ring-shadow: 0 0 #0000;
+  outline: var(--border-width-focused, 2px) solid var(--ring);
+  outline-offset: calc(var(--border-width, 1px) * -1);
+}
+
+/* Opt-out asked for by the component (InputPlain, a command palette search): no
+ * ring. Focus stays visible through the text caret; only where the field is the
+ * single focus of its area. */
+[data-focus-ring="none"]:focus-visible {
+  outline: none;
+  --tw-ring-shadow: 0 0 #0000;
+}
+
+/* Compound fields (input group with prefix/suffix, number field): the ring sits
+ * on the frame, not on the inner input, so there is one ring, not two. */
+[data-slot="input-group-control"]:focus-visible,
+[data-slot="number-field-input"]:focus-visible {
+  outline: none;
+}
+[data-slot="input-group"]:has([data-slot="input-group-control"]:focus-visible),
+[data-slot="number-field-group"]:has([data-slot="number-field-input"]:focus-visible) {
+  --tw-ring-shadow: 0 0 #0000;
+  outline: var(--border-width-focused, 2px) solid var(--ring);
+  outline-offset: calc(var(--border-width, 1px) * -1);
+}
+
+/* ── Card: flat, border and no shadow ─────────────────────────────────────── */
+[data-slot="card"][data-slot] {
+  box-shadow: none;
+}
+
+/* ── Subtle badge (lozenge): 1px border in the status color ───────────────── */
+[data-slot="badge"].border-none {
+  border: var(--border-width, 1px) solid color-mix(in oklab, currentColor 35%, transparent);
+}
+
+/* Classic dark: the primary (blue-grey) is under 4.5:1 as the text of the
+ * -light and -outline badges. Lightens only the text of those badges. */
+:root.dark .theme-classic [data-slot="badge"].text-primary,
+[data-theme="dark"] .theme-classic [data-slot="badge"].text-primary {
+  color: color-mix(in oklab, var(--primary) 55%, white);
+}
+
+/* ── Toasts colored by type ───────────────────────────────────────────────────
+ * Each type uses the theme's status token, so it follows light and dark. Fill =
+ * status at 12% over the popover; text = the readable status text token. */
+[data-sonner-toast][data-type="success"],
+[data-sonner-toast][data-type="info"],
+[data-sonner-toast][data-type="warning"],
+[data-sonner-toast][data-type="error"] {
+  --toast-tone: var(--success);
+  --toast-text: var(--success-text, var(--foreground));
+  --normal-bg: color-mix(in oklab, var(--toast-tone) 12%, var(--popover));
+  --normal-border: color-mix(in oklab, var(--toast-tone) 50%, var(--border));
+  --normal-text: var(--toast-text);
+}
+[data-sonner-toast][data-type="info"] {
+  --toast-tone: var(--info);
+  --toast-text: var(--info-text, var(--foreground));
+}
+[data-sonner-toast][data-type="warning"] {
+  --toast-tone: var(--warning);
+  --toast-text: var(--warning-text, var(--foreground));
+}
+[data-sonner-toast][data-type="error"] {
+  --toast-tone: var(--destructive);
+  --toast-text: var(--destructive-text, var(--foreground));
+}
+/* Description of every toast (typed or not) uses the toast's own text color.
+ * Sonner paints it grey for the theme it believes is active; when that does not
+ * match the page mode, dark grey lands on a dark toast. The repeated attribute
+ * beats Sonner's rule, which is injected after this sheet. */
+[data-sonner-toaster][data-sonner-toaster] [data-sonner-toast] [data-description] {
+  color: var(--normal-text);
+}
+
+/* ── Dialog body ──────────────────────────────────────────────────────────────
+ * DialogBody (base/partials/DialogBody): the only part of a dialog that scrolls.
+ * It bleeds through the dialog padding with the same token and shows a line on
+ * the edge where content is cut. */
+[data-slot="dialog-body"][data-slot] {
+  margin-inline: calc(var(--dialog-padding, 24px) * -1);
+  padding-inline: var(--dialog-padding, 24px);
+  border-block: var(--border-width, 1px) solid transparent;
+  transition: border-color var(--duration-normal, 150ms);
+}
+[data-slot="dialog-body"][data-cut-top] {
+  border-top-color: var(--border);
+}
+[data-slot="dialog-body"][data-cut-bottom] {
+  border-bottom-color: var(--border);
+}
+
+/* ── Tabs: an indicator that slides to the active tab ────────────────────────
+ * SlidingTabsList (base/partials/SlidingTabsList) draws one indicator (the pill
+ * in the default variant, the line in the line variant) and moves it to the
+ * active tab, horizontally and vertically. Every tab has the width of the
+ * widest, so the indicator only changes position and animates transform only. */
+[data-tabs-indicator][aria-orientation="horizontal"] {
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+}
+[data-tabs-indicator] [data-slot="tabs-trigger"] {
+  position: relative;
+  z-index: 1;
+}
+[data-tabs-indicator] [data-slot="tabs-trigger"][data-state="active"] {
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+[data-tabs-indicator] [data-slot="tabs-trigger"]::after {
+  display: none;
+}
+[data-slot="tabs-indicator"][data-slot] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  transform: translate(var(--tab-x, 0px), var(--tab-y, 0px));
+  width: var(--tab-w, 0px);
+  height: var(--tab-h, 0px);
+  transition-property: transform;
+  transition-duration: var(--duration-moderate, 200ms);
+  transition-timing-function: var(--ease-out, ease-out);
+}
+[data-slot="tabs-indicator"][data-ready="false"] {
+  transition: none;
+}
+
+/* ── Sheet: open and close motion ─────────────────────────────────────────────
+ * The panel slides in from its edge and the overlay fades. Opening is slower
+ * than closing (whoever opens is waiting; whoever closes is done). The side is
+ * read from the position classes the Sheet applies. Reduced motion: fade only. */
+@keyframes middag-sheet-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes middag-sheet-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes middag-sheet-in {
+  from {
+    transform: translate(var(--sheet-from-x, 0), var(--sheet-from-y, 0));
+  }
+}
+@keyframes middag-sheet-out {
+  to {
+    transform: translate(var(--sheet-from-x, 0), var(--sheet-from-y, 0));
+  }
+}
+[data-slot="sheet-overlay"][data-state="open"] {
+  animation: middag-sheet-fade-in var(--duration-slow, 300ms) var(--ease-default, ease-out);
+}
+[data-slot="sheet-overlay"][data-state="closed"] {
+  animation: middag-sheet-fade-out var(--duration-moderate, 200ms) ease-in forwards;
+}
+[data-slot="sheet-content"].inset-y-0.right-0 {
+  --sheet-from-x: 100%;
+}
+[data-slot="sheet-content"].inset-y-0.left-0 {
+  --sheet-from-x: -100%;
+}
+[data-slot="sheet-content"].inset-x-0.top-0 {
+  --sheet-from-y: -100%;
+}
+[data-slot="sheet-content"].inset-x-0.bottom-0 {
+  --sheet-from-y: 100%;
+}
+[data-slot="sheet-content"][data-state="open"] {
+  animation: middag-sheet-in var(--duration-slow, 300ms) var(--ease-default, ease-out);
+}
+[data-slot="sheet-content"][data-state="closed"] {
+  animation: middag-sheet-out var(--duration-moderate, 200ms) ease-in forwards;
+}
+
+/* ── Timeline motion ──────────────────────────────────────────────────────────
+ * 1. On appear, items come in one after the other (fade and a small slide).
+ * 2. On moving forward, the line between items fills in reading direction and the
+ *    next dot lights up when it arrives. Moving back does the reverse.
+ * The dot only changes color, with a short transition. */
+@keyframes middag-timeline-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes middag-timeline-in-x {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+}
+[data-slot="timeline"] > [data-slot="timeline-item"] {
+  animation: middag-timeline-in var(--duration-slow, 300ms) var(--ease-default, ease-out) backwards;
+}
+[data-slot="timeline"][data-orientation="horizontal"] > [data-slot="timeline-item"] {
+  animation-name: middag-timeline-in-x;
+}
+[data-slot="timeline"] > [data-slot="timeline-item"]:nth-child(2) {
+  animation-delay: 60ms;
+}
+[data-slot="timeline"] > [data-slot="timeline-item"]:nth-child(3) {
+  animation-delay: 120ms;
+}
+[data-slot="timeline"] > [data-slot="timeline-item"]:nth-child(4) {
+  animation-delay: 180ms;
+}
+[data-slot="timeline"] > [data-slot="timeline-item"]:nth-child(5) {
+  animation-delay: 240ms;
+}
+[data-slot="timeline"] > [data-slot="timeline-item"]:nth-child(n + 6) {
+  animation-delay: 300ms;
+}
+
+/* Line: the track stays light; the fill is a layer that grows. */
+[data-slot="timeline"] [data-slot="timeline-item"] [data-slot="timeline-separator"] {
+  background-color: color-mix(in oklab, var(--primary) 10%, transparent);
+  overflow: hidden;
+}
+[data-slot="timeline-separator"][data-slot]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: var(--primary);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform var(--duration-moderate, 200ms) var(--ease-default, ease-out);
+  /* Moving back: the line retracts after the next dot has gone out. */
+  transition-delay: var(--duration-normal, 150ms);
+}
+[data-orientation="horizontal"] [data-slot="timeline-separator"]::after {
+  transform: scaleX(0);
+  transform-origin: left;
+}
+[data-slot="timeline-item"]:has(+ [data-completed]) [data-slot="timeline-separator"]::after {
+  transform: none;
+  /* Moving forward: the line fills at once; the next dot lights when it arrives. */
+  transition-delay: 0ms;
+}
+[data-slot="timeline-indicator"][data-slot] {
+  transition-property: border-color, background-color, color;
+  transition-duration: var(--duration-normal, 150ms);
+  transition-delay: 0ms;
+}
+[data-slot="timeline-item"][data-completed] [data-slot="timeline-indicator"] {
+  transition-delay: var(--duration-moderate, 200ms);
+}
+
+/* ── Reduced motion ───────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="tabs-indicator"][data-slot],
+  [data-slot="timeline-separator"][data-slot]::after,
+  [data-slot="timeline-indicator"][data-slot] {
+    transition: none;
+  }
+  [data-slot="timeline"] > [data-slot="timeline-item"] {
+    animation: none;
+  }
+  [data-slot="sheet-content"][data-state="open"] {
+    animation: middag-sheet-fade-in var(--duration-normal, 150ms) ease-out;
+  }
+  [data-slot="sheet-content"][data-state="closed"] {
+    animation: middag-sheet-fade-out var(--duration-normal, 150ms) ease-in forwards;
+  }
+}

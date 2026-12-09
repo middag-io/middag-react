@@ -235,3 +235,26 @@ describe("host CSS isolation", () => {
     expect(alone["#button border-top-left-radius"]).toBe("6px");
   });
 });
+
+describe("design decision rules survive host isolation", () => {
+  it("component-decisions.css applies inside .middag-root", async (ctx) => {
+    if (!browser) return ctx.skip();
+    await render(
+      [libraryCss],
+      `<div class="middag-root">
+         <div data-slot="card" id="card" class="shadow-sm">x</div>
+         <div data-slot="timeline" data-orientation="vertical">
+           <div data-slot="timeline-item" id="item">
+             <div data-slot="timeline-separator" id="sep" style="position:absolute"></div>
+           </div>
+         </div>
+         <span data-slot="tabs-indicator" id="ind" style="--tab-x: 12px"></span>
+       </div>`,
+    );
+    expect(await style("#card", "box-shadow")).toBe("none");
+    expect(await style("#sep", "content", "::after")).toBe('""');
+    expect(await style("#sep", "transform", "::after")).toBe("matrix(1, 0, 0, 0, 0, 0)");
+    expect(await style("#ind", "position")).toBe("absolute");
+    expect(await style("#ind", "transform")).toBe("matrix(1, 0, 0, 1, 12, 0)");
+  });
+});
