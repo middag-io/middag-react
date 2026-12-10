@@ -19,6 +19,15 @@ describe("MetricCardBlock", () => {
     expect(screen.getByText("Total Users")).toBeDefined();
   });
 
+  it("draws the value with the metric style and the label on the type scale", async () => {
+    const { MetricCardBlock } = await import("@/base/blocks/MetricCardBlock");
+    const descriptor = block("metric_card", "test-metric", metricCardData());
+    render(<MetricCardBlock block={descriptor} />);
+
+    expect(screen.getByText("1,284").className).toContain("type-metric-md");
+    expect(screen.getByText("Total Users").className).toContain("type-body-sm");
+  });
+
   it("renders delta indicator", async () => {
     const { MetricCardBlock } = await import("@/base/blocks/MetricCardBlock");
     const descriptor = block("metric_card", "test-metric", metricCardData());
