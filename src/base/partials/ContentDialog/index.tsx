@@ -17,6 +17,7 @@
 
 import { type ReactElement } from "react";
 
+import { DialogBody } from "@/base/partials/DialogBody";
 import { NavErrorBoundary } from "@/base/shell/partials/NavErrorBoundary";
 import { dialogSizeClass } from "@/base/utils/size";
 import type { Size } from "@/contracts/generated";
@@ -47,9 +48,9 @@ function UnknownBlock({ type }: { type: string }): ReactElement {
   const { t } = useTranslation();
 
   return (
-    <div className="border-border text-muted-foreground rounded-md border border-dashed p-2 text-sm">
+    <div className="border-border text-muted-foreground rounded-small type-body border border-dashed p-2">
       {t("middag.ui.block.unknown_type")}{" "}
-      <code className="bg-muted rounded-[3px] px-1.5 py-px font-mono text-xs">{type}</code>
+      <code className="bg-muted rounded-small type-code-inline px-1.5 py-px">{type}</code>
     </div>
   );
 }
@@ -92,14 +93,14 @@ export function ContentDialog({
         if (!isOpen) onClose();
       }}
     >
-      <DialogContent className={cn(dialogSizeClass(size), "max-h-[85vh] overflow-hidden")}>
+      <DialogContent className={cn(dialogSizeClass(size), "flex max-h-[85vh] flex-col")}>
         <DialogHeader>
           <DialogTitle>{title ?? t("middag.ui.content_dialog.title")}</DialogTitle>
         </DialogHeader>
 
         {/* The body scrolls, not the dialog: a reference guide is long, and a
             dialog that grows past the viewport takes its own header with it. */}
-        <div className="max-h-[70vh] space-y-6 overflow-y-auto">{blocks.map(renderBlock)}</div>
+        <DialogBody className="space-y-6">{blocks.map(renderBlock)}</DialogBody>
       </DialogContent>
     </Dialog>
   );
