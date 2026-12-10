@@ -55,3 +55,18 @@ describe("MarkdownPanelBlock", () => {
     expect(container.textContent).not.toContain("undefined");
   });
 });
+
+describe("MarkdownContent type scale", () => {
+  afterEach(() => cleanup());
+
+  it("draws headings, bold and code on the scale", async () => {
+    const { MarkdownContent } = await import("@/base/partials/MarkdownContent");
+    const content = "# Title\n\n## Section\n\nSome **bold** and `code`.\n\n```ts\nconst a = 1;\n```";
+    const { container } = render(<MarkdownContent content={content} />);
+    expect(container.querySelector("h1")?.className).toContain("type-heading-lg");
+    expect(container.querySelector("h2")?.className).toContain("type-heading-md");
+    expect(container.querySelector("strong")?.className).toContain("font-bold");
+    expect(container.querySelector("p code")?.className).toContain("type-code-inline");
+    expect(container.querySelector("pre code")?.className).toContain("type-code-block");
+  });
+});

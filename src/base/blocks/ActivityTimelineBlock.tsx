@@ -67,7 +67,7 @@ export function ActivityTimelineBlock({
       <div className="space-y-4">
         {[1, 2, 3].map((i) => (
           <div key={i} className="flex gap-3">
-            <Skeleton className="h-6 w-6 shrink-0 rounded-full" />
+            <Skeleton className="rounded-round h-6 w-6 shrink-0" />
             <div className="flex-1 space-y-2">
               <Skeleton className="h-4 w-48" />
               <Skeleton className="h-3 w-32" />
@@ -89,18 +89,18 @@ export function ActivityTimelineBlock({
     <ol role="list" aria-label={t("middag.ui.activity.timeline_label")} className="space-y-6">
       {data.groups.map((group) => (
         <li key={group.label}>
-          <h3 className="text-muted-foreground mb-3 text-xs font-semibold tracking-wide uppercase">
+          <h3 className="text-muted-foreground type-heading-2xs mb-3 tracking-wide uppercase">
             {group.label}
           </h3>
           <ol className="space-y-3">
             {group.entries.map((entry) => (
               <li
                 key={entry.id}
-                className="hover:bg-accent/50 flex gap-3 rounded-md p-2 transition-colors"
+                className="hover:bg-accent/50 rounded-small flex gap-3 p-2 transition-colors"
               >
                 <span
                   className={cn(
-                    "flex h-6 w-6 shrink-0 items-center justify-center rounded-full",
+                    "rounded-round flex h-6 w-6 shrink-0 items-center justify-center",
                     toneStyle(entry.tone).solid,
                   )}
                 >
@@ -108,16 +108,16 @@ export function ActivityTimelineBlock({
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline justify-between gap-2">
-                    <p className="text-sm">
+                    <p className="type-body">
                       {entry.actorHref ? (
                         <a
                           href={entry.actorHref}
-                          className="text-primary font-semibold hover:underline"
+                          className="text-primary font-medium hover:underline"
                         >
                           {entry.actor || t("middag.ui.activity.system_actor")}
                         </a>
                       ) : (
-                        <span className="font-semibold">
+                        <span className="font-medium">
                           {entry.actor || t("middag.ui.activity.system_actor")}
                         </span>
                       )}{" "}
@@ -125,7 +125,7 @@ export function ActivityTimelineBlock({
                     </p>
                     <time
                       dateTime={formatISO(entry.timestamp)}
-                      className="text-muted-foreground shrink-0 text-xs"
+                      className="text-muted-foreground type-body-sm shrink-0"
                       title={formatISO(entry.timestamp)}
                     >
                       {formatRelativeTime(entry.timestamp, locale)}
@@ -133,14 +133,14 @@ export function ActivityTimelineBlock({
                   </div>
                   {entry.markReadHref &&
                     (entry.read || ackedIds.has(entry.id) ? (
-                      <span className="text-muted-foreground mt-1 inline-block text-xs">
+                      <span className="text-muted-foreground type-body-sm mt-1 inline-block">
                         {t("middag.ui.activity.read")}
                       </span>
                     ) : (
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="mt-1 h-auto px-2 py-0.5 text-xs"
+                        className="type-body-sm mt-1 h-auto px-2 py-0.5"
                         onClick={() => handleMarkRead(entry.markReadHref!, entry.id)}
                       >
                         {t("middag.ui.activity.mark_read")}

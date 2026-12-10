@@ -41,7 +41,7 @@ export function MarkdownPanelBlock({ block }: BlockProps<MarkdownPanelBlockData>
     <Card>
       {title && (
         <CardHeader>
-          <CardTitle className="text-xl font-semibold">{renderLabel(title, t)}</CardTitle>
+          <CardTitle className="type-heading-md">{renderLabel(title, t)}</CardTitle>
         </CardHeader>
       )}
       <CardContent className="p-6">
