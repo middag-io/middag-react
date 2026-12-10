@@ -62,6 +62,18 @@ describe("CardGridBlock", () => {
     expect(screen.getAllByText("Status").length).toBeGreaterThan(0);
   });
 
+  it("draws the empty-state title with the heading style", async () => {
+    const { CardGridBlock } = await import("@/base/blocks/CardGridBlock");
+    const { I18nProvider } = await import("@/i18n/I18nProvider");
+    const data = { ...cardGridData(), rows: [], emptyState: { title: "No cards yet" } };
+    render(
+      <I18nProvider>
+        <CardGridBlock block={block("card_grid", "test-cards-type", data)} />
+      </I18nProvider>,
+    );
+    expect(screen.getByText("No cards yet").className).toContain("type-heading-md");
+  });
+
   it("renders empty state when rows are empty and emptyState provided", async () => {
     const { CardGridBlock } = await import("@/base/blocks/CardGridBlock");
     const { I18nProvider } = await import("@/i18n/I18nProvider");

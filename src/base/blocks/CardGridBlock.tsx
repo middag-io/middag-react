@@ -105,17 +105,15 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
 
   if (rows.length === 0 && data.emptyState) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center">
-        {data.emptyState.title && (
-          <h3 className="text-lg font-semibold">{data.emptyState.title}</h3>
-        )}
+      <div className="rounded-medium flex flex-col items-center justify-center border border-dashed p-12 text-center">
+        {data.emptyState.title && <h3 className="type-heading-md">{data.emptyState.title}</h3>}
         {data.emptyState.description && (
-          <p className="text-muted-foreground mt-1 text-sm">{data.emptyState.description}</p>
+          <p className="text-muted-foreground type-body mt-1">{data.emptyState.description}</p>
         )}
         {data.emptyState.cta && (
           <Link
             href={data.emptyState.cta.href}
-            className="bg-primary text-primary-foreground mt-4 inline-flex items-center rounded-md px-4 py-2 text-sm font-medium"
+            className="bg-primary text-primary-foreground rounded-small type-body mt-4 inline-flex items-center px-4 py-2 font-medium"
           >
             {data.emptyState.cta.label}
           </Link>
@@ -152,7 +150,7 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
               }
             }}
             className={cn(
-              "bg-card text-card-foreground relative rounded-lg border p-5 text-left transition-all",
+              "bg-card text-card-foreground rounded-medium relative border p-5 text-left transition-all",
               "cursor-pointer",
               "hover:border-primary/50 hover:shadow-sm",
               isSelected && "border-primary ring-primary/20 ring-2",
@@ -249,11 +247,11 @@ function CardContent({
   // Default variant: render columns as key-value pairs
   return (
     <div className="space-y-2">
-      <h3 className="font-semibold">{String(row.fullname ?? row.name ?? row.title ?? "")}</h3>
+      <h3 className="font-bold">{String(row.fullname ?? row.name ?? row.title ?? "")}</h3>
       {columns
         .filter((col) => col.key !== "id" && col.key !== "fullname")
         .map((col) => (
-          <div key={col.key} className="flex items-center justify-between text-sm">
+          <div key={col.key} className="type-body flex items-center justify-between">
             <span className="text-muted-foreground">{col.label}</span>
             <span className="font-medium">{formatValue(row[col.key], col.kind)}</span>
           </div>
@@ -292,25 +290,27 @@ function StoreCard({ row }: { row: Record<string, unknown> }): ReactElement {
       <div className="mb-3 flex items-center gap-3">
         <div
           className={cn(
-            "flex h-10 w-10 items-center justify-center rounded-md text-sm font-bold",
+            "rounded-small type-heading-xs flex h-10 w-10 items-center justify-center",
             logoColor,
           )}
         >
           {initial}
         </div>
         <div className="min-w-0 flex-1">
-          <div className="truncate font-semibold">{String(row.fullname ?? "")}</div>
-          <div className="text-muted-foreground text-xs tracking-wider uppercase">{provider}</div>
+          <div className="truncate font-bold">{String(row.fullname ?? "")}</div>
+          <div className="text-muted-foreground type-body-sm tracking-wider uppercase">
+            {provider}
+          </div>
         </div>
       </div>
       <div className="flex items-center justify-between border-t pt-3">
         <span
           className={cn(
-            "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium",
+            "rounded-round type-body-sm inline-flex items-center gap-1 px-2 py-0.5 font-medium",
             statusColor,
           )}
         >
-          <span className="h-1.5 w-1.5 rounded-full bg-current" />
+          <span className="rounded-round h-1.5 w-1.5 bg-current" />
           {t(`middag.ui.card.status.${status}`, { defaultValue: status })}
         </span>
       </div>
@@ -352,15 +352,15 @@ function ConnectorCard({ row }: { row: Record<string, unknown> }): ReactElement 
       <div className="mb-3 flex items-center gap-3">
         <div
           className={cn(
-            "flex h-10 w-10 items-center justify-center rounded-md text-sm font-bold",
+            "rounded-small type-heading-xs flex h-10 w-10 items-center justify-center",
             typeColor,
           )}
         >
           {initial}
         </div>
         <div className="min-w-0 flex-1">
-          <div className="truncate font-semibold">{String(row.fullname ?? "")}</div>
-          <div className="text-muted-foreground text-xs">
+          <div className="truncate font-bold">{String(row.fullname ?? "")}</div>
+          <div className="text-muted-foreground type-body-sm">
             {type} · {extension}
           </div>
         </div>
@@ -368,14 +368,14 @@ function ConnectorCard({ row }: { row: Record<string, unknown> }): ReactElement 
       <div className="flex items-center justify-between border-t pt-3">
         <span
           className={cn(
-            "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium",
+            "rounded-round type-body-sm inline-flex items-center gap-1 px-2 py-0.5 font-medium",
             statusColor,
           )}
         >
-          <span className="h-1.5 w-1.5 rounded-full bg-current" />
+          <span className="rounded-round h-1.5 w-1.5 bg-current" />
           {t(`middag.ui.card.status.${status}`, { defaultValue: status })}
         </span>
-        <span className="text-muted-foreground text-xs">{latency}</span>
+        <span className="text-muted-foreground type-body-sm">{latency}</span>
       </div>
     </>
   );

@@ -50,10 +50,10 @@ export function StatusIndicator({
       aria-label={t("middag.ui.status.label", { value: label ?? status })}
     >
       <span
-        className={cn("shrink-0 rounded-full", dotSize, getStatusColor(status))}
+        className={cn("rounded-round shrink-0", dotSize, getStatusColor(status))}
         aria-hidden="true"
       />
-      {label && <span className="text-foreground text-sm">{label}</span>}
+      {label && <span className="text-foreground type-body">{label}</span>}
     </span>
   );
 }
