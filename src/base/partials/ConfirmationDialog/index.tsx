@@ -12,6 +12,7 @@
 
 import { type ReactElement } from "react";
 
+import { DialogBody } from "@/base/partials/DialogBody";
 import { buttonVariantForIntent } from "@/base/utils/action-intent";
 import type { ActionIntent } from "@/contracts/generated";
 import { useTranslation } from "@/i18n/useTranslation";
@@ -84,7 +85,7 @@ export function ConfirmationDialog({
         if (!isOpen && !waiting) onClose();
       }}
     >
-      <DialogContent data-testid={TEST_IDS.confirmDialog}>
+      <DialogContent data-testid={TEST_IDS.confirmDialog} className="flex max-h-[85vh] flex-col">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           {/*
@@ -98,13 +99,17 @@ export function ConfirmationDialog({
             `whitespace-pre-line` keeps the one formatting need this actually
             had: a newline in the message still breaks the line.
           */}
-          <DialogDescription className="whitespace-pre-line">{message}</DialogDescription>
         </DialogHeader>
+        {/* Only the body scrolls: a long message never pushes the title or the
+            buttons off screen. */}
+        <DialogBody>
+          <DialogDescription className="whitespace-pre-line">{message}</DialogDescription>
+        </DialogBody>
 
         {waiting && waitingMessage && (
           <div className="text-muted-foreground flex items-center gap-2 py-2">
             <Spinner className="size-4" />
-            <span className="text-sm">{waitingMessage}</span>
+            <span className="type-body">{waitingMessage}</span>
           </div>
         )}
 
