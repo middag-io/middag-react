@@ -400,3 +400,19 @@ describe("DataTable desktop row click", () => {
     expect(row.className).not.toContain("cursor-pointer");
   });
 });
+
+describe("DataTable type scale", () => {
+  beforeEach(() => setMatchMedia(false));
+  afterEach(() => cleanup());
+
+  it("draws headers and cells on the type scale", () => {
+    render(
+      <I18nProvider>
+        <DataTable columns={columns} rows={rows} rowKey={(r) => r.id} />
+      </I18nProvider>,
+    );
+    const header = screen.getAllByRole("columnheader").find((h) => h.textContent?.includes("Name"));
+    expect(header?.className).toContain("type-body-sm");
+    expect(screen.getByText("Alice").closest("td")?.className).toContain("type-body");
+  });
+});

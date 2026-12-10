@@ -72,7 +72,7 @@ export function FilterBar({
         <PopoverTrigger asChild>
           {hideChips ? (
             <button
-              className="text-muted-foreground hover:text-foreground hover:border-muted-foreground border-border inline-flex h-[30px] cursor-pointer items-center gap-1 rounded-[5px] border border-dashed px-2.5 text-xs font-medium transition-colors hover:border-solid"
+              className="text-muted-foreground hover:text-foreground hover:border-muted-foreground border-border rounded-small type-body-sm inline-flex h-[30px] cursor-pointer items-center gap-1 border border-dashed px-2.5 font-medium transition-colors hover:border-solid"
               type="button"
             >
               <svg
@@ -92,7 +92,7 @@ export function FilterBar({
               <HugeiconsIcon icon={FilterIcon} size={14} />
               {t("middag.ui.filter.button")}
               {appliedCount > 0 && (
-                <Badge variant="secondary" className="ml-1 h-5 px-1.5 text-[10px]">
+                <Badge variant="secondary" className="type-body-sm ml-1 h-5 px-1.5">
                   {appliedCount}
                 </Badge>
               )}
@@ -114,16 +114,18 @@ export function FilterBar({
           className="max-h-[var(--radix-popover-content-available-height)] w-72 space-y-4 overflow-y-auto p-4"
           align="start"
         >
-          <p className="text-sm font-semibold">{t("middag.ui.filter.title")}</p>
+          <p className="type-body font-medium">{t("middag.ui.filter.title")}</p>
           {filters.filter(isRenderableFilter).map((filter) => (
             <div key={filter.key} className="space-y-1.5">
-              <label className="text-muted-foreground text-xs font-medium">{filter.label}</label>
+              <label className="text-muted-foreground type-body-sm font-medium">
+                {filter.label}
+              </label>
               {filter.type === "select" && filter.options && (
                 <Select
                   value={(applied[filter.key] as string) ?? ""}
                   onValueChange={(val) => onApply(filter.key, val)}
                 >
-                  <SelectTrigger className="h-8 text-xs">
+                  <SelectTrigger className="type-body-sm h-8">
                     <SelectValue placeholder={t("middag.ui.filter.placeholder")} />
                   </SelectTrigger>
                   <SelectContent>
@@ -157,7 +159,7 @@ export function FilterBar({
                     return (
                       <label
                         key={opt.value}
-                        className="hover:bg-accent/40 flex cursor-pointer items-center gap-2 rounded px-1 py-0.5 text-xs"
+                        className="hover:bg-accent/40 rounded-small type-body-sm flex cursor-pointer items-center gap-2 px-1 py-0.5"
                       >
                         <Checkbox
                           checked={checked}
@@ -198,10 +200,10 @@ export function FilterBar({
                     const pair = Array.isArray(current) ? current : ["", ""];
                     return (
                       <Fragment key={end}>
-                        {end === 1 && <span className="text-muted-foreground text-xs">—</span>}
+                        {end === 1 && <span className="text-muted-foreground type-body-sm">—</span>}
                         <input
                           type="date"
-                          className="border-input bg-background h-8 min-w-0 flex-1 rounded-md border px-2 text-xs"
+                          className="border-input bg-background rounded-small type-body-sm h-8 min-w-0 flex-1 border px-2"
                           aria-label={`${filter.label} ${end === 0 ? t("middag.ui.filter.date_from") : t("middag.ui.filter.date_to")}`}
                           value={pair[end] ?? ""}
                           onChange={(event) => {
@@ -242,12 +244,12 @@ export function FilterBar({
             const displayValue = Array.isArray(value) ? value.join(", ") : value;
             return (
               <Badge key={key} variant="secondary" className="gap-1 pr-1">
-                <span className="text-xs">
+                <span className="type-body-sm">
                   {filter?.label ?? key}: {displayValue}
                 </span>
                 <button
                   onClick={() => onRemove(key)}
-                  className="hover:bg-muted-foreground/20 ml-1 rounded-sm p-0.5"
+                  className="hover:bg-muted-foreground/20 rounded-small ml-1 p-0.5"
                   aria-label={`${t("middag.ui.filter.remove")} ${filter?.label ?? key}`}
                 >
                   &times;
@@ -255,7 +257,7 @@ export function FilterBar({
               </Badge>
             );
           })}
-          <button onClick={onClearAll} className="text-primary text-xs hover:underline">
+          <button onClick={onClearAll} className="text-primary type-body-sm hover:underline">
             {t("middag.ui.filter.clear")}
           </button>
         </div>

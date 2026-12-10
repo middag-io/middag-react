@@ -114,7 +114,7 @@ export function StatusCell({ value, column }: CellRendererProps): ReactElement {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full px-2 py-0.5 text-[0.625rem] leading-none font-medium",
+        "rounded-round type-body-sm inline-flex items-center px-2 py-0.5 leading-none font-medium",
         pillClass,
       )}
     >
@@ -197,7 +197,7 @@ export function RichStatusCell({ value }: CellRendererProps): ReactElement {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full px-2 py-0.5 text-[0.625rem] leading-none font-medium",
+        "rounded-round type-body-sm inline-flex items-center px-2 py-0.5 leading-none font-medium",
         pillClass,
       )}
     >
@@ -272,7 +272,7 @@ export function AnnotatedCell({ value }: CellRendererProps): ReactElement {
       {data.badge && (
         <span
           className={cn(
-            "inline-flex size-[18px] shrink-0 items-center justify-center rounded text-[10px] font-bold",
+            "rounded-small type-heading-2xs inline-flex size-[18px] shrink-0 items-center justify-center",
             toneStyle(data.badge.tone).pill,
           )}
         >
@@ -284,7 +284,7 @@ export function AnnotatedCell({ value }: CellRendererProps): ReactElement {
           {data.text}
         </span>
         {data.sublabel && (
-          <span className="text-muted-foreground block truncate font-mono text-[11px]">
+          <span className="text-muted-foreground type-code-block block truncate">
             {data.sublabel}
           </span>
         )}
@@ -332,14 +332,14 @@ export function ProgressCell({ value }: CellRendererProps): ReactElement {
         aria-valuenow={Math.round(pct)}
         aria-valuemin={0}
         aria-valuemax={100}
-        className="bg-muted relative h-1.5 w-full min-w-[60px] flex-1 overflow-hidden rounded-full"
+        className="bg-muted rounded-round relative h-1.5 w-full min-w-[60px] flex-1 overflow-hidden"
       >
         <div
-          className={cn("h-full rounded-full transition-all", barClass)}
+          className={cn("rounded-round h-full transition-all", barClass)}
           style={{ width: `${pct}%` }}
         />
       </div>
-      <span className="text-muted-foreground w-9 shrink-0 text-right text-[11px] tabular-nums">
+      <span className="text-muted-foreground type-body-sm w-9 shrink-0 text-right tabular-nums">
         {label}
       </span>
     </div>
