@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.67.0](https://github.com/middag-io/middag-react/compare/v0.66.0...v0.67.0) (2026-12-10)
+
+
+### Features
+
+* **partials:** detail, markdown, timeline and log views on the type scale ([d76fb97](https://github.com/middag-io/middag-react/commit/d76fb9785f7c0407563c62b88cccc2b4a778e5dc))
+* **partials:** detail, markdown, timeline and log views on the type scale ([8bdf7c4](https://github.com/middag-io/middag-react/commit/8bdf7c4ea5a49f8a2d3e337a0a31eccf26b25a06))
+* **shell:** shells, shell panels and dashboard layout on the type scale ([2037c41](https://github.com/middag-io/middag-react/commit/2037c41d0c95f6bd8d480b7b6fabf5ed55f63d3b))
+* **shell:** shells, shell panels and dashboard layout on the type scale ([68346da](https://github.com/middag-io/middag-react/commit/68346da6dbc45afe6cc9c1795799e6b245c6e909))
+
 ## [0.66.0](https://github.com/middag-io/middag-react/compare/v0.65.0...v0.66.0) (2026-12-10)
 
 
