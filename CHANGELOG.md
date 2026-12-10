@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.65.0](https://github.com/middag-io/middag-react/compare/v0.64.0...v0.65.0) (2026-12-10)
+
+
+### Features
+
+* **form:** form panel, fields and sections on the type scale ([df953cc](https://github.com/middag-io/middag-react/commit/df953ccf2496b420ae2e1cc6e10e04e3438be9d4))
+
 ## [0.64.0](https://github.com/middag-io/middag-react/compare/v0.63.0...v0.64.0) (2026-12-10)
 
 
