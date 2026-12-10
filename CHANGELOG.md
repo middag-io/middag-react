@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.62.0](https://github.com/middag-io/middag-react/compare/v0.61.0...v0.62.0) (2026-12-10)
+
+
+### Features
+
+* **blocks:** slide the TabsBlock indicator and keep tabs flat and ring-free on click ([92e1414](https://github.com/middag-io/middag-react/commit/92e1414e62d3a853587a337d0d4f20742744c764))
+* **blocks:** slide the TabsBlock indicator and keep tabs flat and ring-free on click ([bcadf38](https://github.com/middag-io/middag-react/commit/bcadf38d0a001e5642c062e36111af822f7418c5))
+
 ## [0.61.0](https://github.com/middag-io/middag-react/compare/v0.60.0...v0.61.0) (2026-12-10)
 
 
