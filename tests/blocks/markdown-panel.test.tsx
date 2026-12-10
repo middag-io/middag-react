@@ -61,7 +61,8 @@ describe("MarkdownContent type scale", () => {
 
   it("draws headings, bold and code on the scale", async () => {
     const { MarkdownContent } = await import("@/base/partials/MarkdownContent");
-    const content = "# Title\n\n## Section\n\nSome **bold** and `code`.\n\n```ts\nconst a = 1;\n```";
+    const content =
+      "# Title\n\n## Section\n\nSome **bold** and `code`.\n\n```ts\nconst a = 1;\n```";
     const { container } = render(<MarkdownContent content={content} />);
     expect(container.querySelector("h1")?.className).toContain("type-heading-lg");
     expect(container.querySelector("h2")?.className).toContain("type-heading-md");
