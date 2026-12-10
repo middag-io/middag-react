@@ -55,7 +55,7 @@ export function LogViewer({
 
   if (isLoading && lines.length === 0) {
     return (
-      <div className="flex flex-col rounded-lg border">
+      <div className="rounded-medium flex flex-col border">
         <div className="border-border flex items-center gap-2 border-b px-3 py-2">
           <Skeleton className="h-4 w-32" />
           <div className="flex-1" />
@@ -71,7 +71,7 @@ export function LogViewer({
   }
 
   return (
-    <div className="flex flex-col rounded-lg border">
+    <div className="rounded-medium flex flex-col border">
       <LogViewerToolbar
         filename={filename}
         totalLines={totalLines}
@@ -84,7 +84,7 @@ export function LogViewer({
 
       <div className="max-h-[70vh] overflow-y-auto">
         {rawMode ? (
-          <pre className="p-3 font-mono text-xs whitespace-pre-wrap">{rawContent}</pre>
+          <pre className="type-code-block p-3 whitespace-pre-wrap">{rawContent}</pre>
         ) : (
           <div className="divide-border divide-y">
             {lines.map((line, i) => (
@@ -98,7 +98,7 @@ export function LogViewer({
             {isLoading ? (
               <Skeleton className="h-4 w-24" />
             ) : (
-              <span className="text-muted-foreground text-xs">Scroll for more…</span>
+              <span className="text-muted-foreground type-body-sm">Scroll for more…</span>
             )}
           </div>
         )}

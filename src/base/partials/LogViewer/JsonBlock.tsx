@@ -21,7 +21,7 @@ export function JsonBlock({ data }: { data: Record<string, unknown> | unknown[] 
         type="button"
         onClick={() => setExpanded(!expanded)}
         className={cn(
-          "rounded px-1 py-0.5 font-mono text-xs transition-colors",
+          "rounded-small type-code-inline px-1 py-0.5 transition-colors",
           expanded
             ? "bg-muted text-foreground"
             : "bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground",
@@ -30,7 +30,7 @@ export function JsonBlock({ data }: { data: Record<string, unknown> | unknown[] 
         {expanded ? "▾ context" : "{…}"}
       </button>
       {expanded && (
-        <pre className="bg-muted/30 mt-1 block w-full overflow-x-auto rounded p-2 font-mono text-xs">
+        <pre className="bg-muted/30 rounded-small type-code-block mt-1 block w-full overflow-x-auto p-2">
           {json}
         </pre>
       )}

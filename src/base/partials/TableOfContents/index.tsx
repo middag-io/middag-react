@@ -53,7 +53,7 @@ export function TableOfContents({
   return (
     <nav
       aria-label={ariaLabel ?? t("middag.ui.table_of_contents.label")}
-      className={cn("text-sm", className)}
+      className={cn("type-body", className)}
     >
       <Scrollspy targetRef={targetRef} offset={offset} history={history}>
         <ul className="flex flex-col gap-0.5">

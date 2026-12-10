@@ -54,7 +54,7 @@ export function DetailPanelBlock({ block }: BlockProps<DetailPanelBlockData>): R
       {data.sections.map((section) => (
         <section key={section.id} aria-label={renderLabel(section.title, t)}>
           <div className="mb-4 flex items-center justify-between">
-            <h3 id={`${section.id}-heading`} className="text-foreground text-lg font-semibold">
+            <h3 id={`${section.id}-heading`} className="text-foreground type-heading-md">
               {renderLabel(section.title, t)}
             </h3>
             {section.actions && section.actions.length > 0 && (
@@ -68,10 +68,10 @@ export function DetailPanelBlock({ block }: BlockProps<DetailPanelBlockData>): R
           <dl className="grid gap-3 md:grid-cols-[1fr_2fr]">
             {section.fields.map((field) => (
               <div key={field.key} className="contents">
-                <dt className="text-muted-foreground text-sm md:text-right">
+                <dt className="text-muted-foreground type-body md:text-right">
                   {renderLabel(field.label, t)}
                 </dt>
-                <dd className="text-foreground text-sm">
+                <dd className="text-foreground type-body">
                   <FieldValue field={field} t={t} />
                 </dd>
               </div>

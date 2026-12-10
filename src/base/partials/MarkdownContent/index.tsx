@@ -63,7 +63,7 @@ function CodeBlockCopyButton({ code }: { code: string }): ReactElement {
     <button
       type="button"
       onClick={handleCopy}
-      className="bg-background/80 absolute top-2 right-2 rounded p-1 opacity-0 transition-opacity group-hover/codeblock:opacity-100 focus:opacity-100"
+      className="bg-background/80 rounded-small absolute top-2 right-2 p-1 opacity-0 transition-opacity group-hover/codeblock:opacity-100 focus:opacity-100"
       aria-label={t("middag.ui.markdown.copy_code")}
     >
       <HugeiconsIcon
@@ -107,27 +107,27 @@ function extractTextContent(children: React.ReactNode): string {
 
 const markdownComponents = {
   h1: ({ children, ...props }: ComponentPropsWithoutRef<"h1">) => (
-    <h1 className="text-foreground mt-6 mb-4 text-2xl font-bold first:mt-0" {...props}>
+    <h1 className="text-foreground type-heading-lg mt-6 mb-4 first:mt-0" {...props}>
       {children}
     </h1>
   ),
   h2: ({ children, ...props }: ComponentPropsWithoutRef<"h2">) => (
-    <h2 className="text-foreground mt-5 mb-3 text-xl font-semibold first:mt-0" {...props}>
+    <h2 className="text-foreground type-heading-md mt-5 mb-3 first:mt-0" {...props}>
       {children}
     </h2>
   ),
   h3: ({ children, ...props }: ComponentPropsWithoutRef<"h3">) => (
-    <h3 className="text-foreground mt-4 mb-2 text-lg font-semibold first:mt-0" {...props}>
+    <h3 className="text-foreground type-heading-md mt-4 mb-2 first:mt-0" {...props}>
       {children}
     </h3>
   ),
   h4: ({ children, ...props }: ComponentPropsWithoutRef<"h4">) => (
-    <h4 className="text-foreground mt-3 mb-2 text-base font-semibold first:mt-0" {...props}>
+    <h4 className="text-foreground type-heading-sm mt-3 mb-2 first:mt-0" {...props}>
       {children}
     </h4>
   ),
   p: ({ children, ...props }: ComponentPropsWithoutRef<"p">) => (
-    <p className="text-foreground mb-4 text-base leading-relaxed last:mb-0" {...props}>
+    <p className="text-foreground type-body-lg mb-4 leading-relaxed last:mb-0" {...props}>
       {children}
     </p>
   ),
@@ -142,7 +142,7 @@ const markdownComponents = {
     </ol>
   ),
   li: ({ children, ...props }: ComponentPropsWithoutRef<"li">) => (
-    <li className="text-base leading-relaxed" {...props}>
+    <li className="type-body-lg leading-relaxed" {...props}>
       {children}
     </li>
   ),
@@ -195,7 +195,7 @@ const markdownComponents = {
     return (
       <div className="group/codeblock relative mb-4">
         <pre
-          className="overflow-x-auto rounded-lg bg-zinc-900 p-4 text-sm text-zinc-100 dark:bg-zinc-950"
+          className="rounded-medium type-body overflow-x-auto bg-zinc-900 p-4 text-zinc-100 dark:bg-zinc-950"
           {...props}
         >
           {children}
@@ -209,7 +209,7 @@ const markdownComponents = {
     const isInline = !className;
     if (isInline) {
       return (
-        <code className="bg-muted rounded px-1.5 py-0.5 font-mono text-sm" {...props}>
+        <code className="bg-muted rounded-small type-code-inline px-1.5 py-0.5" {...props}>
           {children}
         </code>
       );
@@ -217,20 +217,20 @@ const markdownComponents = {
 
     // Code block (inside <pre>) — rendered by rehype-highlight
     return (
-      <code className={cn("font-mono text-sm", className)} {...props}>
+      <code className={cn("type-code-block", className)} {...props}>
         {children}
       </code>
     );
   },
   table: ({ children, ...props }: ComponentPropsWithoutRef<"table">) => (
     <div className="mb-4 overflow-x-auto">
-      <table className="w-full border-collapse text-sm" {...props}>
+      <table className="type-body w-full border-collapse" {...props}>
         {children}
       </table>
     </div>
   ),
   th: ({ children, ...props }: ComponentPropsWithoutRef<"th">) => (
-    <th className="border-border bg-muted border px-3 py-2 text-left font-semibold" {...props}>
+    <th className="border-border bg-muted border px-3 py-2 text-left font-bold" {...props}>
       {children}
     </th>
   ),
@@ -240,10 +240,16 @@ const markdownComponents = {
     </td>
   ),
   img: ({ src, alt, ...props }: ComponentPropsWithoutRef<"img">) => (
-    <img src={src} alt={alt ?? ""} className="mb-4 max-w-full rounded" loading="lazy" {...props} />
+    <img
+      src={src}
+      alt={alt ?? ""}
+      className="rounded-small mb-4 max-w-full"
+      loading="lazy"
+      {...props}
+    />
   ),
   strong: ({ children, ...props }: ComponentPropsWithoutRef<"strong">) => (
-    <strong className="font-semibold" {...props}>
+    <strong className="font-bold" {...props}>
       {children}
     </strong>
   ),
@@ -283,7 +289,9 @@ export function MarkdownContent({
   if (!content || content.trim().length === 0) {
     return (
       <div className="max-w-[720px]">
-        <p className="text-muted-foreground text-sm italic">{t("middag.ui.markdown.no_content")}</p>
+        <p className="text-muted-foreground type-body italic">
+          {t("middag.ui.markdown.no_content")}
+        </p>
       </div>
     );
   }

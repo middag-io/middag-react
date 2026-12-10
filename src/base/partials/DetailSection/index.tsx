@@ -146,7 +146,7 @@ function FieldValue({ field }: { field: DetailField }): ReactElement {
     case "timestamp": {
       const ts = typeof value === "number" ? value : Number(value);
       return (
-        <time dateTime={formatISO(ts)} title={formatISO(ts)} className="text-sm">
+        <time dateTime={formatISO(ts)} title={formatISO(ts)} className="type-body">
           {formatRelativeTime(ts, locale)}
         </time>
       );
@@ -168,7 +168,7 @@ function FieldValue({ field }: { field: DetailField }): ReactElement {
           href={href ?? String(value)}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-primary inline-flex items-center gap-1 text-sm hover:underline"
+          className="text-primary type-body inline-flex items-center gap-1 hover:underline"
         >
           {String(value)}
           <HugeiconsIcon icon={Globe02Icon} size={12} aria-hidden="true" />
@@ -177,18 +177,20 @@ function FieldValue({ field }: { field: DetailField }): ReactElement {
 
     case "code":
       return (
-        <code className="bg-muted rounded px-1.5 py-0.5 font-mono text-xs">{String(value)}</code>
+        <code className="bg-muted rounded-small type-code-inline px-1.5 py-0.5">
+          {String(value)}
+        </code>
       );
 
     case "email":
       return (
-        <a href={`mailto:${String(value)}`} className="text-primary text-sm hover:underline">
+        <a href={`mailto:${String(value)}`} className="text-primary type-body hover:underline">
           {String(value)}
         </a>
       );
 
     default:
-      return <span className="text-sm">{String(value)}</span>;
+      return <span className="type-body">{String(value)}</span>;
   }
 }
 
@@ -218,7 +220,7 @@ function Section({ section }: { section: DetailSectionSection }): ReactElement {
               size={14}
               aria-hidden="true"
             />
-            <FrameTitle className="text-base">{section.title}</FrameTitle>
+            <FrameTitle className="type-body-lg">{section.title}</FrameTitle>
           </Button>
 
           {section.actions && section.actions.length > 0 && (
@@ -235,7 +237,7 @@ function Section({ section }: { section: DetailSectionSection }): ReactElement {
 
       <FramePanel
         className={cn(
-          "transition-[opacity,height] duration-200 ease-[var(--ease-default)]",
+          "duration-moderate transition-[opacity,height] ease-[var(--ease-default)]",
           expanded ? "opacity-100" : "hidden opacity-0",
         )}
       >
@@ -247,7 +249,7 @@ function Section({ section }: { section: DetailSectionSection }): ReactElement {
                 className="group/field border-border/50 grid grid-cols-1 gap-1 border-b py-3 last:border-b-0 md:grid-cols-[1fr_2fr] md:items-center md:gap-4"
               >
                 {/* Label */}
-                <dt className="text-muted-foreground text-xs font-medium tracking-wide uppercase md:text-sm md:tracking-normal md:normal-case">
+                <dt className="text-muted-foreground type-body-sm md:type-body font-medium tracking-wide uppercase md:tracking-normal md:normal-case">
                   {field.label}
                 </dt>
 

@@ -43,7 +43,7 @@ export function LogViewerToolbar({
 
   return (
     <div className="border-border flex items-center gap-2 border-b px-3 py-2">
-      <code className="text-sm font-medium">{filename}</code>
+      <code className="type-body font-medium">{filename}</code>
       <Badge variant="secondary" size="xs">
         {totalLines} {t("middag.ui.log.lines")}
       </Badge>

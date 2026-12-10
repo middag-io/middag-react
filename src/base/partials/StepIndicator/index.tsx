@@ -53,7 +53,7 @@ export function StepIndicator({ steps }: { steps: StepItem[] }): ReactElement {
         >
           <div className="flex flex-col items-center gap-1.5">
             <StepperIndicator />
-            <StepperTitle className="text-xs whitespace-nowrap">{step.label}</StepperTitle>
+            <StepperTitle className="type-body-sm whitespace-nowrap">{step.label}</StepperTitle>
           </div>
           {index < steps.length - 1 && <StepperSeparator className="mx-3" />}
         </StepperItem>

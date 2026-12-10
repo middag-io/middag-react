@@ -82,7 +82,7 @@ function EntryDetail({ detail, entryId }: { detail: string; entryId: string }): 
         onClick={() => setExpanded(!expanded)}
         aria-expanded={expanded}
         aria-controls={contentId}
-        className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-xs"
+        className="text-muted-foreground hover:text-foreground type-body-sm inline-flex items-center gap-1"
       >
         <HugeiconsIcon
           icon={expanded ? ArrowDown01Icon : ArrowRight01Icon}
@@ -97,7 +97,7 @@ function EntryDetail({ detail, entryId }: { detail: string; entryId: string }): 
       {expanded && (
         <div
           id={contentId}
-          className="bg-muted/50 text-muted-foreground mt-1.5 rounded px-3 py-2 text-xs"
+          className="bg-muted/50 text-muted-foreground rounded-small type-body-sm mt-1.5 px-3 py-2"
         >
           {detail}
         </div>
@@ -131,7 +131,7 @@ function TimelineEntryRow({
       {/* Node circle with icon */}
       <div
         className={cn(
-          "relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full",
+          "z-sticky rounded-round relative flex h-6 w-6 shrink-0 items-center justify-center",
           nodeColor,
         )}
         aria-hidden="true"
@@ -146,22 +146,22 @@ function TimelineEntryRow({
           {entry.actorHref ? (
             <Link
               href={entry.actorHref}
-              className="text-foreground text-sm font-semibold hover:underline"
+              className="text-foreground type-body font-medium hover:underline"
             >
               {entry.actor}
             </Link>
           ) : (
-            <span className="text-foreground text-sm font-semibold">{entry.actor}</span>
+            <span className="text-foreground type-body font-medium">{entry.actor}</span>
           )}
 
           {/* Action */}
-          <span className="text-muted-foreground text-sm">{entry.action}</span>
+          <span className="text-muted-foreground type-body">{entry.action}</span>
 
           {/* Timestamp */}
           <time
             dateTime={formatISO(entry.timestamp)}
             title={formatISO(entry.timestamp)}
-            className="text-muted-foreground ml-auto shrink-0 text-xs"
+            className="text-muted-foreground type-body-sm ml-auto shrink-0"
           >
             {formatRelativeTime(entry.timestamp, locale)}
           </time>
@@ -185,7 +185,7 @@ function TimelineListSkeleton(): ReactElement {
       <div className="space-y-4 pl-2">
         {[1, 2, 3].map((i) => (
           <div key={i} className="flex gap-4">
-            <Skeleton className="h-6 w-6 shrink-0 rounded-full" />
+            <Skeleton className="rounded-round h-6 w-6 shrink-0" />
             <div className="flex-1 space-y-2">
               <div className="flex gap-2">
                 <Skeleton className="h-4 w-24" />
@@ -234,7 +234,7 @@ export function TimelineList({
       {groups.map((group) => (
         <section key={group.label} aria-label={group.label}>
           {/* Date group header */}
-          <h4 className="text-muted-foreground mb-4 text-xs font-semibold tracking-wide uppercase">
+          <h4 className="text-muted-foreground type-heading-2xs mb-4 tracking-wide uppercase">
             {group.label}
           </h4>
 
