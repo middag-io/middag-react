@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.64.0](https://github.com/middag-io/middag-react/compare/v0.63.0...v0.64.0) (2026-12-10)
+
+
+### Features
+
+* **partials:** table, filters and action bar on the type scale ([42161ad](https://github.com/middag-io/middag-react/commit/42161ad4e67012fbe91221d1a32c171fb04e729b))
+
 ## [0.63.0](https://github.com/middag-io/middag-react/compare/v0.62.0...v0.63.0) (2026-12-10)
 
 

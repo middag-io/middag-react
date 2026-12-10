@@ -1,6 +1,6 @@
 {
   "name": "@middag-io/react",
-  "version": "0.63.0",
+  "version": "0.64.0",
   "type": "module",
   "description": "MIDDAG shared React UI library for Moodle, WordPress and other Inertia hosts",
   "license": "Apache-2.0",
