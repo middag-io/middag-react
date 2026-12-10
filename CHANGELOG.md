@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.63.0](https://github.com/middag-io/middag-react/compare/v0.62.0...v0.63.0) (2026-12-10)
+
+
+### Features
+
+* **blocks:** metric card on the type scale ([669efda](https://github.com/middag-io/middag-react/commit/669efda99e764b5d0772f19eee0611526603feb0))
+
 ## [0.62.0](https://github.com/middag-io/middag-react/compare/v0.61.0...v0.62.0) (2026-12-10)
 
 
