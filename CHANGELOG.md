@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.61.0](https://github.com/middag-io/middag-react/compare/v0.60.0...v0.61.0) (2026-12-10)
+
+
+### Features
+
+* **partials:** scroll only the body of confirmation and content dialogs ([e45498b](https://github.com/middag-io/middag-react/commit/e45498b22257b175d7847c117468cd35aa81e818))
+* **partials:** scroll only the body of confirmation and content dialogs ([5af8289](https://github.com/middag-io/middag-react/commit/5af828937f5ce6c469dfef2420ac90b51e63ddb0))
+
 ## [0.60.0](https://github.com/middag-io/middag-react/compare/v0.59.0...v0.60.0) (2026-12-09)
 
 
