@@ -5,7 +5,6 @@
 
 ### Features
 
-* **form:** form panel, fields and sections on the type scale ([9229d53](https://github.com/middag-io/middag-react/commit/9229d53fd4b8e4e67521d45e2617c6b211d32ecf))
 * **form:** form panel, fields and sections on the type scale ([df953cc](https://github.com/middag-io/middag-react/commit/df953ccf2496b420ae2e1cc6e10e04e3438be9d4))
 
 ## [0.64.0](https://github.com/middag-io/middag-react/compare/v0.63.0...v0.64.0) (2026-12-10)
