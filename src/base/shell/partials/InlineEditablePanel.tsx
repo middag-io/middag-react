@@ -70,7 +70,7 @@ function renderNodes(
       }
       case "header":
         return (
-          <Heading key={`header-${index}`} className="text-foreground pt-2 text-sm font-semibold">
+          <Heading key={`header-${index}`} className="text-foreground type-heading-xs pt-2">
             {node.label}
           </Heading>
         );
@@ -79,7 +79,7 @@ function renderNodes(
         return (
           <section key={node.id} className="space-y-3">
             {sectionLabel && (
-              <div className="text-muted-foreground text-[11px] font-medium tracking-[0.04em] uppercase">
+              <div className="text-muted-foreground type-body-sm font-medium tracking-[0.04em] uppercase">
                 {sectionLabel}
               </div>
             )}
@@ -212,16 +212,16 @@ export function InlineEditablePanel({
 
   return (
     <>
-      <div className="fixed inset-0 z-40 bg-black/40" onClick={close} aria-hidden />
+      <div className="z-popover fixed inset-0 bg-black/40" onClick={close} aria-hidden />
       <div
         role="dialog"
         aria-modal="true"
-        className="bg-background fixed top-0 right-0 bottom-0 z-50 flex flex-col overflow-hidden border-l shadow-2xl"
+        className="bg-background z-modal fixed top-0 right-0 bottom-0 flex flex-col overflow-hidden border-l shadow-2xl"
         style={{ width: effectiveWidth }}
       >
         <div
           onPointerDown={onResizeDown}
-          className="hover:bg-primary/30 absolute top-0 bottom-0 left-0 z-10 w-1.5 cursor-col-resize"
+          className="hover:bg-primary/30 z-sticky absolute top-0 bottom-0 left-0 w-1.5 cursor-col-resize"
           aria-hidden
         />
 
@@ -229,11 +229,11 @@ export function InlineEditablePanel({
         <div className="border-border/60 flex items-start gap-2 border-b px-4 pt-3 pb-2.5">
           <div className="min-w-0 flex-1">
             {descriptor?.subtitle && (
-              <div className="text-muted-foreground mb-0.5 font-mono text-[11px] font-semibold tracking-wide uppercase">
+              <div className="text-muted-foreground type-code-block mb-0.5 font-medium tracking-wide uppercase">
                 {descriptor.subtitle}
               </div>
             )}
-            <h3 className="text-foreground truncate text-base leading-snug font-semibold">
+            <h3 className="text-foreground type-heading-sm truncate leading-snug">
               {descriptor?.title ?? t("middag.ui.loading")}
             </h3>
           </div>
@@ -241,9 +241,9 @@ export function InlineEditablePanel({
             type="button"
             onClick={close}
             aria-label={t("middag.ui.editable_panel.close")}
-            className="text-muted-foreground hover:text-foreground hover:bg-muted rounded p-1 transition-colors"
+            className="text-muted-foreground hover:text-foreground hover:bg-muted rounded-small p-1 transition-colors"
           >
-            <span aria-hidden className="text-sm leading-none">
+            <span aria-hidden className="type-body leading-none">
               ✕
             </span>
           </button>
@@ -253,7 +253,7 @@ export function InlineEditablePanel({
         <div className="min-h-0 flex-1 overflow-y-auto p-4">
           {loading || !descriptor ? (
             <div className="flex items-center justify-center p-8">
-              <div className="border-primary h-6 w-6 animate-spin rounded-full border-2 border-t-transparent" />
+              <div className="border-primary rounded-round h-6 w-6 animate-spin border-2 border-t-transparent" />
             </div>
           ) : (
             <div className="space-y-3.5">

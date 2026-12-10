@@ -17,10 +17,10 @@ function NavErrorFallback(): ReactElement {
       <span className="text-destructive" aria-hidden="true">
         &#x26A0;
       </span>
-      <p className="text-muted-foreground text-sm">Navigation failed to load.</p>
+      <p className="text-muted-foreground type-body">Navigation failed to load.</p>
       <button
         onClick={() => window.location.reload()}
-        className="text-primary text-sm underline hover:no-underline"
+        className="text-primary type-body underline hover:no-underline"
       >
         Reload page
       </button>
