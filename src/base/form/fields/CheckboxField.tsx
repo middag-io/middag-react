@@ -47,7 +47,7 @@ export function CheckboxField({
         aria-describedby={describedBy}
       />
       {label && (
-        <Label htmlFor={id} className="text-sm font-normal">
+        <Label htmlFor={id} className="type-body font-normal">
           {label}
         </Label>
       )}

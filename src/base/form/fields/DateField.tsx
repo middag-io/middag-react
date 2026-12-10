@@ -161,7 +161,7 @@ export function DateField({
             id={id}
             disabled={disabled}
             aria-describedby={describedBy}
-            className="border-input bg-background ring-ring focus:ring-ring flex h-9 w-full items-center rounded-md border px-3 py-1 text-sm shadow-xs transition-colors focus:ring-1 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+            className="border-input bg-background ring-ring focus:ring-ring rounded-small type-body disabled:opacity-disabled flex h-9 w-full items-center border px-3 py-1 shadow-xs transition-colors focus:ring-1 focus:outline-none disabled:cursor-not-allowed"
           >
             <span
               className={

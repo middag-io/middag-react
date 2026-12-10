@@ -213,7 +213,7 @@ export function EntityPickerField({
         onChange={(e) => setSearchQuery(e.target.value)}
       />
       <ComboboxContent>
-        <ComboboxEmpty className="px-4 py-3 text-sm">{emptyMessage}</ComboboxEmpty>
+        <ComboboxEmpty className="type-body px-4 py-3">{emptyMessage}</ComboboxEmpty>
         <ComboboxList>
           {filteredOptions.map((option) => (
             <ComboboxItem
@@ -224,15 +224,17 @@ export function EntityPickerField({
               {showAvatars && (
                 <Avatar className="h-7 w-7 shrink-0">
                   {option.avatarUrl && <AvatarImage src={option.avatarUrl} alt={option.label} />}
-                  <AvatarFallback className="text-[10px]">
+                  <AvatarFallback className="type-body-sm">
                     {getInitials(option.label)}
                   </AvatarFallback>
                 </Avatar>
               )}
               <div className="min-w-0 flex-1">
-                <div className="truncate text-sm">{option.label}</div>
+                <div className="type-body truncate">{option.label}</div>
                 {option.subtitle && (
-                  <div className="text-muted-foreground truncate text-xs">{option.subtitle}</div>
+                  <div className="text-muted-foreground type-body-sm truncate">
+                    {option.subtitle}
+                  </div>
                 )}
               </div>
             </ComboboxItem>

@@ -135,7 +135,7 @@ function CheckboxList({
       role="group"
       aria-labelledby={labelId}
       aria-describedby={describedBy}
-      className="border-input max-h-48 space-y-2 overflow-y-auto rounded-md border p-3"
+      className="border-input rounded-small max-h-48 space-y-2 overflow-y-auto border p-3"
     >
       {options.map((opt) => (
         <div key={opt.value} className="flex items-center gap-2">
@@ -145,13 +145,13 @@ function CheckboxList({
             onCheckedChange={() => toggle(opt.value)}
             disabled={disabled}
           />
-          <Label htmlFor={`${id}-${opt.value}`} className="text-sm font-normal">
+          <Label htmlFor={`${id}-${opt.value}`} className="type-body font-normal">
             {opt.label}
           </Label>
         </div>
       ))}
       {options.length === 0 && (
-        <p className="text-muted-foreground text-sm">{t("middag.ui.multiselect.no_options")}</p>
+        <p className="text-muted-foreground type-body">{t("middag.ui.multiselect.no_options")}</p>
       )}
     </div>
   );
@@ -231,7 +231,7 @@ function ComboboxMultiSelect({
               <button
                 type="button"
                 onClick={() => handleRemove(item.value)}
-                className="text-muted-foreground hover:text-foreground ml-0.5 rounded-full"
+                className="text-muted-foreground hover:text-foreground rounded-round ml-0.5"
                 aria-label={t("middag.ui.form.multiselect_remove", { label: item.label })}
               >
                 <svg
@@ -261,7 +261,7 @@ function ComboboxMultiSelect({
           onChange={(e) => setSearch(e.target.value)}
         />
         <ComboboxContent>
-          <ComboboxEmpty className="px-4 py-3 text-sm">
+          <ComboboxEmpty className="type-body px-4 py-3">
             {t("middag.ui.form.entity_no_results")}
           </ComboboxEmpty>
           <ComboboxList>
@@ -276,7 +276,7 @@ function ComboboxMultiSelect({
                   tabIndex={-1}
                   className="pointer-events-none"
                 />
-                <span className="text-sm">{option.label}</span>
+                <span className="type-body">{option.label}</span>
               </ComboboxItem>
             ))}
           </ComboboxList>

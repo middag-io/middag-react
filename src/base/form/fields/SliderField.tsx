@@ -90,7 +90,7 @@ export function SliderField({
       />
       <span
         aria-hidden="true"
-        className="text-muted-foreground min-w-12 text-right text-sm tabular-nums"
+        className="text-muted-foreground type-body min-w-12 text-right tabular-nums"
       >
         {display}
       </span>

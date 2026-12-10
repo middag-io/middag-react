@@ -59,7 +59,7 @@ export function RadioField({
         return (
           <div key={opt.value} className="flex items-center gap-2">
             <RadioGroupItem value={opt.value} id={itemId} />
-            <Label htmlFor={itemId} className="text-sm font-normal">
+            <Label htmlFor={itemId} className="type-body font-normal">
               {opt.label}
             </Label>
           </div>

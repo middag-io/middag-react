@@ -38,7 +38,7 @@ export function FormSection({
   const expanded = !collapsed || hasErrors;
 
   return (
-    <fieldset className="border-border space-y-5 rounded-lg border p-6">
+    <fieldset className="border-border rounded-medium space-y-5 border p-6">
       {title && <legend className="sr-only">{title}</legend>}
 
       {title && (
@@ -55,26 +55,28 @@ export function FormSection({
               disabled={hasErrors}
             >
               <HugeiconsIcon icon={expanded ? ArrowDown01Icon : ArrowRight01Icon} size={14} />
-              <span className="text-foreground text-lg font-semibold">{title}</span>
+              <span className="text-foreground type-heading-md">{title}</span>
             </Button>
           ) : (
-            <h3 className="text-foreground text-lg font-semibold">{title}</h3>
+            <h3 className="text-foreground type-heading-md">{title}</h3>
           )}
 
           {hasErrors && errorCount !== undefined && errorCount > 0 && (
-            <span className="text-destructive text-xs">
+            <span className="text-destructive type-body-sm">
               ({t("middag.ui.form.error", { count: errorCount })})
             </span>
           )}
         </div>
       )}
 
-      {description && expanded && <p className="text-muted-foreground text-xs">{description}</p>}
+      {description && expanded && (
+        <p className="text-muted-foreground type-body-sm">{description}</p>
+      )}
 
       <div
         id={contentId}
         className={cn(
-          "space-y-5 transition-[opacity,height] duration-200 ease-[var(--ease-default)]",
+          "duration-moderate space-y-5 transition-[opacity,height] ease-[var(--ease-default)]",
           expanded ? "opacity-100" : "hidden opacity-0",
         )}
       >

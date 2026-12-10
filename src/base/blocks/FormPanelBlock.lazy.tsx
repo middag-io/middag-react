@@ -20,10 +20,10 @@ const LazyFormPanelBlock = lazy(() =>
 function FormSkeleton(): ReactElement {
   return (
     <div className="mx-auto max-w-[720px] space-y-6">
-      <Skeleton className="h-9 w-full rounded-md" />
-      <Skeleton className="h-9 w-full rounded-md" />
-      <Skeleton className="h-24 w-full rounded-md" />
-      <Skeleton className="h-9 w-40 rounded-md" />
+      <Skeleton className="rounded-small h-9 w-full" />
+      <Skeleton className="rounded-small h-9 w-full" />
+      <Skeleton className="rounded-small h-24 w-full" />
+      <Skeleton className="rounded-small h-9 w-40" />
     </div>
   );
 }

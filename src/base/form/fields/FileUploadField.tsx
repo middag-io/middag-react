@@ -144,11 +144,11 @@ export function FileUploadField({
       {/* Drop zone */}
       <div
         className={cn(
-          "rounded-lg border border-dashed p-4 transition-colors",
+          "rounded-medium border border-dashed p-4 transition-colors",
           isDragging
             ? "border-primary bg-primary/5"
             : "border-muted-foreground/25 hover:border-muted-foreground/50",
-          disabled && "pointer-events-none opacity-50",
+          disabled && "opacity-disabled pointer-events-none",
         )}
         onDragEnter={handleDragEnter}
         onDragLeave={handleDragLeave}
@@ -172,7 +172,7 @@ export function FileUploadField({
               icon={Upload01Icon}
               className={cn("size-8", isDragging ? "text-primary" : "text-muted-foreground")}
             />
-            <p className="text-muted-foreground text-sm">{t("middag.ui.form.file_drop_hint")}</p>
+            <p className="text-muted-foreground type-body">{t("middag.ui.form.file_drop_hint")}</p>
             <Button
               type="button"
               variant="outline"
@@ -182,7 +182,7 @@ export function FileUploadField({
             >
               {t("middag.ui.form.file_browse")}
             </Button>
-            <p className="text-muted-foreground text-xs">
+            <p className="text-muted-foreground type-body-sm">
               {t("middag.ui.form.file_max_size")} {formatBytes(maxSize)}
             </p>
           </div>
@@ -192,16 +192,16 @@ export function FileUploadField({
             {files.map((fileItem) => (
               <div
                 key={fileItem.id}
-                className="bg-muted/50 flex items-center gap-3 rounded-md px-3 py-2"
+                className="bg-muted/50 rounded-small flex items-center gap-3 px-3 py-2"
               >
                 {isImage(fileItem.file) && fileItem.preview ? (
                   <img
                     src={fileItem.preview}
                     alt={fileItem.file.name}
-                    className="size-10 shrink-0 rounded border object-cover"
+                    className="rounded-small size-10 shrink-0 border object-cover"
                   />
                 ) : (
-                  <div className="bg-muted flex size-10 shrink-0 items-center justify-center rounded border">
+                  <div className="bg-muted rounded-small flex size-10 shrink-0 items-center justify-center border">
                     <HugeiconsIcon
                       icon={FileEmpty02Icon}
                       className="text-muted-foreground size-5"
@@ -209,8 +209,10 @@ export function FileUploadField({
                   </div>
                 )}
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium">{fileItem.file.name}</p>
-                  <p className="text-muted-foreground text-xs">{formatBytes(fileItem.file.size)}</p>
+                  <p className="type-body truncate font-medium">{fileItem.file.name}</p>
+                  <p className="text-muted-foreground type-body-sm">
+                    {formatBytes(fileItem.file.size)}
+                  </p>
                 </div>
                 <Button
                   type="button"
@@ -242,7 +244,7 @@ export function FileUploadField({
       {uploadErrors.length > 0 && (
         <div className="mt-1.5 space-y-0.5">
           {uploadErrors.map((err, i) => (
-            <p key={i} className="text-destructive text-xs">
+            <p key={i} className="text-destructive type-body-sm">
               {err}
             </p>
           ))}
