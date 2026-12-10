@@ -9,6 +9,7 @@ import { Cancel01Icon, InboxIcon, LockIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Link } from "@inertiajs/react";
 
+import { Spot, type SpotProps } from "@/base/partials/Spot";
 import { getIcon } from "@/base/utils/icons";
 import { usePrefersReducedMotion } from "@/lib/hooks/use-prefers-reduced-motion";
 import { cn } from "@/lib/utils";
@@ -67,6 +68,20 @@ const VARIANT_CONFIG: Record<
   inline: { iconSize: 32, padding: "py-6", maxDescWidth: "max-w-[320px]" },
 };
 
+/**
+ * Illustration of each variant when no custom `icon` is given: one concept per
+ * variant, in color where it marks a moment (first use, error) and neutral for
+ * everyday states.
+ */
+const SPOT: Record<EmptyPlaceholderVariant, SpotProps> = {
+  first_use: { name: "empty", tone: "color", size: 112 },
+  no_results: { name: "no-results", tone: "neutral", size: 72 },
+  error: { name: "error", tone: "color", size: 96 },
+  permission: { name: "no-access", tone: "neutral", size: 96 },
+  compact: { name: "empty", tone: "neutral", size: 88 },
+  inline: { name: "empty", tone: "neutral", size: 56 },
+};
+
 function resolveIcon(variant: EmptyPlaceholderVariant, iconName?: string) {
   if (variant === "error") return Cancel01Icon;
   if (variant === "permission") return LockIcon;
@@ -115,19 +130,21 @@ export function EmptyPlaceholder({
             className="mb-4"
           />
         </Suspense>
-      ) : (
+      ) : icon ? (
         <HugeiconsIcon
           icon={iconData}
           size={config.iconSize}
           className={cn(iconColor, "mb-4")}
           aria-hidden="true"
         />
+      ) : (
+        <Spot {...SPOT[variant]} className="mb-4" />
       )}
 
-      <h3 className="text-foreground text-base font-semibold">{title}</h3>
+      <h3 className="text-foreground type-heading-sm">{title}</h3>
 
       {description && (
-        <p className={cn("text-secondary-foreground mt-1.5 text-[13px]", config.maxDescWidth)}>
+        <p className={cn("text-secondary-foreground type-body mt-1.5", config.maxDescWidth)}>
           {description}
         </p>
       )}
@@ -155,7 +172,10 @@ export function EmptyPlaceholder({
       )}
 
       {ctaSecondary && (
-        <Link href={ctaSecondary.href} className="text-info-text mt-2.5 text-xs hover:underline">
+        <Link
+          href={ctaSecondary.href}
+          className="text-info-text type-body-sm mt-2.5 hover:underline"
+        >
           {ctaSecondary.label} &rarr;
         </Link>
       )}
