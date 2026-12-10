@@ -5,7 +5,6 @@
 
 ### Features
 
-* **blocks:** cards, link lists and status on the type scale ([44e9bed](https://github.com/middag-io/middag-react/commit/44e9bed17d63b7799e4349556d365fc2a7008bc9))
 * **blocks:** cards, link lists and status on the type scale ([d0ffd8e](https://github.com/middag-io/middag-react/commit/d0ffd8eb2bb53b814da361509a4b886e9b994013))
 
 ## [0.65.0](https://github.com/middag-io/middag-react/compare/v0.64.0...v0.65.0) (2026-12-10)
