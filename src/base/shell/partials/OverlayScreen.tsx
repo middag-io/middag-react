@@ -51,10 +51,10 @@ export function OverlayScreen({ children, onClose }: OverlayScreenProps) {
   }, []);
 
   return (
-    <div className="bg-background fixed inset-0 z-50 overflow-auto">
+    <div className="bg-background z-modal fixed inset-0 overflow-auto">
       <button
         onClick={handleClose}
-        className="hover:bg-muted fixed top-4 right-4 z-[51] rounded-md p-2 transition-colors"
+        className="hover:bg-muted z-modal rounded-small fixed top-4 right-4 p-2 transition-colors"
         aria-label={t("middag.ui.overlay.close")}
         type="button"
       >

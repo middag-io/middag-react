@@ -76,7 +76,7 @@ function NavLeaf({ node, activeKey }: { node: NavigationNode; activeKey: string 
         <span
           data-testid="nav-tone-dot"
           data-tone={resolveTone(node.tone)}
-          className={cn("size-2 shrink-0 rounded-full", toneStyle(node.tone).solid)}
+          className={cn("rounded-round size-2 shrink-0", toneStyle(node.tone).solid)}
           aria-hidden="true"
         />
       )}
@@ -156,21 +156,21 @@ function HeaderUserMenu({
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="focus-visible:ring-ring rounded-full transition-opacity hover:opacity-80 focus-visible:ring-2 focus-visible:outline-none"
+          className="focus-visible:ring-ring rounded-round transition-opacity hover:opacity-80 focus-visible:ring-2 focus-visible:outline-none"
           aria-label={auth.name}
         >
           <Avatar className="size-8">
             {auth.avatarUrl ? <AvatarImage src={auth.avatarUrl} alt={auth.name} /> : null}
-            <AvatarFallback className="text-xs">{initials}</AvatarFallback>
+            <AvatarFallback className="type-body-sm">{initials}</AvatarFallback>
           </Avatar>
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuLabel>
           <div className="flex min-w-0 flex-col">
-            <span className="truncate text-sm font-medium">{auth.name}</span>
+            <span className="type-body truncate font-medium">{auth.name}</span>
             {auth.email ? (
-              <span className="text-muted-foreground truncate text-xs font-normal">
+              <span className="text-muted-foreground type-body-sm truncate font-normal">
                 {auth.email}
               </span>
             ) : null}
@@ -240,7 +240,7 @@ export function BasicShell({
         <a
           href="#middag-main-content"
           data-slot="skip-link"
-          className="bg-background text-foreground focus-visible:ring-ring rounded-md px-3 py-2 text-sm font-medium shadow-md focus-visible:ring-2 focus-visible:outline-none"
+          className="bg-background text-foreground focus-visible:ring-ring rounded-small type-body px-3 py-2 font-medium shadow-md focus-visible:ring-2 focus-visible:outline-none"
         >
           {t("middag.ui.shell.skip_to_content")}
         </a>
@@ -248,7 +248,7 @@ export function BasicShell({
 
       <Sidebar collapsible="offcanvas" className="border-sidebar-border bg-sidebar border-r">
         <SidebarHeader className="border-sidebar-border border-b px-4 py-3">
-          <span className="text-sidebar-foreground text-sm font-semibold">MIDDAG</span>
+          <span className="text-sidebar-foreground type-heading-xs">MIDDAG</span>
         </SidebarHeader>
 
         <SidebarContent>
@@ -286,7 +286,7 @@ export function BasicShell({
           <button
             type="button"
             onClick={() => setAppearance(isDark ? "light" : "dark")}
-            className="text-muted-foreground hover:bg-sidebar-hover hover:text-sidebar-foreground flex items-center gap-2 rounded-md px-2 py-1.5 text-xs transition-colors"
+            className="text-muted-foreground hover:bg-sidebar-hover hover:text-sidebar-foreground rounded-small type-body-sm flex items-center gap-2 px-2 py-1.5 transition-colors"
             aria-label={t("middag.ui.appearance.toggle")}
           >
             <svg
@@ -316,7 +316,7 @@ export function BasicShell({
             {page.breadcrumbs && page.breadcrumbs.length > 0 && (
               <nav
                 aria-label="Breadcrumb"
-                className="text-muted-foreground flex items-center gap-1 text-xs"
+                className="text-muted-foreground type-body-sm flex items-center gap-1"
               >
                 {page.breadcrumbs.map((crumb, i) => (
                   <span key={`${crumb.label}-${i}`} className="flex items-center gap-1">
@@ -337,7 +337,7 @@ export function BasicShell({
                 inherits it (tailwind.css resets host h1 styles
                 such as Moodle's on [data-slot="page-title"]). */}
             {page.title && (
-              <div className="text-foreground min-w-0 text-sm font-medium">
+              <div className="text-foreground type-body min-w-0 font-medium">
                 <TitleTag data-slot="page-title" className="truncate">
                   {renderLabel(page.title, t)}
                 </TitleTag>

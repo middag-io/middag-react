@@ -118,7 +118,7 @@ export function InspectorStatusBadge({
       data-tone={resolveTone(data.tone)}
       data-emphasis={resolveEmphasis(data.badgeEmphasis)}
       className={cn(
-        "inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold",
+        "rounded-round type-body-sm inline-flex px-2 py-0.5 font-medium",
         toneBadgeClass(data.tone, data.badgeEmphasis),
         className,
       )}
@@ -145,7 +145,7 @@ export function InspectorFieldValue({ field }: { field: InspectorField }) {
           ? "bg-destructive-subtle text-destructive"
           : "bg-muted text-muted-foreground";
     return (
-      <span className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold ${color}`}>
+      <span className={`rounded-round type-body-sm inline-flex px-2 py-0.5 font-medium ${color}`}>
         {String(field.value)}
       </span>
     );
@@ -157,7 +157,7 @@ export function InspectorFieldValue({ field }: { field: InspectorField }) {
 
   if (field.kind === "code") {
     return (
-      <code className="bg-muted rounded-[3px] px-1.5 py-px font-mono text-xs">
+      <code className="bg-muted rounded-small type-code-inline px-1.5 py-px">
         {String(field.value)}
       </code>
     );
@@ -190,10 +190,10 @@ export function InspectorSectionContent({ sections }: { sections: InspectorSecti
           <dl className="space-y-3.5">
             {section.fields.map((field) => (
               <div key={field.key}>
-                <dt className="text-muted-foreground mb-0.5 text-[11px] font-medium tracking-[0.04em] uppercase">
+                <dt className="text-muted-foreground type-body-sm mb-0.5 font-medium tracking-[0.04em] uppercase">
                   {field.label}
                 </dt>
-                <dd className="text-foreground text-[13px]">
+                <dd className="text-foreground type-body">
                   <InspectorFieldValue field={field} />
                 </dd>
               </div>
@@ -204,7 +204,7 @@ export function InspectorSectionContent({ sections }: { sections: InspectorSecti
               {section.actions.map((action) => (
                 <button
                   key={action.id}
-                  className="border-border text-secondary-foreground hover:bg-muted rounded-md border px-2.5 py-[5px] text-xs font-medium transition-colors"
+                  className="border-border text-secondary-foreground hover:bg-muted rounded-small type-body-sm border px-2.5 py-[5px] font-medium transition-colors"
                 >
                   {action.label}
                 </button>

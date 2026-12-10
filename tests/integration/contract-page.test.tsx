@@ -369,6 +369,10 @@ describe("ContractPage integration", () => {
     expect(screen.getByText("login form here")).toBeInTheDocument();
     // It resolved to AuthShell, not the immersive fallback: no Close button.
     expect(screen.queryByRole("button", { name: "Close" })).toBeNull();
+    // The card uses the large radius step and the heading style.
+    const heading = screen.getByRole("heading", { name: "Sign in" });
+    expect(heading.className).toContain("type-heading");
+    expect(heading.closest(".rounded-large")).not.toBeNull();
   });
 
   it("validates and renders the standalone login.json golden contract", async () => {

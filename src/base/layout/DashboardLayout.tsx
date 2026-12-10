@@ -29,7 +29,7 @@ function BlockCard({
     <Card data-testid={blockTestId(block.key)}>
       {block.title && (
         <CardHeader>
-          <CardTitle className="text-sm">{renderLabel(block.title, t)}</CardTitle>
+          <CardTitle className="type-body">{renderLabel(block.title, t)}</CardTitle>
         </CardHeader>
       )}
       <CardContent>{renderBlock(block)}</CardContent>

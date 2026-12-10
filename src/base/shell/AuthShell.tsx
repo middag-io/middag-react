@@ -41,9 +41,11 @@ export function AuthShell({ children }: ShellProps): ReactElement {
   return (
     <div className="bg-muted/40 text-foreground flex min-h-screen flex-col items-center justify-center gap-6 p-4">
       <div className="w-full max-w-sm">
-        <div className="bg-card border-border rounded-xl border p-6 shadow-sm">
-          {title ? <h1 className="text-foreground text-base font-semibold">{title}</h1> : null}
-          {subtitle ? <p className="text-muted-foreground mt-1 mb-4 text-xs">{subtitle}</p> : null}
+        <div className="bg-card border-border rounded-large border p-6 shadow-sm">
+          {title ? <h1 className="text-foreground type-heading-sm">{title}</h1> : null}
+          {subtitle ? (
+            <p className="text-muted-foreground type-body-sm mt-1 mb-4">{subtitle}</p>
+          ) : null}
           {children}
         </div>
       </div>

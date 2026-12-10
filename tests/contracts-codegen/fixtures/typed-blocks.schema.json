@@ -5,11 +5,7 @@
   "$defs": {
     "DeltaDirection": {
       "type": "string",
-      "enum": [
-        "positive",
-        "negative",
-        "neutral"
-      ]
+      "enum": ["positive", "negative", "neutral"]
     },
     "FieldError": {
       "oneOf": [
@@ -37,11 +33,7 @@
     "FieldMessage": {
       "type": "object",
       "description": "A structured validation message: the server-resolved message plus the translation key, domain and optional params.",
-      "required": [
-        "message",
-        "key",
-        "domain"
-      ],
+      "required": ["message", "key", "domain"],
       "properties": {
         "message": {
           "type": "string"
@@ -61,9 +53,7 @@
     },
     "FieldPropsBase": {
       "type": "object",
-      "required": [
-        "label"
-      ],
+      "required": ["label"],
       "properties": {
         "label": {
           "type": "string"
@@ -102,22 +92,13 @@
     },
     "FormCondition": {
       "type": "object",
-      "required": [
-        "field",
-        "operator",
-        "value"
-      ],
+      "required": ["field", "operator", "value"],
       "properties": {
         "field": {
           "type": "string"
         },
         "operator": {
-          "enum": [
-            "equals",
-            "not_equals",
-            "in",
-            "not_in"
-          ]
+          "enum": ["equals", "not_equals", "in", "not_in"]
         },
         "value": {
           "oneOf": [
@@ -144,10 +125,7 @@
     },
     "FormFieldDocumentMask": {
       "type": "object",
-      "required": [
-        "pattern",
-        "maxLength"
-      ],
+      "required": ["pattern", "maxLength"],
       "properties": {
         "pattern": {
           "type": "string"
@@ -165,12 +143,7 @@
       "oneOf": [
         {
           "type": "object",
-          "required": [
-            "kind",
-            "key",
-            "component",
-            "props"
-          ],
+          "required": ["kind", "key", "component", "props"],
           "properties": {
             "kind": {
               "const": "field"
@@ -179,13 +152,7 @@
               "type": "string"
             },
             "component": {
-              "enum": [
-                "text",
-                "email",
-                "url",
-                "password",
-                "color"
-              ]
+              "enum": ["text", "email", "url", "password", "color"]
             },
             "props": {
               "$ref": "#/$defs/FieldPropsBase"
@@ -195,12 +162,7 @@
         },
         {
           "type": "object",
-          "required": [
-            "kind",
-            "key",
-            "component",
-            "props"
-          ],
+          "required": ["kind", "key", "component", "props"],
           "properties": {
             "kind": {
               "const": "field"
@@ -231,12 +193,7 @@
         },
         {
           "type": "object",
-          "required": [
-            "kind",
-            "key",
-            "component",
-            "props"
-          ],
+          "required": ["kind", "key", "component", "props"],
           "properties": {
             "kind": {
               "const": "field"
@@ -259,10 +216,7 @@
                       "type": "integer"
                     },
                     "pattern": {
-                      "enum": [
-                        "digits",
-                        "alphanumeric"
-                      ]
+                      "enum": ["digits", "alphanumeric"]
                     },
                     "groupSize": {
                       "type": "integer"
@@ -276,12 +230,7 @@
         },
         {
           "type": "object",
-          "required": [
-            "kind",
-            "key",
-            "component",
-            "props"
-          ],
+          "required": ["kind", "key", "component", "props"],
           "properties": {
             "kind": {
               "const": "field"
@@ -290,10 +239,7 @@
               "type": "string"
             },
             "component": {
-              "enum": [
-                "int",
-                "float"
-              ]
+              "enum": ["int", "float"]
             },
             "props": {
               "allOf": [
@@ -321,12 +267,7 @@
         },
         {
           "type": "object",
-          "required": [
-            "kind",
-            "key",
-            "component",
-            "props"
-          ],
+          "required": ["kind", "key", "component", "props"],
           "properties": {
             "kind": {
               "const": "field"
@@ -366,12 +307,7 @@
         },
         {
           "type": "object",
-          "required": [
-            "kind",
-            "key",
-            "component",
-            "props"
-          ],
+          "required": ["kind", "key", "component", "props"],
           "properties": {
             "kind": {
               "const": "field"
@@ -380,10 +316,7 @@
               "type": "string"
             },
             "component": {
-              "enum": [
-                "select",
-                "radio"
-              ]
+              "enum": ["select", "radio"]
             },
             "props": {
               "$ref": "#/$defs/OptionFieldProps"
@@ -393,12 +326,7 @@
         },
         {
           "type": "object",
-          "required": [
-            "kind",
-            "key",
-            "component",
-            "props"
-          ],
+          "required": ["kind", "key", "component", "props"],
           "properties": {
             "kind": {
               "const": "field"
@@ -417,12 +345,7 @@
         },
         {
           "type": "object",
-          "required": [
-            "kind",
-            "key",
-            "component",
-            "props"
-          ],
+          "required": ["kind", "key", "component", "props"],
           "properties": {
             "kind": {
               "const": "field"
@@ -441,12 +364,7 @@
         },
         {
           "type": "object",
-          "required": [
-            "kind",
-            "key",
-            "component",
-            "props"
-          ],
+          "required": ["kind", "key", "component", "props"],
           "properties": {
             "kind": {
               "const": "field"
@@ -455,10 +373,7 @@
               "type": "string"
             },
             "component": {
-              "enum": [
-                "checkbox",
-                "switch"
-              ]
+              "enum": ["checkbox", "switch"]
             },
             "props": {
               "$ref": "#/$defs/FieldPropsBase"
@@ -468,12 +383,7 @@
         },
         {
           "type": "object",
-          "required": [
-            "kind",
-            "key",
-            "component",
-            "props"
-          ],
+          "required": ["kind", "key", "component", "props"],
           "properties": {
             "kind": {
               "const": "field"
@@ -482,10 +392,7 @@
               "type": "string"
             },
             "component": {
-              "enum": [
-                "date",
-                "datetime"
-              ]
+              "enum": ["date", "datetime"]
             },
             "props": {
               "$ref": "#/$defs/FieldPropsBase"
@@ -495,12 +402,7 @@
         },
         {
           "type": "object",
-          "required": [
-            "kind",
-            "key",
-            "component",
-            "props"
-          ],
+          "required": ["kind", "key", "component", "props"],
           "properties": {
             "kind": {
               "const": "field"
@@ -519,12 +421,7 @@
         },
         {
           "type": "object",
-          "required": [
-            "kind",
-            "key",
-            "component",
-            "props"
-          ],
+          "required": ["kind", "key", "component", "props"],
           "properties": {
             "kind": {
               "const": "field"
@@ -564,12 +461,7 @@
         },
         {
           "type": "object",
-          "required": [
-            "kind",
-            "key",
-            "component",
-            "props"
-          ],
+          "required": ["kind", "key", "component", "props"],
           "properties": {
             "kind": {
               "const": "field"
@@ -612,12 +504,7 @@
         },
         {
           "type": "object",
-          "required": [
-            "kind",
-            "key",
-            "component",
-            "props"
-          ],
+          "required": ["kind", "key", "component", "props"],
           "properties": {
             "kind": {
               "const": "field"
@@ -651,12 +538,7 @@
         },
         {
           "type": "object",
-          "required": [
-            "kind",
-            "key",
-            "component",
-            "props"
-          ],
+          "required": ["kind", "key", "component", "props"],
           "properties": {
             "kind": {
               "const": "field"
@@ -679,11 +561,7 @@
                       "type": "string"
                     },
                     "documentScope": {
-                      "enum": [
-                        "person",
-                        "company",
-                        "any"
-                      ]
+                      "enum": ["person", "company", "any"]
                     },
                     "documentMasks": {
                       "type": "object",
@@ -700,12 +578,7 @@
         },
         {
           "type": "object",
-          "required": [
-            "kind",
-            "key",
-            "component",
-            "props"
-          ],
+          "required": ["kind", "key", "component", "props"],
           "properties": {
             "kind": {
               "const": "field"
@@ -739,12 +612,7 @@
         },
         {
           "type": "object",
-          "required": [
-            "kind",
-            "key",
-            "component",
-            "props"
-          ],
+          "required": ["kind", "key", "component", "props"],
           "properties": {
             "kind": {
               "const": "field"
@@ -778,12 +646,7 @@
         },
         {
           "type": "object",
-          "required": [
-            "kind",
-            "key",
-            "component",
-            "props"
-          ],
+          "required": ["kind", "key", "component", "props"],
           "properties": {
             "kind": {
               "const": "field"
@@ -814,12 +677,7 @@
         },
         {
           "type": "object",
-          "required": [
-            "kind",
-            "key",
-            "component",
-            "props"
-          ],
+          "required": ["kind", "key", "component", "props"],
           "properties": {
             "kind": {
               "const": "field"
@@ -850,12 +708,7 @@
         },
         {
           "type": "object",
-          "required": [
-            "kind",
-            "key",
-            "component",
-            "props"
-          ],
+          "required": ["kind", "key", "component", "props"],
           "properties": {
             "kind": {
               "const": "field"
@@ -886,12 +739,7 @@
         },
         {
           "type": "object",
-          "required": [
-            "kind",
-            "key",
-            "component",
-            "props"
-          ],
+          "required": ["kind", "key", "component", "props"],
           "properties": {
             "kind": {
               "const": "field"
@@ -910,12 +758,7 @@
         },
         {
           "type": "object",
-          "required": [
-            "kind",
-            "key",
-            "component",
-            "props"
-          ],
+          "required": ["kind", "key", "component", "props"],
           "properties": {
             "kind": {
               "const": "field"
@@ -934,12 +777,7 @@
         },
         {
           "type": "object",
-          "required": [
-            "kind",
-            "key",
-            "component",
-            "props"
-          ],
+          "required": ["kind", "key", "component", "props"],
           "properties": {
             "kind": {
               "const": "field"
@@ -952,9 +790,7 @@
             },
             "props": {
               "type": "object",
-              "required": [
-                "label"
-              ],
+              "required": ["label"],
               "properties": {
                 "label": {
                   "type": "string"
@@ -967,12 +803,7 @@
         },
         {
           "type": "object",
-          "required": [
-            "kind",
-            "key",
-            "component",
-            "props"
-          ],
+          "required": ["kind", "key", "component", "props"],
           "properties": {
             "kind": {
               "const": "field"
@@ -981,10 +812,7 @@
               "type": "string"
             },
             "component": {
-              "enum": [
-                "richtext",
-                "time"
-              ]
+              "enum": ["richtext", "time"]
             },
             "props": {
               "$ref": "#/$defs/FieldPropsBase"
@@ -994,12 +822,7 @@
         },
         {
           "type": "object",
-          "required": [
-            "kind",
-            "key",
-            "component",
-            "props"
-          ],
+          "required": ["kind", "key", "component", "props"],
           "properties": {
             "kind": {
               "const": "field"
@@ -1038,11 +861,7 @@
     },
     "FormGroupNode": {
       "type": "object",
-      "required": [
-        "kind",
-        "id",
-        "children"
-      ],
+      "required": ["kind", "id", "children"],
       "properties": {
         "kind": {
           "const": "group"
@@ -1051,10 +870,7 @@
           "type": "string"
         },
         "columns": {
-          "enum": [
-            1,
-            2
-          ]
+          "enum": [1, 2]
         },
         "children": {
           "type": "array",
@@ -1067,10 +883,7 @@
     },
     "FormHeaderNode": {
       "type": "object",
-      "required": [
-        "kind",
-        "label"
-      ],
+      "required": ["kind", "label"],
       "properties": {
         "kind": {
           "const": "header"
@@ -1083,25 +896,14 @@
     },
     "FormPanelBlockData": {
       "type": "object",
-      "required": [
-        "action",
-        "method",
-        "schema",
-        "values",
-        "errors",
-        "meta"
-      ],
+      "required": ["action", "method", "schema", "values", "errors", "meta"],
       "properties": {
         "action": {
           "type": "string"
         },
         "method": {
           "type": "string",
-          "enum": [
-            "post",
-            "put",
-            "patch"
-          ]
+          "enum": ["post", "put", "patch"]
         },
         "schema": {
           "type": "array",
@@ -1169,12 +971,7 @@
     },
     "FormSectionNode": {
       "type": "object",
-      "required": [
-        "kind",
-        "id",
-        "label",
-        "children"
-      ],
+      "required": ["kind", "id", "label", "children"],
       "properties": {
         "kind": {
           "const": "section"
@@ -1209,11 +1006,7 @@
     },
     "FormStep": {
       "type": "object",
-      "required": [
-        "id",
-        "label",
-        "fields"
-      ],
+      "required": ["id", "label", "fields"],
       "properties": {
         "id": {
           "type": "string"
@@ -1245,16 +1038,10 @@
     },
     "MetricCardBlockData": {
       "type": "object",
-      "required": [
-        "value",
-        "label"
-      ],
+      "required": ["value", "label"],
       "properties": {
         "value": {
-          "type": [
-            "string",
-            "number"
-          ]
+          "type": ["string", "number"]
         },
         "delta": {
           "type": "string"
@@ -1292,10 +1079,7 @@
               "type": "array",
               "items": {
                 "type": "object",
-                "required": [
-                  "value",
-                  "label"
-                ],
+                "required": ["value", "label"],
                 "properties": {
                   "value": {
                     "type": "string"
@@ -1313,10 +1097,7 @@
     },
     "Translatable": {
       "type": "object",
-      "required": [
-        "key",
-        "domain"
-      ],
+      "required": ["key", "domain"],
       "properties": {
         "key": {
           "type": "string"
@@ -1333,11 +1114,7 @@
     },
     "BlockDescriptor": {
       "type": "object",
-      "required": [
-        "type",
-        "key",
-        "data"
-      ],
+      "required": ["type", "key", "data"],
       "properties": {
         "type": {
           "type": "string"
@@ -1376,9 +1153,7 @@
                 "const": "form_panel"
               }
             },
-            "required": [
-              "type"
-            ]
+            "required": ["type"]
           },
           "then": {
             "properties": {
@@ -1395,9 +1170,7 @@
                 "const": "metric_card"
               }
             },
-            "required": [
-              "type"
-            ]
+            "required": ["type"]
           },
           "then": {
             "properties": {

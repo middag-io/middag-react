@@ -59,7 +59,7 @@ export function ImmersiveShell({ children, skipLink = true }: ImmersiveShellProp
         <a
           href="#middag-main-content"
           data-slot="skip-link"
-          className="bg-background text-foreground focus-visible:ring-ring rounded-md px-3 py-2 text-sm font-medium shadow-md focus-visible:ring-2 focus-visible:outline-none"
+          className="bg-background text-foreground focus-visible:ring-ring rounded-small type-body px-3 py-2 font-medium shadow-md focus-visible:ring-2 focus-visible:outline-none"
         >
           {t("middag.ui.shell.skip_to_content")}
         </a>
@@ -70,7 +70,7 @@ export function ImmersiveShell({ children, skipLink = true }: ImmersiveShellProp
         <button
           type="button"
           onClick={handleClose}
-          className="text-muted-foreground hover:text-foreground flex h-8 w-8 items-center justify-center rounded-md transition-colors"
+          className="text-muted-foreground hover:text-foreground rounded-small flex h-8 w-8 items-center justify-center transition-colors"
           aria-label={t("middag.ui.close")}
         >
           <svg
@@ -87,7 +87,7 @@ export function ImmersiveShell({ children, skipLink = true }: ImmersiveShellProp
         {/* The page title is the level-1 heading; the wrapper carries the look
             (tailwind.css resets host h1 styles on [data-slot="page-title"]). */}
         {page.title && (
-          <div className="text-foreground min-w-0 text-sm font-medium">
+          <div className="text-foreground type-body min-w-0 font-medium">
             <h1 data-slot="page-title" className="truncate">
               {renderLabel(page.title, t)}
             </h1>
