@@ -138,7 +138,7 @@ function RowActionButtons<TData>({
                 className="size-3.5"
               />
             ) : null}
-            {isButton && <span className="text-xs">{action.label}</span>}
+            {isButton && <span className="type-body-sm">{action.label}</span>}
           </Button>
         );
       })}
@@ -230,7 +230,7 @@ function MobileCardView<TData>({
             key={key}
             data-testid={rowTestId(key)}
             className={cn(
-              "space-y-2 rounded-lg border p-4 transition-colors",
+              "rounded-medium space-y-2 border p-4 transition-colors",
               clickable && "hover:border-primary/50 cursor-pointer",
               isSelected && "bg-muted/50 border-primary/30",
             )}
@@ -258,7 +258,7 @@ function MobileCardView<TData>({
                     aria-label={t("middag.ui.table.select_row")}
                   />
                 )}
-                <span className="text-sm font-medium">
+                <span className="type-body font-medium">
                   {columns[0] && renderCellValue(columns[0], row)}
                 </span>
               </div>
@@ -266,10 +266,10 @@ function MobileCardView<TData>({
                 <RowActionButtons row={row} actions={rowActions} />
               )}
             </div>
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
+            <dl className="type-body grid grid-cols-2 gap-x-4 gap-y-1.5">
               {columns.slice(1).map((col) => (
                 <div key={col.key}>
-                  <dt className="text-muted-foreground text-xs">{col.label}</dt>
+                  <dt className="text-muted-foreground type-body-sm">{col.label}</dt>
                   <dd>{renderCellValue(col, row)}</dd>
                 </div>
               ))}
@@ -402,7 +402,7 @@ function DensityToggle({
     <div
       role="group"
       aria-label={t("middag.ui.table.density")}
-      className="border-border/60 flex h-[30px] items-center gap-0 rounded-[5px] border p-0.5"
+      className="border-border/60 rounded-small flex h-[30px] items-center gap-0 border p-0.5"
     >
       {levels.map((level) => {
         const label = t(`middag.ui.table.density_${level}`);
@@ -415,7 +415,7 @@ function DensityToggle({
             aria-pressed={value === level}
             title={label}
             className={cn(
-              "flex items-center justify-center rounded px-1.5 py-1 transition-all",
+              "rounded-small flex items-center justify-center px-1.5 py-1 transition-all",
               value === level
                 ? "bg-accent text-primary"
                 : "text-muted-foreground hover:text-foreground",
@@ -455,11 +455,11 @@ function MinimalColumnHeader<TData, TValue>({
       <button
         type="button"
         onClick={handleClick}
-        className="text-muted-foreground hover:text-secondary-foreground flex h-full cursor-pointer items-center text-[11px] font-semibold tracking-[0.04em] whitespace-nowrap uppercase select-none"
+        className="text-muted-foreground hover:text-secondary-foreground type-body-sm flex h-full cursor-pointer items-center font-medium tracking-[0.04em] whitespace-nowrap uppercase select-none"
       >
         {title}
         <span
-          className={cn("ml-1 text-[9px]", isSorted ? "text-primary opacity-100" : "opacity-30")}
+          className={cn("type-body-sm ml-1", isSorted ? "text-primary opacity-100" : "opacity-30")}
         >
           {isSorted === "desc" ? "\u25BC" : "\u25B2"}
         </span>
@@ -468,7 +468,7 @@ function MinimalColumnHeader<TData, TValue>({
   }
 
   return (
-    <div className="text-muted-foreground flex h-full items-center text-[11px] font-semibold tracking-[0.04em] whitespace-nowrap uppercase select-none">
+    <div className="text-muted-foreground type-body-sm flex h-full items-center font-medium tracking-[0.04em] whitespace-nowrap uppercase select-none">
       {title}
     </div>
   );
@@ -683,7 +683,7 @@ export function DataTable<TData extends object>({
           return (
             <span
               className={cn(
-                "block text-[13px]",
+                "type-body block",
                 col.maxWidth ? "w-full truncate" : "break-words",
                 isFirstDataCol && "font-medium",
                 isNumeric && "text-right tabular-nums",
@@ -940,13 +940,13 @@ export function DataTable<TData extends object>({
     <div>
       {/* Bulk Action Bar (preview 03 style) */}
       {hasSelection && bulkActions && bulkActions.length > 0 && (
-        <div className="bg-primary text-primary-foreground flex items-center gap-2.5 px-4 py-1.5 text-xs font-medium">
+        <div className="bg-primary text-primary-foreground type-body-sm flex items-center gap-2.5 px-4 py-1.5 font-medium">
           <span>{t("middag.ui.table.selected", { count: selectedKeys.length })}</span>
           {bulkActions.map((action) => (
             <button
               key={action.id}
               onClick={() => handleBulkAction(action.id)}
-              className="rounded px-2.5 py-1 text-[11px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none"
+              className="rounded-small type-body-sm px-2.5 py-1 font-medium transition-colors focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none"
               style={{ background: "oklch(1 0 0 / 0.12)" }}
               onMouseEnter={(e) => (e.currentTarget.style.background = "oklch(1 0 0 / 0.22)")}
               onMouseLeave={(e) => (e.currentTarget.style.background = "oklch(1 0 0 / 0.12)")}
@@ -961,7 +961,7 @@ export function DataTable<TData extends object>({
               setRowSelection({});
               table.toggleAllPageRowsSelected(false);
             }}
-            className="ml-auto rounded px-2.5 py-1 text-[11px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none"
+            className="rounded-small type-body-sm ml-auto px-2.5 py-1 font-medium transition-colors focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none"
             style={{ background: "oklch(1 0 0 / 0.12)" }}
             onMouseEnter={(e) => (e.currentTarget.style.background = "oklch(1 0 0 / 0.22)")}
             onMouseLeave={(e) => (e.currentTarget.style.background = "oklch(1 0 0 / 0.12)")}
@@ -992,7 +992,7 @@ export function DataTable<TData extends object>({
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder={_searchPlaceholder ?? t("middag.ui.table.search_placeholder")}
-            className="border-border bg-popover text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-primary/20 h-[30px] w-full rounded-[5px] border pr-2.5 pl-8 text-xs transition-[border-color,box-shadow] outline-none focus:ring-2"
+            className="border-border bg-popover text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-primary/20 rounded-small type-body-sm h-[30px] w-full border pr-2.5 pl-8 transition-[border-color,box-shadow] outline-none focus:ring-2"
           />
         </div>
 
@@ -1005,15 +1005,15 @@ export function DataTable<TData extends object>({
           return (
             <span
               key={key}
-              className="border-border bg-popover inline-flex h-[30px] items-center gap-1 rounded-[5px] border py-0.5 pr-1.5 pl-2.5 text-xs font-medium transition-colors"
+              className="border-border bg-popover rounded-small type-body-sm inline-flex h-[30px] items-center gap-1 border py-0.5 pr-1.5 pl-2.5 font-medium transition-colors"
             >
               <span className="text-muted-foreground">{filter?.label ?? key}:</span>
-              <span className="text-foreground font-semibold">{optionLabel}</span>
+              <span className="text-foreground font-medium">{optionLabel}</span>
               <button
                 type="button"
                 onClick={() => handleFilterRemove(key)}
                 aria-label={t("middag.ui.table.remove_filter", { label: filter?.label ?? key })}
-                className="text-muted-foreground hover:text-foreground ml-0.5 cursor-pointer text-sm leading-none opacity-60 hover:opacity-100"
+                className="text-muted-foreground hover:text-foreground type-body ml-0.5 cursor-pointer leading-none opacity-60 hover:opacity-100"
               >
                 {"\u00D7"}
               </button>
@@ -1036,7 +1036,7 @@ export function DataTable<TData extends object>({
         <div className="flex-1" />
 
         {/* Results count */}
-        <span className="text-muted-foreground text-[11px] font-medium tabular-nums">
+        <span className="text-muted-foreground type-body-sm font-medium tabular-nums">
           {t("middag.ui.table.record", { count: recordCount })}
         </span>
 
@@ -1052,7 +1052,7 @@ export function DataTable<TData extends object>({
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
-                  className="border-border text-muted-foreground hover:text-foreground hover:border-muted-foreground inline-flex h-[30px] w-[30px] items-center justify-center rounded-[5px] border transition-colors"
+                  className="border-border text-muted-foreground hover:text-foreground hover:border-muted-foreground rounded-small inline-flex h-[30px] w-[30px] items-center justify-center border transition-colors"
                   title={t("middag.ui.table.columns")}
                   aria-label={t("middag.ui.table.columns")}
                 >
@@ -1097,7 +1097,7 @@ export function DataTable<TData extends object>({
             onClick={onSaveView}
             aria-pressed={savedView}
             className={cn(
-              "inline-flex h-[30px] w-[30px] items-center justify-center rounded-[5px] border transition-colors",
+              "rounded-small inline-flex h-[30px] w-[30px] items-center justify-center border transition-colors",
               savedView
                 ? "border-primary text-primary"
                 : "border-border text-muted-foreground hover:text-foreground hover:border-muted-foreground",
@@ -1159,7 +1159,7 @@ export function DataTable<TData extends object>({
                     <th
                       key={header.id}
                       scope="col"
-                      className="text-muted-foreground h-8 px-4 text-left text-[11px] font-semibold tracking-[0.04em] uppercase"
+                      className="text-muted-foreground type-body-sm h-8 px-4 text-left font-medium tracking-[0.04em] uppercase"
                       style={{
                         ...(header.getSize() !== 150 ? { width: header.getSize() } : {}),
                         maxWidth: columnMaxWidth(header.column.id),
@@ -1209,7 +1209,7 @@ export function DataTable<TData extends object>({
                       key={row.id}
                       data-testid={rowTestId(row.id)}
                       className={cn(
-                        "group/row transition-[background] duration-75",
+                        "group/row duration-fast transition-[background]",
                         "hover:bg-sidebar-hover",
                         onRowClick &&
                           "focus-visible:outline-ring cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2",
@@ -1236,7 +1236,7 @@ export function DataTable<TData extends object>({
                       {row.getVisibleCells().map((cell) => (
                         <td
                           key={cell.id}
-                          className="border-border/50 truncate overflow-hidden border-b px-4 align-middle text-[13px] whitespace-nowrap"
+                          className="border-border/50 type-body truncate overflow-hidden border-b px-4 align-middle whitespace-nowrap"
                           style={{
                             height: DENSITY_HEIGHTS[density],
                             // The cap belongs to the column, not to the text. Held on
@@ -1260,7 +1260,7 @@ export function DataTable<TData extends object>({
       {/* Pagination */}
       {showPagination && !isEmpty && (
         <div className="border-border flex items-center justify-between border-t px-4 py-2">
-          <span className="text-muted-foreground text-xs tabular-nums">
+          <span className="text-muted-foreground type-body-sm tabular-nums">
             {paginationFrom} - {paginationTo} {t("middag.ui.table.pagination_of")} {recordCount}
           </span>
           <div className="flex items-center gap-2">
@@ -1274,7 +1274,7 @@ export function DataTable<TData extends object>({
                   emitParamChange({ perPage: Number(e.target.value), page: 0 });
                 }
               }}
-              className="border-border text-muted-foreground h-7 rounded border bg-transparent px-1.5 text-xs"
+              className="border-border text-muted-foreground rounded-small type-body-sm h-7 border bg-transparent px-1.5"
             >
               {pageSizes.map((size) => (
                 <option key={size} value={size}>
@@ -1294,7 +1294,7 @@ export function DataTable<TData extends object>({
               >
                 &lsaquo;
               </Button>
-              <span className="text-muted-foreground flex items-center px-1.5 text-xs tabular-nums">
+              <span className="text-muted-foreground type-body-sm flex items-center px-1.5 tabular-nums">
                 {pageIndex + 1} / {pageCount}
               </span>
               <Button

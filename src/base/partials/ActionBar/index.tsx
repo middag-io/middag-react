@@ -59,12 +59,12 @@ export function ActionBar({
         role="toolbar"
         aria-label={t("middag.ui.actionbar.label")}
       >
-        <span className="text-sm font-semibold" role="status" aria-live="polite">
+        <span className="type-body font-medium" role="status" aria-live="polite">
           {t("middag.ui.actionbar.selected", { count: selectedCount })}
         </span>
 
         {totalCount > selectedCount && onSelectAll && (
-          <button onClick={onSelectAll} className="text-primary text-xs hover:underline">
+          <button onClick={onSelectAll} className="text-primary type-body-sm hover:underline">
             {t("middag.ui.actionbar.select_all", { total: totalCount })}
           </button>
         )}
