@@ -82,9 +82,9 @@ export function TagsField({
 
   return (
     <div
-      className={`focus-within:ring-ring flex min-h-9 w-full flex-wrap items-center gap-1.5 rounded-md border px-2 py-1.5 text-sm transition-colors focus-within:ring-1 ${
+      className={`focus-within:ring-ring rounded-small type-body flex min-h-9 w-full flex-wrap items-center gap-1.5 border px-2 py-1.5 transition-colors focus-within:ring-1 ${
         error ? "border-destructive" : "border-input"
-      } ${disabled ? "opacity-50" : ""}`}
+      } ${disabled ? "opacity-disabled" : ""}`}
       // Pointer convenience only: clicking the box focuses the input, which
       // keyboard users reach directly.
       role="presentation"
@@ -93,7 +93,7 @@ export function TagsField({
       {tags.map((tag, idx) => (
         <span
           key={`${tag}-${idx}`}
-          className="bg-secondary text-secondary-foreground inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium"
+          className="bg-secondary text-secondary-foreground rounded-small type-body-sm inline-flex items-center gap-1 px-2 py-0.5 font-medium"
         >
           {tag}
           {!disabled && (

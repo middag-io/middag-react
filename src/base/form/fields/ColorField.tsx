@@ -55,7 +55,7 @@ export function ColorField({
         value={value || "#000000"}
         onChange={handleColorChange}
         disabled={disabled}
-        className="border-input h-9 w-9 shrink-0 cursor-pointer rounded-md border p-0.5"
+        className="border-input rounded-small h-9 w-9 shrink-0 cursor-pointer border p-0.5"
         aria-label="Color picker"
       />
       <Input

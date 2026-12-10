@@ -83,7 +83,7 @@ export interface RichTextFieldProps {
 
 const THEME: InitialConfigType["theme"] = {
   paragraph: "my-1 first:mt-0 last:mb-0",
-  text: { bold: "font-semibold", italic: "italic" },
+  text: { bold: "font-bold", italic: "italic" },
   list: {
     ul: "my-1 list-disc ps-6",
     ol: "my-1 list-decimal ps-6",
@@ -268,7 +268,7 @@ function LinkControl({ current }: { current: string | null }): ReactElement {
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-72 space-y-2 p-3">
-        <label htmlFor={inputId} className="text-sm font-medium">
+        <label htmlFor={inputId} className="type-body font-medium">
           {t("middag.ui.form.richtext_link_url")}
         </label>
         <Input
@@ -285,7 +285,7 @@ function LinkControl({ current }: { current: string | null }): ReactElement {
           aria-describedby={invalid ? `${inputId}-error` : undefined}
         />
         {invalid && (
-          <p id={`${inputId}-error`} className="text-destructive text-xs" aria-live="polite">
+          <p id={`${inputId}-error`} className="text-destructive type-body-sm" aria-live="polite">
             {t("middag.ui.form.richtext_link_invalid")}
           </p>
         )}
@@ -389,7 +389,7 @@ export function RichTextField({
     ariaInvalid: error ? true : undefined,
     ariaRequired: required || undefined,
     ariaMultiline: true,
-    className: "min-h-24 px-3 py-2 text-sm outline-none",
+    className: "min-h-24 px-3 py-2 type-body outline-none",
   };
 
   // The initial config is read once by the composer.
@@ -408,11 +408,11 @@ export function RichTextField({
       <div
         data-slot="richtext"
         className={cn(
-          "border-input dark:bg-input/30 rounded-md border shadow-xs",
+          "border-input dark:bg-input/30 rounded-small border shadow-xs",
           "focus-within:border-ring focus-within:ring-ring/50 focus-within:ring-[3px]",
           error && "border-destructive",
           !editable && "bg-muted/40",
-          disabled && "opacity-50",
+          disabled && "opacity-disabled",
         )}
       >
         {editable && <Toolbar id={id} />}
@@ -424,7 +424,7 @@ export function RichTextField({
                   {...editableProps}
                   aria-placeholder={placeholder}
                   placeholder={
-                    <div className="text-muted-foreground pointer-events-none absolute top-2 left-3 text-sm">
+                    <div className="text-muted-foreground type-body pointer-events-none absolute top-2 left-3">
                       {placeholder}
                     </div>
                   }

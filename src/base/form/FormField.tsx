@@ -66,7 +66,7 @@ const LazyRichTextField = lazy(() =>
 );
 
 function InputSkeleton() {
-  return <Skeleton className="h-9 w-full rounded-md" />;
+  return <Skeleton className="rounded-small h-9 w-full" />;
 }
 
 export interface FieldOption {
@@ -150,7 +150,7 @@ function HeaderField({ label, level }: { label: string; level: HeadingLevel }): 
   const Heading = `h${level}` as const;
   return (
     <div className="pt-4 pb-1">
-      <Heading className="text-foreground text-sm font-semibold">{label}</Heading>
+      <Heading className="text-foreground type-heading-xs">{label}</Heading>
     </div>
   );
 }
@@ -239,7 +239,7 @@ export function FormField({
 
       {/* Help text */}
       {props.helpText && (
-        <p id={helpTextId} className="text-muted-foreground text-xs">
+        <p id={helpTextId} className="text-muted-foreground type-body-sm">
           {props.helpText}
         </p>
       )}
@@ -249,7 +249,7 @@ export function FormField({
 
       {/* Error message */}
       {error && (
-        <p id={errorId} className="text-destructive text-xs" aria-live="polite">
+        <p id={errorId} className="text-destructive type-body-sm" aria-live="polite">
           {error}
         </p>
       )}
@@ -704,7 +704,7 @@ function renderField(
       if (Registered) {
         return <Registered {...common} value={value} onChange={onChange} fieldProps={props} />;
       }
-      return <p className="text-destructive text-xs">Unknown field component: {component}</p>;
+      return <p className="text-destructive type-body-sm">Unknown field component: {component}</p>;
     }
   }
 }

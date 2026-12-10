@@ -151,13 +151,13 @@ export function AutocompleteField({
         )}
       </ComboboxInput>
       <ComboboxContent>
-        <ComboboxEmpty className="px-4 py-3 text-sm">
+        <ComboboxEmpty className="type-body px-4 py-3">
           {t("middag.ui.form.entity_no_results")}
         </ComboboxEmpty>
         <ComboboxList>
           {filteredValues.map((itemValue) => (
             <ComboboxItem key={itemValue} value={itemValue} className="px-3 py-2">
-              <span className="truncate text-sm">{labelOf(itemValue)}</span>
+              <span className="type-body truncate">{labelOf(itemValue)}</span>
             </ComboboxItem>
           ))}
         </ComboboxList>

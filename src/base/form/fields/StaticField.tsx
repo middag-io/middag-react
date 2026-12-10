@@ -17,7 +17,7 @@ export function StaticField({ id, value }: StaticFieldProps): ReactElement {
   return (
     <p
       id={id}
-      className="border-input bg-muted/50 text-foreground rounded-md border px-3 py-2 text-sm"
+      className="border-input bg-muted/50 text-foreground rounded-small type-body border px-3 py-2"
     >
       {displayValue}
     </p>
