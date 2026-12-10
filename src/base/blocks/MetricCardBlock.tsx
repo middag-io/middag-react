@@ -63,7 +63,7 @@ export function MetricCardBlock({ block }: BlockProps<MetricCardBlockData>): Rea
     return (
       <Card>
         <CardHeader className="pb-2">
-          <Skeleton className="h-5 w-5 rounded" />
+          <Skeleton className="rounded-small h-5 w-5" />
         </CardHeader>
         <CardContent className="space-y-2">
           <Skeleton className="h-8 w-24" />
@@ -79,7 +79,7 @@ export function MetricCardBlock({ block }: BlockProps<MetricCardBlockData>): Rea
   const cardContent = (
     <Card
       className={cn(
-        "gap-3 py-4 transition-shadow duration-150",
+        "duration-normal gap-3 py-4 transition-shadow",
         data.href && "hover:bg-accent/50 cursor-pointer hover:shadow-sm",
       )}
     >
@@ -89,12 +89,10 @@ export function MetricCardBlock({ block }: BlockProps<MetricCardBlockData>): Rea
         )}
       </CardHeader>
       <CardContent>
-        <p className="text-muted-foreground text-xs">{data.label}</p>
-        <p className="text-foreground text-2xl leading-tight font-bold tabular-nums">
-          {formattedValue}
-        </p>
+        <p className="text-muted-foreground type-body-sm">{data.label}</p>
+        <p className="text-foreground type-metric-md">{formattedValue}</p>
         {data.delta && (
-          <p className={cn("mt-1 flex items-center gap-1 text-xs", DELTA_STYLES[direction])}>
+          <p className={cn("type-body-sm mt-1 flex items-center gap-1", DELTA_STYLES[direction])}>
             {direction === "positive" && <HugeiconsIcon icon={ArrowUp01Icon} size={12} />}
             {direction === "negative" && <HugeiconsIcon icon={ArrowDown01Icon} size={12} />}
             {data.delta}
