@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.60.0](https://github.com/middag-io/middag-react/compare/v0.59.0...v0.60.0) (2026-12-09)
+
+
+### Features
+
+* **partials:** add Banner, Bleed, DialogBody, InputPlain, SlidingTabsList and Spot ([c776a2f](https://github.com/middag-io/middag-react/commit/c776a2fe98214a2cb70f2802a0bea782096209a0))
+* **theme:** add design decision tokens and the middag brand theme ([19dc2d0](https://github.com/middag-io/middag-react/commit/19dc2d017427cb9d3f02f4656b2c5979d3a1039c))
+* **theme:** apply component design decisions through data-slot rules ([d386d9e](https://github.com/middag-io/middag-react/commit/d386d9e59f4d27e679e1eb82072d8aa6d87fb37a))
+
 ## [0.59.0](https://github.com/middag-io/middag-react/compare/v0.58.0...v0.59.0) (2026-12-08)
 
 
