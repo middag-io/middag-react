@@ -34,7 +34,9 @@ export function LinkListBlock({ block }: BlockProps<LinkListBlockData>): ReactEl
   }
 
   return (
-    <div className={cn(borderless ? "space-y-0.5" : "divide-border divide-y rounded-lg border")}>
+    <div
+      className={cn(borderless ? "space-y-0.5" : "divide-border rounded-medium divide-y border")}
+    >
       {visible.map((item, index) => {
         // Internal destinations go through Inertia so the page swaps instead of
         // reloading; a raw anchor threw away the whole document — and with it the
@@ -53,7 +55,7 @@ export function LinkListBlock({ block }: BlockProps<LinkListBlockData>): ReactEl
               // Centred while dense: with one line of text the row reads as a
               // control, and top-alignment leaves the count sitting high.
               dense ? "items-center px-3 py-1.5" : "items-start px-4 py-3",
-              borderless ? "hover:bg-accent/50 rounded-md" : "hover:bg-accent/50",
+              borderless ? "hover:bg-accent/50 rounded-small" : "hover:bg-accent/50",
               item.active && "bg-accent text-accent-foreground font-medium",
             )}
             aria-current={item.active ? "true" : undefined}
@@ -65,16 +67,16 @@ export function LinkListBlock({ block }: BlockProps<LinkListBlockData>): ReactEl
               />
             )}
             <div className="min-w-0 flex-1">
-              <span className={cn("block truncate text-sm", !dense && "font-medium")}>
+              <span className={cn("type-body block truncate", !dense && "font-medium")}>
                 {item.label}
               </span>
               {item.description && (
-                <p className="text-muted-foreground text-xs">{item.description}</p>
+                <p className="text-muted-foreground type-body-sm">{item.description}</p>
               )}
             </div>
             {/* Pinned right, muted, and never squeezed — the label truncates first. */}
             {item.trailing && (
-              <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
+              <span className="text-muted-foreground type-body-sm shrink-0 tabular-nums">
                 {item.trailing}
               </span>
             )}

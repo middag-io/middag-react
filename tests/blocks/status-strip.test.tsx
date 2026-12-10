@@ -27,6 +27,19 @@ describe("StatusStripBlock", () => {
     expect(screen.getByText("3")).toBeDefined();
   });
 
+  it("draws values in bold with tabular numbers (numbers are bold)", async () => {
+    const { StatusStripBlock } = await import("@/base/blocks/StatusStripBlock");
+    const { I18nProvider } = await import("@/i18n/I18nProvider");
+    render(
+      <I18nProvider>
+        <StatusStripBlock block={block("status_strip", "test-status-type", statusStripData())} />
+      </I18nProvider>,
+    );
+    const value = screen.getByText("99.9%");
+    expect(value.className).toContain("font-bold");
+    expect(value.className).toContain("tabular-nums");
+  });
+
   it("derives score item when score is present", async () => {
     const { StatusStripBlock } = await import("@/base/blocks/StatusStripBlock");
     const { I18nProvider } = await import("@/i18n/I18nProvider");

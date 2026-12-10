@@ -46,11 +46,11 @@ function StatusBarItemComponent({ item }: { item: StatusBarItem }): ReactElement
       })}
     >
       <span
-        className={cn("h-2 w-2 shrink-0 rounded-full", toneStyle(tone).solid)}
+        className={cn("rounded-round h-2 w-2 shrink-0", toneStyle(tone).solid)}
         aria-hidden="true"
       />
-      <span className="text-muted-foreground text-xs">{item.label}</span>
-      <span className="text-sm font-semibold">{item.value}</span>
+      <span className="text-muted-foreground type-body-sm">{item.label}</span>
+      <span className="type-body font-bold tabular-nums">{item.value}</span>
     </span>
   );
 
@@ -62,7 +62,7 @@ function StatusBarItemComponent({ item }: { item: StatusBarItem }): ReactElement
             {item.href ? (
               <a
                 href={item.href}
-                className="hover:bg-accent/50 rounded-md px-2 py-1 transition-colors"
+                className="hover:bg-accent/50 rounded-small px-2 py-1 transition-colors"
               >
                 {content}
               </a>
@@ -78,7 +78,7 @@ function StatusBarItemComponent({ item }: { item: StatusBarItem }): ReactElement
 
   if (item.href) {
     return (
-      <a href={item.href} className="hover:bg-accent/50 rounded-md px-2 py-1 transition-colors">
+      <a href={item.href} className="hover:bg-accent/50 rounded-small px-2 py-1 transition-colors">
         {content}
       </a>
     );
@@ -113,7 +113,7 @@ export function StatusBar({ items, isLoading, tone }: StatusBarProps): ReactElem
       data-tone={tone != null ? resolveTone(tone) : undefined}
       className={cn(
         "flex flex-wrap gap-4",
-        tone != null && cn("rounded-md p-2", toneStyle(tone).accent),
+        tone != null && cn("rounded-small p-2", toneStyle(tone).accent),
       )}
     >
       {items.map((item) => (

@@ -105,7 +105,7 @@ function ActionCard({ item }: { item: ActionGridBlockData["items"][number] }): R
             <HugeiconsIcon icon={Icon} size={16} />
           </Badge>
           <div className="min-w-0">
-            <CardTitle className="text-sm">{item.title}</CardTitle>
+            <CardTitle className="type-body">{item.title}</CardTitle>
             <CardDescription className="mt-1">{item.description}</CardDescription>
           </div>
         </div>
