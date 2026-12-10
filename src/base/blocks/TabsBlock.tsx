@@ -10,6 +10,7 @@
 
 import type { ReactElement } from "react";
 
+import { SlidingTabsList } from "@/base/partials/SlidingTabsList";
 import { NavErrorBoundary } from "@/base/shell/partials/NavErrorBoundary";
 import type { TabsBlockData } from "@/contracts/block-data";
 import type { BlockDescriptor } from "@/contracts/page-contract";
@@ -18,14 +19,14 @@ import { resolveBlock } from "@/engine/registries";
 import type { BlockProps } from "@/engine/registries";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/primitives/reui/tabs";
+import { Tabs, TabsContent, TabsTrigger } from "@/primitives/reui/tabs";
 
 function UnknownBlock({ type }: { type: string }): ReactElement {
   const { t } = useTranslation();
   return (
-    <div className="border-border text-muted-foreground rounded-md border border-dashed p-2 text-sm">
+    <div className="border-border text-muted-foreground rounded-small type-body border border-dashed p-2">
       {t("middag.ui.block.unknown_type")}{" "}
-      <code className="bg-muted rounded-[3px] px-1.5 py-px font-mono text-xs">{type}</code>
+      <code className="bg-muted rounded-small type-code-inline px-1.5 py-px">{type}</code>
     </div>
   );
 }
@@ -64,18 +65,22 @@ export function TabsBlock({ block }: BlockProps<TabsBlockData>): ReactElement {
 
   return (
     <Tabs defaultValue={initialTab} className="w-full">
-      <TabsList variant="line" className="border-border w-full justify-start border-b">
+      <SlidingTabsList
+        variant="line"
+        className="border-border w-full justify-start border-b"
+        indicatorClassName="bg-primary"
+      >
         {tabs.map((tab) => (
           <TabsTrigger
             key={tab.id}
             value={tab.id}
             disabled={tab.disabled ?? false}
-            className="data-[state=active]:text-primary data-[state=active]:after:bg-primary px-4 py-3 text-sm disabled:pointer-events-none disabled:opacity-50 data-[state=active]:font-medium"
+            className="data-[state=active]:text-primary data-[state=active]:after:bg-primary type-body disabled:opacity-disabled px-4 py-3 disabled:pointer-events-none data-[state=active]:font-medium"
           >
             {renderLabel(tab.label, t)}
           </TabsTrigger>
         ))}
-      </TabsList>
+      </SlidingTabsList>
 
       {tabs.map((tab) => (
         <TabsContent key={tab.id} value={tab.id} className="mt-4 space-y-6">

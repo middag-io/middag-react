@@ -93,6 +93,26 @@ describe("SlidingTabsList", () => {
   });
 });
 
+describe("SlidingTabsList focus ring", () => {
+  afterEach(() => cleanup());
+
+  it("marks focus that came from a pointer and clears it on keyboard use", () => {
+    render(
+      <Tabs defaultValue="a">
+        <SlidingTabsList>
+          <TabsTrigger value="a">A</TabsTrigger>
+          <TabsTrigger value="b">B</TabsTrigger>
+        </SlidingTabsList>
+      </Tabs>,
+    );
+    const b = screen.getByRole("tab", { name: "B" });
+    fireEvent.pointerDown(b);
+    expect(b.hasAttribute("data-pointer-focus")).toBe(true);
+    fireEvent.keyDown(b, { key: "ArrowLeft" });
+    expect(b.hasAttribute("data-pointer-focus")).toBe(false);
+  });
+});
+
 describe("Spot", () => {
   afterEach(() => cleanup());
 

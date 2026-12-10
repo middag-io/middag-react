@@ -20,7 +20,10 @@ import {
 import { cn } from "@/lib/utils";
 import { TabsList } from "@/primitives/reui/tabs";
 
-export type SlidingTabsListProps = ComponentProps<typeof TabsList>;
+export type SlidingTabsListProps = ComponentProps<typeof TabsList> & {
+  /** Classes for the indicator, e.g. its color ("bg-primary"). */
+  indicatorClassName?: string;
+};
 
 interface Box {
   x: number;
@@ -33,6 +36,7 @@ interface Box {
 export function SlidingTabsList({
   variant = "default",
   className,
+  indicatorClassName,
   children,
   ...props
 }: SlidingTabsListProps): ReactElement {
@@ -64,10 +68,28 @@ export function SlidingTabsList({
     const sizes = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
     sizes?.observe(list);
     list.querySelectorAll('[data-slot="tabs-trigger"]').forEach((t) => sizes?.observe(t));
+    // Radix focuses a trigger from script on mousedown, which the browser treats as
+    // keyboard-style focus and rings. Mark focus that came from a pointer so the
+    // ring shows only for keyboard focus (component-decisions.css).
+    const POINTER = "data-pointer-focus";
+    const onPointerDown = (e: PointerEvent): void => {
+      const trigger = (e.target as HTMLElement | null)?.closest('[data-slot="tabs-trigger"]');
+      list.querySelectorAll(`[${POINTER}]`).forEach((t) => t.removeAttribute(POINTER));
+      trigger?.setAttribute(POINTER, "");
+    };
+    const clearPointer = (): void =>
+      list.querySelectorAll(`[${POINTER}]`).forEach((t) => t.removeAttribute(POINTER));
+    list.addEventListener("pointerdown", onPointerDown);
+    list.addEventListener("keydown", clearPointer);
+    list.addEventListener("focusout", clearPointer);
+
     return () => {
       cancelAnimationFrame(frame);
       mutations.disconnect();
       sizes?.disconnect();
+      list.removeEventListener("pointerdown", onPointerDown);
+      list.removeEventListener("keydown", clearPointer);
+      list.removeEventListener("focusout", clearPointer);
     };
   }, []);
 
@@ -109,9 +131,8 @@ export function SlidingTabsList({
         data-slot="tabs-indicator"
         data-ready={ready}
         className={cn(
-          line
-            ? "bg-foreground rounded-full"
-            : "bg-background dark:border-input dark:bg-input/30 rounded-md shadow-sm dark:border",
+          line ? "bg-foreground rounded-round" : "bg-background dark:bg-input/30 rounded-small",
+          indicatorClassName,
         )}
         style={style}
       />
