@@ -123,6 +123,15 @@
   border-bottom-color: var(--border);
 }
 
+/* ── Tabs: flat active pill ────────────────────────────────────────────────────
+ * The active tab of the default (block) variant is a fill only, like the flat
+ * card: no shadow in light mode, no border in dark mode, so nothing reads as a
+ * ring around it. Applies to TabsList and SlidingTabsList. */
+[data-slot="tabs-list"][data-variant="default"] [data-slot="tabs-trigger"][data-state="active"] {
+  box-shadow: none;
+  border-color: transparent;
+}
+
 /* ── Tabs: an indicator that slides to the active tab ────────────────────────
  * SlidingTabsList (base/partials/SlidingTabsList) draws one indicator (the pill
  * in the default variant, the line in the line variant) and moves it to the
@@ -132,6 +141,8 @@
   display: inline-grid;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
+  /* A definite row, so the triggers' percentage height resolves as it does in flex. */
+  grid-auto-rows: 100%;
 }
 [data-tabs-indicator] [data-slot="tabs-trigger"] {
   position: relative;
@@ -144,6 +155,12 @@
 }
 [data-tabs-indicator] [data-slot="tabs-trigger"]::after {
   display: none;
+}
+/* Focus that came from a click (Radix focuses the trigger from script, which
+ * the browser rings like keyboard focus): no ring. Keyboard focus keeps it. */
+[data-tabs-indicator] [data-slot="tabs-trigger"][data-pointer-focus]:focus-visible {
+  outline: none;
+  --tw-ring-shadow: 0 0 #0000;
 }
 [data-slot="tabs-indicator"][data-slot] {
   position: absolute;
