@@ -73,6 +73,22 @@
   color: color-mix(in oklab, var(--primary) 55%, white);
 }
 
+/* ── Readable text on fills and invalid fields ───────────────────────────────
+ * White text on a fill only reads when the fill is dark. On the warning fill
+ * (yellow) and on a light primary (the MIDDAG primary in dark mode) it falls
+ * under 4.5:1, so those pairs take the token's own foreground. An invalid field
+ * colors its label and messages with the readable destructive text, not the
+ * destructive fill. */
+.bg-warning.text-white {
+  color: var(--warning-foreground);
+}
+.bg-primary.text-white {
+  color: var(--primary-foreground);
+}
+[data-slot="field"][data-invalid="true"] {
+  color: var(--destructive-text, var(--destructive));
+}
+
 /* ── Toasts colored by type ───────────────────────────────────────────────────
  * Each type uses the theme's status token, so it follows light and dark. Fill =
  * status at 12% over the popover; text = the readable status text token. */

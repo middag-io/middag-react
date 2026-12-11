@@ -249,7 +249,7 @@ export function FormField({
 
       {/* Error message */}
       {error && (
-        <p id={errorId} className="text-destructive type-body-sm" aria-live="polite">
+        <p id={errorId} className="text-destructive-text type-body-sm" aria-live="polite">
           {error}
         </p>
       )}
