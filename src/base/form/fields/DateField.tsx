@@ -47,7 +47,6 @@ export interface DateFieldProps {
 }
 
 const DATE_FORMAT = "yyyy-MM-dd";
-const DISPLAY_FORMAT = "MMM d, yyyy";
 
 function CalendarIcon() {
   return (
@@ -77,7 +76,7 @@ export function DateField({
   max,
   step,
 }: DateFieldProps): ReactElement {
-  const { t } = useTranslation();
+  const { t, formatDate } = useTranslation();
   const [open, setOpen] = useState(false);
   const hints = useMemo(() => resolveDateHints({ min, max, step }, mode), [min, max, step, mode]);
   const withSeconds = mode === "datetime" && keepsSeconds(hints);
@@ -141,10 +140,15 @@ export function DateField({
     setOpen(false);
   }, [onChange]);
 
+  // Shown in the person's locale (pt-BR 11/12/2026, en 12/11/2026); the value on the
+  // wire stays ISO 8601 (DATE_FORMAT).
+  const shownDate = selectedDate
+    ? formatDate(selectedDate, { day: "2-digit", month: "2-digit", year: "numeric" })
+    : "";
   const displayValue = selectedDate
     ? mode === "datetime" && timePart
-      ? `${format(selectedDate, DISPLAY_FORMAT)} ${timePart}`
-      : format(selectedDate, DISPLAY_FORMAT)
+      ? `${shownDate} ${timePart}`
+      : shownDate
     : "";
 
   const defaultPlaceholder =
