@@ -102,9 +102,10 @@ export function ActivityTimelineBlock({
                   className={cn(
                     "rounded-round flex h-6 w-6 shrink-0 items-center justify-center",
                     toneStyle(entry.tone).solid,
+                    toneStyle(entry.tone).onSolid,
                   )}
                 >
-                  <HugeiconsIcon icon={getIcon(entry.icon)} size={14} className="text-white" />
+                  <HugeiconsIcon icon={getIcon(entry.icon)} size={14} />
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline justify-between gap-2">

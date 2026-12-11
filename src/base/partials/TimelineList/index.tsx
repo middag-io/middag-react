@@ -52,11 +52,11 @@ export interface TimelineListProps {
 /* ------------------------------------------------------------------ */
 
 const NODE_COLORS: Record<string, string> = {
-  success: "bg-success text-white",
-  warning: "bg-warning text-white",
-  error: "bg-destructive text-white",
-  destructive: "bg-destructive text-white",
-  info: "bg-info text-white",
+  success: "bg-success text-success-foreground",
+  warning: "bg-warning text-warning-foreground",
+  error: "bg-destructive text-destructive-foreground",
+  destructive: "bg-destructive text-destructive-foreground",
+  info: "bg-info text-info-foreground",
   primary: "bg-primary text-primary-foreground",
   muted: "bg-muted-foreground/20 text-muted-foreground",
 };

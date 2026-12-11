@@ -237,6 +237,19 @@ describe("host CSS isolation", () => {
 });
 
 describe("design decision rules survive host isolation", () => {
+  it("gives warning fills and invalid fields a readable text color", async (ctx) => {
+    if (!browser) return ctx.skip();
+    await render(
+      [libraryCss],
+      `<div class="middag-root" style="--warning-foreground: rgb(1, 2, 3); --destructive-text: rgb(4, 5, 6)">
+         <span id="warn" class="bg-warning text-white">!</span>
+         <div data-slot="field" data-invalid="true" id="field">Name</div>
+       </div>`,
+    );
+    expect(await style("#warn", "color")).toBe("rgb(1, 2, 3)");
+    expect(await style("#field", "color")).toBe("rgb(4, 5, 6)");
+  });
+
   it("component-decisions.css applies inside .middag-root", async (ctx) => {
     if (!browser) return ctx.skip();
     await render(
