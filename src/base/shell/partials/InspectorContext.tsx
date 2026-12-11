@@ -186,8 +186,8 @@ export function InspectorSectionContent({ sections }: { sections: InspectorSecti
         // Section ids double as tab-group discriminators ("overview"/"activity"/
         // "config"), so a single tab can legitimately stack several sections
         // sharing an id — the render key must include the index to stay unique.
-        <div key={`${section.id}-${index}`} className="px-4 py-3.5">
-          <dl className="space-y-3.5">
+        <div key={`${section.id}-${index}`} className="px-4 py-4">
+          <dl className="space-y-4">
             {section.fields.map((field) => (
               <div key={field.key}>
                 <dt className="text-muted-foreground type-body-sm mb-0.5 font-medium tracking-[0.04em] uppercase">
@@ -200,11 +200,11 @@ export function InspectorSectionContent({ sections }: { sections: InspectorSecti
             ))}
           </dl>
           {section.actions && section.actions.length > 0 && (
-            <div className="mt-3.5 flex gap-1.5">
+            <div className="mt-4 flex gap-1.5">
               {section.actions.map((action) => (
                 <button
                   key={action.id}
-                  className="border-border text-secondary-foreground hover:bg-muted rounded-small type-body-sm border px-2.5 py-[5px] font-medium transition-colors"
+                  className="border-border text-secondary-foreground hover:bg-muted rounded-small type-body-sm border px-3 py-1.5 font-medium transition-colors"
                 >
                   {action.label}
                 </button>

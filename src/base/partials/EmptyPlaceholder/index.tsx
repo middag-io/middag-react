@@ -172,10 +172,7 @@ export function EmptyPlaceholder({
       )}
 
       {ctaSecondary && (
-        <Link
-          href={ctaSecondary.href}
-          className="text-info-text type-body-sm mt-2.5 hover:underline"
-        >
+        <Link href={ctaSecondary.href} className="text-info-text type-body-sm mt-3 hover:underline">
           {ctaSecondary.label} &rarr;
         </Link>
       )}

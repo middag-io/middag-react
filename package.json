@@ -98,6 +98,7 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "lint:format": "npm run format && eslint . --fix",
+    "lint:design": "node scripts/check-design-tokens.mjs",
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"demo/**/*.{ts,tsx,css}\" \"scripts/**/*.{mjs,js,ts}\" \"tests/**/*.{ts,tsx}\" \"packages/*/{bin,lib,scripts}/**/*.{mjs,js,ts}\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"demo/**/*.{ts,tsx,css}\" \"scripts/**/*.{mjs,js,ts}\" \"tests/**/*.{ts,tsx}\" \"packages/*/{bin,lib,scripts}/**/*.{mjs,js,ts}\"",
     "prepare": "git config core.hooksPath .githooks",
@@ -115,7 +116,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
-    "check": "npm run typecheck && npm run typecheck:tests && npm run typecheck:demo && npm run lint && npm run format:check",
+    "check": "npm run typecheck && npm run typecheck:tests && npm run typecheck:demo && npm run lint && npm run lint:design && npm run format:check",
     "docs:build": "node scripts/prepare-docs-payload.mjs",
     "docs:site": "node scripts/build-pages-site.mjs",
     "docs:verify": "node scripts/verify-docs-payload.mjs"
