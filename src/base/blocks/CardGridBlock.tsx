@@ -23,6 +23,7 @@ import { isDangerIntent } from "@/base/utils/action-intent";
 import { getIcon } from "@/base/utils/icons";
 import { interpolate } from "@/base/utils/interpolate";
 import { normalizeRows } from "@/base/utils/php-wire";
+import { toneStyle } from "@/base/utils/tone";
 import type {
   ActionConfirmation,
   CardGridBlockData,
@@ -260,6 +261,20 @@ function CardContent({
   );
 }
 
+/**
+ * Category colors (no meaning, only to tell providers and connector types
+ * apart): the theme's highlight colors, background and text levels. Written out
+ * in full so Tailwind generates each class.
+ */
+const HIGHLIGHT: Record<number, string> = {
+  1: "bg-(--highlight-1-subtle) text-(--highlight-1-text)",
+  2: "bg-(--highlight-2-subtle) text-(--highlight-2-text)",
+  4: "bg-(--highlight-4-subtle) text-(--highlight-4-text)",
+  7: "bg-(--highlight-7-subtle) text-(--highlight-7-text)",
+  8: "bg-(--highlight-8-subtle) text-(--highlight-8-text)",
+  9: "bg-(--highlight-9-subtle) text-(--highlight-9-text)",
+};
+
 function StoreCard({ row }: { row: Record<string, unknown> }): ReactElement {
   const { t } = useTranslation();
   const provider = String(row.provider_type ?? row.idnumber ?? "");
@@ -268,22 +283,16 @@ function StoreCard({ row }: { row: Record<string, unknown> }): ReactElement {
 
   const logoColor = useMemo(() => {
     const colors: Record<string, string> = {
-      woocommerce: "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400",
-      eduzz: "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400",
-      digitalmanagerguru: "bg-teal-100 text-teal-700 dark:bg-teal-900/30 dark:text-teal-400",
+      woocommerce: HIGHLIGHT[7],
+      eduzz: HIGHLIGHT[8],
+      digitalmanagerguru: HIGHLIGHT[2],
     };
-    return (
-      colors[provider.toLowerCase()] ??
-      "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
-    );
+    return colors[provider.toLowerCase()] ?? HIGHLIGHT[9];
   }, [provider]);
 
-  const statusColor =
-    status === "active"
-      ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400"
-      : status === "error"
-        ? "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400"
-        : "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300";
+  const statusColor = toneStyle(
+    status === "active" ? "success" : status === "error" ? "danger" : "neutral",
+  ).pill;
 
   return (
     <>
@@ -328,24 +337,23 @@ function ConnectorCard({ row }: { row: Record<string, unknown> }): ReactElement 
 
   const typeColor = useMemo(() => {
     const colors: Record<string, string> = {
-      http_api: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
-      oauth2: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400",
-      webhook: "bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-400",
-      sdk: "bg-cyan-100 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-400",
+      http_api: HIGHLIGHT[1],
+      oauth2: HIGHLIGHT[4],
+      webhook: HIGHLIGHT[7],
+      sdk: HIGHLIGHT[2],
     };
-    return (
-      colors[type.toLowerCase()] ?? "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
-    );
+    return colors[type.toLowerCase()] ?? HIGHLIGHT[9];
   }, [type]);
 
-  const statusColor =
+  const statusColor = toneStyle(
     status === "connected"
-      ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400"
+      ? "success"
       : status === "degraded"
-        ? "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400"
+        ? "warning"
         : status === "disconnected" || status === "error"
-          ? "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400"
-          : "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300";
+          ? "danger"
+          : "neutral",
+  ).pill;
 
   return (
     <>

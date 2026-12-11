@@ -225,6 +225,7 @@ const markdownComponents = {
     return (
       <div className="group/codeblock relative mb-4">
         <pre
+          // design-tokens-ignore: code blocks stay dark in both modes, under the syntax highlight
           className="rounded-medium type-body overflow-x-auto bg-zinc-900 p-4 text-zinc-100 dark:bg-zinc-950"
           {...props}
         >

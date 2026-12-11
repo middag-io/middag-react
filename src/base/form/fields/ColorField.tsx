@@ -52,6 +52,7 @@ export function ColorField({
     <div className="flex items-center gap-2">
       <input
         type="color"
+        // design-tokens-ignore: a color input needs a hex value; black is the empty default
         value={value || "#000000"}
         onChange={handleColorChange}
         disabled={disabled}
@@ -63,6 +64,7 @@ export function ColorField({
         type="text"
         value={value ?? ""}
         onChange={handleTextChange}
+        // design-tokens-ignore: shows the expected hex format
         placeholder={placeholder ?? "#000000"}
         disabled={disabled}
         maxLength={7}

@@ -212,6 +212,7 @@ export function InlineEditablePanel({
 
   return (
     <>
+      {/* design-tokens-ignore: the backdrop dims the page in black in both modes, like the ReUI overlay */}
       <div className="z-popover fixed inset-0 bg-black/40" onClick={close} aria-hidden />
       <div
         role="dialog"
@@ -226,7 +227,7 @@ export function InlineEditablePanel({
         />
 
         {/* Header */}
-        <div className="border-border/60 flex items-start gap-2 border-b px-4 pt-3 pb-2.5">
+        <div className="border-border/60 flex items-start gap-2 border-b px-4 pt-3 pb-3">
           <div className="min-w-0 flex-1">
             {descriptor?.subtitle && (
               <div className="text-muted-foreground type-code-block mb-0.5 font-medium tracking-wide uppercase">
@@ -256,7 +257,7 @@ export function InlineEditablePanel({
               <div className="border-primary rounded-round h-6 w-6 animate-spin border-2 border-t-transparent" />
             </div>
           ) : (
-            <div className="space-y-3.5">
+            <div className="space-y-4">
               {renderNodes(descriptor.schema, values, errors, setValue, t, headingLevel)}
             </div>
           )}

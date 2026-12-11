@@ -56,7 +56,7 @@ export function Banner({
       data-variant={variant}
       role={variant === "error" ? "alert" : "status"}
       className={cn(
-        "flex w-full flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4 py-2.5 text-center",
+        "flex w-full flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4 py-3 text-center",
         "type-label",
         v.className,
         className,

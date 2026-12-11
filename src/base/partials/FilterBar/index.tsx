@@ -72,7 +72,7 @@ export function FilterBar({
         <PopoverTrigger asChild>
           {hideChips ? (
             <button
-              className="text-muted-foreground hover:text-foreground hover:border-muted-foreground border-border rounded-small type-body-sm inline-flex h-[30px] cursor-pointer items-center gap-1 border border-dashed px-2.5 font-medium transition-colors hover:border-solid"
+              className="text-muted-foreground hover:text-foreground hover:border-muted-foreground border-border rounded-small type-body-sm inline-flex h-[30px] cursor-pointer items-center gap-1 border border-dashed px-3 font-medium transition-colors hover:border-solid"
               type="button"
             >
               <svg

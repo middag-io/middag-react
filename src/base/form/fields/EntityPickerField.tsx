@@ -219,7 +219,7 @@ export function EntityPickerField({
             <ComboboxItem
               key={option.value}
               value={option.value}
-              className="flex items-center gap-2.5 px-3 py-2"
+              className="flex items-center gap-3 px-3 py-2"
             >
               {showAvatars && (
                 <Avatar className="h-7 w-7 shrink-0">

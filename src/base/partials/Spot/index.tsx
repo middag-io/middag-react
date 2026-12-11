@@ -32,6 +32,8 @@ const TONES: Record<SpotTone, CSSProperties> = {
     "--spot-5": "var(--chart-4)",
     "--spot-bg": "color-mix(in oklab, var(--chart-2) 16%, var(--card))",
     "--spot-line": "color-mix(in oklab, var(--chart-2) 35%, var(--card))",
+    // Highlights drawn on top of the colored shapes: white in both modes.
+    "--spot-detail": "white",
   } as CSSProperties,
   neutral: {
     "--spot-1": "color-mix(in oklab, var(--muted-foreground) 85%, var(--background))",
@@ -41,6 +43,7 @@ const TONES: Record<SpotTone, CSSProperties> = {
     "--spot-5": "color-mix(in oklab, var(--muted-foreground) 40%, var(--background))",
     "--spot-bg": "var(--muted)",
     "--spot-line": "color-mix(in oklab, var(--muted-foreground) 35%, var(--background))",
+    "--spot-detail": "white",
   } as CSSProperties,
 };
 
@@ -62,7 +65,12 @@ const ART: Record<SpotName, ReactElement> = {
       <path d="M30 52h60" stroke="var(--spot-line)" strokeWidth="3" strokeDasharray="7 6" />
       <rect x="38" y="30" width="26" height="12" rx="4" fill="var(--spot-2)" />
       <circle cx="86" cy="82" r="14" fill="var(--spot-1)" />
-      <path d="M86 75v14M79 82h14" stroke="#fff" strokeWidth="3.5" strokeLinecap="round" />
+      <path
+        d="M86 75v14M79 82h14"
+        stroke="var(--spot-detail)"
+        strokeWidth="3.5"
+        strokeLinecap="round"
+      />
     </>
   ),
   // Error: unplugged connector
@@ -87,10 +95,18 @@ const ART: Record<SpotName, ReactElement> = {
       <path d="M48 70l-8 26 12-6 6 12 6-26z" fill="var(--spot-2)" />
       <path d="M72 70l8 26-12-6-6 12-6-26z" fill="var(--spot-1)" />
       <circle cx="60" cy="54" r="22" fill="var(--spot-5)" />
-      <circle cx="60" cy="54" r="15" fill="none" stroke="#fff" strokeWidth="3" opacity=".7" />
+      <circle
+        cx="60"
+        cy="54"
+        r="15"
+        fill="none"
+        stroke="var(--spot-detail)"
+        strokeWidth="3"
+        opacity=".7"
+      />
       <path
         d="M52 54l6 6 11-12"
-        stroke="#fff"
+        stroke="var(--spot-detail)"
         strokeWidth="4"
         fill="none"
         strokeLinecap="round"
@@ -152,8 +168,8 @@ const ART: Record<SpotName, ReactElement> = {
         strokeLinecap="round"
       />
       <rect x="38" y="54" width="44" height="34" rx="7" fill="var(--spot-2)" />
-      <circle cx="60" cy="68" r="5" fill="#fff" />
-      <path d="M60 72v7" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
+      <circle cx="60" cy="68" r="5" fill="var(--spot-detail)" />
+      <path d="M60 72v7" stroke="var(--spot-detail)" strokeWidth="4" strokeLinecap="round" />
     </>
   ),
 };

@@ -1,0 +1,13 @@
+/**
+ * Hand-written declarations for check-design-tokens.mjs (plain-JS CLI), so the
+ * vitest suite (tests/scripts/) can import the scanner with real types.
+ */
+export interface Finding {
+  file: string;
+  line: number;
+  rule: "color" | "space" | "type" | "radius" | "layer" | "motion";
+  match: string;
+  why: string;
+}
+
+export function scanSource(source: string, file?: string): Finding[];

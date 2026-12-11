@@ -940,18 +940,13 @@ export function DataTable<TData extends object>({
     <div>
       {/* Bulk Action Bar (preview 03 style) */}
       {hasSelection && bulkActions && bulkActions.length > 0 && (
-        <div className="bg-primary text-primary-foreground type-body-sm flex items-center gap-2.5 px-4 py-1.5 font-medium">
+        <div className="bg-primary text-primary-foreground type-body-sm flex items-center gap-3 px-4 py-1.5 font-medium">
           <span>{t("middag.ui.table.selected", { count: selectedKeys.length })}</span>
           {bulkActions.map((action) => (
             <button
               key={action.id}
               onClick={() => handleBulkAction(action.id)}
-              className="rounded-small type-body-sm px-2.5 py-1 font-medium transition-colors focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none"
-              style={{ background: "oklch(1 0 0 / 0.12)" }}
-              onMouseEnter={(e) => (e.currentTarget.style.background = "oklch(1 0 0 / 0.22)")}
-              onMouseLeave={(e) => (e.currentTarget.style.background = "oklch(1 0 0 / 0.12)")}
-              onFocus={(e) => (e.currentTarget.style.background = "oklch(1 0 0 / 0.22)")}
-              onBlur={(e) => (e.currentTarget.style.background = "oklch(1 0 0 / 0.12)")}
+              className="rounded-small type-body-sm bg-primary-foreground/10 hover:bg-primary-foreground/20 focus-visible:bg-primary-foreground/20 focus-visible:ring-primary-foreground/70 px-3 py-1 font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none"
             >
               {renderLabel(action.label, t)}
             </button>
@@ -961,12 +956,7 @@ export function DataTable<TData extends object>({
               setRowSelection({});
               table.toggleAllPageRowsSelected(false);
             }}
-            className="rounded-small type-body-sm ml-auto px-2.5 py-1 font-medium transition-colors focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none"
-            style={{ background: "oklch(1 0 0 / 0.12)" }}
-            onMouseEnter={(e) => (e.currentTarget.style.background = "oklch(1 0 0 / 0.22)")}
-            onMouseLeave={(e) => (e.currentTarget.style.background = "oklch(1 0 0 / 0.12)")}
-            onFocus={(e) => (e.currentTarget.style.background = "oklch(1 0 0 / 0.22)")}
-            onBlur={(e) => (e.currentTarget.style.background = "oklch(1 0 0 / 0.12)")}
+            className="rounded-small type-body-sm bg-primary-foreground/10 hover:bg-primary-foreground/20 focus-visible:bg-primary-foreground/20 focus-visible:ring-primary-foreground/70 ml-auto px-3 py-1 font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none"
           >
             {t("middag.ui.table.clear_selection")}
           </button>
@@ -992,7 +982,7 @@ export function DataTable<TData extends object>({
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder={_searchPlaceholder ?? t("middag.ui.table.search_placeholder")}
-            className="border-border bg-popover text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-primary/20 rounded-small type-body-sm h-[30px] w-full border pr-2.5 pl-8 transition-[border-color,box-shadow] outline-none focus:ring-2"
+            className="border-border bg-popover text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-primary/20 rounded-small type-body-sm h-[30px] w-full border pr-3 pl-8 transition-[border-color,box-shadow] outline-none focus:ring-2"
           />
         </div>
 
@@ -1005,7 +995,7 @@ export function DataTable<TData extends object>({
           return (
             <span
               key={key}
-              className="border-border bg-popover rounded-small type-body-sm inline-flex h-[30px] items-center gap-1 border py-0.5 pr-1.5 pl-2.5 font-medium transition-colors"
+              className="border-border bg-popover rounded-small type-body-sm inline-flex h-[30px] items-center gap-1 border py-0.5 pr-1.5 pl-3 font-medium transition-colors"
             >
               <span className="text-muted-foreground">{filter?.label ?? key}:</span>
               <span className="text-foreground font-medium">{optionLabel}</span>
