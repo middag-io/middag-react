@@ -6,7 +6,14 @@
  * Inertia router for SPA navigation.
  */
 
-import { useCallback, useState, type ComponentPropsWithoutRef, type ReactElement } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useState,
+  type ComponentPropsWithoutRef,
+  type ReactElement,
+} from "react";
 import ReactMarkdown from "react-markdown";
 import { CheckmarkSquare01Icon, Copy01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -18,6 +25,29 @@ import { copyToClipboard } from "@/base/utils/clipboard";
 import { useTranslation } from "@/i18n/useTranslation";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/primitives/reui/skeleton";
+
+/**
+ * True inside a fenced code block. A fence without a language gets no class
+ * from the parser, so the class alone cannot tell a block from inline code.
+ */
+const InsidePre = createContext(false);
+
+function MarkdownCode({ className, children, ...props }: ComponentPropsWithoutRef<"code">) {
+  const insidePre = useContext(InsidePre);
+  if (!insidePre) {
+    return (
+      <code className="bg-muted rounded-small type-code-inline px-1.5 py-0.5" {...props}>
+        {children}
+      </code>
+    );
+  }
+  // Code block (inside <pre>), highlighted by rehype-highlight when it has a language.
+  return (
+    <code className={cn("type-code-block", className)} {...props}>
+      {children}
+    </code>
+  );
+}
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                             */
@@ -198,30 +228,13 @@ const markdownComponents = {
           className="rounded-medium type-body overflow-x-auto bg-zinc-900 p-4 text-zinc-100 dark:bg-zinc-950"
           {...props}
         >
-          {children}
+          <InsidePre.Provider value={true}>{children}</InsidePre.Provider>
         </pre>
         <CodeBlockCopyButton code={codeText} />
       </div>
     );
   },
-  code: ({ className, children, ...props }: ComponentPropsWithoutRef<"code">) => {
-    // Inline code (not inside a <pre>)
-    const isInline = !className;
-    if (isInline) {
-      return (
-        <code className="bg-muted rounded-small type-code-inline px-1.5 py-0.5" {...props}>
-          {children}
-        </code>
-      );
-    }
-
-    // Code block (inside <pre>) — rendered by rehype-highlight
-    return (
-      <code className={cn("type-code-block", className)} {...props}>
-        {children}
-      </code>
-    );
-  },
+  code: MarkdownCode,
   table: ({ children, ...props }: ComponentPropsWithoutRef<"table">) => (
     <div className="mb-4 overflow-x-auto">
       <table className="type-body w-full border-collapse" {...props}>

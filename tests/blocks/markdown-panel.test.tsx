@@ -57,6 +57,14 @@ describe("MarkdownPanelBlock", () => {
 });
 
 describe("MarkdownContent type scale", () => {
+  it("styles a fenced block without a language as a block, not inline code", async () => {
+    const { MarkdownContent } = await import("@/base/partials/MarkdownContent");
+    const { container } = render(<MarkdownContent content={"Run:\n\n```\nnpm test\n```"} />);
+    const code = container.querySelector("pre code");
+    expect(code?.className).toContain("type-code-block");
+    expect(code?.className).not.toContain("bg-muted");
+  });
+
   afterEach(() => cleanup());
 
   it("draws headings, bold and code on the scale", async () => {
