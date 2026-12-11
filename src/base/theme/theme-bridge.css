@@ -21,7 +21,8 @@
 .theme-classic,
 .theme-enterprise,
 .theme-soft,
-.theme-midnight {
+.theme-midnight,
+.theme-middag {
   /* Canvas */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -110,10 +111,12 @@
 :root.dark .theme-enterprise,
 :root.dark .theme-soft,
 :root.dark .theme-midnight,
+:root.dark .theme-middag,
 [data-theme="dark"] .theme-classic,
 [data-theme="dark"] .theme-enterprise,
 [data-theme="dark"] .theme-soft,
-[data-theme="dark"] .theme-midnight {
+[data-theme="dark"] .theme-midnight,
+[data-theme="dark"] .theme-middag {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-primary: var(--middag-brand, var(--primary));
