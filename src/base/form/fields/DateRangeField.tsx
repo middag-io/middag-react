@@ -69,16 +69,23 @@ export function DateRangeField({
     valueKeyRef.current = valueKey;
   }, [valueKey]);
 
-  const handleChange = useCallback(
-    (val: DateSelectorValue) => {
-      const payload = toDateRangePayload(val);
-      const key = dateRangeValueKey(payload);
-      if (key === valueKeyRef.current) return;
-      valueKeyRef.current = key;
-      onChange(payload);
-    },
-    [onChange],
-  );
+  // Consumers pass onChange inline (a new function on every render). The
+  // selector re-runs its emit effect when onChange changes, with its own state,
+  // which typing in the input does not update: a handler that followed the
+  // parent's would send the value from before the typing again and erase it.
+  // handleChange stays the same function and calls the latest onChange.
+  const onChangeRef = useRef(onChange);
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
+
+  const handleChange = useCallback((val: DateSelectorValue) => {
+    const payload = toDateRangePayload(val);
+    const key = dateRangeValueKey(payload);
+    if (key === valueKeyRef.current) return;
+    valueKeyRef.current = key;
+    onChangeRef.current(payload);
+  }, []);
 
   // eslint-disable-next-line react-hooks/exhaustive-deps -- rebuilt only when the key changes
   const selectorValue = useMemo(() => fromDateRangeValue(value), [valueKey]);
