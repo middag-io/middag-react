@@ -96,6 +96,9 @@ jobs:
       # OIDC for npm Trusted Publishing (public npm channel). This repository
       # is public, so npm also generates provenance/attestation automatically.
       id-token: write
+    # The tag this job verified and built, reused by the docs build.
+    outputs:
+      ref: ${{ steps.tag.outputs.ref }}
     steps:
       # The tag to build. workflow_run: the tag this run released for the
       # package, or an error (never a fallback to a moving branch).
@@ -539,44 +542,10 @@ jobs:
     permissions:
       contents: read
     steps:
-      # The tag to build. workflow_run: the tag this run released for the
-      # package, or an error (never a fallback to a moving branch).
-      # workflow_dispatch: the tag of the version in .release-please-manifest.json
-      # on main, so a retry rebuilds exactly what was released, never untagged
-      # commits on main.
-      - name: Resolve the released tag
-        id: tag
-        working-directory: .
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          EVENT: ${{ github.event_name }}
-          RELEASES: ${{ needs.release.outputs.releases }}
-          PKG_PATH: .
-          TAG_PREFIX: v
-        run: |
-          set -euo pipefail
-          if [ "$EVENT" = "workflow_run" ]; then
-            TAG=$(jq -r --arg p "$PKG_PATH" '[.[] | select(.path == $p)][0]["tag-name"] // empty' <<<"${RELEASES:-[]}")
-            if [ -z "$TAG" ]; then
-              echo "::error::this run released no tag for $PKG_PATH"
-              exit 1
-            fi
-          else
-            VERSION=$(gh api -H "Accept: application/vnd.github.raw" \
-              "repos/$REPO/contents/.release-please-manifest.json?ref=$GITHUB_SHA" \
-              | jq -r --arg p "$PKG_PATH" '.[$p] // empty')
-            if [ -z "$VERSION" ]; then
-              echo "::error::no version for $PKG_PATH in .release-please-manifest.json"
-              exit 1
-            fi
-            TAG="$TAG_PREFIX$VERSION"
-          fi
-          echo "Building $PKG_PATH from $TAG"
-          echo "ref=refs/tags/$TAG" >> "$GITHUB_OUTPUT"
+      # The tag the publish job resolved and verified.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ steps.tag.outputs.ref }}
+          ref: ${{ needs.publish.outputs.ref }}
           # Full history, so the next step can find the CI commit.
           fetch-depth: 0
       # The release-please run reads main a few seconds after the gate: a
