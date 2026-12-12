@@ -1,7 +1,21 @@
 name: Release
 
+# Quality gate: the release is gated on a green CI run of a push to main, as
+# in the PHP libraries. The workflow_run trigger fires only after CI finishes;
+# the release job guard requires success and a push event. workflow_dispatch
+# bypasses the gate deliberately (retry, or heal a partially failed publish).
+# Never cut a tag or publish to a registry while CI is red. No paths filter:
+# the merge of the release pull request must always run release-please.
+#
+# workflow_run runs nothing from an untrusted ref: the guard accepts only CI
+# runs of a push to main, and every job below checks out the commit that CI
+# verified (workflow_run.head_sha), not whatever main points to when this
+# workflow starts. npm Trusted Publishing matches on this workflow file, so
+# the event that started it does not change the OIDC identity or provenance.
 on:
-  push:
+  workflow_run: # zizmor: ignore[dangerous-triggers]
+    workflows: [CI]
+    types: [completed]
     branches: [main]
   workflow_dispatch:
 
@@ -17,6 +31,7 @@ jobs:
   # merge, cuts the vX.Y.Z tag and GitHub release (see release-please-config.json).
   # The release GitHub App token makes the release PR trigger the CI workflow.
   release:
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push') }}
     uses: middag-io/actions/.github/workflows/release-please.yml@release-please-v1
     # contents: read only checks out the release-please configuration; every
     # write (release PR, tag, release) uses the release GitHub App token.
@@ -43,6 +58,9 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The commit CI verified; github.sha on workflow_dispatch.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
@@ -158,6 +176,9 @@ jobs:
         working-directory: packages/contracts-codegen
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The commit CI verified; github.sha on workflow_dispatch.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
@@ -241,6 +262,9 @@ jobs:
         working-directory: packages/contracts
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The commit CI verified; github.sha on workflow_dispatch.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
@@ -324,6 +348,9 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The commit CI verified; github.sha on workflow_dispatch.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
