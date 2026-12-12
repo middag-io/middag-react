@@ -1208,7 +1208,7 @@
       "id": "AP-05",
       "name": "Duplicate block keys",
       "description": "Using the same key for multiple blocks across regions. Keys must be globally unique within a page.",
-      "fix": "Prefix block keys with region or purpose: 'main-users-table', 'aside-recent-activity'."
+      "fix": "Prefix block keys with region or purpose: 'main_users_table', 'aside_recent_activity'."
     },
     {
       "id": "AP-06",
@@ -1350,7 +1350,7 @@
             "content": [
               {
                 "type": "dense_table",
-                "key": "students-table",
+                "key": "students_table",
                 "title": "Enrolled Students",
                 "data": {
                   "columns": [

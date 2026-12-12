@@ -108,7 +108,7 @@ return Inertia::render('Contract:Entitlements/Show', [
 ```ts
 {
   type: 'dense_table',
-  key: 'invoices-table',
+  key: 'invoices_table',
   data: {},                         // placeholder -- LazyBlock ignores this
   meta: { lazyProp: 'invoices' },   // reads from usePage().props.invoices
 }
@@ -135,7 +135,7 @@ Radix Tabs unmounts inactive tab content by default. Combined with lazy loading,
         key: 'invoices',
         label: 'Invoices',
         blocks: [
-          { type: 'dense_table', key: 'inv-table', data: {}, meta: { lazyProp: 'invoices' } },
+          { type: 'dense_table', key: 'inv_table', data: {}, meta: { lazyProp: 'invoices' } },
         ],
       },
     ],

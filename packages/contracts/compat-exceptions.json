@@ -262,5 +262,15 @@
       }
     ],
     "reason": "disabled_reason_field is renamed to disabledReasonField: The disabled reason field key follows the camelCase wire rule, and the open wire objects accept only camelCase keys."
+  },
+  {
+    "producerTag": "v2.0.0-rc.9",
+    "accept": [
+      {
+        "path": "BlockDescriptor",
+        "change": "allOf gained 1 member(s)"
+      }
+    ],
+    "reason": "Extra restrictions mirrored from the producer: the key of a server-mode dense_table (meta.clientSide not true) must match ^[a-z][a-z0-9_]*$ and not be a reserved query parameter, and a DenseTableFilterDef key must match ^[A-Za-z0-9_]+$. The client mirrors these restrictions and stays strict like the producer: a page carrying a server-mode dense_table whose key breaks them (a hyphen, an uppercase letter or a reserved name), or a filter key outside that pattern, valid under rc.8, is now rejected by the client as middag.ui.contract.invalid, as the rc.9 producer rejects it. The contract version stays \"2\"."
   }
 ]

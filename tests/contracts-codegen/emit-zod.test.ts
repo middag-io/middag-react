@@ -149,6 +149,37 @@ describe("emitZod", () => {
     expect(body).toContain("export const NullableSchema = z.union([z.string(), z.null()]);");
   });
 
+  it("emits a guarded branch refinement as a superRefine that skips when the guard matches", () => {
+    const { body } = emit({
+      Block: {
+        type: "object",
+        required: ["type"],
+        properties: {
+          type: { type: "string" },
+          "table-key": { type: "string" },
+          mode: { type: "string" },
+        },
+        allOf: [
+          {
+            if: {
+              properties: { type: { const: "t" } },
+              required: ["type"],
+              not: { properties: { mode: { const: "client" } }, required: ["mode"] },
+            },
+            then: { properties: { "table-key": { pattern: "^[a-z]+$", not: { enum: ["id"] } } } },
+          },
+        ],
+      },
+    });
+    expect(body).toContain('"table-key": z.string().optional(),');
+    expect(body).toContain("}).superRefine((v, ctx) => {");
+    expect(body).toContain('if (v.mode === "client") return;');
+    expect(body).toContain(
+      'if (v["table-key"] !== undefined && !new RegExp("^[a-z]+$").test(v["table-key"])) ctx.addIssue({ code: "custom", path: ["table-key"], message: "must match ^[a-z]+$" });',
+    );
+    expect(body).toContain('if (v["table-key"] !== undefined && ["id"].includes(v["table-key"]))');
+  });
+
   it("exports aliases and rejects one without a target", () => {
     const { body } = emit({ Page: { type: "string" } }, { aliases: { pageSchemaCore: "Page" } });
     expect(body).toContain("export const pageSchemaCore = PageSchema;");

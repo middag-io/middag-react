@@ -11,7 +11,7 @@ Sortable, filterable data table with row actions.
 ```ts
 {
   type: 'dense_table',
-  key: 'users-table',
+  key: 'users_table',
   data: {
     columns: [
       { key: 'name', label: 'Name', sortable: true },
