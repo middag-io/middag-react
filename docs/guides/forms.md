@@ -66,9 +66,26 @@ The value each component reads and writes is fixed by the wire contract; see [Fi
 
 The client sends dates in the input format of the framework (ISO 8601) and never turns a calendar date into an instant:
 
-- **Calendar dates** go out as `YYYY-MM-DD`, the day the user picked: `date`, and `startDate`/`endDate` of `date_range` (the value of `date_range` is the selector object with `period` and `operator`; only the two dates are strings).
+- **Calendar dates** go out as `YYYY-MM-DD`, the day the user picked: `date`, and `startDate`/`endDate` of `date_range` (its full value is listed below).
 - **A date-time typed by the user** goes out without an offset, `YYYY-MM-DDTHH:mm` (`datetime`). The server reads it in the host time zone (in Moodle, the user's time zone), not the browser's.
 - **A machine instant** (a timestamp the client produces itself, not one the user typed) always carries an offset or `Z`.
+
+The value of `date_range` is an object; only the two dates are strings, every other key keeps the type of the selector (`DateSelectorValue`):
+
+| Key          | Type                                                     | Meaning                                                                                          |
+| ------------ | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `period`     | `"day" \| "month" \| "quarter" \| "half-year" \| "year"` | Granularity of the selection.                                                                    |
+| `operator`   | `"is" \| "before" \| "after" \| "between"`               | Filter operator.                                                                                 |
+| `startDate`  | `string` (`YYYY-MM-DD`)                                  | `period: "day"`: the day picked, or the first day of a `between` range.                          |
+| `endDate`    | `string` (`YYYY-MM-DD`)                                  | `period: "day"` with `between`: the last day of the range.                                       |
+| `year`       | `number`                                                 | Other periods: the year picked (with `between`, the year of the first item).                     |
+| `month`      | `number`                                                 | `period: "month"`: month index, 0 (January) to 11.                                               |
+| `quarter`    | `number`                                                 | `period: "quarter"`: quarter index, 0 to 3.                                                      |
+| `halfYear`   | `number`                                                 | `period: "half-year"`: half index, 0 or 1.                                                       |
+| `rangeStart` | `{ year: number; value: number }`                        | Other periods with `between`: first item; `value` is the month, quarter or half index (0-based). |
+| `rangeEnd`   | `{ year: number; value: number }`                        | Other periods with `between`: last item, same shape as `rangeStart`.                             |
+
+Keys the selector has not set are left out. A value saved before `startDate`/`endDate` became calendar dates still loads, but no rule maps it back to the day it was saved for: the ISO instant (for example `2026-12-11T03:00:00.000Z`, midnight of 11 December saved in São Paulo) is read in the time zone of the browser that opens it, and the field emits that day as soon as it mounts. In UTC and São Paulo it becomes `2026-12-11`; in New York it becomes `2026-12-10` and is sent that way on the next submit. Convert stored instants on the server if the day matters.
 
 `Date.prototype.toISOString()` is never used for a value the user picked: in a browser west of Greenwich it moves midnight to the UTC day, and the day shifts whenever the browser and the host are in different time zones.
 
