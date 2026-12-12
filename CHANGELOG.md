@@ -1,5 +1,44 @@
 # Changelog
 
+## [0.68.0](https://github.com/middag-io/middag-react/compare/v0.67.0...v0.68.0) (2026-12-12)
+
+
+### ⚠ BREAKING CHANGES
+
+* **form:** the date_range field value sends startDate and endDate as YYYY-MM-DD calendar dates instead of ISO instants; a value saved as an instant is read in the browser time zone and rewritten as that day on the next submit.
+
+### Features
+
+* **contracts-codegen:** support a guarded if/then that refines a branch property ([d931d17](https://github.com/middag-io/middag-react/commit/d931d17f34b56fd6abb43935ca15ae11c2ea7f6c))
+* **lint:** gate src/base on the design tokens ([c78733d](https://github.com/middag-io/middag-react/commit/c78733d016c42c2cbf7484a15b5ea3b0397b7504))
+* **lint:** gate src/base on the design tokens ([bee693e](https://github.com/middag-io/middag-react/commit/bee693e8532885f45dc329a9532b7b6cde8a4030))
+* **ui-contracts:** mirror middag-io/ui v2.0.0-rc.9 ([5c5f325](https://github.com/middag-io/middag-react/commit/5c5f32529deb8bda31a594326d786f7ceb26804d))
+* **ui-contracts:** mirror php-ui v2.0.0-rc.9 ([38d3071](https://github.com/middag-io/middag-react/commit/38d3071abc7489a23a009642d7bd05b96f014b1a))
+
+
+### Bug Fixes
+
+* **contracts-codegen:** allowlist the if/then shapes the emitter translates and throw on the rest ([456376a](https://github.com/middag-io/middag-react/commit/456376a23c7dda2bda98c7f3fef3d689a2858c6e))
+* **contracts-codegen:** refuse unrequired discriminators, overlapping items, then.required and an untyped discriminator ([61f88fd](https://github.com/middag-io/middag-react/commit/61f88fd012f2dc2f111c3cc7599297f0fe6e5226))
+* **contracts-codegen:** throw on mixed constraint-only then properties and non-scalar guard consts ([64b6eb9](https://github.com/middag-io/middag-react/commit/64b6eb9036386f77e6eccd53928f423c110f6b31))
+* **fixtures:** use snake_case keys for the server-mode dense_table examples ([b4c474c](https://github.com/middag-io/middag-react/commit/b4c474c2ffc49bd30a06ecbae030fa540b57531f))
+* **form:** keep the typed date_range value with an inline onChange ([d640c57](https://github.com/middag-io/middag-react/commit/d640c5745c44aa5189a0205302a8e6e29d46b521))
+* **form:** send date_range dates as YYYY-MM-DD calendar dates ([0d5b572](https://github.com/middag-io/middag-react/commit/0d5b57204cd9d571f955bdb0b6ee7167c23cb913))
+* **form:** send date_range dates as YYYY-MM-DD calendar dates ([60b39cf](https://github.com/middag-io/middag-react/commit/60b39cf6ebcf65ee94f419b2d5ac67f5da70596d))
+* **form:** show the date field value in the person's locale ([74b03e2](https://github.com/middag-io/middag-react/commit/74b03e29d63a4f01e7ed980f4613aa71bd17630b))
+* **form:** show the date field value in the person's locale ([028ac44](https://github.com/middag-io/middag-react/commit/028ac440fb839a1f84e76687ec1ee9d2daec9b56))
+* **form:** stop the date_range update loop with a controlled value ([872a8d8](https://github.com/middag-io/middag-react/commit/872a8d88c1138265a9c73234b47f2b432860d20e))
+* **partials:** style fenced code without a language as a block ([b5458e0](https://github.com/middag-io/middag-react/commit/b5458e0f045123fd575baa4000b7fd46d7f42158))
+* **partials:** style fenced code without a language as a block ([8adcecb](https://github.com/middag-io/middag-react/commit/8adcecb15b44001a60c3dd3cccf676d7f9d5ddd1))
+* **theme:** bridge the middag theme's color tokens ([feb643e](https://github.com/middag-io/middag-react/commit/feb643e59b05fda3649c8e70e4618d2572d42233))
+* **theme:** readable status colors and the middag theme bridge ([a724309](https://github.com/middag-io/middag-react/commit/a7243094130ba3528a900f79b8a1b88f14856299))
+* **theme:** readable text on warning and primary fills and on invalid fields ([56cc512](https://github.com/middag-io/middag-react/commit/56cc5124da6f8e58cea3ce41b156385c1bfc1600))
+
+
+### Documentation
+
+* use snake_case keys in the server-mode dense_table examples ([2508f6e](https://github.com/middag-io/middag-react/commit/2508f6e589d593209aaec300462a829d4c46357f))
+
 ## [0.67.0](https://github.com/middag-io/middag-react/compare/v0.66.0...v0.67.0) (2026-12-10)
 
 
