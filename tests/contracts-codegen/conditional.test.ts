@@ -292,7 +292,8 @@ describe("guarded conditional refinements (server-mode dense_table keys)", () =>
       emit([{ if: bind.if, then: { not: { properties: { key: { const: "page" } } } } }]),
     ).toThrow(/then has unsupported keyword\(s\) not/);
     // two guards on the same branch.
-    expect(() => emit([guarded, guarded])).toThrow(/only one guarded item per branch/);
+    const guardedData = { ...guarded, then: { properties: { data: { pattern: "^a$" } } } };
+    expect(() => emit([guarded, guardedData])).toThrow(/only one guarded item per branch/);
     // a guard on two properties.
     const twoProps = structuredClone(guarded);
     (twoProps.if.not.properties as Record<string, unknown>).data = { const: 1 };
@@ -404,6 +405,55 @@ describe("guarded conditional refinements (server-mode dense_table keys)", () =>
       expect(() => emit([{ ...bind, if: { ...bind.if, required: ["type", "x"] } }])).toThrow(
         /if\.required may only list the discriminator "type"/,
       );
+    });
+
+    it("an if.required without the discriminator when the base does not require it", () => {
+      const loose = (allOf: unknown[]) =>
+        emitZod({
+          defs: {
+            TableData: { type: "object" },
+            BlockDescriptor: { ...blockDef(allOf), required: ["key", "data"] },
+          },
+          typesModule: "./types.js",
+        });
+      const noReq = { ...bind, if: { properties: bind.if.properties } };
+      const emptyReq = { ...bind, if: { properties: bind.if.properties, required: [] } };
+      expect(() => loose([noReq])).toThrow(/if\.required must list "type" unless the base/);
+      expect(() => loose([emptyReq])).toThrow(/if\.required must list "type" unless the base/);
+      expect(() => loose([bind])).not.toThrow();
+    });
+
+    it("two items for the same value that replace the same property", () => {
+      expect(() => emit([bind, bind])).toThrow(
+        /two items for "dense_table" touch the same property "data"/,
+      );
+    });
+
+    it("two items for the same value that replace and refine the same property", () => {
+      const replaceKey = {
+        if: bind.if,
+        then: { properties: { key: { $ref: "#/$defs/TableData" } } },
+      };
+      expect(() => emit([replaceKey, guarded])).toThrow(
+        /two items for "dense_table" touch the same property "key"/,
+      );
+    });
+
+    it("a then.required", () => {
+      expect(() => emit([{ ...bind, then: { ...bind.then, required: ["data"] } }])).toThrow(
+        /then\.required is not supported/,
+      );
+    });
+
+    it("a base discriminator without type string", () => {
+      const untyped = blockDef([bind]);
+      untyped.properties.type = {} as { type: string };
+      expect(() =>
+        emitZod({
+          defs: { TableData: { type: "object" }, BlockDescriptor: untyped },
+          typesModule: "./types.js",
+        }),
+      ).toThrow(/BlockDescriptor\.type: the base discriminator must be a free string/);
     });
 
     it("still accepts the mirrored shapes (bare $ref and constraint-only)", () => {

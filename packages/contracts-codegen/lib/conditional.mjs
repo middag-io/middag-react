@@ -12,7 +12,9 @@
  * `V`) plus a fallback branch for every other value of the discriminator (the
  * base node untouched). Any other `if`/`then`/`else` shape throws, so a future
  * shape is noticed instead of silently losing validation. `if.required` may
- * only name the discriminator.
+ * only name the discriminator, and must name it unless the base node requires
+ * it; the base discriminator must be `type: "string"`; `then.required` is not
+ * supported; two items with the same `V` may not touch the same property.
  *
  * Inside a `then`, a property is one of two shapes (an allowlist; anything
  * else throws): a bare `{$ref}` (plus annotations) that replaces a property of
@@ -96,6 +98,7 @@ function parseItem(item, path) {
     (k) => !["properties", "required", "description", "title", "$comment"].includes(k),
   );
   if (thenExtra.length) fail(path, `then has unsupported keyword(s) ${thenExtra.join(", ")}`);
+  if ("required" in then) fail(path, "then.required is not supported");
   if (then.properties !== undefined && !isObject(then.properties)) {
     fail(path, "then.properties must be an object");
   }
@@ -118,6 +121,7 @@ function parseItem(item, path) {
     refine,
     guard,
     required: then.required ?? [],
+    ifRequiresDisc: Array.isArray(cond.required) && cond.required.includes(disc),
   };
 }
 
@@ -234,7 +238,7 @@ export function splitConditional(node, path) {
   if (!isObject(baseProps[disc])) fail(path, `discriminator "${disc}" is not a sibling property`);
   const d = baseProps[disc];
   const notFree = ["enum", "const", "$ref", "anyOf", "oneOf", "allOf"].filter((k) => k in d);
-  if (notFree.length || (d.type !== undefined && d.type !== "string")) {
+  if (notFree.length || d.type !== "string") {
     fail(
       [...path, disc],
       `the base discriminator must be a free string (type "string" with no enum, const, $ref or union), got ${
@@ -243,9 +247,37 @@ export function splitConditional(node, path) {
     );
   }
 
+  // Without the discriminator in if.required, an instance lacking it matches
+  // every if; the base node must then require it so no such instance exists.
+  if (!(rest.required ?? []).includes(disc)) {
+    for (const [i, it] of items.entries()) {
+      if (!it.ifRequiresDisc) {
+        fail(
+          [...path, `allOf[${i}]`],
+          `if.required must list "${disc}" unless the base node requires it`,
+        );
+      }
+    }
+  }
+
   const byValue = new Map();
   for (const [i, it] of items.entries()) {
-    const cur = byValue.get(it.value) ?? { properties: {}, required: [], refine: [], guarded: [] };
+    const cur = byValue.get(it.value) ?? {
+      properties: {},
+      required: [],
+      refine: [],
+      guarded: [],
+      touched: new Set(),
+    };
+    for (const key of [...Object.keys(it.properties), ...Object.keys(it.refine)]) {
+      if (cur.touched.has(key)) {
+        fail(
+          [...path, `allOf[${i}]`],
+          `two items for "${it.value}" touch the same property "${key}"`,
+        );
+      }
+      cur.touched.add(key);
+    }
     Object.assign(cur.properties, it.properties);
     cur.required.push(...it.required);
     if (it.guard) {
