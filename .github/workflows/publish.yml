@@ -8,10 +8,17 @@ name: Release
 # the merge of the release pull request must always run release-please.
 #
 # workflow_run runs nothing from an untrusted ref: the guard accepts only CI
-# runs of a push to main, and every job below checks out the commit that CI
-# verified (workflow_run.head_sha), not whatever main points to when this
-# workflow starts. npm Trusted Publishing matches on this workflow file, so
-# the event that started it does not change the OIDC identity or provenance.
+# runs of a push to main, and workflow_dispatch only from main (a dispatch
+# from any other branch would publish that branch without CI or review).
+#
+# One commit per release: release-please reads the head of main through the
+# API, so the gate job lets a CI run release only while its commit is still
+# the head of main; if main moved, the CI run of the newer commit decides.
+# Every package and the docs are built from the tag release-please cut, so
+# the tag, the registry copy and the docs are always the same commit;
+# github.sha on workflow_dispatch. npm Trusted Publishing matches on this
+# workflow file, so the event that started it does not change the OIDC
+# identity or provenance.
 on:
   workflow_run: # zizmor: ignore[dangerous-triggers]
     workflows: [CI]
@@ -30,8 +37,39 @@ jobs:
   # keeps the release PR (package.json + CHANGELOG.md) up to date and, on
   # merge, cuts the vX.Y.Z tag and GitHub release (see release-please-config.json).
   # The release GitHub App token makes the release PR trigger the CI workflow.
+  gate:
+    name: Gate on a green CI run of the head of main
+    if: ${{ (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      proceed: ${{ steps.head.outputs.proceed }}
+    steps:
+      - name: Require the CI commit to be the head of main
+        id: head
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          CI_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            echo "proceed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          MAIN_SHA=$(gh api "repos/$REPO/commits/main" --jq .sha)
+          if [ "$MAIN_SHA" = "$CI_SHA" ]; then
+            echo "proceed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::main moved from $CI_SHA to $MAIN_SHA; the CI run of the newer commit releases."
+            echo "proceed=false" >> "$GITHUB_OUTPUT"
+          fi
+
   release:
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push') }}
+    needs: gate
+    if: ${{ needs.gate.outputs.proceed == 'true' }}
     uses: middag-io/actions/.github/workflows/release-please.yml@release-please-v1
     # contents: read only checks out the release-please configuration; every
     # write (release PR, tag, release) uses the release GitHub App token.
@@ -48,7 +86,7 @@ jobs:
     # workflow_dispatch keeps a manual heal path: every publish step below is
     # idempotent (skips when the version is already on the registry), so a
     # partially failed publish can be re-run without a new release.
-    if: ${{ needs.release.outputs.release-created == 'true' || github.event_name == 'workflow_dispatch' }}
+    if: ${{ needs.release.outputs.release-created == 'true' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -59,8 +97,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # The commit CI verified; github.sha on workflow_dispatch.
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          # The tag this run released; github.sha on workflow_dispatch.
+          ref: ${{ needs.release.outputs.tag-name || github.sha }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
@@ -96,7 +134,6 @@ jobs:
       # grant this repository access under the package's "Manage Actions
       # access" settings — otherwise GITHUB_TOKEN gets a 403 here.
       - name: Publish to GitHub Packages if changed
-        if: steps.version.outputs.skip != 'true'
         run: |
           LOCAL_VERSION=$(node -e "console.log(require('./package.json').version)")
           GH_VERSION=$(npm view @middag-io/react version 2>/dev/null || echo "0.0.0")
@@ -165,7 +202,7 @@ jobs:
   publish-codegen:
     name: Publish @middag-io/ui-contracts-codegen
     needs: release
-    if: ${{ contains(fromJSON(needs.release.outputs.paths-released || '[]'), 'packages/contracts-codegen') || github.event_name == 'workflow_dispatch' }}
+    if: ${{ contains(fromJSON(needs.release.outputs.paths-released || '[]'), 'packages/contracts-codegen') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -175,10 +212,20 @@ jobs:
       run:
         working-directory: packages/contracts-codegen
     steps:
+      # The tag release-please cut for this component; github.sha on
+      # workflow_dispatch, when this run released nothing.
+      - name: Resolve the released tag
+        id: tag
+        working-directory: .
+        env:
+          RELEASES: ${{ needs.release.outputs.releases }}
+        run: |
+          set -euo pipefail
+          TAG=$(jq -r --arg p packages/contracts-codegen '[.[] | select(.path == $p)][0]["tag-name"] // empty' <<<"${RELEASES:-[]}")
+          echo "ref=${TAG:-$GITHUB_SHA}" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # The commit CI verified; github.sha on workflow_dispatch.
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ steps.tag.outputs.ref }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
@@ -251,7 +298,7 @@ jobs:
   publish-contracts:
     name: Publish @middag-io/ui-contracts
     needs: release
-    if: ${{ contains(fromJSON(needs.release.outputs.paths-released || '[]'), 'packages/contracts') || github.event_name == 'workflow_dispatch' }}
+    if: ${{ contains(fromJSON(needs.release.outputs.paths-released || '[]'), 'packages/contracts') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -261,10 +308,20 @@ jobs:
       run:
         working-directory: packages/contracts
     steps:
+      # The tag release-please cut for this component; github.sha on
+      # workflow_dispatch, when this run released nothing.
+      - name: Resolve the released tag
+        id: tag
+        working-directory: .
+        env:
+          RELEASES: ${{ needs.release.outputs.releases }}
+        run: |
+          set -euo pipefail
+          TAG=$(jq -r --arg p packages/contracts '[.[] | select(.path == $p)][0]["tag-name"] // empty' <<<"${RELEASES:-[]}")
+          echo "ref=${TAG:-$GITHUB_SHA}" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # The commit CI verified; github.sha on workflow_dispatch.
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ steps.tag.outputs.ref }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
@@ -342,7 +399,7 @@ jobs:
   build-docs:
     name: Build docs payload
     needs: [release, publish]
-    if: ${{ needs.release.outputs.release-created == 'true' || github.event_name == 'workflow_dispatch' }}
+    if: ${{ needs.release.outputs.release-created == 'true' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
