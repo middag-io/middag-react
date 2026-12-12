@@ -92,6 +92,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      # Reads the CI runs of the tag commit (Require a commit verified by CI).
+      actions: read
       packages: write
       # OIDC for npm Trusted Publishing (public npm channel). This repository
       # is public, so npm also generates provenance/attestation automatically.
@@ -137,19 +139,34 @@ jobs:
           ref: ${{ steps.tag.outputs.ref }}
           # Full history, so the next step can find the CI commit.
           fetch-depth: 0
-      # The release-please run reads main a few seconds after the gate: a
-      # release PR merged in that window gets a tag on a commit CI never saw.
-      # The tag must be the CI commit or one of its ancestors, or nothing
-      # reaches a registry.
+      # The tag must carry a green CI run of its own, or nothing reaches a
+      # registry. Either it is the commit of the CI run that started this
+      # workflow, or an ancestor of it with its own successful CI push run
+      # (a release merge overtaken by a newer push). A tag on a commit whose
+      # CI failed or was cancelled, or that CI never saw (a release PR merged
+      # between the gate and release-please), fails here. CI push runs are
+      # serialized (cancel-in-progress false), so the run of an ancestor has
+      # already finished when this one starts.
       - name: Require a commit verified by CI
         if: ${{ github.event_name == 'workflow_run' }}
         working-directory: .
         env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
           CI_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
-          if ! git merge-base --is-ancestor HEAD "$CI_SHA"; then
-            echo "::error::$(git rev-parse HEAD) is not $CI_SHA nor an ancestor of it: the release commit has no green CI run."
+          TAG_SHA=$(git rev-parse HEAD)
+          if [ "$TAG_SHA" = "$CI_SHA" ]; then
+            exit 0
+          fi
+          if ! git merge-base --is-ancestor "$TAG_SHA" "$CI_SHA"; then
+            echo "::error::the tag commit $TAG_SHA is not $CI_SHA nor an ancestor of it: CI never saw it."
+            exit 1
+          fi
+          GREEN=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$TAG_SHA&event=push&status=success" --jq .total_count)
+          if [ "$GREEN" -lt 1 ]; then
+            echo "::error::the tag commit $TAG_SHA has no successful CI push run (failed, cancelled or never ran)."
             exit 1
           fi
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -271,6 +288,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      # Reads the CI runs of the tag commit (Require a commit verified by CI).
+      actions: read
       packages: write
       id-token: write
     defaults:
@@ -317,19 +336,34 @@ jobs:
           ref: ${{ steps.tag.outputs.ref }}
           # Full history, so the next step can find the CI commit.
           fetch-depth: 0
-      # The release-please run reads main a few seconds after the gate: a
-      # release PR merged in that window gets a tag on a commit CI never saw.
-      # The tag must be the CI commit or one of its ancestors, or nothing
-      # reaches a registry.
+      # The tag must carry a green CI run of its own, or nothing reaches a
+      # registry. Either it is the commit of the CI run that started this
+      # workflow, or an ancestor of it with its own successful CI push run
+      # (a release merge overtaken by a newer push). A tag on a commit whose
+      # CI failed or was cancelled, or that CI never saw (a release PR merged
+      # between the gate and release-please), fails here. CI push runs are
+      # serialized (cancel-in-progress false), so the run of an ancestor has
+      # already finished when this one starts.
       - name: Require a commit verified by CI
         if: ${{ github.event_name == 'workflow_run' }}
         working-directory: .
         env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
           CI_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
-          if ! git merge-base --is-ancestor HEAD "$CI_SHA"; then
-            echo "::error::$(git rev-parse HEAD) is not $CI_SHA nor an ancestor of it: the release commit has no green CI run."
+          TAG_SHA=$(git rev-parse HEAD)
+          if [ "$TAG_SHA" = "$CI_SHA" ]; then
+            exit 0
+          fi
+          if ! git merge-base --is-ancestor "$TAG_SHA" "$CI_SHA"; then
+            echo "::error::the tag commit $TAG_SHA is not $CI_SHA nor an ancestor of it: CI never saw it."
+            exit 1
+          fi
+          GREEN=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$TAG_SHA&event=push&status=success" --jq .total_count)
+          if [ "$GREEN" -lt 1 ]; then
+            echo "::error::the tag commit $TAG_SHA has no successful CI push run (failed, cancelled or never ran)."
             exit 1
           fi
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -408,6 +442,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      # Reads the CI runs of the tag commit (Require a commit verified by CI).
+      actions: read
       packages: write
       id-token: write
     defaults:
@@ -454,19 +490,34 @@ jobs:
           ref: ${{ steps.tag.outputs.ref }}
           # Full history, so the next step can find the CI commit.
           fetch-depth: 0
-      # The release-please run reads main a few seconds after the gate: a
-      # release PR merged in that window gets a tag on a commit CI never saw.
-      # The tag must be the CI commit or one of its ancestors, or nothing
-      # reaches a registry.
+      # The tag must carry a green CI run of its own, or nothing reaches a
+      # registry. Either it is the commit of the CI run that started this
+      # workflow, or an ancestor of it with its own successful CI push run
+      # (a release merge overtaken by a newer push). A tag on a commit whose
+      # CI failed or was cancelled, or that CI never saw (a release PR merged
+      # between the gate and release-please), fails here. CI push runs are
+      # serialized (cancel-in-progress false), so the run of an ancestor has
+      # already finished when this one starts.
       - name: Require a commit verified by CI
         if: ${{ github.event_name == 'workflow_run' }}
         working-directory: .
         env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
           CI_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
-          if ! git merge-base --is-ancestor HEAD "$CI_SHA"; then
-            echo "::error::$(git rev-parse HEAD) is not $CI_SHA nor an ancestor of it: the release commit has no green CI run."
+          TAG_SHA=$(git rev-parse HEAD)
+          if [ "$TAG_SHA" = "$CI_SHA" ]; then
+            exit 0
+          fi
+          if ! git merge-base --is-ancestor "$TAG_SHA" "$CI_SHA"; then
+            echo "::error::the tag commit $TAG_SHA is not $CI_SHA nor an ancestor of it: CI never saw it."
+            exit 1
+          fi
+          GREEN=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$TAG_SHA&event=push&status=success" --jq .total_count)
+          if [ "$GREEN" -lt 1 ]; then
+            echo "::error::the tag commit $TAG_SHA has no successful CI push run (failed, cancelled or never ran)."
             exit 1
           fi
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
