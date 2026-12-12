@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.10.0](https://github.com/middag-io/middag-react/compare/ui-contracts-v0.9.0...ui-contracts-v0.10.0) (2026-12-12)
+
+
+### Features
+
+* **ui-contracts:** mirror middag-io/ui v2.0.0-rc.9 ([5c5f325](https://github.com/middag-io/middag-react/commit/5c5f32529deb8bda31a594326d786f7ceb26804d))
+* **ui-contracts:** mirror php-ui v2.0.0-rc.9 ([38d3071](https://github.com/middag-io/middag-react/commit/38d3071abc7489a23a009642d7bd05b96f014b1a))
+
+
+### Bug Fixes
+
+* **contracts:** state that rc.9 dense_table key restrictions now reject pages client-side ([ce42c84](https://github.com/middag-io/middag-react/commit/ce42c844c3842cd03ccef6ba04c46522d4f735b4))
+
 ## [0.9.0](https://github.com/middag-io/middag-react/compare/ui-contracts-v0.8.0...ui-contracts-v0.9.0) (2026-12-04)
 
 
