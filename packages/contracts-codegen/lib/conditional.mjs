@@ -109,15 +109,27 @@ function parseItem(item, path) {
   };
 }
 
+/** Keywords that make a `then` property a full schema that replaces the base one. */
+const REPLACING = ["type", "$ref", "const", "enum"];
+
 /**
  * A constraint-only property schema: `pattern` and/or `not: {enum: [strings]}`
  * with annotations. Returns `{ pattern?, notIn? }`, or null when the schema
- * has any other keyword (it then replaces the base property).
+ * carries `type`, `$ref`, `const` or `enum` (it then replaces the base
+ * property). Any other keyword next to `pattern`/`not` throws, so a mixed
+ * shape is not silently emitted as an untyped replacement.
  */
 function parseConstraint(schema, path) {
   if (!isObject(schema)) return null;
   const keys = Object.keys(schema).filter((k) => !isAnnotation(k));
-  if (!keys.length || keys.some((k) => k !== "pattern" && k !== "not")) return null;
+  if (!keys.length || keys.some((k) => REPLACING.includes(k))) return null;
+  const extra = keys.filter((k) => k !== "pattern" && k !== "not");
+  if (extra.length) {
+    fail(
+      path,
+      `a property without type, $ref, const or enum may only hold pattern and not, got ${extra.join(", ")}`,
+    );
+  }
   const out = {};
   if ("pattern" in schema) {
     if (typeof schema.pattern !== "string") fail(path, "pattern must be a string");
@@ -143,7 +155,8 @@ function parseConstraint(schema, path) {
 
 /**
  * The `not` guard of an `if`: one property per level, each listed in
- * `required`, ending in `{const: V}`. Returns `{ path, value }`.
+ * `required`, ending in `{const: V}` with a scalar V (string, number, boolean
+ * or null). Returns `{ path, value }`.
  */
 function parseGuard(not, path) {
   const steps = [];
@@ -153,6 +166,10 @@ function parseGuard(not, path) {
     if ("const" in node) {
       if (Object.keys(node).some((k) => k !== "const" && !isAnnotation(k)) || !steps.length) {
         fail(path, "the guard must be {properties: {P: ... {const: V}}, required: [P]}");
+      }
+      const v = node.const;
+      if (v !== null && !["string", "number", "boolean"].includes(typeof v)) {
+        fail(path, "the guard const must be a string, number, boolean or null");
       }
       return { path: steps, value: node.const };
     }

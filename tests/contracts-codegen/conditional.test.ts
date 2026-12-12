@@ -315,6 +315,50 @@ describe("guarded conditional refinements (server-mode dense_table keys)", () =>
       emit([{ if: bind.if, then: { properties: { data: { pattern: "^a$" } } } }]),
     ).toThrow(/refined property "data" must be a plain string/);
   });
+
+  it("throws on a then property that mixes pattern with another keyword", () => {
+    const emit = (allOf: unknown[]) =>
+      emitZod({
+        defs: { TableData: { type: "object" }, BlockDescriptor: blockDef(allOf) },
+        typesModule: "./types.js",
+      });
+    expect(() =>
+      emit([{ if: bind.if, then: { properties: { key: { pattern: "^a$", minLength: 2 } } } }]),
+    ).toThrow(/may only hold pattern and not, got minLength/);
+    expect(() =>
+      emit([{ if: guarded.if, then: { properties: { key: { pattern: "^a$", minLength: 2 } } } }]),
+    ).toThrow(/may only hold pattern and not, got minLength/);
+    // Annotations next to pattern stay a refinement.
+    expect(() =>
+      emit([
+        bind,
+        {
+          if: bind.if,
+          then: { properties: { key: { pattern: "^a$", description: "d", "x-note": 1 } } },
+        },
+      ]),
+    ).not.toThrow();
+  });
+
+  it("throws on a guard const that is an object or an array", () => {
+    const emit = (allOf: unknown[]) =>
+      emitZod({
+        defs: { TableData: { type: "object" }, BlockDescriptor: blockDef(allOf) },
+        typesModule: "./types.js",
+      });
+    for (const value of [{ on: true }, [true]]) {
+      const bad = structuredClone(guarded);
+      (bad.if.not.properties.meta.properties.clientSide as { const: unknown }).const = value;
+      expect(() => emit([bad])).toThrow(
+        /the guard const must be a string, number, boolean or null/,
+      );
+    }
+    for (const value of ["yes", 1, false, null]) {
+      const ok = structuredClone(guarded);
+      (ok.if.not.properties.meta.properties.clientSide as { const: unknown }).const = value;
+      expect(() => emit([ok])).not.toThrow();
+    }
+  });
 });
 
 describe("compat of conditional bindings", () => {
