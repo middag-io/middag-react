@@ -353,8 +353,9 @@ jobs:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
+          # No npm cache: a job started by workflow_run must not restore or
+          # save a cache that default-branch runs share (runs once per release).
           node-version: 24
-          cache: npm
       - run: npm ci
       - name: Build documentation payload (.docs-dist/)
         run: npm run docs:build
