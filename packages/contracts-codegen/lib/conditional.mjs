@@ -11,7 +11,12 @@
  * `V` (the base node with the `then` properties merged in and `<disc>` fixed to
  * `V`) plus a fallback branch for every other value of the discriminator (the
  * base node untouched). Any other `if`/`then`/`else` shape throws, so a future
- * shape is noticed instead of silently losing validation.
+ * shape is noticed instead of silently losing validation. `if.required` may
+ * only name the discriminator.
+ *
+ * Inside a `then`, a property is one of two shapes (an allowlist; anything
+ * else throws): a bare `{$ref}` (plus annotations) that replaces a property of
+ * the base node, or the constraint-only shape below.
  *
  * A `then` property may also be constraint-only (`pattern` and/or
  * `not: {enum: [...]}`, plus annotations): it refines the base property (a
@@ -20,7 +25,8 @@
  * (`{properties: {meta: {properties: {clientSide: {const: true}}, required:
  * ["clientSide"]}}, required: ["meta"]}`); its `then` may only hold
  * constraint-only properties, which apply to the branch unless the guard
- * matches. They are carried on the branch node under {@link GUARDED}; the
+ * matches; each level of the guard lists exactly its one property in
+ * `required`. They are carried on the branch node under {@link GUARDED}; the
  * TypeScript emitter drops them (a pattern is not a type).
  *
  * Plain `allOf` items (no `if`) are returned apart so the caller can intersect.
@@ -73,6 +79,12 @@ function parseItem(item, path) {
   const discs = Object.keys(cond.properties ?? {});
   if (discs.length !== 1) fail(path, "if must constrain exactly one property");
   const disc = discs[0];
+  if (
+    cond.required !== undefined &&
+    (!Array.isArray(cond.required) || cond.required.some((r) => r !== disc))
+  ) {
+    fail(path, `if.required may only list the discriminator "${disc}"`);
+  }
   const sub = cond.properties[disc];
   if (!isObject(sub) || !("const" in sub) || Object.keys(sub).some((k) => k !== "const")) {
     fail(path, `if must be {properties:{${disc}:{const: V}}}`);
@@ -90,7 +102,7 @@ function parseItem(item, path) {
   const properties = {};
   const refine = {};
   for (const [key, schema] of Object.entries(then.properties ?? {})) {
-    const constraint = parseConstraint(schema, [...path, "then", key]);
+    const constraint = parseThenProperty(schema, [...path, "then", key]);
     if (constraint) refine[key] = constraint;
     else properties[key] = schema;
   }
@@ -109,25 +121,29 @@ function parseItem(item, path) {
   };
 }
 
-/** Keywords that make a `then` property a full schema that replaces the base one. */
-const REPLACING = ["type", "$ref", "const", "enum"];
-
 /**
- * A constraint-only property schema: `pattern` and/or `not: {enum: [strings]}`
- * with annotations. Returns `{ pattern?, notIn? }`, or null when the schema
- * carries `type`, `$ref`, `const` or `enum` (it then replaces the base
- * property). Any other keyword next to `pattern`/`not` throws, so a mixed
- * shape is not silently emitted as an untyped replacement.
+ * A `then` property, by allowlist: a bare `{$ref: "#/$defs/X"}` with
+ * annotations replaces the base property (returns null); the constraint-only
+ * shape, `pattern` and/or `not: {enum: [strings]}` with annotations, refines it
+ * (returns `{ pattern?, notIn? }`). Anything else throws: an empty or
+ * annotation-only schema, a `type`/`const`/`enum`, or a `$ref` with siblings,
+ * whose translation would drop or loosen a producer rule.
  */
-function parseConstraint(schema, path) {
-  if (!isObject(schema)) return null;
+function parseThenProperty(schema, path) {
+  if (!isObject(schema)) fail(path, "a then property must be a schema object");
   const keys = Object.keys(schema).filter((k) => !isAnnotation(k));
-  if (!keys.length || keys.some((k) => REPLACING.includes(k))) return null;
+  if (!keys.length) fail(path, "a then property cannot be empty or annotation-only");
+  if (keys.includes("$ref")) {
+    if (keys.length !== 1 || typeof schema.$ref !== "string") {
+      fail(path, `a replacing then property must be a bare {$ref}, got ${keys.join(", ")}`);
+    }
+    return null;
+  }
   const extra = keys.filter((k) => k !== "pattern" && k !== "not");
   if (extra.length) {
     fail(
       path,
-      `a property without type, $ref, const or enum may only hold pattern and not, got ${extra.join(", ")}`,
+      `a then property is either a bare {$ref} or only pattern and not, got ${extra.join(", ")}`,
     );
   }
   const out = {};
@@ -179,8 +195,12 @@ function parseGuard(not, path) {
     if (extra.length) fail(path, `the guard has unsupported keyword(s) ${extra.join(", ")}`);
     const keys = Object.keys(node.properties ?? {});
     if (keys.length !== 1) fail(path, "the guard must constrain exactly one property per level");
-    if (!Array.isArray(node.required) || !node.required.includes(keys[0])) {
-      fail(path, `the guard must list "${keys[0]}" in required`);
+    if (
+      !Array.isArray(node.required) ||
+      node.required.length !== 1 ||
+      node.required[0] !== keys[0]
+    ) {
+      fail(path, `the guard must list exactly "${keys[0]}" in required`);
     }
     steps.push(keys[0]);
     node = node.properties[keys[0]];
@@ -245,6 +265,16 @@ export function splitConditional(node, path) {
       fail(at, `refined property "${key}" must be a plain string (type "string", no pattern)`);
     }
   };
+  for (const [value, over] of byValue) {
+    for (const key of Object.keys(over.properties)) {
+      if (key === disc || !isObject(baseProps[key])) {
+        fail(
+          [...path, key],
+          `the "${value}" branch may only replace a base property other than the discriminator`,
+        );
+      }
+    }
+  }
   const branches = [...byValue].map(([value, over]) => {
     const properties = { ...baseProps, ...over.properties, [disc]: { const: value } };
     for (const refine of over.refine) {

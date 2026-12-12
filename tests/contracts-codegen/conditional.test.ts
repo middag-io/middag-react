@@ -301,7 +301,7 @@ describe("guarded conditional refinements (server-mode dense_table keys)", () =>
     // a guard without required.
     const loose = structuredClone(guarded);
     loose.if.not.required = [];
-    expect(() => emit([loose])).toThrow(/must list "meta" in required/);
+    expect(() => emit([loose])).toThrow(/must list exactly "meta" in required/);
     // a guarded then that replaces a property.
     expect(() =>
       emit([{ if: guarded.if, then: { properties: { data: { $ref: "#/$defs/TableData" } } } }]),
@@ -324,10 +324,10 @@ describe("guarded conditional refinements (server-mode dense_table keys)", () =>
       });
     expect(() =>
       emit([{ if: bind.if, then: { properties: { key: { pattern: "^a$", minLength: 2 } } } }]),
-    ).toThrow(/may only hold pattern and not, got minLength/);
+    ).toThrow(/only pattern and not, got minLength/);
     expect(() =>
       emit([{ if: guarded.if, then: { properties: { key: { pattern: "^a$", minLength: 2 } } } }]),
-    ).toThrow(/may only hold pattern and not, got minLength/);
+    ).toThrow(/only pattern and not, got minLength/);
     // Annotations next to pattern stay a refinement.
     expect(() =>
       emit([
@@ -338,6 +338,78 @@ describe("guarded conditional refinements (server-mode dense_table keys)", () =>
         },
       ]),
     ).not.toThrow();
+  });
+
+  describe("refuses then and if shapes it cannot translate", () => {
+    const emit = (allOf: unknown[]) =>
+      emitZod({
+        defs: { TableData: { type: "object" }, BlockDescriptor: blockDef(allOf) },
+        typesModule: "./types.js",
+      });
+    const thenKey = (key: unknown) => [{ if: bind.if, then: { properties: { key } } }];
+
+    it("an empty then property", () => {
+      expect(() => emit(thenKey({}))).toThrow(/cannot be empty or annotation-only/);
+    });
+
+    it("an annotation-only then property", () => {
+      expect(() => emit(thenKey({ description: "d", "x-note": 1 }))).toThrow(
+        /cannot be empty or annotation-only/,
+      );
+    });
+
+    it("a typed replacement with a not enum", () => {
+      expect(() => emit(thenKey({ type: "string", not: { enum: ["page"] } }))).toThrow(
+        /either a bare \{\$ref\} or only pattern and not, got type/,
+      );
+    });
+
+    it("an enum replacement with a pattern", () => {
+      expect(() => emit(thenKey({ enum: ["a"], pattern: "^a$" }))).toThrow(/got enum/);
+    });
+
+    it("a typed replacement with a format", () => {
+      expect(() => emit(thenKey({ type: "string", format: "uri" }))).toThrow(/got type, format/);
+    });
+
+    it("a replacement whose type conflicts with the base", () => {
+      expect(() => emit(thenKey({ type: "integer" }))).toThrow(/got type/);
+    });
+
+    it("a $ref replacement with siblings", () => {
+      // The emitter lifts $ref siblings into an allOf first; either way it throws.
+      expect(() =>
+        emit([
+          {
+            if: bind.if,
+            then: { properties: { data: { $ref: "#/$defs/TableData", minProperties: 1 } } },
+          },
+        ]),
+      ).toThrow(/then\.data: a then property is either a bare \{\$ref\}/);
+    });
+
+    it("a $ref replacement of a property the base does not have", () => {
+      expect(() =>
+        emit([{ if: bind.if, then: { properties: { extra: { $ref: "#/$defs/TableData" } } } }]),
+      ).toThrow(/may only replace a base property/);
+    });
+
+    it("a guard whose required lists more than its property", () => {
+      const wide = structuredClone(guarded);
+      wide.if.not.properties.meta.required = ["clientSide", "x"];
+      expect(() => emit([wide])).toThrow(/must list exactly "clientSide" in required/);
+    });
+
+    it("an if.required beyond the discriminator", () => {
+      expect(() => emit([{ ...bind, if: { ...bind.if, required: ["type", "x"] } }])).toThrow(
+        /if\.required may only list the discriminator "type"/,
+      );
+    });
+
+    it("still accepts the mirrored shapes (bare $ref and constraint-only)", () => {
+      expect(() => emit([bind, guarded])).not.toThrow();
+      expect(() => emit([{ ...bind, if: { properties: bind.if.properties } }])).not.toThrow();
+    });
   });
 
   it("throws on a guard const that is an object or an array", () => {
