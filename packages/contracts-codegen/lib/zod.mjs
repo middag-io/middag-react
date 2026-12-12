@@ -13,7 +13,7 @@
  * stripped instead of rejected. The strict shape lives in the TypeScript types.
  */
 
-import { hasConditional, NOT_IN, splitConditional } from "./conditional.mjs";
+import { GUARDED, hasConditional, NOT_IN, splitConditional } from "./conditional.mjs";
 import { liftRefSiblings } from "./ref-siblings.mjs";
 
 const LOCAL_REF = /^#\/\$defs\/(.+)$/;
@@ -297,7 +297,39 @@ export function emitZod({
     let out = `z.object({\n${lines.join("\n")}\n${pad(depth)}})`;
     if (extra === true) out += ".catchall(z.unknown())";
     else if (extra && typeof extra === "object") out += `.catchall(${expr(extra, owner, depth)})`;
+    for (const { guard, checks } of node[GUARDED] ?? []) {
+      out += guardedRefinement(guard, checks, required, depth);
+    }
     return out;
+  };
+
+  // A conditional branch refinement that applies unless the guard matches:
+  // `.superRefine((v, ctx) => { if (<guard>) return; <checks> })`.
+  const guardedRefinement = (guard, checks, required, depth) => {
+    const access = (key) =>
+      /^[A-Za-z_$][\w$]*$/.test(key) ? `.${key}` : `[${JSON.stringify(key)}]`;
+    const [head, ...tail] = guard.path;
+    const optional = (key) => (required.has(key) ? "" : "?");
+    const read = `v${access(head)}${tail.map((k) => `${optional(head)}${access(k)}`).join("")}`;
+    const lines = [`if (${read} === ${JSON.stringify(guard.value)}) return;`];
+    for (const [key, c] of Object.entries(checks)) {
+      const value = `v${access(key)}`;
+      const present = required.has(key) ? "" : `${value} !== undefined && `;
+      const issue = (message) =>
+        `ctx.addIssue({ code: "custom", path: [${JSON.stringify(key)}], message: ${JSON.stringify(message)} });`;
+      if (c.pattern !== undefined) {
+        lines.push(
+          `if (${present}!new RegExp(${JSON.stringify(c.pattern)}).test(${value})) ${issue("must match " + c.pattern)}`,
+        );
+      }
+      if (c.notIn) {
+        lines.push(
+          `if (${present}${JSON.stringify(c.notIn)}.includes(${value})) ${issue("must not be one of " + c.notIn.join(", "))}`,
+        );
+      }
+    }
+    const inner = lines.map((l) => `${pad(depth + 1)}${l}`).join("\n");
+    return `.superRefine((v, ctx) => {\n${inner}\n${pad(depth)}})`;
   };
 
   const decls = order.map((name) => {
