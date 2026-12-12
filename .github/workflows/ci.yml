@@ -1,13 +1,16 @@
 name: CI
 
-# PR gate. publish.yml runs on push to main and gates only `tsc` + contract
-# drift before publishing — it skips test/lint/build. This workflow is the
-# pre-merge gate: every pull request targeting main must pass the same checks
-# the local git hooks enforce, so a clone without hooks (or a fork) can't land
-# a broken tree.
+# PR gate and release gate. Every pull request targeting main must pass the
+# same checks the local git hooks enforce, so a clone without hooks (or a
+# fork) can't land a broken tree. Every push to main runs it again on the
+# merge commit, and publish.yml releases only after that run is green.
 
 on:
   pull_request:
+    branches: [main]
+  # The push run gates the release: publish.yml starts from a workflow_run of
+  # this workflow and only cuts a release after a green push run on main.
+  push:
     branches: [main]
   workflow_dispatch:
 
@@ -26,7 +29,7 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
@@ -118,7 +121,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
