@@ -349,8 +349,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # The commit CI verified; github.sha on workflow_dispatch.
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          # The tag this run released; github.sha on workflow_dispatch.
+          ref: ${{ needs.release.outputs.tag-name || github.sha }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           # No npm cache: a job started by workflow_run must not restore or
