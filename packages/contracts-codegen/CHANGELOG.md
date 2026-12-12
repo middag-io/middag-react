@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.6.0](https://github.com/middag-io/middag-react/compare/ui-contracts-codegen-v0.5.0...ui-contracts-codegen-v0.6.0) (2026-12-12)
+
+
+### Features
+
+* **contracts-codegen:** support a guarded if/then that refines a branch property ([d931d17](https://github.com/middag-io/middag-react/commit/d931d17f34b56fd6abb43935ca15ae11c2ea7f6c))
+* **ui-contracts:** mirror php-ui v2.0.0-rc.9 ([38d3071](https://github.com/middag-io/middag-react/commit/38d3071abc7489a23a009642d7bd05b96f014b1a))
+
+
+### Bug Fixes
+
+* **contracts-codegen:** allowlist the if/then shapes the emitter translates and throw on the rest ([456376a](https://github.com/middag-io/middag-react/commit/456376a23c7dda2bda98c7f3fef3d689a2858c6e))
+* **contracts-codegen:** refuse unrequired discriminators, overlapping items, then.required and an untyped discriminator ([61f88fd](https://github.com/middag-io/middag-react/commit/61f88fd012f2dc2f111c3cc7599297f0fe6e5226))
+* **contracts-codegen:** throw on mixed constraint-only then properties and non-scalar guard consts ([64b6eb9](https://github.com/middag-io/middag-react/commit/64b6eb9036386f77e6eccd53928f423c110f6b31))
+
 ## [0.5.0](https://github.com/middag-io/middag-react/compare/ui-contracts-codegen-v0.4.0...ui-contracts-codegen-v0.5.0) (2026-12-04)
 
 
