@@ -7,9 +7,9 @@
  * Regenerate:  npm run gen:contracts
  * Drift gate:  npm run gen:contracts:check
  *
- * @source middag-io/middag-php-ui@v2.0.0-rc.8 schema/{page-contract.json,fragment.json,shared-props.json,page-props.json}
+ * @source middag-io/middag-php-ui@v2.0.0-rc.9 schema/{page-contract.json,fragment.json,shared-props.json,page-props.json}
  * @contract-version 2
- * @hash 83855a0dd199e7c9
+ * @hash 1a2dfeff2de639d7
  */
 import { z } from "zod";
 import type { ConditionalAction, DenseTableBlockData, FormSectionNode, FormGroupNode, FormSchemaNode, DetailPanelSectionDef, DetailPanelBlockData, CardGridBlockData, Tab, TabsBlockData, ActionGridItem, ActionGridBlockData, BlockDescriptor, ActionTarget, Action, NavigationNode } from "./types.js";
@@ -82,7 +82,7 @@ export const DenseTableSortSchema = z.object({
 });
 
 export const DenseTableFilterDefSchema = z.object({
-  "key": z.string(),
+  "key": z.string().regex(new RegExp("^[A-Za-z0-9_]+$")),
   "label": z.string(),
   "type": z.enum(["select", "multiselect", "date_range"]),
   "options": z.array(z.object({
@@ -629,6 +629,10 @@ export const BlockDescriptorSchema: z.ZodType<BlockDescriptor> = z.union([z.obje
   "poll": PollConfigSchema.optional(),
   "deferred": z.boolean().optional(),
   "remember": z.boolean().optional(),
+}).superRefine((v, ctx) => {
+  if (v.meta?.clientSide === true) return;
+  if (!new RegExp("^[a-z][a-z0-9_]*$").test(v.key)) ctx.addIssue({ code: "custom", path: ["key"], message: "must match ^[a-z][a-z0-9_]*$" });
+  if (["p","page","paged","s","search","order","orderby","route","id"].includes(v.key)) ctx.addIssue({ code: "custom", path: ["key"], message: "must not be one of p, page, paged, s, search, order, orderby, route, id" });
 }), z.object({
   "type": z.literal("form_panel"),
   "key": z.string(),

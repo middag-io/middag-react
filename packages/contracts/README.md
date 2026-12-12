@@ -101,8 +101,14 @@ happens when the release carries the same schemas.
 By hand, from the repository root:
 
 ```bash
-npm run contracts:mirror -- --ref v1.10.1
+npm run contracts:mirror -- v1.10.1
 ```
+
+During the 2.0.0 release candidates the php-ui release workflow does not send
+the `php-ui-released` dispatch for a prerelease tag (a tag with a hyphen), so
+the mirror of an rc runs by hand, with `GITHUB_TOKEN` set:
+`npm run contracts:mirror -- v2.0.0-rc.9`. The dispatch fires again from the
+stable 2.0.0.
 
 For local development against an unreleased php-ui checkout:
 
