@@ -145,7 +145,7 @@ const contract: PageContract = {
             content: [
                 {
                     type: 'dense_table',
-                    key: 'users-table',
+                    key: 'users_table',
                     data: {
                         columns: [
                             { key: 'name', label: 'Name' },
@@ -190,7 +190,7 @@ return $this->inertia->render('ContractPage', [
                 'content' => [
                     [
                         'type' => 'dense_table',
-                        'key'  => 'users-table',
+                        'key'  => 'users_table',
                         'data' => $table_data,
                     ],
                 ],
