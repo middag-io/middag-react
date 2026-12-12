@@ -36,7 +36,7 @@
         "content": [
           {
             "type": "dense_table",
-            "key": "books-table",
+            "key": "books_table",
             "data": {
               "columns": [
                 { "key": "title", "label": "Title", "variant": "text", "sortable": true, "searchable": true },

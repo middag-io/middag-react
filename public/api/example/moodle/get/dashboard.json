@@ -89,7 +89,7 @@
         "content": [
           {
             "type": "dense_table",
-            "key": "recent-activity-table",
+            "key": "recent_activity_table",
             "title": "Recent Activity",
             "data": {
               "columns": [
