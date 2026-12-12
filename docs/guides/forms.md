@@ -53,7 +53,7 @@ The `component` field on each `FormFieldNode` determines which input component r
 | `entity_picker` | string         | Searchable entity selection with avatar support.                                                                            |
 | `autocomplete`  | string         | Type-ahead choice from static `options`; the value is the option `value`.                                                   |
 | `rating`        | number         | Star rating input. Props: maxRating (default 5).                                                                            |
-| `date_range`    | string[]       | Date range selector with filter operators and presets.                                                                      |
+| `date_range`    | object         | Range selector with operators and presets; `startDate`/`endDate` as `YYYY-MM-DD`.                                           |
 | `hidden`        | string         | Hidden field, not rendered visually.                                                                                        |
 | `static`        | string         | Read-only display value (not editable).                                                                                     |
 | `header`        | n/a            | Section header label inside a group.                                                                                        |
@@ -61,6 +61,16 @@ The `component` field on each `FormFieldNode` determines which input component r
 ### Value formats {#value-formats}
 
 The value each component reads and writes is fixed by the wire contract; see [Field value formats](https://docs.middag.dev/framework/reference/ui/wire-contract#field-value-formats) in the docs hub. In short: `richtext` is an HTML fragment limited to `p`, `br`, `strong`, `b`, `em`, `i`, `a[href]`, `ul`, `ol` and `li` (`''` when empty), `time` is `'HH:mm'`, `autocomplete` is the chosen option's `value`, and `duration` is whole seconds or `null`.
+
+#### Dates and times {#dates-and-times}
+
+The client sends dates in the input format of the framework (ISO 8601) and never turns a calendar date into an instant:
+
+- **Calendar dates** go out as `YYYY-MM-DD`, the day the user picked: `date`, and `startDate`/`endDate` of `date_range` (the value of `date_range` is the selector object with `period` and `operator`; only the two dates are strings).
+- **A date-time typed by the user** goes out without an offset, `YYYY-MM-DDTHH:mm` (`datetime`). The server reads it in the host time zone (in Moodle, the user's time zone), not the browser's.
+- **A machine instant** (a timestamp the client produces itself, not one the user typed) always carries an offset or `Z`.
+
+`Date.prototype.toISOString()` is never used for a value the user picked: in a browser west of Greenwich it moves midnight to the UTC day, and the day shifts whenever the browser and the host are in different time zones.
 
 The client sanitises `richtext` HTML when it loads it and before it sends it, but the server must sanitise it again when it stores and displays it (`clean_text`/`format_text` in Moodle, `wp_kses_post` in WordPress): client output is never trusted.
 

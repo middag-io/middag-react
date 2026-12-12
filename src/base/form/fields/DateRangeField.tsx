@@ -3,6 +3,9 @@
  *
  * Uses ReUI DateSelector for rich date filtering (is, before, after, between).
  * Lazy-loaded in FormField.tsx — date-fns is in the lazy chunk.
+ *
+ * The value on the wire carries `startDate` and `endDate` as `YYYY-MM-DD`
+ * calendar dates (see date-range-value.ts), never as UTC instants.
  */
 
 import { useCallback, useMemo, type ReactElement } from "react";
@@ -13,6 +16,8 @@ import {
   type DateSelectorFilterType,
   type DateSelectorValue,
 } from "@/primitives/reui/date-selector";
+
+import { fromDateRangeValue, toDateRangePayload } from "./date-range-value";
 
 export interface DateRangeFieldProps {
   id: string;
@@ -56,17 +61,19 @@ export function DateRangeField({
 
   const handleChange = useCallback(
     (val: DateSelectorValue) => {
-      onChange(val);
+      onChange(toDateRangePayload(val));
     },
     [onChange],
   );
+
+  const selectorValue = useMemo(() => fromDateRangeValue(value), [value]);
 
   return (
     // The group carries the name. The text input (a textbox, which supports
     // them) carries the name, description, required and invalid states.
     <div role="group" aria-labelledby={labelId}>
       <DateSelector
-        value={value as DateSelectorValue | undefined}
+        value={selectorValue}
         onChange={handleChange}
         allowRange
         defaultFilterType={(operator as DateSelectorFilterType) ?? "is"}
