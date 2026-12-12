@@ -14,9 +14,11 @@ name: Release
 # One commit per release: release-please reads the head of main through the
 # API, so the gate job lets a CI run release only while its commit is still
 # the head of main; if main moved, the CI run of the newer commit decides.
-# Every package and the docs are built from the tag release-please cut, so
-# the tag, the registry copy and the docs are always the same commit;
-# github.sha on workflow_dispatch. npm Trusted Publishing matches on this
+# Every package and the docs are built from the tag release-please cut, and
+# that tag must be the CI commit or an ancestor of it, so the tag, the
+# registry copy and the docs are always the same verified commit. A
+# workflow_dispatch rebuilds the tags of the versions in the manifest on main,
+# never untagged commits. npm Trusted Publishing matches on this
 # workflow file, so the event that started it does not change the OIDC
 # identity or provenance.
 on:
@@ -95,10 +97,61 @@ jobs:
       # is public, so npm also generates provenance/attestation automatically.
       id-token: write
     steps:
+      # The tag to build. workflow_run: the tag this run released for the
+      # package, or an error (never a fallback to a moving branch).
+      # workflow_dispatch: the tag of the version in .release-please-manifest.json
+      # on main, so a retry rebuilds exactly what was released, never untagged
+      # commits on main.
+      - name: Resolve the released tag
+        id: tag
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          RELEASES: ${{ needs.release.outputs.releases }}
+          PKG_PATH: .
+          TAG_PREFIX: v
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" = "workflow_run" ]; then
+            TAG=$(jq -r --arg p "$PKG_PATH" '[.[] | select(.path == $p)][0]["tag-name"] // empty' <<<"${RELEASES:-[]}")
+            if [ -z "$TAG" ]; then
+              echo "::error::this run released no tag for $PKG_PATH"
+              exit 1
+            fi
+          else
+            VERSION=$(gh api -H "Accept: application/vnd.github.raw" \
+              "repos/$REPO/contents/.release-please-manifest.json?ref=$GITHUB_SHA" \
+              | jq -r --arg p "$PKG_PATH" '.[$p] // empty')
+            if [ -z "$VERSION" ]; then
+              echo "::error::no version for $PKG_PATH in .release-please-manifest.json"
+              exit 1
+            fi
+            TAG="$TAG_PREFIX$VERSION"
+          fi
+          echo "Building $PKG_PATH from $TAG"
+          echo "ref=refs/tags/$TAG" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # The tag this run released; github.sha on workflow_dispatch.
-          ref: ${{ needs.release.outputs.tag-name || github.sha }}
+          ref: ${{ steps.tag.outputs.ref }}
+          # Full history, so the next step can find the CI commit.
+          fetch-depth: 0
+      # The release-please run reads main a few seconds after the gate: a
+      # release PR merged in that window gets a tag on a commit CI never saw.
+      # The tag must be the CI commit or one of its ancestors, or nothing
+      # reaches a registry.
+      - name: Require a commit verified by CI
+        if: ${{ github.event_name == 'workflow_run' }}
+        working-directory: .
+        env:
+          CI_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          if ! git merge-base --is-ancestor HEAD "$CI_SHA"; then
+            echo "::error::$(git rev-parse HEAD) is not $CI_SHA nor an ancestor of it: the release commit has no green CI run."
+            exit 1
+          fi
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
@@ -212,20 +265,61 @@ jobs:
       run:
         working-directory: packages/contracts-codegen
     steps:
-      # The tag release-please cut for this component; github.sha on
-      # workflow_dispatch, when this run released nothing.
+      # The tag to build. workflow_run: the tag this run released for the
+      # package, or an error (never a fallback to a moving branch).
+      # workflow_dispatch: the tag of the version in .release-please-manifest.json
+      # on main, so a retry rebuilds exactly what was released, never untagged
+      # commits on main.
       - name: Resolve the released tag
         id: tag
         working-directory: .
         env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
           RELEASES: ${{ needs.release.outputs.releases }}
+          PKG_PATH: packages/contracts-codegen
+          TAG_PREFIX: ui-contracts-codegen-v
         run: |
           set -euo pipefail
-          TAG=$(jq -r --arg p packages/contracts-codegen '[.[] | select(.path == $p)][0]["tag-name"] // empty' <<<"${RELEASES:-[]}")
-          echo "ref=${TAG:-$GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+          if [ "$EVENT" = "workflow_run" ]; then
+            TAG=$(jq -r --arg p "$PKG_PATH" '[.[] | select(.path == $p)][0]["tag-name"] // empty' <<<"${RELEASES:-[]}")
+            if [ -z "$TAG" ]; then
+              echo "::error::this run released no tag for $PKG_PATH"
+              exit 1
+            fi
+          else
+            VERSION=$(gh api -H "Accept: application/vnd.github.raw" \
+              "repos/$REPO/contents/.release-please-manifest.json?ref=$GITHUB_SHA" \
+              | jq -r --arg p "$PKG_PATH" '.[$p] // empty')
+            if [ -z "$VERSION" ]; then
+              echo "::error::no version for $PKG_PATH in .release-please-manifest.json"
+              exit 1
+            fi
+            TAG="$TAG_PREFIX$VERSION"
+          fi
+          echo "Building $PKG_PATH from $TAG"
+          echo "ref=refs/tags/$TAG" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ steps.tag.outputs.ref }}
+          # Full history, so the next step can find the CI commit.
+          fetch-depth: 0
+      # The release-please run reads main a few seconds after the gate: a
+      # release PR merged in that window gets a tag on a commit CI never saw.
+      # The tag must be the CI commit or one of its ancestors, or nothing
+      # reaches a registry.
+      - name: Require a commit verified by CI
+        if: ${{ github.event_name == 'workflow_run' }}
+        working-directory: .
+        env:
+          CI_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          if ! git merge-base --is-ancestor HEAD "$CI_SHA"; then
+            echo "::error::$(git rev-parse HEAD) is not $CI_SHA nor an ancestor of it: the release commit has no green CI run."
+            exit 1
+          fi
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
@@ -308,20 +402,61 @@ jobs:
       run:
         working-directory: packages/contracts
     steps:
-      # The tag release-please cut for this component; github.sha on
-      # workflow_dispatch, when this run released nothing.
+      # The tag to build. workflow_run: the tag this run released for the
+      # package, or an error (never a fallback to a moving branch).
+      # workflow_dispatch: the tag of the version in .release-please-manifest.json
+      # on main, so a retry rebuilds exactly what was released, never untagged
+      # commits on main.
       - name: Resolve the released tag
         id: tag
         working-directory: .
         env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
           RELEASES: ${{ needs.release.outputs.releases }}
+          PKG_PATH: packages/contracts
+          TAG_PREFIX: ui-contracts-v
         run: |
           set -euo pipefail
-          TAG=$(jq -r --arg p packages/contracts '[.[] | select(.path == $p)][0]["tag-name"] // empty' <<<"${RELEASES:-[]}")
-          echo "ref=${TAG:-$GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+          if [ "$EVENT" = "workflow_run" ]; then
+            TAG=$(jq -r --arg p "$PKG_PATH" '[.[] | select(.path == $p)][0]["tag-name"] // empty' <<<"${RELEASES:-[]}")
+            if [ -z "$TAG" ]; then
+              echo "::error::this run released no tag for $PKG_PATH"
+              exit 1
+            fi
+          else
+            VERSION=$(gh api -H "Accept: application/vnd.github.raw" \
+              "repos/$REPO/contents/.release-please-manifest.json?ref=$GITHUB_SHA" \
+              | jq -r --arg p "$PKG_PATH" '.[$p] // empty')
+            if [ -z "$VERSION" ]; then
+              echo "::error::no version for $PKG_PATH in .release-please-manifest.json"
+              exit 1
+            fi
+            TAG="$TAG_PREFIX$VERSION"
+          fi
+          echo "Building $PKG_PATH from $TAG"
+          echo "ref=refs/tags/$TAG" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ steps.tag.outputs.ref }}
+          # Full history, so the next step can find the CI commit.
+          fetch-depth: 0
+      # The release-please run reads main a few seconds after the gate: a
+      # release PR merged in that window gets a tag on a commit CI never saw.
+      # The tag must be the CI commit or one of its ancestors, or nothing
+      # reaches a registry.
+      - name: Require a commit verified by CI
+        if: ${{ github.event_name == 'workflow_run' }}
+        working-directory: .
+        env:
+          CI_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          if ! git merge-base --is-ancestor HEAD "$CI_SHA"; then
+            echo "::error::$(git rev-parse HEAD) is not $CI_SHA nor an ancestor of it: the release commit has no green CI run."
+            exit 1
+          fi
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
@@ -404,10 +539,61 @@ jobs:
     permissions:
       contents: read
     steps:
+      # The tag to build. workflow_run: the tag this run released for the
+      # package, or an error (never a fallback to a moving branch).
+      # workflow_dispatch: the tag of the version in .release-please-manifest.json
+      # on main, so a retry rebuilds exactly what was released, never untagged
+      # commits on main.
+      - name: Resolve the released tag
+        id: tag
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          RELEASES: ${{ needs.release.outputs.releases }}
+          PKG_PATH: .
+          TAG_PREFIX: v
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" = "workflow_run" ]; then
+            TAG=$(jq -r --arg p "$PKG_PATH" '[.[] | select(.path == $p)][0]["tag-name"] // empty' <<<"${RELEASES:-[]}")
+            if [ -z "$TAG" ]; then
+              echo "::error::this run released no tag for $PKG_PATH"
+              exit 1
+            fi
+          else
+            VERSION=$(gh api -H "Accept: application/vnd.github.raw" \
+              "repos/$REPO/contents/.release-please-manifest.json?ref=$GITHUB_SHA" \
+              | jq -r --arg p "$PKG_PATH" '.[$p] // empty')
+            if [ -z "$VERSION" ]; then
+              echo "::error::no version for $PKG_PATH in .release-please-manifest.json"
+              exit 1
+            fi
+            TAG="$TAG_PREFIX$VERSION"
+          fi
+          echo "Building $PKG_PATH from $TAG"
+          echo "ref=refs/tags/$TAG" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # The tag this run released; github.sha on workflow_dispatch.
-          ref: ${{ needs.release.outputs.tag-name || github.sha }}
+          ref: ${{ steps.tag.outputs.ref }}
+          # Full history, so the next step can find the CI commit.
+          fetch-depth: 0
+      # The release-please run reads main a few seconds after the gate: a
+      # release PR merged in that window gets a tag on a commit CI never saw.
+      # The tag must be the CI commit or one of its ancestors, or nothing
+      # reaches a registry.
+      - name: Require a commit verified by CI
+        if: ${{ github.event_name == 'workflow_run' }}
+        working-directory: .
+        env:
+          CI_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          if ! git merge-base --is-ancestor HEAD "$CI_SHA"; then
+            echo "::error::$(git rev-parse HEAD) is not $CI_SHA nor an ancestor of it: the release commit has no green CI run."
+            exit 1
+          fi
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           # No npm cache: a job started by workflow_run must not restore or
