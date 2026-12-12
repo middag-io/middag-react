@@ -37,6 +37,26 @@ export function toDateRangePayload(value: DateSelectorValue): DateRangePayload {
 }
 
 /**
+ * `YYYY-MM-DD` as local midnight of that day, or `undefined` when the day
+ * does not exist ('2026-02-31' would roll over into March). Built with
+ * `setFullYear` so years 0-99 stay in the first century instead of 19xx.
+ */
+export function fromCalendarDate(input: string): Date | undefined {
+  const match = CALENDAR_DATE.exec(input);
+  if (!match) return undefined;
+  const year = Number(match[1]);
+  const month = Number(match[2]) - 1;
+  const day = Number(match[3]);
+  const date = new Date(0);
+  date.setFullYear(year, month, day);
+  date.setHours(0, 0, 0, 0);
+  if (date.getFullYear() !== year || date.getMonth() !== month || date.getDate() !== day) {
+    return undefined;
+  }
+  return date;
+}
+
+/**
  * A date of a stored or initial value: a `YYYY-MM-DD` string is read as local
  * midnight of that day; a `Date`, or an older value sent as an ISO instant,
  * is kept as the instant it names.
@@ -44,11 +64,7 @@ export function toDateRangePayload(value: DateSelectorValue): DateRangePayload {
 function readDate(input: unknown): Date | undefined {
   if (input instanceof Date) return Number.isNaN(input.getTime()) ? undefined : input;
   if (typeof input !== "string" || input === "") return undefined;
-  const match = CALENDAR_DATE.exec(input);
-  if (match) {
-    const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
-    return Number.isNaN(date.getTime()) ? undefined : date;
-  }
+  if (CALENDAR_DATE.test(input)) return fromCalendarDate(input);
   const date = new Date(input);
   return Number.isNaN(date.getTime()) ? undefined : date;
 }
@@ -63,4 +79,38 @@ export function fromDateRangeValue(value: unknown): DateSelectorValue | undefine
   if (start) result.startDate = start;
   if (end) result.endDate = end;
   return result;
+}
+
+const SCALAR_KEYS = ["period", "operator", "year", "month", "quarter", "halfYear"] as const;
+
+/** A date of a value as a key: `Date` as its instant, a string as it is. */
+function dateKey(input: unknown): string | null {
+  if (input instanceof Date) return Number.isNaN(input.getTime()) ? null : input.toISOString();
+  return typeof input === "string" && input !== "" ? input : null;
+}
+
+/** A range end (`{ year, value }`) as a key. */
+function rangeKey(input: unknown): [unknown, unknown] | null {
+  if (!input || typeof input !== "object") return null;
+  const { year, value } = input as { year?: unknown; value?: unknown };
+  return [year ?? null, value ?? null];
+}
+
+/**
+ * A stable string for what the selector reads from a value: the two dates as
+ * sent (`YYYY-MM-DD`, an older ISO instant, or a `Date` as its instant), the
+ * scalar keys, and the range ends by year and value. Two values with the same
+ * key select the same thing, so the field neither re-emits nor rebuilds its
+ * `Date` objects for them.
+ */
+export function dateRangeValueKey(value: unknown): string {
+  if (!value || typeof value !== "object") return "";
+  const v = value as Record<string, unknown>;
+  return JSON.stringify([
+    ...SCALAR_KEYS.map((key) => v[key] ?? null),
+    dateKey(v.startDate),
+    dateKey(v.endDate),
+    rangeKey(v.rangeStart),
+    rangeKey(v.rangeEnd),
+  ]);
 }

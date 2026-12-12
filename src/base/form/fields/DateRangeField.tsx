@@ -8,7 +8,7 @@
  * calendar dates (see date-range-value.ts), never as UTC instants.
  */
 
-import { useCallback, useMemo, type ReactElement } from "react";
+import { useCallback, useEffect, useMemo, useRef, type ReactElement } from "react";
 
 import { useTranslation } from "@/i18n/useTranslation";
 import {
@@ -17,7 +17,7 @@ import {
   type DateSelectorValue,
 } from "@/primitives/reui/date-selector";
 
-import { fromDateRangeValue, toDateRangePayload } from "./date-range-value";
+import { dateRangeValueKey, fromDateRangeValue, toDateRangePayload } from "./date-range-value";
 
 export interface DateRangeFieldProps {
   id: string;
@@ -59,14 +59,29 @@ export function DateRangeField({
     [t],
   );
 
+  // The selector calls onChange whenever its computed value changes, mount
+  // included. A parent that stores the payload and passes it back as `value`
+  // would otherwise get it again on every render: the same selection is not
+  // emitted twice, and the same dates keep the same `Date` objects.
+  const valueKey = dateRangeValueKey(value);
+  const valueKeyRef = useRef(valueKey);
+  useEffect(() => {
+    valueKeyRef.current = valueKey;
+  }, [valueKey]);
+
   const handleChange = useCallback(
     (val: DateSelectorValue) => {
-      onChange(toDateRangePayload(val));
+      const payload = toDateRangePayload(val);
+      const key = dateRangeValueKey(payload);
+      if (key === valueKeyRef.current) return;
+      valueKeyRef.current = key;
+      onChange(payload);
     },
     [onChange],
   );
 
-  const selectorValue = useMemo(() => fromDateRangeValue(value), [value]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- rebuilt only when the key changes
+  const selectorValue = useMemo(() => fromDateRangeValue(value), [valueKey]);
 
   return (
     // The group carries the name. The text input (a textbox, which supports

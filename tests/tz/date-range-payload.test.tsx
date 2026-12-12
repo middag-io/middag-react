@@ -4,6 +4,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import "../setup";
 
 import {
+  dateRangeValueKey,
+  fromCalendarDate,
   fromDateRangeValue,
   toCalendarDate,
   toDateRangePayload,
@@ -82,6 +84,59 @@ describe("date_range wire format", () => {
       startDate: "2026-12-11T03:00:00.000Z",
     });
     expect(value?.startDate?.toISOString()).toBe("2026-12-11T03:00:00.000Z");
+  });
+
+  it("rewrites an older ISO instant as the calendar day of the browser zone", () => {
+    // Midnight of 2026-12-11 in Sao Paulo. New York is still on 2026-12-10.
+    const expected = process.env.TZ === "America/New_York" ? "2026-12-10" : "2026-12-11";
+    const value = fromDateRangeValue({
+      period: "day",
+      operator: "is",
+      startDate: "2026-12-11T03:00:00.000Z",
+    });
+    expect(toDateRangePayload(value!).startDate).toBe(expected);
+  });
+
+  it("rejects a calendar date that does not exist instead of rolling it over", () => {
+    expect(fromCalendarDate("2026-02-31")).toBeUndefined();
+    expect(fromCalendarDate("2026-13-01")).toBeUndefined();
+    expect(fromCalendarDate("2026-12-00")).toBeUndefined();
+    expect(fromCalendarDate("2026-12-11T00:00")).toBeUndefined();
+    expect(fromCalendarDate("2028-02-29")?.getDate()).toBe(29);
+    expect(
+      fromDateRangeValue({ period: "day", operator: "is", startDate: "2026-02-31" })?.startDate,
+    ).toBeUndefined();
+  });
+
+  it("keeps years 0 to 99 in the first century", () => {
+    const date = fromCalendarDate("0099-03-01");
+    expect(date?.getFullYear()).toBe(99);
+    expect(date?.getMonth()).toBe(2);
+    expect(date?.getDate()).toBe(1);
+    expect(date?.getHours()).toBe(0);
+    expect(toCalendarDate(date!)).toBe("0099-03-01");
+    expect(toCalendarDate(fromCalendarDate("0001-01-01")!)).toBe("0001-01-01");
+  });
+
+  it("keys a value by what the selector reads from it", () => {
+    const saved = {
+      period: "day",
+      operator: "between",
+      startDate: "2026-12-11",
+      endDate: "2026-12-15",
+    };
+    expect(dateRangeValueKey({ ...saved, year: undefined })).toBe(dateRangeValueKey(saved));
+    expect(dateRangeValueKey({ ...saved, endDate: "2026-12-16" })).not.toBe(
+      dateRangeValueKey(saved),
+    );
+    const months = { period: "month", operator: "between", rangeStart: { year: 2026, value: 1 } };
+    expect(dateRangeValueKey({ ...months, rangeStart: { year: 2026, value: 1 } })).toBe(
+      dateRangeValueKey(months),
+    );
+    expect(dateRangeValueKey({ ...months, rangeStart: { year: 2026, value: 2 } })).not.toBe(
+      dateRangeValueKey(months),
+    );
+    expect(dateRangeValueKey(undefined)).toBe("");
   });
 
   it("reads no value from something that is not an object", () => {
