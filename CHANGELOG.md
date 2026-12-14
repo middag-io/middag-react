@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.69.0](https://github.com/middag-io/middag-react/compare/v0.68.1...v0.69.0) (2026-12-14)
+
+
+### Documentation
+
+* **readme:** document the host isolation transform and its version ([60a614f](https://github.com/middag-io/middag-react/commit/60a614f5f8139cf88aca4dbc35d12e5c705d3960))
+
 ## [0.68.1](https://github.com/middag-io/middag-react/compare/v0.68.0...v0.68.1) (2026-12-14)
 
 
