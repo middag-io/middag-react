@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.68.1](https://github.com/middag-io/middag-react/compare/v0.68.0...v0.68.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **dnd:** drag overlays render inside the app root ([3393417](https://github.com/middag-io/middag-react/commit/3393417cf02fdea7a1afd2102c021b91ba687ec4))
+* **i18n:** UI copy follows the writing rules ([0ad6b9c](https://github.com/middag-io/middag-react/commit/0ad6b9cbd4c793a706a9f08e0d8a947712b4cc31))
+* **isolation:** address the whole-branch review ([1bdcc57](https://github.com/middag-io/middag-react/commit/1bdcc57fef9fbde548cd49ae7128ed933dd4a4f1))
+* **isolation:** host pseudo-element rules stop crossing the boundary ([8713f16](https://github.com/middag-io/middag-react/commit/8713f1658416d11126a1907c00222748e1eaf1ab))
+* **isolation:** the library owns the portal boundary it depends on ([cd06795](https://github.com/middag-io/middag-react/commit/cd06795f1fe82d2519dabda0c1047f4457040e86))
+* **isolation:** the library owns the portal boundary, in three engines ([ea12759](https://github.com/middag-io/middag-react/commit/ea127596abcbaefc7eac8a34e0aa798a152825c1))
+* **primitives:** every portal renders inside the app root ([0d96bff](https://github.com/middag-io/middag-react/commit/0d96bffa038078288cf4c897809d5fdae86b2fce))
+* **table:** close the server-mode follow-ups — page/per_page per UI-004, the lost history entry, and four more ([f04db07](https://github.com/middag-io/middag-react/commit/f04db07df6b0b29fe37a511db69fce4e2f58c9a4))
+* **table:** do not replace a history entry the cancelled push never made ([80ca084](https://github.com/middag-io/middag-react/commit/80ca084bc7ccbdf57580bc3d71d4b5a7dfbe7795))
+* **table:** keep the URL fragment on a table change ([b628ea3](https://github.com/middag-io/middag-react/commit/b628ea399ef03de424c5730b318143f806065122))
+* **table:** send page and per_page on every request, as UI-004 says ([c3e5518](https://github.com/middag-io/middag-react/commit/c3e551898d0fd4a4215c9ff16b4a6a0b10d2d930))
+* **table:** the search box stops showing a search that never applied ([3e70223](https://github.com/middag-io/middag-react/commit/3e70223726cba9fe605b784346759d20c5ad66fd))
+
+
+### Documentation
+
+* **changelog:** say why @remixicon/react is pinned in the 0.59.0 notes ([7728c3b](https://github.com/middag-io/middag-react/commit/7728c3b186dc9885c282bca0eab741100780eb37))
+* **plan:** record what the local build chain actually needs ([fd0085a](https://github.com/middag-io/middag-react/commit/fd0085a2e285a38ccc6d8d2ef671a69f381805a8))
+
 ## [0.68.0](https://github.com/middag-io/middag-react/compare/v0.67.0...v0.68.0) (2026-12-12)
 
 
