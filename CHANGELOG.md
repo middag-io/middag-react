@@ -109,7 +109,7 @@
 
 ### Build System
 
-* **deps:** pin @remixicon/react 4.8.0 as a dev dependency ([7f2f5bd](https://github.com/middag-io/middag-react/commit/7f2f5bdc6c0ce00a2b6c5721c820175ab7d6d944))
+* **deps:** pin @remixicon/react to 4.8.0, the last Apache-2.0 release, and move it to devDependencies. 4.9.0 and later ship under the "Remix Icon License v1.0", which this Apache-2.0 library cannot redistribute. The package is imported only by three ReUI examples, which the library build excludes, so it never shipped to consumers ([7f2f5bd](https://github.com/middag-io/middag-react/commit/7f2f5bdc6c0ce00a2b6c5721c820175ab7d6d944))
 
 
 ### Documentation
