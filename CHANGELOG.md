@@ -6,7 +6,6 @@
 ### Bug Fixes
 
 * **dnd:** drag overlays render inside the app root ([3393417](https://github.com/middag-io/middag-react/commit/3393417cf02fdea7a1afd2102c021b91ba687ec4))
-* **i18n:** UI copy follows the writing rules ([69a07f6](https://github.com/middag-io/middag-react/commit/69a07f6f92454517562d8fc0e9578ecb68710290))
 * **i18n:** UI copy follows the writing rules ([0ad6b9c](https://github.com/middag-io/middag-react/commit/0ad6b9cbd4c793a706a9f08e0d8a947712b4cc31))
 * **isolation:** address the whole-branch review ([1bdcc57](https://github.com/middag-io/middag-react/commit/1bdcc57fef9fbde548cd49ae7128ed933dd4a4f1))
 * **isolation:** host pseudo-element rules stop crossing the boundary ([8713f16](https://github.com/middag-io/middag-react/commit/8713f1658416d11126a1907c00222748e1eaf1ab))
