@@ -270,26 +270,60 @@ describe("DenseTableBlock — state under the block key", () => {
     vi.setSystemTime(new Date("2026-12-07T10:00:00Z"));
     await renderTables({ key: "tickets" });
 
+    // A visit only opens the replace window once it COMMITS: an entry that was
+    // never created cannot be replaced. settle() is what the runtime does when
+    // the request lands.
+    const settle = () =>
+      act(() => {
+        (lastVisit().options as { onSuccess?: () => void }).onSuccess?.();
+      });
+
     emit("tickets", { page: 0, search: "lat" });
     expect(lastVisit().query.get("tickets[search]")).toBe("lat");
     expect(lastVisit().options.replace).not.toBe(true);
+    settle();
 
     vi.advanceTimersByTime(400);
     emit("tickets", { page: 0, search: "late" });
     expect(lastVisit().query.get("tickets[search]")).toBe("late");
     expect(lastVisit().options.replace).toBe(true);
+    settle();
 
     // A later word, after the window, is a new entry.
     vi.advanceTimersByTime(5000);
     emit("tickets", { page: 0, search: "late order" });
     expect(lastVisit().query.get("tickets[search]")).toBe("late order");
     expect(lastVisit().options.replace).not.toBe(true);
+    settle();
 
     // A non-search change closes the window: the next search is a new entry.
     emit("tickets", { page: 0, sort: { key: "email", direction: "asc" }, search: "late order" });
     expect(lastVisit().options.replace).not.toBe(true);
     emit("tickets", { page: 0, search: "late orders" });
     expect(lastVisit().query.get("tickets[search]")).toBe("late orders");
+    expect(lastVisit().options.replace).not.toBe(true);
+  });
+
+  it("does not replace an entry the cancelled push never created", async () => {
+    // Inertia cancels the visit in flight when a new one starts. If the first
+    // search push is cancelled before it commits, there is no entry of its own
+    // to replace — and a replace then overwrites the state from BEFORE the
+    // search. Back no longer returns to the unsearched table: one entry lost.
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-07T10:00:00Z"));
+    await renderTables({ key: "tickets" });
+
+    emit("tickets", { page: 0, search: "lat" });
+    expect(lastVisit().options.replace).not.toBe(true);
+
+    act(() => {
+      const options = lastVisit().options as { onCancel?: () => void };
+      options.onCancel?.();
+    });
+
+    vi.advanceTimersByTime(400);
+    emit("tickets", { page: 0, search: "late" });
+    expect(lastVisit().query.get("tickets[search]")).toBe("late");
     expect(lastVisit().options.replace).not.toBe(true);
   });
 

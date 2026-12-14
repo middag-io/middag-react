@@ -200,7 +200,12 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
         searchOnly &&
         lastSearchWriteRef.current !== null &&
         now - lastSearchWriteRef.current < SEARCH_HISTORY_WINDOW_MS;
-      lastSearchWriteRef.current = searchOnly ? now : null;
+      // A non-search change closes the window straight away. A search write
+      // only opens one once it COMMITS: Inertia cancels the visit in flight
+      // when the next one starts, and replacing on the strength of a push that
+      // was cancelled overwrites the state from before the search instead —
+      // back stops returning to the unsearched table, one entry lost.
+      if (!searchOnly) lastSearchWriteRef.current = null;
       setUrlSearch(next.search);
 
       // The href carries the whole query: the page's own params verbatim and
@@ -211,6 +216,12 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
         preserveScroll: true,
         only: [reloadKey],
         ...(replace ? { replace: true } : {}),
+        onSuccess: () => {
+          if (searchOnly) lastSearchWriteRef.current = Date.now();
+        },
+        onCancel: () => {
+          if (searchOnly && !replace) lastSearchWriteRef.current = null;
+        },
       });
     },
     [key, reloadKey, filters?.applied, data.pagination, data.sort, urlSearch, rows.length],
