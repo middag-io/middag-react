@@ -58,7 +58,27 @@ export default defineConfig({
     projects: [
       // `include` lives in each project: with `extends: true` a project's
       // include is added to the root one, not put in its place.
-      { extends: true, test: { name: "utc", include: ["tests/**/*.test.{ts,tsx}"] } },
+      {
+        extends: true,
+        test: {
+          name: "utc",
+          include: ["tests/**/*.test.{ts,tsx}"],
+          exclude: ["tests/css/host-isolation.test.ts"],
+        },
+      },
+      // The host-isolation suite drives three real browser engines. Run it in
+      // a project of its own, one file at a time: sharing the worker pool with
+      // the jsdom files starved them of CPU and tests with a 5s timeout began
+      // to fail on load alone, with nothing wrong in them.
+      {
+        extends: true,
+        test: {
+          name: "browsers",
+          include: ["tests/css/host-isolation.test.ts"],
+          fileParallelism: false,
+          testTimeout: 30_000,
+        },
+      },
       ...["America/Sao_Paulo", "America/New_York"].map((tz) => ({
         extends: true,
         test: {
