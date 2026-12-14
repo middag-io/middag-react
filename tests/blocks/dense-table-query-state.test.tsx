@@ -410,41 +410,52 @@ describe("DenseTableBlock — state under the block key", () => {
     expect(query.get("tickets[per_page]")).not.toBeNull();
   });
 
-  it("re-reads the search box from the URL on back and forward", async () => {
+  /**
+   * The URL can change under the block in two ways and the block listens to
+   * both: the browser's popstate (back, forward) and Inertia's navigate (a
+   * visit landing on the same page). The invariant is the same for either and
+   * is what UI-004 states — the box shows what the URL says, never a search
+   * the table no longer applies.
+   *
+   * Asserting it per signal is what made the old test fragile: it paired
+   * pushState with a hand-dispatched popstate, which no browser produces, so
+   * it pinned the listener rather than the behaviour and would fail on a
+   * change of mechanism that kept the behaviour intact.
+   */
+  const urlChangeSignals: Array<[string, () => void]> = [
+    ["popstate", () => window.dispatchEvent(new PopStateEvent("popstate"))],
+    [
+      "an Inertia visit landing on the same page",
+      () => {
+        const navigate = mockRouter.on.mock.calls.find(([event]) => event === "navigate")?.[1] as
+          | (() => void)
+          | undefined;
+        expect(navigate).toBeTypeOf("function");
+        navigate!();
+      },
+    ],
+  ];
+
+  it.each(urlChangeSignals)("the search box follows the URL after %s", async (_name, signal) => {
     history.replaceState(null, "", `${HOST_URL}&tickets%5Bsearch%5D=late`);
     await renderTables({ key: "tickets" });
     expect(tables.get("tickets")?.searchValue).toBe("late");
 
     act(() => {
       history.pushState(null, "", `${HOST_URL}&tickets%5Bsearch%5D=early`);
-      window.dispatchEvent(new PopStateEvent("popstate"));
+      signal();
     });
     expect(tables.get("tickets")?.searchValue).toBe("early");
 
     act(() => {
       history.pushState(null, "", HOST_URL);
-      window.dispatchEvent(new PopStateEvent("popstate"));
+      signal();
     });
     expect(tables.get("tickets")?.searchValue).toBe("");
 
-    // Back on a URL without a search, the toolbar's echo of "" writes nothing.
+    // On a URL without a search, the toolbar's echo of "" writes nothing.
     emit("tickets", { page: 1, search: "" });
     expect(mockRouter.visit).not.toHaveBeenCalled();
-  });
-
-  it("re-reads the search box when an Inertia visit lands on the same page", async () => {
-    await renderTables({ key: "tickets" });
-
-    const navigate = mockRouter.on.mock.calls.find(([event]) => event === "navigate")?.[1] as
-      | (() => void)
-      | undefined;
-    expect(navigate).toBeTypeOf("function");
-
-    act(() => {
-      history.pushState(null, "", `${HOST_URL}&tickets%5Bsearch%5D=from-link`);
-      navigate!();
-    });
-    expect(tables.get("tickets")?.searchValue).toBe("from-link");
   });
 
   it("never reads the top-level ?search=", async () => {

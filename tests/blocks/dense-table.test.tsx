@@ -373,6 +373,12 @@ describe("DenseTableBlock", () => {
       expect(query.getAll("page")).toEqual(["acme"]);
       expect(options.replace).not.toBe(true);
 
+      // The replace window opens on commit: an entry that was never created
+      // cannot be replaced, and a push cancelled in flight creates none.
+      act(() => {
+        (options as { onSuccess?: () => void }).onSuccess?.();
+      });
+
       fireEvent.change(input, { target: { value: "late" } });
       act(() => vi.advanceTimersByTime(300));
       expect(mockRouter.visit).toHaveBeenCalledTimes(2);
