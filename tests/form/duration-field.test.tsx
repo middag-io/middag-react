@@ -250,7 +250,7 @@ describe("duration initial value in forms", () => {
   it("asks for a required duration", async () => {
     renderPanel(true, {});
     fireEvent.submit(screen.getByRole("form"));
-    expect(await screen.findByText("This field is required")).toBeDefined();
+    expect(await screen.findByText("This field is required.")).toBeDefined();
     expect(mockRouter.post).not.toHaveBeenCalled();
   });
 
@@ -266,7 +266,7 @@ describe("duration initial value in forms", () => {
       expect.objectContaining({ length: 7200 }),
       expect.any(Object),
     );
-    expect(screen.queryByText("This field is required")).toBeNull();
+    expect(screen.queryByText("This field is required.")).toBeNull();
   });
 
   function renderInline(required: boolean): EditablePanelContextValue {
@@ -308,7 +308,7 @@ describe("duration initial value in forms", () => {
     const required = renderInline(true);
     fireEvent.click(screen.getByText("Save"));
     expect(required.submit).not.toHaveBeenCalled();
-    expect(screen.getByText("This field is required")).toBeDefined();
+    expect(screen.getByText("This field is required.")).toBeDefined();
   });
 });
 
@@ -360,7 +360,7 @@ describe("new field types in the inline panel", () => {
       const ctx = renderInline(true, values);
       fireEvent.click(screen.getByText("Save"));
       expect(ctx.submit).not.toHaveBeenCalled();
-      expect(screen.getAllByText("This field is required")).toHaveLength(4);
+      expect(screen.getAllByText("This field is required.")).toHaveLength(4);
     });
   }
 });

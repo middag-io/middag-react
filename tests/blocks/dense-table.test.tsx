@@ -357,7 +357,7 @@ describe("DenseTableBlock", () => {
       );
       mockRouter.visit.mockClear();
 
-      const input = screen.getByPlaceholderText("Search...");
+      const input = screen.getByPlaceholderText("Search…");
       for (const value of ["l", "la", "lat"]) {
         fireEvent.change(input, { target: { value } });
         act(() => vi.advanceTimersByTime(100));
@@ -397,7 +397,7 @@ describe("DenseTableBlock", () => {
         <DenseTableBlock block={block("dense_table", "tickets", denseTableData())} />
       </I18nProvider>,
     );
-    const input = screen.getByPlaceholderText("Search...") as HTMLInputElement;
+    const input = screen.getByPlaceholderText("Search…") as HTMLInputElement;
     expect(input.value).toBe("late");
 
     act(() => {

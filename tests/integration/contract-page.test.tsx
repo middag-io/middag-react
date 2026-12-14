@@ -165,7 +165,7 @@ describe("ContractPage integration", () => {
             {
               type: "empty_state",
               key: "no-data",
-              data: { description: "Nothing here yet", icon: "inbox" },
+              data: { description: "No items yet", icon: "inbox" },
             },
           ],
         },
@@ -184,7 +184,7 @@ describe("ContractPage integration", () => {
     expect(screen.getByText("Empty Page")).toBeInTheDocument();
 
     // Empty state renders its description
-    expect(screen.getByText("Nothing here yet")).toBeInTheDocument();
+    expect(screen.getByText("No items yet")).toBeInTheDocument();
   });
 
   // --------------------------------------------------------------------------

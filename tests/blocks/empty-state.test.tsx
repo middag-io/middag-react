@@ -25,7 +25,7 @@ describe("EmptyStateBlock", () => {
   });
 
   it.each([
-    ["first_use", "Nothing here yet"],
+    ["first_use", "No items yet"],
     ["no_results", "No results found"],
     ["error", "Something went wrong"],
     ["permission", "You do not have access"],

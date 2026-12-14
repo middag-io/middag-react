@@ -52,7 +52,7 @@ describe("richtext field", () => {
     const { editor } = await renderRichtext(
       "",
       { required: true, helpText: "Shown to learners" },
-      "This field is required",
+      "This field is required.",
     );
     expect(editor.getAttribute("contenteditable")).toBe("true");
     expect(editor.getAttribute("aria-multiline")).toBe("true");
@@ -60,7 +60,7 @@ describe("richtext field", () => {
     expect(editor.getAttribute("aria-required")).toBe("true");
     const ids = editor.getAttribute("aria-describedby")!.split(/\s+/);
     expect(ids.map((id) => document.getElementById(id)?.textContent)).toEqual([
-      "This field is required",
+      "This field is required.",
       "Shown to learners",
     ]);
   });

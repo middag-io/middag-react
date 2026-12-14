@@ -246,7 +246,7 @@ describe("FormField", () => {
         name: "Name is required",
         email: "Invalid email",
         about: "Too short",
-        starts: "Enter a time as HH:mm",
+        starts: "Enter a time as HH:mm.",
         country: "Pick a country",
         length: "Must be at least 0",
       });

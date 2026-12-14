@@ -621,8 +621,8 @@ describe("FormPanelBlock", () => {
 
     // Regression: onSubmit used to be fire-and-forget (no promise returned),
     // so react-hook-form's isSubmitting flipped back to false on the next
-    // microtask — the button never visibly showed "Saving...".
-    const button = await screen.findByText("Saving...");
+    // microtask — the button never visibly showed "Saving…".
+    const button = await screen.findByText("Saving…");
     expect(button).toHaveAttribute("aria-busy", "true");
     expect(button).toBeDisabled();
 
