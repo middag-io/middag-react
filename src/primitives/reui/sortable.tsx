@@ -46,6 +46,7 @@ import { Slot } from "radix-ui";
 import { createPortal } from "react-dom";
 
 import { cn } from "@/lib/utils";
+import { getPortalContainer } from "@/lib/portal-container";
 
 // Sortable Item Context
 const SortableItemContext = createContext<{
@@ -249,7 +250,7 @@ function Sortable<T>({
                 {overlayContent}
               </IsOverlayContext.Provider>
             </DragOverlay>,
-            document.body,
+            getPortalContainer(),
           )}
       </DndContext>
     </SortableInternalContext.Provider>
@@ -407,7 +408,7 @@ function SortableOverlay({
         {content}
       </IsOverlayContext.Provider>
     </DragOverlay>,
-    document.body,
+    getPortalContainer(),
   );
 }
 

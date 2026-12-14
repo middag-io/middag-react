@@ -143,3 +143,29 @@ describe("portal container", () => {
     expect(leakedToBody()).toEqual([]);
   });
 });
+
+/**
+ * dnd-kit's DragOverlay is not a Radix portal and does not appear in the
+ * issue's scope, but it reaches document.body the same way and loses the same
+ * styles: a dragged card with no background over the board.
+ */
+describe("drag overlay", () => {
+  beforeEach(() => {
+    document.body.innerHTML = "";
+    shimPointerApis();
+  });
+
+  it("sortable mounts its drag overlay inside the portal container", async () => {
+    const { Sortable, SortableOverlay } = await import("@/primitives/reui/sortable");
+    render(
+      <Sortable value={[{ id: "1" }]} onValueChange={() => {}} getItemValue={(i) => i.id}>
+        <SortableOverlay />
+      </Sortable>,
+    );
+    // dnd-kit renders nothing until a drag is active, so the proof is where the
+    // overlay ASKED to mount: the container exists only because the overlay
+    // called getPortalContainer(). With document.body hardcoded it stayed null.
+    expect(portalContainer()).not.toBeNull();
+    expect(leakedToBody()).toEqual([]);
+  });
+});
