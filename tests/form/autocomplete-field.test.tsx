@@ -71,7 +71,7 @@ describe("autocomplete field", () => {
   it("is a combobox that the label focuses, with the search placeholder", () => {
     const { input } = renderAutocomplete("");
     expect(input.id).toBe(screen.getByText("Country").closest("label")?.getAttribute("for"));
-    expect(input.placeholder).toBe("Search...");
+    expect(input.placeholder).toBe("Search…");
   });
 
   it("starts with the selected option's label", () => {
@@ -152,13 +152,13 @@ describe("autocomplete field", () => {
     } as FieldDescriptor;
     render(
       <I18nProvider>
-        <FormField field={field} value="" onChange={onChange} error="This field is required" />
+        <FormField field={field} value="" onChange={onChange} error="This field is required." />
       </I18nProvider>,
     );
     const input = screen.getByRole("combobox", { name: /^Country/ });
     expect(input.getAttribute("aria-invalid")).toBe("true");
     expect(input.getAttribute("aria-required")).toBe("true");
     const describedBy = input.getAttribute("aria-describedby")!;
-    expect(document.getElementById(describedBy)?.textContent).toBe("This field is required");
+    expect(document.getElementById(describedBy)?.textContent).toBe("This field is required.");
   });
 });

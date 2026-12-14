@@ -247,7 +247,7 @@ describe("DataTable server param changes", () => {
       </I18nProvider>,
     );
 
-    fireEvent.change(screen.getByPlaceholderText("Search..."), { target: { value: "ali" } });
+    fireEvent.change(screen.getByPlaceholderText("Search…"), { target: { value: "ali" } });
     await waitFor(() =>
       expect(onParamChange).toHaveBeenCalledWith(
         expect.objectContaining({ search: "ali", page: 0 }),

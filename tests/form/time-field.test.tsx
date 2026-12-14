@@ -79,10 +79,10 @@ describe("time field", () => {
   });
 
   it("marks the input invalid and points at the error", () => {
-    const { input } = renderTime("", { required: true }, "This field is required");
+    const { input } = renderTime("", { required: true }, "This field is required.");
     expect(input.getAttribute("aria-invalid")).toBe("true");
     expect(input.getAttribute("aria-required")).toBe("true");
     const describedBy = input.getAttribute("aria-describedby")!;
-    expect(document.getElementById(describedBy)?.textContent).toBe("This field is required");
+    expect(document.getElementById(describedBy)?.textContent).toBe("This field is required.");
   });
 });
