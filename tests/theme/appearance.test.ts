@@ -44,3 +44,19 @@ describe("getEffectiveTheme", () => {
     expect(["light", "dark"]).toContain(result);
   });
 });
+
+describe("applyTheme and a container created after boot", () => {
+  it("restamps a portal container that did not exist at boot", async () => {
+    document.body.innerHTML = "";
+    document.documentElement.classList.remove("dark");
+    vi.resetModules();
+    const { getPortalContainer } = await import("@/lib/portal-container");
+
+    applyTheme("light");
+    const container = getPortalContainer()!;
+    expect(container.getAttribute("data-theme")).toBe("light");
+
+    applyTheme("dark");
+    expect(container.getAttribute("data-theme")).toBe("dark");
+  });
+});

@@ -9,14 +9,14 @@ All tokens are defined in `:root` and can be overridden at any scope. Dark mode 
 ### Canvas
 
 | Token          | Light Default           | Dark Default               | Purpose            |
-|----------------|-------------------------|----------------------------|--------------------|
+| -------------- | ----------------------- | -------------------------- | ------------------ |
 | `--background` | `oklch(0.99 0.001 286)` | `oklch(0.13 0.01 285.82)`  | Page background    |
 | `--foreground` | `oklch(0.17 0.01 286)`  | `oklch(0.93 0.005 285.82)` | Default text color |
 
 ### Primary (Brand)
 
 | Token                  | Light Default              | Dark Default              | Purpose                                       |
-|------------------------|----------------------------|---------------------------|-----------------------------------------------|
+| ---------------------- | -------------------------- | ------------------------- | --------------------------------------------- |
 | `--primary`            | `oklch(0.21 0.034 264.06)` | `oklch(0.6 0.06 264.06)`  | Brand color for buttons, links, active states |
 | `--primary-foreground` | `oklch(0.98 0 0)`          | `oklch(0.1 0.01 264.06)`  | Text on primary surfaces                      |
 | `--primary-subtle`     | `oklch(0.95 0.012 264.06)` | `oklch(0.22 0.03 264.06)` | Soft primary background (badges, tags)        |
@@ -25,24 +25,24 @@ All tokens are defined in `:root` and can be overridden at any scope. Dark mode 
 ### Secondary
 
 | Token                    | Light Default           | Dark Default              | Purpose                      |
-|--------------------------|-------------------------|---------------------------|------------------------------|
+| ------------------------ | ----------------------- | ------------------------- | ---------------------------- |
 | `--secondary`            | `oklch(0.97 0.001 286)` | `oklch(0.2 0.005 286.38)` | Secondary button backgrounds |
 | `--secondary-foreground` | `oklch(0.45 0.01 286)`  | `oklch(0.9 0.005 285.82)` | Text on secondary surfaces   |
 
 ### Destructive
 
-| Token                      | Light Default              | Dark Default             | Purpose                      |
-|----------------------------|----------------------------|--------------------------|------------------------------|
-| `--destructive`            | `oklch(0.56 0.23 27.33)`   | `oklch(0.63 0.24 27.33)` | Error states, delete actions |
-| `--destructive-foreground` | `oklch(0.98 0 0)`          | `oklch(0.1 0.01 27.33)`  | Text on destructive surfaces |
-| `--destructive-subtle`     | `oklch(0.95 0.05 27.33)`   | `oklch(0.22 0.06 27.33)` | Soft error background        |
-| `--destructive-muted`      | `oklch(0.88 0.08 27.33)`   | `oklch(0.28 0.08 27.33)` | Muted error (hover, borders) |
-| `--destructive-text`       | `oklch(0.48 0.2 27.33)`    | `oklch(0.74 0.16 27.33)` | Error-colored text (AA)      |
+| Token                      | Light Default            | Dark Default             | Purpose                      |
+| -------------------------- | ------------------------ | ------------------------ | ---------------------------- |
+| `--destructive`            | `oklch(0.56 0.23 27.33)` | `oklch(0.63 0.24 27.33)` | Error states, delete actions |
+| `--destructive-foreground` | `oklch(0.98 0 0)`        | `oklch(0.1 0.01 27.33)`  | Text on destructive surfaces |
+| `--destructive-subtle`     | `oklch(0.95 0.05 27.33)` | `oklch(0.22 0.06 27.33)` | Soft error background        |
+| `--destructive-muted`      | `oklch(0.88 0.08 27.33)` | `oklch(0.28 0.08 27.33)` | Muted error (hover, borders) |
+| `--destructive-text`       | `oklch(0.48 0.2 27.33)`  | `oklch(0.74 0.16 27.33)` | Error-colored text (AA)      |
 
 ### Success
 
 | Token                  | Light Default          | Dark Default           | Purpose                        |
-|------------------------|------------------------|------------------------|--------------------------------|
+| ---------------------- | ---------------------- | ---------------------- | ------------------------------ |
 | `--success`            | `oklch(0.52 0.16 155)` | `oklch(0.62 0.17 155)` | Positive states, confirmations |
 | `--success-foreground` | `oklch(0.98 0 0)`      | `oklch(0.1 0.01 155)`  | Text on success surfaces       |
 | `--success-subtle`     | `oklch(0.95 0.04 155)` | `oklch(0.2 0.04 155)`  | Soft success background        |
@@ -52,7 +52,7 @@ All tokens are defined in `:root` and can be overridden at any scope. Dark mode 
 ### Warning
 
 | Token                  | Light Default         | Dark Default          | Purpose                             |
-|------------------------|-----------------------|-----------------------|-------------------------------------|
+| ---------------------- | --------------------- | --------------------- | ----------------------------------- |
 | `--warning`            | `oklch(0.75 0.18 75)` | `oklch(0.78 0.18 75)` | Caution states, non-blocking alerts |
 | `--warning-foreground` | `oklch(0.18 0.02 75)` | `oklch(0.15 0.02 75)` | Text on warning surfaces            |
 | `--warning-subtle`     | `oklch(0.96 0.04 75)` | `oklch(0.22 0.04 75)` | Soft warning background             |
@@ -62,7 +62,7 @@ All tokens are defined in `:root` and can be overridden at any scope. Dark mode 
 ### Info
 
 | Token               | Light Default          | Dark Default           | Purpose                     |
-|---------------------|------------------------|------------------------|-----------------------------|
+| ------------------- | ---------------------- | ---------------------- | --------------------------- |
 | `--info`            | `oklch(0.54 0.16 250)` | `oklch(0.65 0.16 250)` | Informational callouts      |
 | `--info-foreground` | `oklch(0.98 0 0)`      | `oklch(0.1 0.01 250)`  | Text on info surfaces       |
 | `--info-subtle`     | `oklch(0.95 0.04 250)` | `oklch(0.2 0.04 250)`  | Soft info background        |
@@ -76,7 +76,7 @@ All tokens are defined in `:root` and can be overridden at any scope. Dark mode 
 ### Neutral (Surface & Structure)
 
 | Token                 | Light Default              | Dark Default               | Purpose                                          |
-|-----------------------|----------------------------|----------------------------|--------------------------------------------------|
+| --------------------- | -------------------------- | -------------------------- | ------------------------------------------------ |
 | `--muted`             | `oklch(0.97 0.001 286)`    | `oklch(0.2 0.005 286.38)`  | Muted backgrounds (disabled, secondary panels)   |
 | `--muted-foreground`  | `oklch(0.51 0.008 286)`    | `oklch(0.62 0.01 285.82)`  | Text on muted surfaces (help text, placeholders) |
 | `--accent`            | `oklch(0.97 0.001 286)`    | `oklch(0.22 0.005 286.38)` | Accent backgrounds (hover rows, active nav)      |
@@ -84,16 +84,16 @@ All tokens are defined in `:root` and can be overridden at any scope. Dark mode 
 
 ### Structure
 
-| Token      | Light Default               | Dark Default               | Purpose              |
-|------------|-----------------------------|----------------------------|----------------------|
-| `--border` | `oklch(0.92 0.004 286)`     | `oklch(0.28 0.005 286.32)` | Default border color |
-| `--input`  | `oklch(0.64 0.004 286)`     | `oklch(0.5 0.005 286.32)`  | Input field borders  |
-| `--ring`   | `oklch(0.64 0.03 256.85)`   | `oklch(0.55 0.04 256.85)`  | Focus ring color     |
+| Token      | Light Default             | Dark Default               | Purpose              |
+| ---------- | ------------------------- | -------------------------- | -------------------- |
+| `--border` | `oklch(0.92 0.004 286)`   | `oklch(0.28 0.005 286.32)` | Default border color |
+| `--input`  | `oklch(0.64 0.004 286)`   | `oklch(0.5 0.005 286.32)`  | Input field borders  |
+| `--ring`   | `oklch(0.64 0.03 256.85)` | `oklch(0.55 0.04 256.85)`  | Focus ring color     |
 
 ### Overlays
 
 | Token                  | Light Default               | Dark Default               | Purpose                     |
-|------------------------|-----------------------------|----------------------------|-----------------------------|
+| ---------------------- | --------------------------- | -------------------------- | --------------------------- |
 | `--popover`            | `oklch(1 0 0)`              | `oklch(0.18 0.008 285.82)` | Popover/dropdown background |
 | `--popover-foreground` | `oklch(0.145 0.014 285.82)` | `oklch(0.93 0.005 285.82)` | Text inside popovers        |
 | `--card`               | `oklch(1 0 0)`              | `oklch(0.17 0.008 285.82)` | Card background             |
@@ -102,14 +102,14 @@ All tokens are defined in `:root` and can be overridden at any scope. Dark mode 
 ### Invert
 
 | Token                 | Light Default              | Dark Default              | Purpose                             |
-|-----------------------|----------------------------|---------------------------|-------------------------------------|
+| --------------------- | -------------------------- | ------------------------- | ----------------------------------- |
 | `--invert`            | `oklch(0.21 0.014 285.82)` | `oklch(0.7 0.01 285.82)`  | Inverted surface (tooltips, toasts) |
 | `--invert-foreground` | `oklch(0.985 0 0)`         | `oklch(0.13 0.01 285.82)` | Text on inverted surfaces           |
 
 ### Sidebar
 
 | Token                          | Light Default              | Dark Default               | Purpose                         |
-|--------------------------------|----------------------------|----------------------------|---------------------------------|
+| ------------------------------ | -------------------------- | -------------------------- | ------------------------------- |
 | `--sidebar`                    | `oklch(0.975 0.002 286)`   | `oklch(0.12 0.008 285.82)` | Sidebar background              |
 | `--sidebar-foreground`         | `oklch(0.45 0.01 286)`     | `oklch(0.7 0.01 264.06)`   | Sidebar text color              |
 | `--sidebar-primary`            | `oklch(0.21 0.034 264.06)` | `oklch(0.6 0.06 264.06)`   | Sidebar active item color       |
@@ -122,7 +122,7 @@ All tokens are defined in `:root` and can be overridden at any scope. Dark mode 
 ### Chart
 
 | Token       | Light Default               | Dark Default               | Purpose                       |
-|-------------|-----------------------------|----------------------------|-------------------------------|
+| ----------- | --------------------------- | -------------------------- | ----------------------------- |
 | `--chart-1` | `oklch(0.646 0.222 41.116)` | `oklch(0.7 0.2 41.116)`    | Chart series 1 (orange)       |
 | `--chart-2` | `oklch(0.6 0.118 184.714)`  | `oklch(0.65 0.12 184.714)` | Chart series 2 (teal)         |
 | `--chart-3` | `oklch(0.398 0.07 227.392)` | `oklch(0.5 0.07 227.392)`  | Chart series 3 (steel blue)   |
@@ -132,7 +132,7 @@ All tokens are defined in `:root` and can be overridden at any scope. Dark mode 
 ### Typography
 
 | Token         | Default                                                        | Purpose               |
-|---------------|----------------------------------------------------------------|-----------------------|
+| ------------- | -------------------------------------------------------------- | --------------------- |
 | `--font-sans` | `"Figtree Variable", "Figtree", ui-sans-serif, system-ui, ...` | Primary UI font stack |
 | `--font-mono` | `"JetBrains Mono", "Fira Code", ui-monospace, ...`             | Monospace font stack  |
 
@@ -141,7 +141,7 @@ All tokens are defined in `:root` and can be overridden at any scope. Dark mode 
 Public override point: no engine component reads these tokens today. They are kept for hosts to set or read and will not be removed as unused.
 
 | Token             | Default                     | Purpose                                      |
-|-------------------|-----------------------------|----------------------------------------------|
+| ----------------- | --------------------------- | -------------------------------------------- |
 | `--text-display`  | `clamp(1.75rem, 4vw, 2rem)` | Hero headings, page title emphasis (28-32px) |
 | `--text-h1`       | `1.5rem` (24px)             | Page title (one per page)                    |
 | `--text-h2`       | `1.25rem` (20px)            | Section title                                |
@@ -156,7 +156,7 @@ Public override point: no engine component reads these tokens today. They are ke
 ### Border Radius
 
 | Token           | Default           | Purpose                                         |
-|-----------------|-------------------|-------------------------------------------------|
+| --------------- | ----------------- | ----------------------------------------------- |
 | `--radius`      | `0.625rem` (10px) | Base radius used by Tailwind theme calculations |
 | `--radius-none` | `0px`             | No rounding                                     |
 | `--radius-sm`   | `4px`             | Small elements (checkboxes, chips)              |
@@ -173,7 +173,7 @@ Public override point: no engine component reads these tokens today. They are ke
 ### Shadows
 
 | Token          | Light Default                                   | Dark Default                   | Purpose                             |
-|----------------|-------------------------------------------------|--------------------------------|-------------------------------------|
+| -------------- | ----------------------------------------------- | ------------------------------ | ----------------------------------- |
 | `--shadow-xs`  | `0 1px 2px oklch(0 0 0 / 0.04)`                 | `0 1px 2px oklch(0 0 0 / 0.2)` | Subtle elevation (buttons)          |
 | `--shadow-sm`  | `0 1px 3px ... / 0.06, 0 1px 2px ... / 0.04`    | `... / 0.25, ... / 0.2`        | Low elevation (cards)               |
 | `--shadow-md`  | `0 4px 6px ... / 0.06, 0 2px 4px ... / 0.04`    | `... / 0.3, ... / 0.2`         | Medium elevation (dropdowns)        |
@@ -186,7 +186,7 @@ Dark mode increases shadow opacity so shadows remain visible on dark surfaces.
 ### Spacing (8px base grid)
 
 | Token         | Value  | Purpose                      |
-|---------------|--------|------------------------------|
+| ------------- | ------ | ---------------------------- |
 | `--space-0`   | `0px`  | No spacing                   |
 | `--space-0.5` | `2px`  | Hairline gap                 |
 | `--space-1`   | `4px`  | Tight internal padding       |
@@ -205,7 +205,7 @@ Dark mode increases shadow opacity so shadows remain visible on dark surfaces.
 ### Motion
 
 | Token                 | Value                               | Purpose                           |
-|-----------------------|-------------------------------------|-----------------------------------|
+| --------------------- | ----------------------------------- | --------------------------------- |
 | `--duration-instant`  | `0ms`                               | No animation                      |
 | `--duration-fast`     | `100ms`                             | Micro-interactions (hover, focus) |
 | `--duration-normal`   | `150ms`                             | Standard transitions              |
@@ -224,7 +224,7 @@ When `prefers-reduced-motion: reduce` is active, all animation and transition du
 ### Layout Dimensions
 
 | Token                       | Value    | Purpose                             |
-|-----------------------------|----------|-------------------------------------|
+| --------------------------- | -------- | ----------------------------------- |
 | `--content-max-width`       | `1280px` | Default content container max-width |
 | `--content-narrow`          | `720px`  | Narrow content (forms, articles)    |
 | `--content-wide`            | `1440px` | Wide content (dashboards)           |
@@ -235,7 +235,7 @@ When `prefers-reduced-motion: reduce` is active, all animation and transition du
 ### Breakpoints
 
 | Token              | Value    | Purpose        |
-|--------------------|----------|----------------|
+| ------------------ | -------- | -------------- |
 | `--breakpoint-sm`  | `640px`  | Small screens  |
 | `--breakpoint-md`  | `768px`  | Tablets        |
 | `--breakpoint-lg`  | `1024px` | Laptops        |
@@ -247,7 +247,7 @@ When `prefers-reduced-motion: reduce` is active, all animation and transition du
 Public override point: no engine component reads these tokens today. They are kept for hosts to set or read and will not be removed as unused.
 
 | Token                 | Value  | Purpose                            |
-|-----------------------|--------|------------------------------------|
+| --------------------- | ------ | ---------------------------------- |
 | `--size-button-sm`    | `32px` | Small button height                |
 | `--size-button-md`    | `36px` | Default button height              |
 | `--size-button-lg`    | `44px` | Large button height (touch target) |
@@ -263,7 +263,7 @@ Public override point: no engine component reads these tokens today. They are ke
 Public override point: only `--z-toast` is read by the engine (the page progress bar). The others are kept for hosts to set or read and will not be removed as unused.
 
 | Token          | Value | Purpose                         |
-|----------------|-------|---------------------------------|
+| -------------- | ----- | ------------------------------- |
 | `--z-base`     | `0`   | Base layer                      |
 | `--z-sticky`   | `10`  | Sticky headers, toolbars        |
 | `--z-dropdown` | `20`  | Dropdown menus                  |
@@ -284,7 +284,7 @@ The **classic** theme ships with the Community package (`@middag-io/react`). The
 MIDDAG ships 4 built-in themes that produce **visually distinct** appearances — not just color swaps, but different radius, density, shadows, and component-level behavior.
 
 | Theme              | Primary Hue        | Radius   | Table Row        | Personality                      |
-|--------------------|--------------------|----------|------------------|----------------------------------|
+| ------------------ | ------------------ | -------- | ---------------- | -------------------------------- |
 | **Classic** (Maia) | 264 dark blue      | 0.625rem | 48px comfortable | Default MIDDAG, shadcn/ui feel   |
 | **Enterprise**     | 255 corporate blue | 0.375rem | 40px compact     | Jira/Linear, dense issue-tracker |
 | **Soft**           | 330 rose/pink      | 0.75rem  | 52px spacious    | Notion/Craft, friendly consumer  |
@@ -297,7 +297,7 @@ Import the theme CSS file after `style.css`:
 ```ts
 // In your main entry point
 import "@middag-io/react/style.css";
-import "@middag-io/react/themes/enterprise.css";  // or classic, soft, midnight
+import "@middag-io/react/themes/enterprise.css"; // or classic, soft, midnight
 ```
 
 Apply the theme class on `<body>` (so portals like toasts and modals also pick it up):
@@ -347,7 +347,7 @@ import { MIDDAGThemeProvider, useThemeOverrides } from "@middag-io/react";
 // Wrap your app
 <MIDDAGThemeProvider theme="enterprise">
   <App />
-</MIDDAGThemeProvider>
+</MIDDAGThemeProvider>;
 
 // Inside any component
 function MyBadge({ label }: { label: string }) {
@@ -361,7 +361,7 @@ function MyBadge({ label }: { label: string }) {
 Override definitions per theme:
 
 | Component     | Classic     | Enterprise | Soft      | Midnight  |
-|---------------|-------------|------------|-----------|-----------|
+| ------------- | ----------- | ---------- | --------- | --------- |
 | Badge variant | `default`   | `outline`  | `soft`    | `outline` |
 | Badge rounded | no          | no         | yes       | no        |
 | Button size   | `default`   | `sm`       | `default` | `sm`      |
@@ -460,7 +460,7 @@ Create named theme variants by nesting token overrides under a class:
   --primary: oklch(0.65 0.14 230);
   --primary-foreground: oklch(0.1 0.01 230);
   --background: oklch(0.12 0.01 230);
-  --sidebar: oklch(0.10 0.02 230);
+  --sidebar: oklch(0.1 0.02 230);
 }
 ```
 
@@ -486,8 +486,8 @@ The `middag-account` WordPress plugin overrides the default Figtree font and inj
 :root {
   /* Override the font stack to match WordPress admin */
   --font-sans:
-    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell,
+    "Helvetica Neue", sans-serif;
 
   /* Brand color injected via PHP from plugin settings */
   --middag-brand: oklch(0.45 0.12 264);
@@ -511,7 +511,7 @@ wp_add_inline_style('middag-react', ":root { --middag-brand: {$brand}; }");
 When MIDDAG UI runs inside a host application (WordPress admin, Moodle), the host's fixed header and sidebar occupy screen space. Two CSS custom properties let the MIDDAG layout account for this:
 
 | Property               | Purpose                            | Example                                                      |
-|------------------------|------------------------------------|--------------------------------------------------------------|
+| ---------------------- | ---------------------------------- | ------------------------------------------------------------ |
 | `--host-header-height` | Height of the host's fixed top bar | `32px` (WP admin bar), `50px` (Moodle navbar)                |
 | `--host-sidebar-width` | Width of the host's fixed sidebar  | `160px` (WP expanded), `36px` (WP collapsed), `0px` (Moodle) |
 
@@ -529,8 +529,8 @@ Set these properties in your host adapter or inline style:
 
 ```css
 :root {
-  --host-header-height: 32px;   /* WordPress admin bar */
-  --host-sidebar-width: 160px;  /* WordPress sidebar (expanded) */
+  --host-header-height: 32px; /* WordPress admin bar */
+  --host-sidebar-width: 160px; /* WordPress sidebar (expanded) */
 }
 
 /* When WP sidebar is collapsed */
@@ -550,7 +550,10 @@ The library's Tailwind rules live in cascade layers (`theme`, `base`, `component
 ```css
 .middag-root *,
 .middag-root ::before,
-.middag-root ::after {
+.middag-root ::after,
+.middag-root ::placeholder,
+.middag-root ::marker,
+.middag-root ::file-selector-button {
   all: revert-layer;
 }
 ```
@@ -563,12 +566,12 @@ Inside `.middag-root` it rolls every unlayered declaration it outranks back to t
 
 What still wins over the library inside the root:
 
-| Host rule | Example | Result |
-|---|---|---|
-| Type selector, (0,0,1) | `header { display: block }` | Loses, wherever it loads |
-| Class or attribute selector, (0,1,0) | `.card { display: block }` | Loses only if the host stylesheet loads **before** `style.css` |
-| (0,1,1) or more | `input[type="text"]`, `a:hover`, `button:not(:disabled)` | Wins |
-| Any `!important` declaration | Bootstrap utilities such as `.px-3`, `.bg-primary`, `.border` | Wins |
+| Host rule                            | Example                                                       | Result                                                         |
+| ------------------------------------ | ------------------------------------------------------------- | -------------------------------------------------------------- |
+| Type selector, (0,0,1)               | `header { display: block }`                                   | Loses, wherever it loads                                       |
+| Class or attribute selector, (0,1,0) | `.card { display: block }`                                    | Loses only if the host stylesheet loads **before** `style.css` |
+| (0,1,1) or more                      | `input[type="text"]`, `a:hover`, `button:not(:disabled)`      | Wins                                                           |
+| Any `!important` declaration         | Bootstrap utilities such as `.px-3`, `.bg-primary`, `.border` | Wins                                                           |
 
 Unlayered CSS that a consumer writes for elements inside `.middag-root` now loses to the library's layers unless it has specificity (0,2,0) or more, or is put in a cascade layer.
 
@@ -583,9 +586,27 @@ The (0,1,0) case depends on the library stylesheet loading after the host's:
 
 `revert-layer` ships in Chrome and Edge 99, Firefox 97 and Safari 15.4 (iOS 15.4), all from early 2022. Moodle 4.5 supports standards-compliant browsers kept up to date, and WordPress supports the last two versions of the major browsers, so every supported browser has it. A browser without it drops the declaration and renders as before this rule.
 
+#### Portals
+
+Every portal the library opens renders inside `#middag-portals`, which carries
+`.middag-root`. **The library creates that node itself** — the host does not
+need to mount a container, and a host that used to create one keeps working
+(the existing node is reused).
+
+Anything you portal yourself should go there too:
+
+```tsx
+import { getPortalContainer } from "@middag-io/react";
+
+createPortal(<MyOverlay />, getPortalContainer());
+```
+
 #### Not covered
 
-- Content portaled to `document.body` (Radix dialogs, popovers, menus) is outside `.middag-root` unless the host mounts it in a container with that class.
+- `::selection`. Highlight pseudo-elements inherit from the ancestor's highlight
+  style, so reverting the direct declaration lets the host's value arrive again
+  by inheritance. Covered in Firefox only; not a promise.
+- UA-internal pseudo-elements reached through a vendor prefix (`::-webkit-*`).
 - Bootstrap utility classes whose names match Tailwind's (`px-3`, `bg-primary`, `border`) are `!important` in Moodle Boost and still win.
 
 ---
@@ -595,7 +616,7 @@ The (0,1,0) case depends on the library stylesheet loading after the host's:
 The DataTable component supports three density levels that control row height:
 
 | Level         | Row Height | Use Case                                            |
-|---------------|------------|-----------------------------------------------------|
+| ------------- | ---------- | --------------------------------------------------- |
 | `compact`     | `32px`     | Dense data views, power users, maximum rows visible |
 | `comfortable` | `40px`     | Default — balanced readability and density          |
 | `spacious`    | `48px`     | Touch-friendly, accessibility, relaxed scanning     |
@@ -625,7 +646,7 @@ Users can override via the appearance toggle in the sidebar footer, which cycles
 Import these functions from `@middag-io/react` to control the theme programmatically:
 
 | Function                   | Signature                           | Description                                                                                     |
-|----------------------------|-------------------------------------|-------------------------------------------------------------------------------------------------|
+| -------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------- |
 | `getStoredAppearance()`    | `() => Appearance`                  | Read the stored preference from localStorage. Returns "system", "light", or "dark".             |
 | `setAppearance(pref)`      | `(Appearance) => void`              | Persist preference and apply the resolved theme to DOM immediately.                             |
 | `cycleAppearance()`        | `() => Appearance`                  | Cycle to the next mode (system > light > dark > system) and return the new value.               |
@@ -638,16 +659,16 @@ Import these functions from `@middag-io/react` to control the theme programmatic
 ### Example
 
 ```tsx
-import { cycleAppearance, getStoredAppearance } from '@middag-io/react';
+import { cycleAppearance, getStoredAppearance } from "@middag-io/react";
 
 function ThemeToggle() {
-    const [mode, setMode] = useState(getStoredAppearance());
+  const [mode, setMode] = useState(getStoredAppearance());
 
-    return (
-        <button onClick={() => setMode(cycleAppearance())}>
-            {mode === 'system' ? 'System' : mode === 'light' ? 'Light' : 'Dark'}
-        </button>
-    );
+  return (
+    <button onClick={() => setMode(cycleAppearance())}>
+      {mode === "system" ? "System" : mode === "light" ? "Light" : "Dark"}
+    </button>
+  );
 }
 ```
 
@@ -656,15 +677,15 @@ function ThemeToggle() {
 The `useIsDark` hook provides a reactive boolean that updates whenever the theme changes. It uses `useSyncExternalStore` with a MutationObserver on `<html>` to detect class changes:
 
 ```tsx
-import { useIsDark } from '@middag-io/react';
+import { useIsDark } from "@middag-io/react";
 
 function MyComponent() {
-    const isDark = useIsDark();
-    return (
-        <div style={{ background: isDark ? '#1a1a1a' : '#ffffff' }}>
-            Current theme: {isDark ? 'dark' : 'light'}
-        </div>
-    );
+  const isDark = useIsDark();
+  return (
+    <div style={{ background: isDark ? "#1a1a1a" : "#ffffff" }}>
+      Current theme: {isDark ? "dark" : "light"}
+    </div>
+  );
 }
 ```
 
@@ -693,21 +714,21 @@ Full right-to-left support is built in:
 - Tailwind RTL utilities (`rtl:` prefix) work automatically.
 
 ```ts
-import { toggleDir, initDir } from '@middag-io/react';
+import { initDir, toggleDir } from "@middag-io/react";
 
 // On app load, restore persisted direction
 initDir();
 
 // Toggle on user action
 const newDir = toggleDir();
-console.log('Direction:', newDir); // 'rtl' or 'ltr'
+console.log("Direction:", newDir); // 'rtl' or 'ltr'
 ```
 
 ## Types
 
 ```ts
-type Appearance = 'system' | 'light' | 'dark';
-type EffectiveTheme = 'light' | 'dark';
+type Appearance = "system" | "light" | "dark";
+type EffectiveTheme = "light" | "dark";
 type AsyncStringResolver = (key: string, component?: string) => Promise<string>;
 ```
 
@@ -717,14 +738,14 @@ type AsyncStringResolver = (key: string, component?: string) => Promise<string>;
 the tokens from the MIDDAG design decisions. Hosts that build their own Tailwind
 with `theme.css` get the utilities on demand:
 
-| Group | Tokens | Utilities |
-| --- | --- | --- |
-| Typography | `--type-*-size`, `--type-*-line`, `--type-weight-*` | `type-heading-2xl` … `type-heading-2xs`, `type-body-lg`, `type-body`, `type-body-sm`, `type-label`, `type-metric-lg/md/sm`, `type-code-block`, `type-code-inline` |
-| Radius scale | `--radius-small`, `--radius-medium`, `--radius-large`, `--radius-round` (from the theme's `--radius`) | `rounded-small`, `rounded-medium`, `rounded-large`, `rounded-round` |
-| Highlight colors | `--highlight-1` … `--highlight-9`, each with `-subtle`, `-border`, `-text` | `tag-highlight-1` … `tag-highlight-9` |
-| State and layout | `--opacity-disabled`, `--border-width`, `--border-width-selected`, `--border-width-focused`, `--content-narrow` | `opacity-disabled`, `max-w-content`, `max-w-content-narrow` |
-| Motion and layers | the existing `--duration-*` and `--z-*` | `duration-fast/normal/moderate/slow`, `z-sticky` … `z-toast` |
-| Dialog widths | `--dialog-width-sm/md/lg/xl` (400, 600, 800, 968px), `--dialog-padding` | used by `dialogSizeClass` |
+| Group             | Tokens                                                                                                          | Utilities                                                                                                                                                         |
+| ----------------- | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Typography        | `--type-*-size`, `--type-*-line`, `--type-weight-*`                                                             | `type-heading-2xl` … `type-heading-2xs`, `type-body-lg`, `type-body`, `type-body-sm`, `type-label`, `type-metric-lg/md/sm`, `type-code-block`, `type-code-inline` |
+| Radius scale      | `--radius-small`, `--radius-medium`, `--radius-large`, `--radius-round` (from the theme's `--radius`)           | `rounded-small`, `rounded-medium`, `rounded-large`, `rounded-round`                                                                                               |
+| Highlight colors  | `--highlight-1` … `--highlight-9`, each with `-subtle`, `-border`, `-text`                                      | `tag-highlight-1` … `tag-highlight-9`                                                                                                                             |
+| State and layout  | `--opacity-disabled`, `--border-width`, `--border-width-selected`, `--border-width-focused`, `--content-narrow` | `opacity-disabled`, `max-w-content`, `max-w-content-narrow`                                                                                                       |
+| Motion and layers | the existing `--duration-*` and `--z-*`                                                                         | `duration-fast/normal/moderate/slow`, `z-sticky` … `z-toast`                                                                                                      |
+| Dialog widths     | `--dialog-width-sm/md/lg/xl` (400, 600, 800, 968px), `--dialog-padding`                                         | used by `dialogSizeClass`                                                                                                                                         |
 
 Highlight colors have no meaning: use them to tell apart things of the same
 kind (categories, tags, projects), never for status. Each theme sets its own

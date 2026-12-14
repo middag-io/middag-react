@@ -10,8 +10,16 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@/primitives/reui/input-group";
+import { getPortalContainer } from "@/lib/portal-container";
 
 const Combobox = ComboboxPrimitive.Root;
+
+function ComboboxPortal({
+  container = getPortalContainer(),
+  ...props
+}: React.ComponentProps<typeof ComboboxPrimitive.Portal>) {
+  return <ComboboxPrimitive.Portal data-slot="combobox-portal" container={container} {...props} />;
+}
 
 function ComboboxValue({ ...props }: ComboboxPrimitive.Value.Props) {
   return <ComboboxPrimitive.Value data-slot="combobox-value" {...props} />;
@@ -101,7 +109,7 @@ function ComboboxContent({
     "side" | "align" | "sideOffset" | "alignOffset" | "anchor"
   >) {
   return (
-    <ComboboxPrimitive.Portal>
+    <ComboboxPortal>
       <ComboboxPrimitive.Positioner
         side={side}
         sideOffset={sideOffset}
@@ -120,7 +128,7 @@ function ComboboxContent({
           {...props}
         />
       </ComboboxPrimitive.Positioner>
-    </ComboboxPrimitive.Portal>
+    </ComboboxPortal>
   );
 }
 
@@ -289,6 +297,7 @@ function useComboboxAnchor() {
 }
 
 export {
+  ComboboxPortal,
   Combobox,
   ComboboxInput,
   ComboboxContent,

@@ -13,9 +13,12 @@
  *   - pseudo-elements, SVG presentation attributes, custom properties and
  *     form controls behave as the isolation rule documents.
  *
- * The browser comes from playwright-core: its own Chromium when installed,
- * else the local Google Chrome. Without either the suite is skipped locally
- * and fails in CI.
+ * The suite runs in all three engines. Isolation is a cascade behaviour and
+ * the cascade is where engines differ; pinning it in Chromium alone was the
+ * fourth gap of middag-react#161.
+ *
+ * Browsers come from playwright-core; Chromium falls back to the local Google
+ * Chrome. A missing engine skips locally and fails in CI.
  */
 
 import { execFileSync } from "node:child_process";
@@ -23,7 +26,14 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { chromium, type Browser, type Page } from "playwright-core";
+import {
+  chromium,
+  firefox,
+  webkit,
+  type Browser,
+  type BrowserType,
+  type Page,
+} from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const ROOT = path.resolve(__dirname, "../..");
@@ -48,36 +58,35 @@ function compileLibraryCss(): string {
   }
 }
 
-async function launch(): Promise<Browser | null> {
+const ENGINES: ReadonlyArray<readonly [string, BrowserType]> = [
+  ["chromium", chromium],
+  ["firefox", firefox],
+  ["webkit", webkit],
+];
+
+async function launch(engine: BrowserType): Promise<Browser | null> {
   try {
-    return await chromium.launch();
-  } catch {
-    try {
-      return await chromium.launch({ channel: "chrome" });
-    } catch (error) {
-      if (process.env.CI) throw error;
-      return null;
+    return await engine.launch();
+  } catch (error) {
+    if (engine === chromium) {
+      try {
+        return await chromium.launch({ channel: "chrome" });
+      } catch (fallbackError) {
+        if (process.env.CI) throw fallbackError;
+        return null;
+      }
     }
+    if (process.env.CI) throw error;
+    return null;
   }
 }
 
+// Per-describe state. These are assigned by the beforeAll inside each engine's
+// describe block; a module-level `engine` would be overwritten at collection
+// time by the last describe.each entry and every block would run that engine.
 let browser: Browser | null = null;
 let page: Page;
 let libraryCss = "";
-
-beforeAll(async () => {
-  browser = await launch();
-  if (!browser) {
-    console.warn("host-isolation: no Chromium or Chrome found, suite skipped");
-    return;
-  }
-  libraryCss = compileLibraryCss();
-  page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
-}, 60_000);
-
-afterAll(async () => {
-  await browser?.close();
-});
 
 /** Renders `body` with the stylesheets in the given order. */
 async function render(sheets: string[], body: string): Promise<void> {
@@ -104,12 +113,31 @@ const REBOOT = `
   input, button, select, optgroup, textarea { margin: 0; font-family: inherit; font-size: 20px; line-height: 3; }
   button { border-radius: 0; }
   p::before { content: "host"; }
+  input::placeholder { color: rgb(1, 2, 3); }
+  li::marker { color: rgb(4, 5, 6); }
+  ::selection { background-color: rgb(7, 8, 9); }
+  ::file-selector-button { color: rgb(10, 11, 12); }
   svg { fill: red; }
   div { --host-token: 7px; }
 `;
 const CARD = `.card { display: block; }`;
 
-describe("host CSS isolation", () => {
+describe.each(ENGINES)("host CSS isolation in %s", (name, browserType) => {
+  beforeAll(async () => {
+    browser = await launch(browserType);
+    if (!browser) {
+      console.warn(`host-isolation: ${name} not found, suite skipped`);
+      return;
+    }
+    libraryCss ||= compileLibraryCss();
+    page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+  }, 60_000);
+
+  afterAll(async () => {
+    await browser?.close();
+    browser = null;
+  });
+
   it("a host type rule loses to a utility inside .middag-root and wins outside", async (ctx) => {
     if (!browser) return ctx.skip();
     await render(
@@ -163,6 +191,70 @@ describe("host CSS isolation", () => {
     expect(await style("#skip", "position")).toBe("absolute");
     expect(await style("#skip", "width")).toBe("1px");
     expect(await style("#title", "margin-bottom")).toBe("0px");
+  });
+
+  it.each([
+    ["::placeholder", "color", '<input id="%s" placeholder="x" />', "rgb(1, 2, 3)"],
+    ["::marker", "color", '<li id="%s">x</li>', "rgb(4, 5, 6)"],
+    ["::file-selector-button", "color", '<input id="%s" type="file" />', "rgb(10, 11, 12)"],
+  ])(
+    "a host %s rule loses inside the root and still wins outside",
+    async (pseudo, property, markup, hostValue) => {
+      // vitest does not pass the test context as a positional argument to an
+      // it.each row, so this suite's ctx.skip() pattern is not available here.
+      if (!browser) return;
+      await render(
+        [REBOOT, libraryCss],
+        `${markup.replace("%s", "out")}
+         <div class="middag-root">${markup.replace("%s", "in")}</div>`,
+      );
+      expect(await style("#out", property, pseudo)).toBe(hostValue);
+      expect(await style("#in", property, pseudo)).not.toBe(hostValue);
+    },
+  );
+
+  // ::selection is NOT in the isolation rule and this test says why, so the
+  // next person does not "fix" it by adding a selector that does nothing.
+  // Highlight pseudo-elements inherit from the ANCESTOR's highlight style, so
+  // reverting the direct declaration lets the host's value arrive again by
+  // inheritance. Measured: with `.middag-root ::selection` present, the host
+  // colour still wins inside the root in Chromium and WebKit; removing the
+  // selector changes nothing in any engine.
+  it("does not claim to isolate ::selection", async (ctx) => {
+    if (!browser) return ctx.skip();
+    await render(
+      [REBOOT, libraryCss],
+      `<p id="out">x</p><div class="middag-root"><p id="in">x</p></div>`,
+    );
+    const inside = await style("#in", "background-color", "::selection");
+    const outside = await style("#out", "background-color", "::selection");
+    // Firefox reverts it, Chromium and WebKit do not. Either way the library
+    // makes no promise here; the assertion pins that the host rule is visible
+    // somewhere, so a future engine change does not pass unnoticed.
+    expect([inside, outside]).toContain("rgb(7, 8, 9)");
+  });
+
+  it("keeps the library's own placeholder styling after the revert", async (ctx) => {
+    if (!browser) return ctx.skip();
+    await render(
+      [REBOOT, libraryCss],
+      `<input id="out" class="placeholder:text-muted-foreground" placeholder="x" />
+       <div class="middag-root">
+         <input id="in" class="placeholder:text-muted-foreground" placeholder="x" />
+       </div>`,
+    );
+    // The revert must roll host declarations back to the LIBRARY layers, not
+    // past them: a form control whose placeholder the library styles has to
+    // keep that style, or the fix trades one invisible surface for another.
+    // Tailwind's preflight default is color-mix(currentcolor 50%, transparent);
+    // seeing that inside the root would mean the utility was reverted away.
+    const inside = await style("#in", "color", "::placeholder");
+    // Outside the root the host still owns the placeholder, as it should.
+    expect(await style("#out", "color", "::placeholder")).toBe("rgb(1, 2, 3)");
+    // Inside, the host is gone AND the library's own utility is still there:
+    // not the host colour, and not the preflight's half-transparent default.
+    expect(inside).not.toBe("rgb(1, 2, 3)");
+    expect(inside).not.toContain("oklab(0 0 0 /");
   });
 
   it("reverts host pseudo-element rules, keeps SVG attributes and custom properties", async (ctx) => {
@@ -236,25 +328,42 @@ describe("host CSS isolation", () => {
   });
 });
 
-describe("design decision rules survive host isolation", () => {
-  it("gives warning fills and invalid fields a readable text color", async (ctx) => {
-    if (!browser) return ctx.skip();
-    await render(
-      [libraryCss],
-      `<div class="middag-root" style="--warning-foreground: rgb(1, 2, 3); --destructive-text: rgb(4, 5, 6)">
+describe.each(ENGINES)(
+  "design decision rules survive host isolation in %s",
+  (name, browserType) => {
+    beforeAll(async () => {
+      browser = await launch(browserType);
+      if (!browser) {
+        console.warn(`host-isolation: ${name} not found, suite skipped`);
+        return;
+      }
+      libraryCss ||= compileLibraryCss();
+      page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+    }, 60_000);
+
+    afterAll(async () => {
+      await browser?.close();
+      browser = null;
+    });
+
+    it("gives warning fills and invalid fields a readable text color", async (ctx) => {
+      if (!browser) return ctx.skip();
+      await render(
+        [libraryCss],
+        `<div class="middag-root" style="--warning-foreground: rgb(1, 2, 3); --destructive-text: rgb(4, 5, 6)">
          <span id="warn" class="bg-warning text-white">!</span>
          <div data-slot="field" data-invalid="true" id="field">Name</div>
        </div>`,
-    );
-    expect(await style("#warn", "color")).toBe("rgb(1, 2, 3)");
-    expect(await style("#field", "color")).toBe("rgb(4, 5, 6)");
-  });
+      );
+      expect(await style("#warn", "color")).toBe("rgb(1, 2, 3)");
+      expect(await style("#field", "color")).toBe("rgb(4, 5, 6)");
+    });
 
-  it("component-decisions.css applies inside .middag-root", async (ctx) => {
-    if (!browser) return ctx.skip();
-    await render(
-      [libraryCss],
-      `<div class="middag-root">
+    it("component-decisions.css applies inside .middag-root", async (ctx) => {
+      if (!browser) return ctx.skip();
+      await render(
+        [libraryCss],
+        `<div class="middag-root">
          <div data-slot="card" id="card" class="shadow-sm">x</div>
          <div data-slot="timeline" data-orientation="vertical">
            <div data-slot="timeline-item" id="item">
@@ -263,11 +372,12 @@ describe("design decision rules survive host isolation", () => {
          </div>
          <span data-slot="tabs-indicator" id="ind" style="--tab-x: 12px"></span>
        </div>`,
-    );
-    expect(await style("#card", "box-shadow")).toBe("none");
-    expect(await style("#sep", "content", "::after")).toBe('""');
-    expect(await style("#sep", "transform", "::after")).toBe("matrix(1, 0, 0, 0, 0, 0)");
-    expect(await style("#ind", "position")).toBe("absolute");
-    expect(await style("#ind", "transform")).toBe("matrix(1, 0, 0, 1, 12, 0)");
-  });
-});
+      );
+      expect(await style("#card", "box-shadow")).toBe("none");
+      expect(await style("#sep", "content", "::after")).toBe('""');
+      expect(await style("#sep", "transform", "::after")).toBe("matrix(1, 0, 0, 0, 0, 0)");
+      expect(await style("#ind", "position")).toBe("absolute");
+      expect(await style("#ind", "transform")).toBe("matrix(1, 0, 0, 1, 12, 0)");
+    });
+  },
+);

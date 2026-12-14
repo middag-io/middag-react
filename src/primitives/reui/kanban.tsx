@@ -46,6 +46,7 @@ import { Slot } from "radix-ui";
 import { createPortal } from "react-dom";
 
 import { cn } from "@/lib/utils";
+import { getPortalContainer } from "@/lib/portal-container";
 
 interface KanbanContextProps<T> {
   columns: Record<string, T[]>;
@@ -714,7 +715,8 @@ function KanbanOverlay({ children, className, ...props }: KanbanOverlayProps) {
         : children
       : null;
 
-  if (!mounted) return null;
+  const portalContainer = getPortalContainer();
+  if (!mounted || !portalContainer) return null;
 
   return createPortal(
     <DragOverlay
@@ -727,7 +729,7 @@ function KanbanOverlay({ children, className, ...props }: KanbanOverlayProps) {
         {content}
       </IsOverlayContext.Provider>
     </DragOverlay>,
-    document.body,
+    portalContainer,
   );
 }
 

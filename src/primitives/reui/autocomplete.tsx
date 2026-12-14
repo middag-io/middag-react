@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { ScrollArea } from "@/primitives/reui/scroll-area";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Cancel01Icon, UnfoldMoreIcon } from "@hugeicons/core-free-icons";
+import { getPortalContainer } from "@/lib/portal-container";
 
 const inputVariants = cva(
   "outline-none flex w-full text-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 [[readonly]]:bg-muted/80 [[readonly]]:cursor-not-allowed border border-input focus-visible:border-ring aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 rounded-4xl bg-input/30 text-sm transition-colors focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-[3px]",
@@ -72,9 +73,16 @@ function AutocompleteStatus({
   );
 }
 
-function AutocompletePortal({ ...props }: AutocompletePrimitive.Portal.Props) {
+function AutocompletePortal({
+  container = getPortalContainer(),
+  ...props
+}: AutocompletePrimitive.Portal.Props) {
   return (
-    <AutocompletePrimitive.Portal data-slot="autocomplete-portal" {...props} />
+    <AutocompletePrimitive.Portal
+      data-slot="autocomplete-portal"
+      container={container}
+      {...props}
+    />
   );
 }
 

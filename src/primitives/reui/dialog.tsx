@@ -6,6 +6,7 @@ import { Dialog as DialogPrimitive } from "radix-ui";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/primitives/reui/button";
+import { getPortalContainer } from "@/lib/portal-container";
 
 function Dialog({
   ...props
@@ -20,9 +21,10 @@ function DialogTrigger({
 }
 
 function DialogPortal({
+  container = getPortalContainer(),
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Portal>) {
-  return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />;
+  return <DialogPrimitive.Portal data-slot="dialog-portal" container={container} {...props} />;
 }
 
 function DialogClose({

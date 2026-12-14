@@ -301,6 +301,33 @@ function Logo() {
 }
 ```
 
+## getPortalContainer {#get-portal-container}
+
+```ts
+function getPortalContainer(): HTMLElement | undefined;
+```
+
+The element every portal of the library mounts into: `#middag-portals`, which
+carries `.middag-root` so the scoped styles reach it.
+
+**The library creates it.** A host does not need to mount a container, and one
+that already does keeps working — the existing node is reused. Returns
+`undefined` when there is no document (server render), which every portal
+vendor reads as "not yet".
+
+Use it when you portal your own content into a Moodle page:
+
+```tsx
+import { getPortalContainer } from "@middag-io/react";
+
+createPortal(<MyOverlay />, getPortalContainer());
+```
+
+Anything portalled to `document.body` instead lands outside the isolation
+boundary: the host's unlayered CSS applies and the library's scoped utilities
+do not, which renders as a surface with no background, no width and no
+stacking.
+
 ## Types: Page Contract {#types-page-contract}
 
 Core types for the contract-driven page system. The backend sends `PageContract` via Inertia props.

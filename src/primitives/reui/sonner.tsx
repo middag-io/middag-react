@@ -46,7 +46,10 @@ const Toaster = ({ ...props }: ToasterProps) => {
     />
   );
 
-  return createPortal(toaster, getPortalContainer());
+  const container = getPortalContainer();
+  if (!container) return null;
+
+  return createPortal(toaster, container);
 };
 
 export { Toaster };
