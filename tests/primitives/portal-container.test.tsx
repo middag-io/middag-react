@@ -1,0 +1,145 @@
+/**
+ * Every portal mounts inside #middag-portals.
+ *
+ * The five shapes below are not a sample: they are the four portal vendors
+ * and the one unmarked shape the consuming plugin catalogued, each after a
+ * production failure — the 71px action menu, the invisible confirm dialog
+ * that swallowed the click, the transparent select, the Base UI combobox.
+ * A portal that reaches document.body gets none of the scoped utilities.
+ */
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+
+import "../setup";
+
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/primitives/reui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/primitives/reui/dropdown-menu";
+import { Popover, PopoverContent, PopoverTrigger } from "@/primitives/reui/popover";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/primitives/reui/select";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/primitives/reui/tooltip";
+
+/** jsdom implements neither, and Radix calls both while opening. */
+function shimPointerApis(): void {
+  const proto = window.HTMLElement.prototype as unknown as Record<string, unknown>;
+  proto.hasPointerCapture ??= () => false;
+  proto.setPointerCapture ??= () => undefined;
+  proto.releasePointerCapture ??= () => undefined;
+  proto.scrollIntoView ??= () => undefined;
+}
+
+/** Radix triggers open on pointerdown, not on click alone. */
+function openTrigger(el: HTMLElement): void {
+  fireEvent.pointerDown(el, { button: 0, ctrlKey: false, pointerType: "mouse" });
+  fireEvent.click(el);
+}
+
+function portalContainer(): HTMLElement | null {
+  return document.getElementById("middag-portals");
+}
+
+/** Anything the library portalled straight onto <body> is a leak. */
+function leakedToBody(): Element[] {
+  return Array.from(
+    document.body.querySelectorAll(
+      ":scope > [data-radix-popper-content-wrapper], :scope > [data-base-ui-portal], :scope > [data-slot]",
+    ),
+  );
+}
+
+afterEach(cleanup);
+
+describe("portal container", () => {
+  beforeEach(() => {
+    document.body.innerHTML = "";
+    shimPointerApis();
+  });
+
+  it("dropdown-menu renders inside the portal container", async () => {
+    render(
+      <DropdownMenu>
+        <DropdownMenuTrigger>open</DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem>row action</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>,
+    );
+    openTrigger(screen.getByText("open"));
+    expect(portalContainer()?.textContent).toContain("row action");
+    expect(leakedToBody()).toEqual([]);
+  });
+
+  it("dialog renders inside the portal container", async () => {
+    render(
+      <Dialog>
+        <DialogTrigger>open</DialogTrigger>
+        <DialogContent>
+          <DialogTitle>delete automation</DialogTitle>
+        </DialogContent>
+      </Dialog>,
+    );
+    openTrigger(screen.getByText("open"));
+    expect(portalContainer()?.textContent).toContain("delete automation");
+    expect(leakedToBody()).toEqual([]);
+  });
+
+  it("popover renders inside the portal container", async () => {
+    render(
+      <Popover>
+        <PopoverTrigger>open</PopoverTrigger>
+        <PopoverContent>popover body</PopoverContent>
+      </Popover>,
+    );
+    openTrigger(screen.getByText("open"));
+    expect(portalContainer()?.textContent).toContain("popover body");
+    expect(leakedToBody()).toEqual([]);
+  });
+
+  it("select renders inside the portal container", async () => {
+    render(
+      <Select>
+        <SelectTrigger>
+          <SelectValue placeholder="pick" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="a">if the user already exists</SelectItem>
+        </SelectContent>
+      </Select>,
+    );
+    openTrigger(screen.getByText("pick"));
+    expect(portalContainer()?.textContent).toContain("if the user already exists");
+    expect(leakedToBody()).toEqual([]);
+  });
+
+  it("tooltip renders inside the portal container", async () => {
+    render(
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger>hover me</TooltipTrigger>
+          <TooltipContent>tooltip body</TooltipContent>
+        </Tooltip>
+      </TooltipProvider>,
+    );
+    await act(async () => {
+      fireEvent.focus(screen.getByText("hover me"));
+      fireEvent.pointerEnter(screen.getByText("hover me"), { pointerType: "mouse" });
+    });
+    expect(portalContainer()?.textContent).toContain("tooltip body");
+    expect(leakedToBody()).toEqual([]);
+  });
+});

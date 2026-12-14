@@ -3,6 +3,14 @@ import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from "lucide-react";
 import { Select as SelectPrimitive } from "radix-ui";
 
 import { cn } from "@/lib/utils";
+import { getPortalContainer } from "@/lib/portal-container";
+
+function SelectPortal({
+  container = getPortalContainer(),
+  ...props
+}: React.ComponentProps<typeof SelectPrimitive.Portal>) {
+  return <SelectPrimitive.Portal data-slot="select-portal" container={container} {...props} />;
+}
 
 function Select({
   ...props
@@ -56,7 +64,7 @@ function SelectContent({
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Content>) {
   return (
-    <SelectPrimitive.Portal>
+    <SelectPortal>
       <SelectPrimitive.Content
         data-slot="select-content"
         className={cn(
@@ -81,7 +89,7 @@ function SelectContent({
         </SelectPrimitive.Viewport>
         <SelectScrollDownButton />
       </SelectPrimitive.Content>
-    </SelectPrimitive.Portal>
+    </SelectPortal>
   );
 }
 
@@ -175,6 +183,7 @@ function SelectScrollDownButton({
 }
 
 export {
+  SelectPortal,
   Select,
   SelectContent,
   SelectGroup,

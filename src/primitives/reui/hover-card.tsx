@@ -2,6 +2,14 @@ import * as React from "react";
 import { HoverCard as HoverCardPrimitive } from "radix-ui";
 
 import { cn } from "@/lib/utils";
+import { getPortalContainer } from "@/lib/portal-container";
+
+function HoverCardPortal({
+  container = getPortalContainer(),
+  ...props
+}: React.ComponentProps<typeof HoverCardPrimitive.Portal>) {
+  return <HoverCardPrimitive.Portal data-slot="hover-card-portal" container={container} {...props} />;
+}
 
 function HoverCard({
   ...props
@@ -24,7 +32,7 @@ function HoverCardContent({
   ...props
 }: React.ComponentProps<typeof HoverCardPrimitive.Content>) {
   return (
-    <HoverCardPrimitive.Portal data-slot="hover-card-portal">
+    <HoverCardPortal>
       <HoverCardPrimitive.Content
         data-slot="hover-card-content"
         align={align}
@@ -35,7 +43,7 @@ function HoverCardContent({
         )}
         {...props}
       />
-    </HoverCardPrimitive.Portal>
+    </HoverCardPortal>
   );
 }
 
