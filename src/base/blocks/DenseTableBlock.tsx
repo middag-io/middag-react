@@ -165,7 +165,11 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
       // DataTable speaks a 0-based pageIndex; the block contract is 1-based.
       const next: TableQueryState & { page: number; search: string } = {
         page: params.page !== undefined ? params.page + 1 : current.page,
-        perPage: params.perPage ?? current.perPage,
+        // UI-004 wants per_page on every request. A contract with no pagination
+        // block leaves both the toolbar and the echo without a page size, and
+        // the fallback the issue names is the one the user is looking at: the
+        // rows on screen. Sending nothing made the server guess instead.
+        perPage: params.perPage ?? current.perPage ?? (rows.length || undefined),
         sort: params.sort === undefined ? current.sort : params.sort ? params.sort.key : undefined,
         direction:
           params.sort === undefined
@@ -209,7 +213,7 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
         ...(replace ? { replace: true } : {}),
       });
     },
-    [key, reloadKey, filters?.applied, data.pagination, data.sort, urlSearch],
+    [key, reloadKey, filters?.applied, data.pagination, data.sort, urlSearch, rows.length],
   );
 
   // The toolbar's star. The action comes from the contract already carrying the

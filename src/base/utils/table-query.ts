@@ -87,10 +87,17 @@ export function readTableSearch(search: string, key: string): string {
 /**
  * The table's state as query entries. A state without a value (no search, no
  * sort, a cleared filter, an empty multiselect) is left out: absent = unset.
+ *
+ * `page` and `per_page` are the exception — UI-004 says both go on every
+ * request, so the reader can clamp them without guessing what the client
+ * meant. `page` falls back to 1, the first page. `per_page` has no safe
+ * default here: inventing a page size would be data this module does not
+ * have, so the caller supplies it (DenseTableBlock falls back to the page
+ * size the table is showing).
  */
 export function tableQueryEntries(key: string, state: TableQueryState): Array<[string, string]> {
   const entries: Array<[string, string]> = [];
-  if (state.page !== undefined) entries.push([`${key}[page]`, String(state.page)]);
+  entries.push([`${key}[page]`, String(state.page ?? 1)]);
   if (state.perPage !== undefined) entries.push([`${key}[per_page]`, String(state.perPage)]);
   if (state.sort) {
     entries.push([`${key}[sort]`, state.sort]);

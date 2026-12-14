@@ -64,6 +64,17 @@ describe("table-query", () => {
     ]);
   });
 
+  it("sends page and per_page even when the state carries neither", () => {
+    // UI-004: "page and per_page are always sent". The test above claims that
+    // in its name and then passes both explicitly, so the case that actually
+    // breaks the contract — a state that omits them — was never exercised.
+    const href = tableHref(HOST, "tickets", { perPage: 25, filters: {} });
+    const q = query(href);
+
+    expect(q.get("tickets[page]")).toBe("1");
+    expect(q.get("tickets[per_page]")).toBe("25");
+  });
+
   it("replaces the key's parameters, literal or percent-encoded, and leaves another table's alone", () => {
     const href = tableHref(
       {

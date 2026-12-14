@@ -345,6 +345,20 @@ describe("DenseTableBlock — state under the block key", () => {
     expectHostUntouched(query);
   });
 
+  it("sends per_page even when the contract carries no pagination", async () => {
+    // UI-004 wants per_page on every request. A contract without a pagination
+    // block left the client with nothing to send, so the server had to guess
+    // the page size the user was looking at.
+    await renderTables({ key: "tickets", data: tableData({ pagination: undefined }) });
+    // perPage: undefined on purpose — the toolbar of a table with no pagination
+    // block has no page size to report, which is the case UI-004 covers.
+    emit("tickets", { perPage: undefined, sort: { key: "name", direction: "desc" } });
+
+    const { query } = lastVisit();
+    expect(query.get("tickets[page]")).toBe("1");
+    expect(query.get("tickets[per_page]")).not.toBeNull();
+  });
+
   it("re-reads the search box from the URL on back and forward", async () => {
     history.replaceState(null, "", `${HOST_URL}&tickets%5Bsearch%5D=late`);
     await renderTables({ key: "tickets" });
