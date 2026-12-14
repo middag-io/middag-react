@@ -50,6 +50,37 @@ Create a token at [github.com/settings/tokens](https://github.com/settings/token
 
 > MIDDAG also offers a commercial **Pro** tier (`@middag-io/react-pro`) — additional blocks, an application shell and extra themes, used for internal products and consulting. Not needed to build with this library.
 
+
+### Host CSS isolation (build step)
+
+Tailwind emits everything inside `@layer theme|base|utilities`, and layered CSS
+loses to unlayered CSS whatever the specificity. A host like Moodle's Boost
+theme ships ~1 MB of unlayered CSS and ~3800 `!important` declarations, so
+every utility this library emits loses on the host's own pages.
+
+The defence ships with the library, as a Vite plugin:
+
+```ts
+// vite.config.ts of the host application
+import { cssIsolate } from '@middag-io/react/vite/css-isolate';
+
+export default defineConfig({
+  plugins: [react(), tailwindcss(), cssIsolate()],
+});
+```
+
+It lifts `utilities` and `base` out of `@layer`, scopes every selector to
+`.middag-root` (the class the app root already carries) and marks the utilities
+`!important`. Measured in Chromium, Firefox and WebKit: the library wins inside
+the app root and changes nothing outside it.
+
+Apply it **once, over the finished bundle**. It is a bundle step, not a package
+one: a bundle carries several Tailwind emissions, and the plugin orders them
+into a single block with variants last. Running it per package leaves two
+independent blocks whose ordering cannot be reconciled.
+
+Available from **0.69.0**.
+
 ## Usage
 
 ```tsx
