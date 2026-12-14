@@ -327,6 +327,23 @@ describe("DenseTableBlock — state under the block key", () => {
     expect(lastVisit().options.replace).not.toBe(true);
   });
 
+  it("does not keep showing a search the table never applied", async () => {
+    // UI-004: the box "never shows a value the table no longer applies".
+    // setUrlSearch ran before the visit, so a cancelled or failed request left
+    // the box reading "late" over rows that were never filtered — the user
+    // sees a search that is not in effect and has no way to tell.
+    await renderTables({ key: "tickets" });
+
+    emit("tickets", { page: 0, search: "late" });
+    expect(tables.get("tickets")?.searchValue).toBe("late");
+
+    act(() => {
+      (lastVisit().options as { onCancel?: () => void }).onCancel?.();
+    });
+
+    expect(tables.get("tickets")?.searchValue).toBe("");
+  });
+
   it("omits the search once it is cleared", async () => {
     history.replaceState(null, "", `${HOST_URL}&tickets%5Bsearch%5D=late`);
     await renderTables({ key: "tickets" });

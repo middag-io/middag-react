@@ -221,6 +221,15 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
         },
         onCancel: () => {
           if (searchOnly && !replace) lastSearchWriteRef.current = null;
+          // UI-004: the box never shows a value the table no longer applies.
+          // The optimistic setUrlSearch above is what keeps typing responsive;
+          // when the request does not land, the URL is the truth and the box
+          // goes back to it, rather than reading a search that is not in
+          // effect over rows that were never filtered.
+          setUrlSearch(readTableSearch(window.location.search, key));
+        },
+        onError: () => {
+          setUrlSearch(readTableSearch(window.location.search, key));
         },
       });
     },
