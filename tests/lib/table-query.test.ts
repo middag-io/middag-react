@@ -75,6 +75,20 @@ describe("table-query", () => {
     expect(q.get("tickets[per_page]")).toBe("25");
   });
 
+  it("keeps the URL fragment", () => {
+    // A deep link into a section (#billing) or an anchor the host page owns is
+    // part of where the user is. Rebuilding the href from pathname + query
+    // alone dropped it on every sort, page or filter change.
+    const href = tableHref(
+      { pathname: "/admin.php", search: "?page=acme", hash: "#billing" },
+      "tickets",
+      { page: 2, perPage: 10, filters: {} },
+    );
+
+    expect(href.endsWith("#billing")).toBe(true);
+    expect(query(href).get("tickets[page]")).toBe("2");
+  });
+
   it("replaces the key's parameters, literal or percent-encoded, and leaves another table's alone", () => {
     const href = tableHref(
       {

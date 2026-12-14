@@ -120,7 +120,7 @@ export function tableQueryEntries(key: string, state: TableQueryState): Array<[s
  * encoded as application/x-www-form-urlencoded.
  */
 export function tableHref(
-  location: { pathname: string; search: string },
+  location: { pathname: string; search: string; hash?: string },
   key: string,
   state: TableQueryState,
 ): string {
@@ -135,5 +135,8 @@ export function tableHref(
     });
   const own = new URLSearchParams(tableQueryEntries(key, state)).toString();
   const query = [...kept, ...(own ? [own] : [])].join("&");
-  return location.pathname + (query ? `?${query}` : "");
+  // The fragment is part of where the user is — a section deep link, an anchor
+  // the host page owns. Rebuilding from pathname + query alone dropped it on
+  // every table change.
+  return location.pathname + (query ? `?${query}` : "") + (location.hash ?? "");
 }
