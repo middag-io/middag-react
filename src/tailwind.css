@@ -19,9 +19,18 @@
  *   properties (font, color) still come from the host page around the root.
  *
  * PORTALS:
- *   Only the sonner toasts render in #middag-portals (also .middag-root).
- *   Radix dialogs, popovers and menus portal to document.body, outside the
- *   isolation boundary.
+ *   Every portal renders in #middag-portals, which is itself .middag-root.
+ *   The library CREATES that node (src/lib/portal-container.ts) rather than
+ *   expecting the host page to: depending on the host to build the library's
+ *   own boundary is what left dialogs, menus and selects on document.body,
+ *   unstyled and silently, whenever a host forgot.
+ *
+ *   The rule for anything new: open portals through the primitive's own
+ *   <XPortal> wrapper, which defaults the container, and pass
+ *   getPortalContainer() as the target of a bare createPortal.
+ *   tests/css/portal-guard.test.ts fails the build otherwise. The one
+ *   exemption is src/engine/HostSlot.tsx, which portals INTO the host page
+ *   on purpose.
  */
 /* source("../src") pins Tailwind's automatic content detection to the engine
    sources: the shipped stylesheet must never bake utilities scanned from
@@ -252,11 +261,24 @@
  * alone. A host class rule (0,1,0) only loses if its stylesheet loads
  * before this one. Must stay ahead of the host compatibility rules below,
  * which win over it by order at equal specificity.
- * Pseudo-elements are listed outside :is(), which cannot hold them.
+ * Pseudo-elements are listed outside :is(), which cannot hold them. The list
+ * is ::before, ::after, ::placeholder, ::marker, ::selection and
+ * ::file-selector-button: the ones a host stylesheet actually targets. Each is
+ * pinned by a test in tests/css/host-isolation.test.ts, including the case
+ * that matters most — a placeholder the LIBRARY styles must survive the
+ * revert, or the fix trades one invisible surface for another.
+ *
+ * Known limit: a UA-internal pseudo-element the host reaches through a vendor
+ * prefix (::-webkit-*) is not covered. Those are not addressable uniformly
+ * across engines, and no host rule in the Moodle/Boost base uses them.
  */
 .middag-root *,
 .middag-root ::before,
-.middag-root ::after {
+.middag-root ::after,
+.middag-root ::placeholder,
+.middag-root ::marker,
+.middag-root ::selection,
+.middag-root ::file-selector-button {
   all: revert-layer;
 }
 

@@ -104,6 +104,10 @@ const REBOOT = `
   input, button, select, optgroup, textarea { margin: 0; font-family: inherit; font-size: 20px; line-height: 3; }
   button { border-radius: 0; }
   p::before { content: "host"; }
+  input::placeholder { color: rgb(1, 2, 3); }
+  li::marker { color: rgb(4, 5, 6); }
+  ::selection { background-color: rgb(7, 8, 9); }
+  ::file-selector-button { color: rgb(10, 11, 12); }
   svg { fill: red; }
   div { --host-token: 7px; }
 `;
@@ -163,6 +167,47 @@ describe("host CSS isolation", () => {
     expect(await style("#skip", "position")).toBe("absolute");
     expect(await style("#skip", "width")).toBe("1px");
     expect(await style("#title", "margin-bottom")).toBe("0px");
+  });
+
+  it.each([
+    ["::placeholder", "color", '<input id="%s" placeholder="x" />', "rgb(1, 2, 3)"],
+    ["::marker", "color", '<li id="%s">x</li>', "rgb(4, 5, 6)"],
+    ["::file-selector-button", "color", '<input id="%s" type="file" />', "rgb(10, 11, 12)"],
+  ])(
+    "a host %s rule loses inside the root and still wins outside",
+    async (pseudo, property, markup, hostValue, ctx) => {
+      if (!browser) return (ctx as { skip: () => void }).skip();
+      await render(
+        [REBOOT, libraryCss],
+        `${markup.replace("%s", "out")}
+         <div class="middag-root">${markup.replace("%s", "in")}</div>`,
+      );
+      expect(await style("#out", property, pseudo)).toBe(hostValue);
+      expect(await style("#in", property, pseudo)).not.toBe(hostValue);
+    },
+  );
+
+  it("keeps the library's own placeholder styling after the revert", async (ctx) => {
+    if (!browser) return ctx.skip();
+    await render(
+      [REBOOT, libraryCss],
+      `<input id="out" class="placeholder:text-muted-foreground" placeholder="x" />
+       <div class="middag-root">
+         <input id="in" class="placeholder:text-muted-foreground" placeholder="x" />
+       </div>`,
+    );
+    // The revert must roll host declarations back to the LIBRARY layers, not
+    // past them: a form control whose placeholder the library styles has to
+    // keep that style, or the fix trades one invisible surface for another.
+    // Tailwind's preflight default is color-mix(currentcolor 50%, transparent);
+    // seeing that inside the root would mean the utility was reverted away.
+    const inside = await style("#in", "color", "::placeholder");
+    // Outside the root the host still owns the placeholder, as it should.
+    expect(await style("#out", "color", "::placeholder")).toBe("rgb(1, 2, 3)");
+    // Inside, the host is gone AND the library's own utility is still there:
+    // not the host colour, and not the preflight's half-transparent default.
+    expect(inside).not.toBe("rgb(1, 2, 3)");
+    expect(inside).not.toContain("oklab(0 0 0 /");
   });
 
   it("reverts host pseudo-element rules, keeps SVG attributes and custom properties", async (ctx) => {
