@@ -102,6 +102,14 @@ jobs:
       # Runs the full suite once WITH coverage so the regression floor
       # (vitest.config.ts coverage.thresholds ≈ baseline − 2pp) gates the PR.
       # A drop below the floor fails here; raise the floor as coverage grows.
+      # The host-isolation suite runs in all three engines: isolation is a
+      # cascade behaviour and the cascade is where engines differ. Installed
+      # through playwright-core's own CLI so the browser revisions match the
+      # pinned playwright-core; `npx playwright install` resolves a different
+      # version and downloads revisions this one cannot launch.
+      - name: Install browser engines
+        run: node node_modules/playwright-core/cli.js install --with-deps chromium firefox webkit
+
       - name: Unit tests + coverage gate
         run: npm run test:coverage
 

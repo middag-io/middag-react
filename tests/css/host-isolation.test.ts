@@ -13,9 +13,12 @@
  *   - pseudo-elements, SVG presentation attributes, custom properties and
  *     form controls behave as the isolation rule documents.
  *
- * The browser comes from playwright-core: its own Chromium when installed,
- * else the local Google Chrome. Without either the suite is skipped locally
- * and fails in CI.
+ * The suite runs in all three engines. Isolation is a cascade behaviour and
+ * the cascade is where engines differ; pinning it in Chromium alone was the
+ * fourth gap of middag-react#161.
+ *
+ * Browsers come from playwright-core; Chromium falls back to the local Google
+ * Chrome. A missing engine skips locally and fails in CI.
  */
 
 import { execFileSync } from "node:child_process";
@@ -23,7 +26,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { chromium, type Browser, type Page } from "playwright-core";
+import { chromium, firefox, webkit, type Browser, type BrowserType, type Page } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const ROOT = path.resolve(__dirname, "../..");
@@ -48,36 +51,35 @@ function compileLibraryCss(): string {
   }
 }
 
-async function launch(): Promise<Browser | null> {
+const ENGINES: ReadonlyArray<readonly [string, BrowserType]> = [
+  ["chromium", chromium],
+  ["firefox", firefox],
+  ["webkit", webkit],
+];
+
+async function launch(engine: BrowserType): Promise<Browser | null> {
   try {
-    return await chromium.launch();
-  } catch {
-    try {
-      return await chromium.launch({ channel: "chrome" });
-    } catch (error) {
-      if (process.env.CI) throw error;
-      return null;
+    return await engine.launch();
+  } catch (error) {
+    if (engine === chromium) {
+      try {
+        return await chromium.launch({ channel: "chrome" });
+      } catch (fallbackError) {
+        if (process.env.CI) throw fallbackError;
+        return null;
+      }
     }
+    if (process.env.CI) throw error;
+    return null;
   }
 }
 
+// Per-describe state. These are assigned by the beforeAll inside each engine's
+// describe block; a module-level `engine` would be overwritten at collection
+// time by the last describe.each entry and every block would run that engine.
 let browser: Browser | null = null;
 let page: Page;
 let libraryCss = "";
-
-beforeAll(async () => {
-  browser = await launch();
-  if (!browser) {
-    console.warn("host-isolation: no Chromium or Chrome found, suite skipped");
-    return;
-  }
-  libraryCss = compileLibraryCss();
-  page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
-}, 60_000);
-
-afterAll(async () => {
-  await browser?.close();
-});
 
 /** Renders `body` with the stylesheets in the given order. */
 async function render(sheets: string[], body: string): Promise<void> {
@@ -113,7 +115,22 @@ const REBOOT = `
 `;
 const CARD = `.card { display: block; }`;
 
-describe("host CSS isolation", () => {
+describe.each(ENGINES)("host CSS isolation in %s", (name, browserType) => {
+  beforeAll(async () => {
+    browser = await launch(browserType);
+    if (!browser) {
+      console.warn(`host-isolation: ${name} not found, suite skipped`);
+      return;
+    }
+    libraryCss ||= compileLibraryCss();
+    page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+  }, 60_000);
+
+  afterAll(async () => {
+    await browser?.close();
+    browser = null;
+  });
+
   it("a host type rule loses to a utility inside .middag-root and wins outside", async (ctx) => {
     if (!browser) return ctx.skip();
     await render(
@@ -175,8 +192,10 @@ describe("host CSS isolation", () => {
     ["::file-selector-button", "color", '<input id="%s" type="file" />', "rgb(10, 11, 12)"],
   ])(
     "a host %s rule loses inside the root and still wins outside",
-    async (pseudo, property, markup, hostValue, ctx) => {
-      if (!browser) return (ctx as { skip: () => void }).skip();
+    async (pseudo, property, markup, hostValue) => {
+      // vitest does not pass the test context as a positional argument to an
+      // it.each row, so this suite's ctx.skip() pattern is not available here.
+      if (!browser) return;
       await render(
         [REBOOT, libraryCss],
         `${markup.replace("%s", "out")}
@@ -281,7 +300,24 @@ describe("host CSS isolation", () => {
   });
 });
 
-describe("design decision rules survive host isolation", () => {
+describe.each(ENGINES)(
+  "design decision rules survive host isolation in %s",
+  (name, browserType) => {
+  beforeAll(async () => {
+    browser = await launch(browserType);
+    if (!browser) {
+      console.warn(`host-isolation: ${name} not found, suite skipped`);
+      return;
+    }
+    libraryCss ||= compileLibraryCss();
+    page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+  }, 60_000);
+
+  afterAll(async () => {
+    await browser?.close();
+    browser = null;
+  });
+
   it("gives warning fills and invalid fields a readable text color", async (ctx) => {
     if (!browser) return ctx.skip();
     await render(
