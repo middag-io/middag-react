@@ -36,6 +36,8 @@ import {
 } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { isolateCss } from "../../src/build/vite-plugin-css-isolate";
+
 const ROOT = path.resolve(__dirname, "../..");
 
 function compileLibraryCss(): string {
@@ -52,7 +54,10 @@ function compileLibraryCss(): string {
       cwd: ROOT,
       stdio: "pipe",
     });
-    return readFileSync(out, "utf8");
+    // The shipped stylesheet is the CLI output AFTER the build's isolate
+    // transform. Asserting against the raw CLI output would test a stylesheet
+    // nobody serves — and would have missed that scoping is half the defence.
+    return isolateCss(readFileSync(out, "utf8")).css;
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -161,19 +166,55 @@ describe.each(ENGINES)("host CSS isolation in %s", (name, browserType) => {
     expect(await style("#out", "display")).toBe("block");
   });
 
-  it("a host class rule loaded after the library still wins (load-order limit)", async (ctx) => {
+  it("a host class rule no longer wins by loading after the library", async (ctx) => {
     if (!browser) return ctx.skip();
+    // This used to be a documented limit: a host rule of the same specificity
+    // loading later won on source order. The utilities are now important, so
+    // order stops deciding and the library keeps its own utility.
     await render(
       [libraryCss, CARD],
       `<div class="middag-root"><div class="card flex" id="in">x</div></div>`,
     );
-    expect(await style("#in", "display")).toBe("block");
+    expect(await style("#in", "display")).toBe("flex");
   });
 
-  it("a host rule of specificity (0,2,0) wins wherever it loads", async (ctx) => {
+  it("a host rule needs !important to reach a utility at all", async (ctx) => {
     if (!browser) return ctx.skip();
+    // (0,2,0) used to win wherever it loaded. Now the utilities are important,
+    // so specificity alone no longer settles it — the host has to say
+    // !important too, which is a deliberate act rather than an accident of
+    // how deeply its selector happens to nest.
     await render(
       [`.middag-root .card { display: block; }`, libraryCss],
+      `<div class="middag-root"><div class="card flex" id="in">x</div></div>`,
+    );
+    expect(await style("#in", "display")).toBe("flex");
+  });
+
+  it("an !important host rule overrides by specificity or by load order", async (ctx) => {
+    if (!browser) return ctx.skip();
+    // `!important` only gets the host into the same bracket as the utility.
+    // Inside the bracket the ordinary cascade decides, so a host rule at the
+    // SAME specificity that loads first still loses — this is the shape of the
+    // override a host actually has, and it is worth pinning because Moodle
+    // serves the theme before the plugin's stylesheet.
+    await render(
+      [`.middag-root .card { display: block !important; }`, libraryCss],
+      `<div class="middag-root"><div class="card flex" id="in">x</div></div>`,
+    );
+    expect(await style("#in", "display")).toBe("flex");
+
+    // One notch of specificity wins from anywhere.
+    await render(
+      [`.middag-root .card.card { display: block !important; }`, libraryCss],
+      `<div class="middag-root"><div class="card flex" id="in">x</div></div>`,
+    );
+    expect(await style("#in", "display")).toBe("block");
+
+    // So does the same specificity loaded after — Moodle's own
+    // `additionalhtmlhead` / theme custom CSS lands there.
+    await render(
+      [libraryCss, `.middag-root .card { display: block !important; }`],
       `<div class="middag-root"><div class="card flex" id="in">x</div></div>`,
     );
     expect(await style("#in", "display")).toBe("block");
@@ -233,6 +274,31 @@ describe.each(ENGINES)("host CSS isolation in %s", (name, browserType) => {
     // somewhere, so a future engine change does not pass unnoticed.
     expect([inside, outside]).toContain("rgb(7, 8, 9)");
   });
+
+  it.each([
+    ["bg-primary", "background-color", "rgb(13, 110, 253)"],
+    ["text-center", "text-align", "right"],
+  ])(
+    "a host !important utility named %s loses inside the root and still wins outside",
+    async (utility, property, hostValue) => {
+      if (!browser) return;
+      // Bootstrap ships its OWN utility API under names Tailwind uses, and
+      // declares them !important. Cascade layers lose to unlayered CSS whatever
+      // the specificity, and `all: revert-layer` does not touch !important — so
+      // before the utilities were scoped and marked important, Boost won inside
+      // the app: a button rendered Boost blue over the design token.
+      await render(
+        [`.${utility} { ${property}: ${hostValue} !important; }`, libraryCss],
+        `<span id="out" class="${utility}">host chrome</span>
+         <div class="middag-root"><span id="in" class="${utility}">x</span></div>`,
+      );
+
+      expect(await style("#in", property)).not.toBe(hostValue);
+      // And the defence stays inside: marking the utilities important WITHOUT
+      // scoping them made the library override Moodle's own chrome instead.
+      expect(await style("#out", property)).toBe(hostValue);
+    },
+  );
 
   it("keeps the library's own placeholder styling after the revert", async (ctx) => {
     if (!browser) return ctx.skip();
@@ -381,3 +447,44 @@ describe.each(ENGINES)(
     });
   },
 );
+
+/**
+ * Where the unwrapped block lands, checked without a browser.
+ *
+ * A consumer bundle concatenates several Tailwind emissions: the one this
+ * pass unwraps, plus this library's and react-pro's prebuilt stylesheets,
+ * which arrive ALREADY unwrapped, scoped and important. Those are invisible
+ * to the pass — they carry no `@layer` — so it cannot reorder them, and
+ * anything it emits before them loses every tie.
+ */
+describe("isolateCss puts the unwrapped rules at the end", () => {
+  // `.hidden` and `md:flex` are the real pair: a sidebar container is
+  // `hidden … md:flex`, and a `.hidden` that lands after the `md:flex`
+  // variant makes the sidebar vanish at desktop width.
+  const PREBUILT = ".middag-root .hidden,.middag-root.hidden{display:none !important}";
+  const INPUT = `@layer utilities{
+    .hidden{display:none}
+    @media (min-width:48rem){ .md\\:flex{display:flex} }
+  }
+  ${PREBUILT}`;
+
+  it("emits variants after plain utilities", () => {
+    const { css } = isolateCss(INPUT);
+    const plain = css.lastIndexOf(".middag-root .hidden");
+    const variant = css.lastIndexOf("md\\:flex");
+    expect(plain).toBeGreaterThanOrEqual(0);
+    expect(variant).toBeGreaterThan(plain);
+  });
+
+  it("leaves nothing of the original stylesheet after the unwrapped block", () => {
+    const { css, unwrapped } = isolateCss(INPUT);
+    expect(unwrapped).toBe(1);
+    // The invariant, stated where it can only be met one way: the stylesheet
+    // ENDS with the unwrapped block. A consumer bundle appends prebuilt,
+    // already-important utilities from this library and react-pro, which this
+    // pass cannot see or move; anything it leaves before them loses every tie.
+    expect(css.trimEnd().endsWith("}")).toBe(true);
+    expect(css.trimEnd().lastIndexOf(PREBUILT)).toBeLessThan(css.lastIndexOf("md\\:flex"));
+    expect(css.slice(css.lastIndexOf("md\\:flex"))).not.toContain(PREBUILT);
+  });
+});
