@@ -26,6 +26,10 @@
       "types": "./dist-lib/index.d.ts"
     },
     "./style.css": "./dist-lib/middag-react.css",
+    "./vite/css-isolate": {
+      "types": "./dist-lib/build/vite-plugin-css-isolate.d.ts",
+      "import": "./dist-lib/build/vite-plugin-css-isolate.js"
+    },
     "./theme.css": "./src/theme.css",
     "./reui/*": {
       "types": "./dist-lib/primitives/reui/*.d.ts",
@@ -171,6 +175,7 @@
     "motion": "^12.38.0",
     "nprogress": "^0.2.0",
     "nuqs": "^2.8.9",
+    "postcss": "^8.5.6",
     "radix-ui": "^1.4.3",
     "react-day-picker": "^9.14.0",
     "react-hook-form": "^7.75.0",

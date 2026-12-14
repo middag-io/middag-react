@@ -12,6 +12,29 @@
  * so every selector is at least (0,2,0) (0,2,1 on pseudo-elements); a repeated
  * attribute such as `[data-slot="card"][data-slot]` is there only for that.
  *
+ * On top of that, every selector is scoped to `.middag-root`, which is what
+ * puts this file ABOVE the utilities — [0,3,0] against their [0,2,0]. Source
+ * order cannot do that job: plugins/vite-plugin-css-isolate.ts appends the
+ * unwrapped utilities at the END of the stylesheet, and a consumer bundle
+ * carries several such blocks (this library's, react-pro's, the host app's
+ * own), so a rule here always has utilities somewhere after it. Specificity
+ * is the only thing that holds wherever the blocks land.
+ *
+ * !important: EVERY declaration here carries it, outside @keyframes. This file
+ * is the tier above the utilities, and the build puts the utilities out of
+ * reach of specificity alone: plugins/vite-plugin-css-isolate.ts lifts Tailwind
+ * `utilities` out of its @layer, scopes it to `.middag-root` and marks it
+ * important, so it can beat Moodle Boost's ~3.8k !important declarations. That
+ * raises the utilities to [0,2,0]-important, which ties the (0,2,0) selectors
+ * here — and a tie goes to whoever comes last, which was the utilities. A
+ * warning badge lost its readable text colour that way, and a card its shadow
+ * override. !important restores the relationship these rules always had: when
+ * utilities were layered and this file was not, it won every time.
+ *
+ * So: a declaration added here without !important is silently weaker than the
+ * utility class it means to override. tests/css/host-isolation.test.ts pins the
+ * tier in all three engines.
+ *
  * Motion uses only transform and opacity, the duration tokens, and stops (or
  * falls back to a fade) under prefers-reduced-motion.
  * ============================================================================= */
@@ -19,7 +42,8 @@
 /* ── Focus: a 2px ring in the focus color, drawn over the border ─────────────
  * Replaces the 3px ring at 50%. The outline follows the element's radius and
  * covers its 1px border instead of floating 2px away from it. */
-:where(
+.middag-root
+  :where(
     button,
     a,
     input,
@@ -30,47 +54,47 @@
     [tabindex],
     [data-slot]
   ):focus-visible:not([data-focus-ring="none"]) {
-  --tw-ring-shadow: 0 0 #0000;
-  outline: var(--border-width-focused, 2px) solid var(--ring);
-  outline-offset: calc(var(--border-width, 1px) * -1);
+  --tw-ring-shadow: 0 0 #0000 !important;
+  outline: var(--border-width-focused, 2px) solid var(--ring) !important;
+  outline-offset: calc(var(--border-width, 1px) * -1) !important;
 }
 
 /* Opt-out asked for by the component (InputPlain, a command palette search): no
  * ring. Focus stays visible through the text caret; only where the field is the
  * single focus of its area. */
-[data-focus-ring="none"]:focus-visible {
-  outline: none;
-  --tw-ring-shadow: 0 0 #0000;
+.middag-root [data-focus-ring="none"]:focus-visible {
+  outline: none !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
 }
 
 /* Compound fields (input group with prefix/suffix, number field): the ring sits
  * on the frame, not on the inner input, so there is one ring, not two. */
-[data-slot="input-group-control"]:focus-visible,
-[data-slot="number-field-input"]:focus-visible {
-  outline: none;
+.middag-root [data-slot="input-group-control"]:focus-visible,
+.middag-root [data-slot="number-field-input"]:focus-visible {
+  outline: none !important;
 }
-[data-slot="input-group"]:has([data-slot="input-group-control"]:focus-visible),
-[data-slot="number-field-group"]:has([data-slot="number-field-input"]:focus-visible) {
-  --tw-ring-shadow: 0 0 #0000;
-  outline: var(--border-width-focused, 2px) solid var(--ring);
-  outline-offset: calc(var(--border-width, 1px) * -1);
+.middag-root [data-slot="input-group"]:has([data-slot="input-group-control"]:focus-visible),
+.middag-root [data-slot="number-field-group"]:has([data-slot="number-field-input"]:focus-visible) {
+  --tw-ring-shadow: 0 0 #0000 !important;
+  outline: var(--border-width-focused, 2px) solid var(--ring) !important;
+  outline-offset: calc(var(--border-width, 1px) * -1) !important;
 }
 
 /* ── Card: flat, border and no shadow ─────────────────────────────────────── */
-[data-slot="card"][data-slot] {
-  box-shadow: none;
+.middag-root [data-slot="card"][data-slot] {
+  box-shadow: none !important;
 }
 
 /* ── Subtle badge (lozenge): 1px border in the status color ───────────────── */
-[data-slot="badge"].border-none {
-  border: var(--border-width, 1px) solid color-mix(in oklab, currentColor 35%, transparent);
+.middag-root [data-slot="badge"].border-none {
+  border: var(--border-width, 1px) solid color-mix(in oklab, currentColor 35%, transparent) !important;
 }
 
 /* Classic dark: the primary (blue-grey) is under 4.5:1 as the text of the
  * -light and -outline badges. Lightens only the text of those badges. */
-:root.dark .theme-classic [data-slot="badge"].text-primary,
-[data-theme="dark"] .theme-classic [data-slot="badge"].text-primary {
-  color: color-mix(in oklab, var(--primary) 55%, white);
+:root.dark .middag-root .theme-classic [data-slot="badge"].text-primary,
+[data-theme="dark"] .middag-root .theme-classic [data-slot="badge"].text-primary {
+  color: color-mix(in oklab, var(--primary) 55%, white) !important;
 }
 
 /* ── Readable text on fills and invalid fields ───────────────────────────────
@@ -79,73 +103,75 @@
  * under 4.5:1, so those pairs take the token's own foreground. An invalid field
  * colors its label and messages with the readable destructive text, not the
  * destructive fill. */
-.bg-warning.text-white {
-  color: var(--warning-foreground);
+.middag-root .bg-warning.text-white {
+  color: var(--warning-foreground) !important;
 }
-.bg-primary.text-white {
-  color: var(--primary-foreground);
+.middag-root .bg-primary.text-white {
+  color: var(--primary-foreground) !important;
 }
-[data-slot="field"][data-invalid="true"] {
-  color: var(--destructive-text, var(--destructive));
+.middag-root [data-slot="field"][data-invalid="true"] {
+  color: var(--destructive-text, var(--destructive)) !important;
 }
 
 /* ── Toasts colored by type ───────────────────────────────────────────────────
  * Each type uses the theme's status token, so it follows light and dark. Fill =
  * status at 12% over the popover; text = the readable status text token. */
-[data-sonner-toast][data-type="success"],
-[data-sonner-toast][data-type="info"],
-[data-sonner-toast][data-type="warning"],
-[data-sonner-toast][data-type="error"] {
-  --toast-tone: var(--success);
-  --toast-text: var(--success-text, var(--foreground));
-  --normal-bg: color-mix(in oklab, var(--toast-tone) 12%, var(--popover));
-  --normal-border: color-mix(in oklab, var(--toast-tone) 50%, var(--border));
-  --normal-text: var(--toast-text);
+.middag-root [data-sonner-toast][data-type="success"],
+.middag-root [data-sonner-toast][data-type="info"],
+.middag-root [data-sonner-toast][data-type="warning"],
+.middag-root [data-sonner-toast][data-type="error"] {
+  --toast-tone: var(--success) !important;
+  --toast-text: var(--success-text, var(--foreground)) !important;
+  --normal-bg: color-mix(in oklab, var(--toast-tone) 12%, var(--popover)) !important;
+  --normal-border: color-mix(in oklab, var(--toast-tone) 50%, var(--border)) !important;
+  --normal-text: var(--toast-text) !important;
 }
-[data-sonner-toast][data-type="info"] {
-  --toast-tone: var(--info);
-  --toast-text: var(--info-text, var(--foreground));
+.middag-root [data-sonner-toast][data-type="info"] {
+  --toast-tone: var(--info) !important;
+  --toast-text: var(--info-text, var(--foreground)) !important;
 }
-[data-sonner-toast][data-type="warning"] {
-  --toast-tone: var(--warning);
-  --toast-text: var(--warning-text, var(--foreground));
+.middag-root [data-sonner-toast][data-type="warning"] {
+  --toast-tone: var(--warning) !important;
+  --toast-text: var(--warning-text, var(--foreground)) !important;
 }
-[data-sonner-toast][data-type="error"] {
-  --toast-tone: var(--destructive);
-  --toast-text: var(--destructive-text, var(--foreground));
+.middag-root [data-sonner-toast][data-type="error"] {
+  --toast-tone: var(--destructive) !important;
+  --toast-text: var(--destructive-text, var(--foreground)) !important;
 }
 /* Description of every toast (typed or not) uses the toast's own text color.
  * Sonner paints it grey for the theme it believes is active; when that does not
  * match the page mode, dark grey lands on a dark toast. The repeated attribute
  * beats Sonner's rule, which is injected after this sheet. */
-[data-sonner-toaster][data-sonner-toaster] [data-sonner-toast] [data-description] {
-  color: var(--normal-text);
+.middag-root [data-sonner-toaster][data-sonner-toaster] [data-sonner-toast] [data-description] {
+  color: var(--normal-text) !important;
 }
 
 /* ── Dialog body ──────────────────────────────────────────────────────────────
  * DialogBody (base/partials/DialogBody): the only part of a dialog that scrolls.
  * It bleeds through the dialog padding with the same token and shows a line on
  * the edge where content is cut. */
-[data-slot="dialog-body"][data-slot] {
-  margin-inline: calc(var(--dialog-padding, 24px) * -1);
-  padding-inline: var(--dialog-padding, 24px);
-  border-block: var(--border-width, 1px) solid transparent;
-  transition: border-color var(--duration-normal, 150ms);
+.middag-root [data-slot="dialog-body"][data-slot] {
+  margin-inline: calc(var(--dialog-padding, 24px) * -1) !important;
+  padding-inline: var(--dialog-padding, 24px) !important;
+  border-block: var(--border-width, 1px) solid transparent !important;
+  transition: border-color var(--duration-normal, 150ms) !important;
 }
-[data-slot="dialog-body"][data-cut-top] {
-  border-top-color: var(--border);
+.middag-root [data-slot="dialog-body"][data-cut-top] {
+  border-top-color: var(--border) !important;
 }
-[data-slot="dialog-body"][data-cut-bottom] {
-  border-bottom-color: var(--border);
+.middag-root [data-slot="dialog-body"][data-cut-bottom] {
+  border-bottom-color: var(--border) !important;
 }
 
 /* ── Tabs: flat active pill ────────────────────────────────────────────────────
  * The active tab of the default (block) variant is a fill only, like the flat
  * card: no shadow in light mode, no border in dark mode, so nothing reads as a
  * ring around it. Applies to TabsList and SlidingTabsList. */
-[data-slot="tabs-list"][data-variant="default"] [data-slot="tabs-trigger"][data-state="active"] {
-  box-shadow: none;
-  border-color: transparent;
+.middag-root
+  [data-slot="tabs-list"][data-variant="default"]
+  [data-slot="tabs-trigger"][data-state="active"] {
+  box-shadow: none !important;
+  border-color: transparent !important;
 }
 
 /* ── Tabs: an indicator that slides to the active tab ────────────────────────
@@ -153,45 +179,45 @@
  * in the default variant, the line in the line variant) and moves it to the
  * active tab, horizontally and vertically. Every tab has the width of the
  * widest, so the indicator only changes position and animates transform only. */
-[data-tabs-indicator][aria-orientation="horizontal"] {
-  display: inline-grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
+.middag-root [data-tabs-indicator][aria-orientation="horizontal"] {
+  display: inline-grid !important;
+  grid-auto-flow: column !important;
+  grid-auto-columns: 1fr !important;
   /* A definite row, so the triggers' percentage height resolves as it does in flex. */
-  grid-auto-rows: 100%;
+  grid-auto-rows: 100% !important;
 }
-[data-tabs-indicator] [data-slot="tabs-trigger"] {
-  position: relative;
-  z-index: 1;
+.middag-root [data-tabs-indicator] [data-slot="tabs-trigger"] {
+  position: relative !important;
+  z-index: 1 !important;
 }
-[data-tabs-indicator] [data-slot="tabs-trigger"][data-state="active"] {
-  background-color: transparent;
-  border-color: transparent;
-  box-shadow: none;
+.middag-root [data-tabs-indicator] [data-slot="tabs-trigger"][data-state="active"] {
+  background-color: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
 }
-[data-tabs-indicator] [data-slot="tabs-trigger"]::after {
-  display: none;
+.middag-root [data-tabs-indicator] [data-slot="tabs-trigger"]::after {
+  display: none !important;
 }
 /* Focus that came from a click (Radix focuses the trigger from script, which
  * the browser rings like keyboard focus): no ring. Keyboard focus keeps it. */
-[data-tabs-indicator] [data-slot="tabs-trigger"][data-pointer-focus]:focus-visible {
-  outline: none;
-  --tw-ring-shadow: 0 0 #0000;
+.middag-root [data-tabs-indicator] [data-slot="tabs-trigger"][data-pointer-focus]:focus-visible {
+  outline: none !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
 }
-[data-slot="tabs-indicator"][data-slot] {
-  position: absolute;
-  top: 0;
-  left: 0;
-  pointer-events: none;
-  transform: translate(var(--tab-x, 0px), var(--tab-y, 0px));
-  width: var(--tab-w, 0px);
-  height: var(--tab-h, 0px);
-  transition-property: transform;
-  transition-duration: var(--duration-moderate, 200ms);
-  transition-timing-function: var(--ease-out, ease-out);
+.middag-root [data-slot="tabs-indicator"][data-slot] {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  pointer-events: none !important;
+  transform: translate(var(--tab-x, 0px), var(--tab-y, 0px)) !important;
+  width: var(--tab-w, 0px) !important;
+  height: var(--tab-h, 0px) !important;
+  transition-property: transform !important;
+  transition-duration: var(--duration-moderate, 200ms) !important;
+  transition-timing-function: var(--ease-out, ease-out) !important;
 }
-[data-slot="tabs-indicator"][data-ready="false"] {
-  transition: none;
+.middag-root [data-slot="tabs-indicator"][data-ready="false"] {
+  transition: none !important;
 }
 
 /* ── Sheet: open and close motion ─────────────────────────────────────────────
@@ -218,29 +244,29 @@
     transform: translate(var(--sheet-from-x, 0), var(--sheet-from-y, 0));
   }
 }
-[data-slot="sheet-overlay"][data-state="open"] {
-  animation: middag-sheet-fade-in var(--duration-slow, 300ms) var(--ease-default, ease-out);
+.middag-root [data-slot="sheet-overlay"][data-state="open"] {
+  animation: middag-sheet-fade-in var(--duration-slow, 300ms) var(--ease-default, ease-out) !important;
 }
-[data-slot="sheet-overlay"][data-state="closed"] {
-  animation: middag-sheet-fade-out var(--duration-moderate, 200ms) ease-in forwards;
+.middag-root [data-slot="sheet-overlay"][data-state="closed"] {
+  animation: middag-sheet-fade-out var(--duration-moderate, 200ms) ease-in forwards !important;
 }
-[data-slot="sheet-content"].inset-y-0.right-0 {
-  --sheet-from-x: 100%;
+.middag-root [data-slot="sheet-content"].inset-y-0.right-0 {
+  --sheet-from-x: 100% !important;
 }
-[data-slot="sheet-content"].inset-y-0.left-0 {
-  --sheet-from-x: -100%;
+.middag-root [data-slot="sheet-content"].inset-y-0.left-0 {
+  --sheet-from-x: -100% !important;
 }
-[data-slot="sheet-content"].inset-x-0.top-0 {
-  --sheet-from-y: -100%;
+.middag-root [data-slot="sheet-content"].inset-x-0.top-0 {
+  --sheet-from-y: -100% !important;
 }
-[data-slot="sheet-content"].inset-x-0.bottom-0 {
-  --sheet-from-y: 100%;
+.middag-root [data-slot="sheet-content"].inset-x-0.bottom-0 {
+  --sheet-from-y: 100% !important;
 }
-[data-slot="sheet-content"][data-state="open"] {
-  animation: middag-sheet-in var(--duration-slow, 300ms) var(--ease-default, ease-out);
+.middag-root [data-slot="sheet-content"][data-state="open"] {
+  animation: middag-sheet-in var(--duration-slow, 300ms) var(--ease-default, ease-out) !important;
 }
-[data-slot="sheet-content"][data-state="closed"] {
-  animation: middag-sheet-out var(--duration-moderate, 200ms) ease-in forwards;
+.middag-root [data-slot="sheet-content"][data-state="closed"] {
+  animation: middag-sheet-out var(--duration-moderate, 200ms) ease-in forwards !important;
 }
 
 /* ── Timeline motion ──────────────────────────────────────────────────────────
@@ -260,76 +286,78 @@
     transform: translateX(-6px);
   }
 }
-[data-slot="timeline"] > [data-slot="timeline-item"] {
-  animation: middag-timeline-in var(--duration-slow, 300ms) var(--ease-default, ease-out) backwards;
+.middag-root [data-slot="timeline"] > [data-slot="timeline-item"] {
+  animation: middag-timeline-in var(--duration-slow, 300ms) var(--ease-default, ease-out) backwards !important;
 }
-[data-slot="timeline"][data-orientation="horizontal"] > [data-slot="timeline-item"] {
-  animation-name: middag-timeline-in-x;
+.middag-root [data-slot="timeline"][data-orientation="horizontal"] > [data-slot="timeline-item"] {
+  animation-name: middag-timeline-in-x !important;
 }
-[data-slot="timeline"] > [data-slot="timeline-item"]:nth-child(2) {
-  animation-delay: 60ms;
+.middag-root [data-slot="timeline"] > [data-slot="timeline-item"]:nth-child(2) {
+  animation-delay: 60ms !important;
 }
-[data-slot="timeline"] > [data-slot="timeline-item"]:nth-child(3) {
-  animation-delay: 120ms;
+.middag-root [data-slot="timeline"] > [data-slot="timeline-item"]:nth-child(3) {
+  animation-delay: 120ms !important;
 }
-[data-slot="timeline"] > [data-slot="timeline-item"]:nth-child(4) {
-  animation-delay: 180ms;
+.middag-root [data-slot="timeline"] > [data-slot="timeline-item"]:nth-child(4) {
+  animation-delay: 180ms !important;
 }
-[data-slot="timeline"] > [data-slot="timeline-item"]:nth-child(5) {
-  animation-delay: 240ms;
+.middag-root [data-slot="timeline"] > [data-slot="timeline-item"]:nth-child(5) {
+  animation-delay: 240ms !important;
 }
-[data-slot="timeline"] > [data-slot="timeline-item"]:nth-child(n + 6) {
-  animation-delay: 300ms;
+.middag-root [data-slot="timeline"] > [data-slot="timeline-item"]:nth-child(n + 6) {
+  animation-delay: 300ms !important;
 }
 
 /* Line: the track stays light; the fill is a layer that grows. */
-[data-slot="timeline"] [data-slot="timeline-item"] [data-slot="timeline-separator"] {
-  background-color: color-mix(in oklab, var(--primary) 10%, transparent);
-  overflow: hidden;
+.middag-root [data-slot="timeline"] [data-slot="timeline-item"] [data-slot="timeline-separator"] {
+  background-color: color-mix(in oklab, var(--primary) 10%, transparent) !important;
+  overflow: hidden !important;
 }
-[data-slot="timeline-separator"][data-slot]::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-color: var(--primary);
-  transform: scaleY(0);
-  transform-origin: top;
-  transition: transform var(--duration-moderate, 200ms) var(--ease-default, ease-out);
+.middag-root [data-slot="timeline-separator"][data-slot]::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  background-color: var(--primary) !important;
+  transform: scaleY(0) !important;
+  transform-origin: top !important;
+  transition: transform var(--duration-moderate, 200ms) var(--ease-default, ease-out) !important;
   /* Moving back: the line retracts after the next dot has gone out. */
-  transition-delay: var(--duration-normal, 150ms);
+  transition-delay: var(--duration-normal, 150ms) !important;
 }
-[data-orientation="horizontal"] [data-slot="timeline-separator"]::after {
-  transform: scaleX(0);
-  transform-origin: left;
+.middag-root [data-orientation="horizontal"] [data-slot="timeline-separator"]::after {
+  transform: scaleX(0) !important;
+  transform-origin: left !important;
 }
-[data-slot="timeline-item"]:has(+ [data-completed]) [data-slot="timeline-separator"]::after {
-  transform: none;
+.middag-root
+  [data-slot="timeline-item"]:has(+ [data-completed])
+  [data-slot="timeline-separator"]::after {
+  transform: none !important;
   /* Moving forward: the line fills at once; the next dot lights when it arrives. */
-  transition-delay: 0ms;
+  transition-delay: 0ms !important;
 }
-[data-slot="timeline-indicator"][data-slot] {
-  transition-property: border-color, background-color, color;
-  transition-duration: var(--duration-normal, 150ms);
-  transition-delay: 0ms;
+.middag-root [data-slot="timeline-indicator"][data-slot] {
+  transition-property: border-color, background-color, color !important;
+  transition-duration: var(--duration-normal, 150ms) !important;
+  transition-delay: 0ms !important;
 }
-[data-slot="timeline-item"][data-completed] [data-slot="timeline-indicator"] {
-  transition-delay: var(--duration-moderate, 200ms);
+.middag-root [data-slot="timeline-item"][data-completed] [data-slot="timeline-indicator"] {
+  transition-delay: var(--duration-moderate, 200ms) !important;
 }
 
 /* ── Reduced motion ───────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-  [data-slot="tabs-indicator"][data-slot],
-  [data-slot="timeline-separator"][data-slot]::after,
-  [data-slot="timeline-indicator"][data-slot] {
-    transition: none;
+  .middag-root [data-slot="tabs-indicator"][data-slot],
+  .middag-root [data-slot="timeline-separator"][data-slot]::after,
+  .middag-root [data-slot="timeline-indicator"][data-slot] {
+    transition: none !important;
   }
-  [data-slot="timeline"] > [data-slot="timeline-item"] {
-    animation: none;
+  .middag-root [data-slot="timeline"] > [data-slot="timeline-item"] {
+    animation: none !important;
   }
-  [data-slot="sheet-content"][data-state="open"] {
-    animation: middag-sheet-fade-in var(--duration-normal, 150ms) ease-out;
+  .middag-root [data-slot="sheet-content"][data-state="open"] {
+    animation: middag-sheet-fade-in var(--duration-normal, 150ms) ease-out !important;
   }
-  [data-slot="sheet-content"][data-state="closed"] {
-    animation: middag-sheet-fade-out var(--duration-normal, 150ms) ease-in forwards;
+  .middag-root [data-slot="sheet-content"][data-state="closed"] {
+    animation: middag-sheet-fade-out var(--duration-normal, 150ms) ease-in forwards !important;
   }
 }

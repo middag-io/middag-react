@@ -58,6 +58,13 @@ for (const file of familyFiles) {
   entries[key] = file;
 }
 
+// The build-time Vite plugin, published as ./vite/css-isolate. It is a Node
+// module, not a browser family, so it is not in FAMILIES — but it wants the
+// same treatment: ESM, every bare specifier external, emitted into the
+// dist-lib mirror. A host importing it runs the exact transform this repo
+// tests, instead of keeping a copy that drifts.
+entries["build/vite-plugin-css-isolate"] = path.join(SRC, "build/vite-plugin-css-isolate.ts");
+
 /** Copy the families' non-TS assets (css/txt/json) into the dist-lib mirror. */
 function copyFamilyAssets(): Plugin {
   return {
