@@ -270,20 +270,31 @@ describe("DenseTableBlock — state under the block key", () => {
     vi.setSystemTime(new Date("2026-12-07T10:00:00Z"));
     await renderTables({ key: "tickets" });
 
+    // A visit only opens the replace window once it COMMITS: an entry that was
+    // never created cannot be replaced. settle() is what the runtime does when
+    // the request lands.
+    const settle = () =>
+      act(() => {
+        (lastVisit().options as { onSuccess?: () => void }).onSuccess?.();
+      });
+
     emit("tickets", { page: 0, search: "lat" });
     expect(lastVisit().query.get("tickets[search]")).toBe("lat");
     expect(lastVisit().options.replace).not.toBe(true);
+    settle();
 
     vi.advanceTimersByTime(400);
     emit("tickets", { page: 0, search: "late" });
     expect(lastVisit().query.get("tickets[search]")).toBe("late");
     expect(lastVisit().options.replace).toBe(true);
+    settle();
 
     // A later word, after the window, is a new entry.
     vi.advanceTimersByTime(5000);
     emit("tickets", { page: 0, search: "late order" });
     expect(lastVisit().query.get("tickets[search]")).toBe("late order");
     expect(lastVisit().options.replace).not.toBe(true);
+    settle();
 
     // A non-search change closes the window: the next search is a new entry.
     emit("tickets", { page: 0, sort: { key: "email", direction: "asc" }, search: "late order" });
@@ -291,6 +302,46 @@ describe("DenseTableBlock — state under the block key", () => {
     emit("tickets", { page: 0, search: "late orders" });
     expect(lastVisit().query.get("tickets[search]")).toBe("late orders");
     expect(lastVisit().options.replace).not.toBe(true);
+  });
+
+  it("does not replace an entry the cancelled push never created", async () => {
+    // Inertia cancels the visit in flight when a new one starts. If the first
+    // search push is cancelled before it commits, there is no entry of its own
+    // to replace — and a replace then overwrites the state from BEFORE the
+    // search. Back no longer returns to the unsearched table: one entry lost.
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-07T10:00:00Z"));
+    await renderTables({ key: "tickets" });
+
+    emit("tickets", { page: 0, search: "lat" });
+    expect(lastVisit().options.replace).not.toBe(true);
+
+    act(() => {
+      const options = lastVisit().options as { onCancel?: () => void };
+      options.onCancel?.();
+    });
+
+    vi.advanceTimersByTime(400);
+    emit("tickets", { page: 0, search: "late" });
+    expect(lastVisit().query.get("tickets[search]")).toBe("late");
+    expect(lastVisit().options.replace).not.toBe(true);
+  });
+
+  it("does not keep showing a search the table never applied", async () => {
+    // UI-004: the box "never shows a value the table no longer applies".
+    // setUrlSearch ran before the visit, so a cancelled or failed request left
+    // the box reading "late" over rows that were never filtered — the user
+    // sees a search that is not in effect and has no way to tell.
+    await renderTables({ key: "tickets" });
+
+    emit("tickets", { page: 0, search: "late" });
+    expect(tables.get("tickets")?.searchValue).toBe("late");
+
+    act(() => {
+      (lastVisit().options as { onCancel?: () => void }).onCancel?.();
+    });
+
+    expect(tables.get("tickets")?.searchValue).toBe("");
   });
 
   it("omits the search once it is cleared", async () => {
@@ -345,41 +396,66 @@ describe("DenseTableBlock — state under the block key", () => {
     expectHostUntouched(query);
   });
 
-  it("re-reads the search box from the URL on back and forward", async () => {
+  it("sends per_page even when the contract carries no pagination", async () => {
+    // UI-004 wants per_page on every request. A contract without a pagination
+    // block left the client with nothing to send, so the server had to guess
+    // the page size the user was looking at.
+    await renderTables({ key: "tickets", data: tableData({ pagination: undefined }) });
+    // perPage: undefined on purpose — the toolbar of a table with no pagination
+    // block has no page size to report, which is the case UI-004 covers.
+    emit("tickets", { perPage: undefined, sort: { key: "name", direction: "desc" } });
+
+    const { query } = lastVisit();
+    expect(query.get("tickets[page]")).toBe("1");
+    expect(query.get("tickets[per_page]")).not.toBeNull();
+  });
+
+  /**
+   * The URL can change under the block in two ways and the block listens to
+   * both: the browser's popstate (back, forward) and Inertia's navigate (a
+   * visit landing on the same page). The invariant is the same for either and
+   * is what UI-004 states — the box shows what the URL says, never a search
+   * the table no longer applies.
+   *
+   * Asserting it per signal is what made the old test fragile: it paired
+   * pushState with a hand-dispatched popstate, which no browser produces, so
+   * it pinned the listener rather than the behaviour and would fail on a
+   * change of mechanism that kept the behaviour intact.
+   */
+  const urlChangeSignals: Array<[string, () => void]> = [
+    ["popstate", () => window.dispatchEvent(new PopStateEvent("popstate"))],
+    [
+      "an Inertia visit landing on the same page",
+      () => {
+        const navigate = mockRouter.on.mock.calls.find(([event]) => event === "navigate")?.[1] as
+          | (() => void)
+          | undefined;
+        expect(navigate).toBeTypeOf("function");
+        navigate!();
+      },
+    ],
+  ];
+
+  it.each(urlChangeSignals)("the search box follows the URL after %s", async (_name, signal) => {
     history.replaceState(null, "", `${HOST_URL}&tickets%5Bsearch%5D=late`);
     await renderTables({ key: "tickets" });
     expect(tables.get("tickets")?.searchValue).toBe("late");
 
     act(() => {
       history.pushState(null, "", `${HOST_URL}&tickets%5Bsearch%5D=early`);
-      window.dispatchEvent(new PopStateEvent("popstate"));
+      signal();
     });
     expect(tables.get("tickets")?.searchValue).toBe("early");
 
     act(() => {
       history.pushState(null, "", HOST_URL);
-      window.dispatchEvent(new PopStateEvent("popstate"));
+      signal();
     });
     expect(tables.get("tickets")?.searchValue).toBe("");
 
-    // Back on a URL without a search, the toolbar's echo of "" writes nothing.
+    // On a URL without a search, the toolbar's echo of "" writes nothing.
     emit("tickets", { page: 1, search: "" });
     expect(mockRouter.visit).not.toHaveBeenCalled();
-  });
-
-  it("re-reads the search box when an Inertia visit lands on the same page", async () => {
-    await renderTables({ key: "tickets" });
-
-    const navigate = mockRouter.on.mock.calls.find(([event]) => event === "navigate")?.[1] as
-      | (() => void)
-      | undefined;
-    expect(navigate).toBeTypeOf("function");
-
-    act(() => {
-      history.pushState(null, "", `${HOST_URL}&tickets%5Bsearch%5D=from-link`);
-      navigate!();
-    });
-    expect(tables.get("tickets")?.searchValue).toBe("from-link");
   });
 
   it("never reads the top-level ?search=", async () => {

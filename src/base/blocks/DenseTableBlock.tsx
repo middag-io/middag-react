@@ -165,7 +165,11 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
       // DataTable speaks a 0-based pageIndex; the block contract is 1-based.
       const next: TableQueryState & { page: number; search: string } = {
         page: params.page !== undefined ? params.page + 1 : current.page,
-        perPage: params.perPage ?? current.perPage,
+        // UI-004 wants per_page on every request. A contract with no pagination
+        // block leaves both the toolbar and the echo without a page size, and
+        // the fallback the issue names is the one the user is looking at: the
+        // rows on screen. Sending nothing made the server guess instead.
+        perPage: params.perPage ?? current.perPage ?? (rows.length || undefined),
         sort: params.sort === undefined ? current.sort : params.sort ? params.sort.key : undefined,
         direction:
           params.sort === undefined
@@ -196,7 +200,12 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
         searchOnly &&
         lastSearchWriteRef.current !== null &&
         now - lastSearchWriteRef.current < SEARCH_HISTORY_WINDOW_MS;
-      lastSearchWriteRef.current = searchOnly ? now : null;
+      // A non-search change closes the window straight away. A search write
+      // only opens one once it COMMITS: Inertia cancels the visit in flight
+      // when the next one starts, and replacing on the strength of a push that
+      // was cancelled overwrites the state from before the search instead —
+      // back stops returning to the unsearched table, one entry lost.
+      if (!searchOnly) lastSearchWriteRef.current = null;
       setUrlSearch(next.search);
 
       // The href carries the whole query: the page's own params verbatim and
@@ -207,9 +216,24 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
         preserveScroll: true,
         only: [reloadKey],
         ...(replace ? { replace: true } : {}),
+        onSuccess: () => {
+          if (searchOnly) lastSearchWriteRef.current = Date.now();
+        },
+        onCancel: () => {
+          if (searchOnly && !replace) lastSearchWriteRef.current = null;
+          // UI-004: the box never shows a value the table no longer applies.
+          // The optimistic setUrlSearch above is what keeps typing responsive;
+          // when the request does not land, the URL is the truth and the box
+          // goes back to it, rather than reading a search that is not in
+          // effect over rows that were never filtered.
+          setUrlSearch(readTableSearch(window.location.search, key));
+        },
+        onError: () => {
+          setUrlSearch(readTableSearch(window.location.search, key));
+        },
       });
     },
-    [key, reloadKey, filters?.applied, data.pagination, data.sort, urlSearch],
+    [key, reloadKey, filters?.applied, data.pagination, data.sort, urlSearch, rows.length],
   );
 
   // The toolbar's star. The action comes from the contract already carrying the

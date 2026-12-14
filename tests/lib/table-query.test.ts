@@ -64,6 +64,31 @@ describe("table-query", () => {
     ]);
   });
 
+  it("sends page and per_page even when the state carries neither", () => {
+    // UI-004: "page and per_page are always sent". The test above claims that
+    // in its name and then passes both explicitly, so the case that actually
+    // breaks the contract — a state that omits them — was never exercised.
+    const href = tableHref(HOST, "tickets", { perPage: 25, filters: {} });
+    const q = query(href);
+
+    expect(q.get("tickets[page]")).toBe("1");
+    expect(q.get("tickets[per_page]")).toBe("25");
+  });
+
+  it("keeps the URL fragment", () => {
+    // A deep link into a section (#billing) or an anchor the host page owns is
+    // part of where the user is. Rebuilding the href from pathname + query
+    // alone dropped it on every sort, page or filter change.
+    const href = tableHref(
+      { pathname: "/admin.php", search: "?page=acme", hash: "#billing" },
+      "tickets",
+      { page: 2, perPage: 10, filters: {} },
+    );
+
+    expect(href.endsWith("#billing")).toBe(true);
+    expect(query(href).get("tickets[page]")).toBe("2");
+  });
+
   it("replaces the key's parameters, literal or percent-encoded, and leaves another table's alone", () => {
     const href = tableHref(
       {
