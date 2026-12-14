@@ -11,7 +11,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { applyTheme } from "@/base/theme/appearance";
 
 /** Fresh module per test: the container is cached in module scope. */
-async function freshGetPortalContainer(): Promise<() => HTMLElement> {
+async function freshGetPortalContainer(): Promise<() => HTMLElement | undefined> {
   const mod = await import("@/lib/portal-container");
   return mod.getPortalContainer;
 }
@@ -25,7 +25,7 @@ describe("getPortalContainer", () => {
 
   it("creates #middag-portals when the host did not", async () => {
     const getPortalContainer = await freshGetPortalContainer();
-    const el = getPortalContainer();
+    const el = getPortalContainer()!;
     expect(el.id).toBe("middag-portals");
     expect(el.classList.contains("middag-root")).toBe(true);
     expect(el.parentElement).toBe(document.body);
@@ -42,9 +42,9 @@ describe("getPortalContainer", () => {
 
   it("recreates the container after it is detached", async () => {
     const getPortalContainer = await freshGetPortalContainer();
-    const first = getPortalContainer();
+    const first = getPortalContainer()!;
     first.remove();
-    const second = getPortalContainer();
+    const second = getPortalContainer()!;
     expect(second).not.toBe(first);
     expect(second.isConnected).toBe(true);
   });
@@ -52,11 +52,43 @@ describe("getPortalContainer", () => {
   it("carries the current data-theme onto a container it creates", async () => {
     applyTheme("dark");
     const getPortalContainer = await freshGetPortalContainer();
-    expect(getPortalContainer().getAttribute("data-theme")).toBe("dark");
+    expect(getPortalContainer()!.getAttribute("data-theme")).toBe("dark");
   });
 
   it("never returns document.body", async () => {
     const getPortalContainer = await freshGetPortalContainer();
     expect(getPortalContainer()).not.toBe(document.body);
+  });
+});
+
+describe("getPortalContainer side effects", () => {
+  beforeEach(async () => {
+    document.body.innerHTML = "";
+    document.documentElement.classList.remove("dark");
+    document.documentElement.style.colorScheme = "";
+    vi.resetModules();
+  });
+
+  it("does not restamp roots the host already themed", async () => {
+    // A host that bootstraps its own theme server-side declares nothing, so
+    // applyTheme has not run when the first Dialog renders and asks for the
+    // container. Guessing the theme from html.dark would rewrite this root.
+    const hostRoot = document.createElement("div");
+    hostRoot.classList.add("middag-root");
+    hostRoot.setAttribute("data-theme", "dark");
+    document.body.appendChild(hostRoot);
+
+    const getPortalContainer = await freshGetPortalContainer();
+    getPortalContainer();
+
+    expect(hostRoot.getAttribute("data-theme")).toBe("dark");
+  });
+
+  it("does not touch the document element", async () => {
+    const getPortalContainer = await freshGetPortalContainer();
+    getPortalContainer();
+
+    expect(document.documentElement.style.colorScheme).toBe("");
+    expect(document.documentElement.classList.contains("dark")).toBe(false);
   });
 });

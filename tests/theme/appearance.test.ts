@@ -53,7 +53,7 @@ describe("applyTheme and a container created after boot", () => {
     const { getPortalContainer } = await import("@/lib/portal-container");
 
     applyTheme("light");
-    const container = getPortalContainer();
+    const container = getPortalContainer()!;
     expect(container.getAttribute("data-theme")).toBe("light");
 
     applyTheme("dark");

@@ -715,7 +715,8 @@ function KanbanOverlay({ children, className, ...props }: KanbanOverlayProps) {
         : children
       : null;
 
-  if (!mounted) return null;
+  const portalContainer = getPortalContainer();
+  if (!mounted || !portalContainer) return null;
 
   return createPortal(
     <DragOverlay
@@ -728,7 +729,7 @@ function KanbanOverlay({ children, className, ...props }: KanbanOverlayProps) {
         {content}
       </IsOverlayContext.Provider>
     </DragOverlay>,
-    getPortalContainer(),
+    portalContainer,
   );
 }
 

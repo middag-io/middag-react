@@ -52,6 +52,13 @@ export default defineConfig({
     // Pin the timezone so local-calendar logic (time.ts relative/group labels)
     // is deterministic across developer machines and CI.
     env: { TZ: "UTC" },
+    // 5s (the vitest default) is not a statement about these tests: they take
+    // milliseconds. It is a statement about the machine. Since the suite began
+    // driving three browser engines alongside 129 jsdom files, three tests
+    // started timing out on module load alone — green in isolation, green with
+    // `--project utc`, red in the full run. Raised so a loaded machine or a
+    // slower CI runner reports real failures instead of starvation.
+    testTimeout: 15_000,
     // The whole suite runs in UTC. The tests under tests/tz/ run again in two
     // zones west of Greenwich, one without DST (Sao Paulo) and one with it
     // (New York), where a date read as UTC falls on the previous day.

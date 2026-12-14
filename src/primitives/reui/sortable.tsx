@@ -121,6 +121,7 @@ function Sortable<T>({
   const [mounted, setMounted] = useState(false);
 
   useLayoutEffect(() => setMounted(true), []);
+  const portalContainer = getPortalContainer();
 
   const sensors = useSensors(
     useSensor(MouseSensor, {
@@ -240,6 +241,7 @@ function Sortable<T>({
           </Comp>
         </SortableContext>
         {mounted &&
+          portalContainer &&
           createPortal(
             <DragOverlay
               dropAnimation={dropAnimationConfig}
@@ -250,7 +252,7 @@ function Sortable<T>({
                 {overlayContent}
               </IsOverlayContext.Provider>
             </DragOverlay>,
-            getPortalContainer(),
+            portalContainer,
           )}
       </DndContext>
     </SortableInternalContext.Provider>
@@ -395,7 +397,8 @@ function SortableOverlay({
         : children
       : null;
 
-  if (!mounted) return null;
+  const portalContainer = getPortalContainer();
+  if (!mounted || !portalContainer) return null;
 
   return createPortal(
     <DragOverlay
@@ -408,7 +411,7 @@ function SortableOverlay({
         {content}
       </IsOverlayContext.Provider>
     </DragOverlay>,
-    getPortalContainer(),
+    portalContainer,
   );
 }
 

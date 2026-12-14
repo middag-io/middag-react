@@ -262,11 +262,18 @@
  * before this one. Must stay ahead of the host compatibility rules below,
  * which win over it by order at equal specificity.
  * Pseudo-elements are listed outside :is(), which cannot hold them. The list
- * is ::before, ::after, ::placeholder, ::marker, ::selection and
- * ::file-selector-button: the ones a host stylesheet actually targets. Each is
+ * is ::before, ::after, ::placeholder, ::marker and ::file-selector-button:
+ * the ones a host stylesheet actually targets. Each is
  * pinned by a test in tests/css/host-isolation.test.ts, including the case
  * that matters most — a placeholder the LIBRARY styles must survive the
  * revert, or the fix trades one invisible surface for another.
+ *
+ * Known limit: ::selection is deliberately absent. Highlight pseudo-elements
+ * inherit from the ancestor's highlight style, so reverting the direct
+ * declaration lets the host's value arrive again by inheritance. Measured
+ * across the three engines, listing it reverted the host rule in Firefox only
+ * and changed nothing in Chromium or WebKit — a selector that reads as a
+ * promise and is not one. tests/css/host-isolation.test.ts pins the behaviour.
  *
  * Known limit: a UA-internal pseudo-element the host reaches through a vendor
  * prefix (::-webkit-*) is not covered. Those are not addressable uniformly
@@ -277,7 +284,6 @@
 .middag-root ::after,
 .middag-root ::placeholder,
 .middag-root ::marker,
-.middag-root ::selection,
 .middag-root ::file-selector-button {
   all: revert-layer;
 }

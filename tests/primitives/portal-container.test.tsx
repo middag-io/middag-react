@@ -12,6 +12,13 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import "../setup";
 
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "@/primitives/reui/combobox";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/primitives/reui/dialog";
 import {
   DropdownMenu,
@@ -123,6 +130,24 @@ describe("portal container", () => {
     );
     openTrigger(screen.getByText("pick"));
     expect(portalContainer()?.textContent).toContain("if the user already exists");
+    expect(leakedToBody()).toEqual([]);
+  });
+
+  it("combobox renders inside the portal container", async () => {
+    // Base UI is the second portal vendor and the only one whose container
+    // prop could mean something different from Radix's. Everything else here
+    // is Radix; without this case that vendor is covered by typecheck alone.
+    render(
+      <Combobox open>
+        <ComboboxInput placeholder="pick" />
+        <ComboboxContent>
+          <ComboboxList>
+            <ComboboxItem value="a">entity picker option</ComboboxItem>
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>,
+    );
+    expect(portalContainer()?.textContent).toContain("entity picker option");
     expect(leakedToBody()).toEqual([]);
   });
 

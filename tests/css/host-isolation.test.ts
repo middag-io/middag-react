@@ -26,7 +26,14 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { chromium, firefox, webkit, type Browser, type BrowserType, type Page } from "playwright-core";
+import {
+  chromium,
+  firefox,
+  webkit,
+  type Browser,
+  type BrowserType,
+  type Page,
+} from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 const ROOT = path.resolve(__dirname, "../..");
@@ -206,6 +213,27 @@ describe.each(ENGINES)("host CSS isolation in %s", (name, browserType) => {
     },
   );
 
+  // ::selection is NOT in the isolation rule and this test says why, so the
+  // next person does not "fix" it by adding a selector that does nothing.
+  // Highlight pseudo-elements inherit from the ANCESTOR's highlight style, so
+  // reverting the direct declaration lets the host's value arrive again by
+  // inheritance. Measured: with `.middag-root ::selection` present, the host
+  // colour still wins inside the root in Chromium and WebKit; removing the
+  // selector changes nothing in any engine.
+  it("does not claim to isolate ::selection", async (ctx) => {
+    if (!browser) return ctx.skip();
+    await render(
+      [REBOOT, libraryCss],
+      `<p id="out">x</p><div class="middag-root"><p id="in">x</p></div>`,
+    );
+    const inside = await style("#in", "background-color", "::selection");
+    const outside = await style("#out", "background-color", "::selection");
+    // Firefox reverts it, Chromium and WebKit do not. Either way the library
+    // makes no promise here; the assertion pins that the host rule is visible
+    // somewhere, so a future engine change does not pass unnoticed.
+    expect([inside, outside]).toContain("rgb(7, 8, 9)");
+  });
+
   it("keeps the library's own placeholder styling after the revert", async (ctx) => {
     if (!browser) return ctx.skip();
     await render(
@@ -303,39 +331,39 @@ describe.each(ENGINES)("host CSS isolation in %s", (name, browserType) => {
 describe.each(ENGINES)(
   "design decision rules survive host isolation in %s",
   (name, browserType) => {
-  beforeAll(async () => {
-    browser = await launch(browserType);
-    if (!browser) {
-      console.warn(`host-isolation: ${name} not found, suite skipped`);
-      return;
-    }
-    libraryCss ||= compileLibraryCss();
-    page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
-  }, 60_000);
+    beforeAll(async () => {
+      browser = await launch(browserType);
+      if (!browser) {
+        console.warn(`host-isolation: ${name} not found, suite skipped`);
+        return;
+      }
+      libraryCss ||= compileLibraryCss();
+      page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+    }, 60_000);
 
-  afterAll(async () => {
-    await browser?.close();
-    browser = null;
-  });
+    afterAll(async () => {
+      await browser?.close();
+      browser = null;
+    });
 
-  it("gives warning fills and invalid fields a readable text color", async (ctx) => {
-    if (!browser) return ctx.skip();
-    await render(
-      [libraryCss],
-      `<div class="middag-root" style="--warning-foreground: rgb(1, 2, 3); --destructive-text: rgb(4, 5, 6)">
+    it("gives warning fills and invalid fields a readable text color", async (ctx) => {
+      if (!browser) return ctx.skip();
+      await render(
+        [libraryCss],
+        `<div class="middag-root" style="--warning-foreground: rgb(1, 2, 3); --destructive-text: rgb(4, 5, 6)">
          <span id="warn" class="bg-warning text-white">!</span>
          <div data-slot="field" data-invalid="true" id="field">Name</div>
        </div>`,
-    );
-    expect(await style("#warn", "color")).toBe("rgb(1, 2, 3)");
-    expect(await style("#field", "color")).toBe("rgb(4, 5, 6)");
-  });
+      );
+      expect(await style("#warn", "color")).toBe("rgb(1, 2, 3)");
+      expect(await style("#field", "color")).toBe("rgb(4, 5, 6)");
+    });
 
-  it("component-decisions.css applies inside .middag-root", async (ctx) => {
-    if (!browser) return ctx.skip();
-    await render(
-      [libraryCss],
-      `<div class="middag-root">
+    it("component-decisions.css applies inside .middag-root", async (ctx) => {
+      if (!browser) return ctx.skip();
+      await render(
+        [libraryCss],
+        `<div class="middag-root">
          <div data-slot="card" id="card" class="shadow-sm">x</div>
          <div data-slot="timeline" data-orientation="vertical">
            <div data-slot="timeline-item" id="item">
@@ -344,11 +372,12 @@ describe.each(ENGINES)(
          </div>
          <span data-slot="tabs-indicator" id="ind" style="--tab-x: 12px"></span>
        </div>`,
-    );
-    expect(await style("#card", "box-shadow")).toBe("none");
-    expect(await style("#sep", "content", "::after")).toBe('""');
-    expect(await style("#sep", "transform", "::after")).toBe("matrix(1, 0, 0, 0, 0, 0)");
-    expect(await style("#ind", "position")).toBe("absolute");
-    expect(await style("#ind", "transform")).toBe("matrix(1, 0, 0, 1, 12, 0)");
-  });
-});
+      );
+      expect(await style("#card", "box-shadow")).toBe("none");
+      expect(await style("#sep", "content", "::after")).toBe('""');
+      expect(await style("#sep", "transform", "::after")).toBe("matrix(1, 0, 0, 0, 0, 0)");
+      expect(await style("#ind", "position")).toBe("absolute");
+      expect(await style("#ind", "transform")).toBe("matrix(1, 0, 0, 1, 12, 0)");
+    });
+  },
+);

@@ -227,6 +227,7 @@ const EXPECTED_EXPORTS = [
   "cycleAppearance",
   "destroyHostHeaderHeight",
   "getEffectiveTheme",
+  "getPortalContainer",
   "getStoragePrefix",
   "getStoredAppearance",
   "getThemeOverrides",
