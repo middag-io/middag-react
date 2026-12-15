@@ -32,6 +32,7 @@ import {
 import { useRemember } from "@/base/hooks/useRemember";
 import { EmptyPlaceholder } from "@/base/partials/EmptyPlaceholder";
 import { FilterBar } from "@/base/partials/FilterBar";
+import { buttonPropsForIntent, isDangerIntent } from "@/base/utils/action-intent";
 import { getIcon } from "@/base/utils/icons";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
@@ -57,6 +58,11 @@ import type {
   DataTableProps,
   DataTableRowAction,
 } from "./types";
+
+/** Row action intent as an action intent: `default` is the neutral one (none). */
+function actionIntent(intent: string | undefined): string | undefined {
+  return intent === "default" ? undefined : intent;
+}
 
 // ---------------------------------------------------------------------------
 // Null-safe text fallback (used when no cell renderer is registered)
@@ -99,7 +105,9 @@ function RowActionButtons<TData>({
           <Button
             key={action.id}
             data-testid={rowActionTestId(action.id)}
-            variant={isButton ? (action.intent === "danger" ? "destructive" : "outline") : "ghost"}
+            {...(isButton
+              ? buttonPropsForIntent(actionIntent(action.intent), "outline")
+              : { variant: "ghost" as const })}
             size={isButton ? "xs" : "icon-xs"}
             onClick={(e) => {
               e.stopPropagation();
@@ -108,7 +116,9 @@ function RowActionButtons<TData>({
             title={isDisabled && reason ? reason : action.label}
             disabled={isDisabled || isLoading}
             className={cn(
-              !isButton && action.intent === "danger" && "text-destructive hover:text-destructive",
+              !isButton &&
+                isDangerIntent(actionIntent(action.intent)) &&
+                "text-destructive hover:text-destructive",
             )}
           >
             {isLoading ? (
@@ -168,7 +178,7 @@ function RowActionButtons<TData>({
                     if (!isDisabled && !isLoading) action.onAction(row);
                   }}
                   disabled={isDisabled || isLoading}
-                  className={cn(action.intent === "danger" && "text-destructive")}
+                  className={cn(isDangerIntent(actionIntent(action.intent)) && "text-destructive")}
                 >
                   {action.icon && (
                     <HugeiconsIcon

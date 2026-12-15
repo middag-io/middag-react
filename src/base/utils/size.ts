@@ -20,16 +20,17 @@ export function resolveSize(size: Size | null | undefined): KnownSize | undefine
 }
 
 /**
- * Max-width class of a dialog for each size. sm…xl read the named dialog widths
- * (400, 600, 800 and 968px, `--dialog-width-*` in design-tokens.css).
+ * Max-width class of a dialog for each size. Every size reads a named dialog
+ * width (`--dialog-width-*` in design-tokens.css: 24rem, 400, 600, 800 and 968px,
+ * and `min(72rem, 100vw - 4rem)` for full), so a host can override them.
  */
 const DIALOG_SIZE_CLASS: Record<KnownSize, string> = {
-  xs: "sm:max-w-sm",
+  xs: "sm:max-w-(--dialog-width-xs)",
   sm: "sm:max-w-(--dialog-width-sm)",
   md: "sm:max-w-(--dialog-width-md)",
   lg: "sm:max-w-(--dialog-width-lg)",
   xl: "sm:max-w-(--dialog-width-xl)",
-  full: "sm:max-w-[min(72rem,calc(100vw-4rem))]",
+  full: "sm:max-w-(--dialog-width-full)",
 };
 
 /** Default dialog size. */
@@ -51,10 +52,21 @@ const DRAWER_WIDTH: Record<KnownSize, number | string> = {
 };
 
 /**
- * Width of a side drawer. A known size wins; an unknown or missing size falls
- * back to `fallback` (the drawer's configured pixel width).
+ * Width of a side drawer, as a default length: pixels, or a CSS length for
+ * `full`. A known size wins; an unknown or missing size falls back to
+ * `fallback` (the drawer's configured pixel width). Use it for arithmetic
+ * (resize limits); for the rendered width use {@link drawerWidthStyle}, which
+ * a host can override.
  */
 export function drawerWidth(size: Size | null | undefined, fallback: number): number | string {
   const known = resolveSize(size);
   return known ? DRAWER_WIDTH[known] : fallback;
+}
+
+/** CSS width of a side drawer: `--drawer-width-*` with the default as fallback. */
+export function drawerWidthStyle(size: Size | null | undefined, fallback: number): number | string {
+  const known = resolveSize(size);
+  if (!known) return fallback;
+  const value = DRAWER_WIDTH[known];
+  return `var(--drawer-width-${known}, ${typeof value === "number" ? `${value}px` : value})`;
 }

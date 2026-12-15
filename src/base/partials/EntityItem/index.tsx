@@ -14,6 +14,7 @@ import { type ReactElement, type ReactNode } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Link } from "@inertiajs/react";
 
+import { buttonPropsForIntent } from "@/base/utils/action-intent";
 import { getIcon } from "@/base/utils/icons";
 import { Avatar, AvatarFallback, AvatarImage } from "@/primitives/reui/avatar";
 import { Button } from "@/primitives/reui/button";
@@ -124,21 +125,15 @@ export function EntityItem({
                 {action.label}
               </>
             );
-            const buttonVariant = action.intent === "primary" ? "default" : "outline";
+            const intentProps = buttonPropsForIntent(action.intent, "outline");
             return action.href ? (
-              <Button
-                key={action.id}
-                variant={buttonVariant}
-                size="sm"
-                disabled={action.disabled}
-                asChild
-              >
+              <Button key={action.id} {...intentProps} size="sm" disabled={action.disabled} asChild>
                 <Link href={action.href}>{content}</Link>
               </Button>
             ) : (
               <Button
                 key={action.id}
-                variant={buttonVariant}
+                {...intentProps}
                 size="sm"
                 disabled={action.disabled}
                 onClick={action.onClick}

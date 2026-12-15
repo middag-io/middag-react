@@ -20,7 +20,7 @@ import { router } from "@inertiajs/core";
 import { Link } from "@inertiajs/react";
 
 import { ConfirmationDialog } from "@/base/partials/ConfirmationDialog";
-import { buttonVariantForIntent } from "@/base/utils/action-intent";
+import { buttonPropsForIntent } from "@/base/utils/action-intent";
 import { getIcon, hasIcon } from "@/base/utils/icons";
 import type { PageAction } from "@/contracts/page-contract";
 import { renderLabel } from "@/i18n/render-label";
@@ -36,7 +36,7 @@ export function PageActionButton({ action }: { action: PageAction }): ReactEleme
   const [isWaiting, setIsWaiting] = useState(false);
 
   const target = resolveActionTarget(action);
-  const variant = buttonVariantForIntent(action.intent, "outline");
+  const intentProps = buttonPropsForIntent(action.intent, "outline");
   const isNavigation = target.kind === "link";
   // External loading (server-driven via action.loading) merges with local in-flight state
   const effectiveLoading = isLoading || action.loading === true;
@@ -124,7 +124,7 @@ export function PageActionButton({ action }: { action: PageAction }): ReactEleme
   // navigable and look enabled. It falls through to the locked <button> below.
   if (isNavigation && target.url && !confirmation && !action.loading && !action.disabled) {
     return (
-      <Button data-testid={actionTestId(action.id)} variant={variant} size="sm" asChild>
+      <Button data-testid={actionTestId(action.id)} {...intentProps} size="sm" asChild>
         <Link href={target.url}>
           {icon}
           {label}
@@ -137,7 +137,7 @@ export function PageActionButton({ action }: { action: PageAction }): ReactEleme
     <>
       <Button
         data-testid={actionTestId(action.id)}
-        variant={variant}
+        {...intentProps}
         size="sm"
         onClick={handleClick}
         data-locked={action.disabled ? "true" : undefined}

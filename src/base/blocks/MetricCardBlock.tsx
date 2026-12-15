@@ -46,7 +46,7 @@ const DELTA_DIRECTIONS = ["positive", "negative", "neutral"] as const;
 
 const DELTA_STYLES = {
   positive: "text-success-text",
-  negative: "text-destructive",
+  negative: "text-destructive-text",
   neutral: "text-muted-foreground",
 };
 

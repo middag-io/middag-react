@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import type { EmptyPlaceholderCTA } from "@/base/partials/EmptyPlaceholder";
 import type { AppliedFilters, FilterDef } from "@/base/partials/FilterBar";
 import type { ExecutableAction, TimestampFormat, Tone } from "@/contracts/block-data";
+import type { ActionIntent } from "@/contracts/generated";
 
 // ---------------------------------------------------------------------------
 // Column
@@ -105,8 +106,12 @@ export interface DataTableRowAction<TData> {
   label: string;
   /** Icon name (kebab-case, resolved via getIcon). */
   icon?: string;
-  /** Visual intent for dangerous actions. */
-  intent?: "default" | "danger";
+  /**
+   * Action intent. `default` (or none) is neutral; the action intents of the
+   * contract pick the button variant (success, warning and info in role
+   * colors), and an unknown intent is styled as destructive (fail safe).
+   */
+  intent?: "default" | ActionIntent;
   /** Display variant: 'icon' (default) or 'button' (text label visible). */
   variant?: "icon" | "button";
   /** Called when the action is triggered. */
