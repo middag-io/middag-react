@@ -131,9 +131,9 @@ function signatureOf(symbol, checker) {
         const type = checker.getTypeAtLocation(member);
         const calls = checker.getSignaturesOfType(type, ts.SignatureKind.Call);
         if (name && calls.length > 0 && !ts.isPropertySignature(member)) {
-          members.push(
-            `${name}${optional}${checker.signatureToString(calls[0], member, FORMAT).replace(/^\(/, "(")}`,
-          );
+          // signatureToString already yields "(a: string): void", so the name
+          // and the optional marker prefix it directly.
+          members.push(`${name}${optional}${checker.signatureToString(calls[0], member, FORMAT)}`);
         } else if (name) {
           members.push(`${name}${optional}: ${checker.typeToString(type, member, FORMAT)}`);
         } else {
