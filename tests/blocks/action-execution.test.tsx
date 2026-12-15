@@ -173,6 +173,48 @@ describe("DenseTableBlock — row action execution (interpolate preserved)", () 
     });
   });
 
+  it("draws the action dead on a row whose resolved URL field is missing, and the click goes nowhere", async () => {
+    const { DenseTableBlock } = await import("@/base/blocks/DenseTableBlock");
+    const data = tableWithRowAction();
+    // The host resolves the route per row and puts the URL on the row. This row
+    // carries no `edit_url`, so the template interpolates to "".
+    data.rows = [{ id: 7, name: "Alice" }];
+    data.rowActions[0] = {
+      id: "edit",
+      label: "Edit",
+      target: { kind: "link" as const, href: "{edit_url}" } as never,
+      intent: "secondary" as unknown as "danger",
+    };
+    await renderWithI18n(<DenseTableBlock block={block("dense_table", "dt3", data)} />);
+
+    const button = screen.getByRole("button", { name: "Edit" });
+    expect(button).toBeDisabled();
+
+    fireEvent.click(button);
+    expect(mockRouter.visit).not.toHaveBeenCalled();
+  });
+
+  it("keeps the action alive on a row that carries the resolved URL", async () => {
+    const { DenseTableBlock } = await import("@/base/blocks/DenseTableBlock");
+    const data = tableWithRowAction();
+    data.rows = [
+      { id: 7, name: "Alice", edit_url: "/admin/connectors/7/edit" },
+    ] as unknown as typeof data.rows;
+    data.rowActions[0] = {
+      id: "edit",
+      label: "Edit",
+      target: { kind: "link" as const, href: "{edit_url}" } as never,
+      intent: "secondary" as unknown as "danger",
+    };
+    await renderWithI18n(<DenseTableBlock block={block("dense_table", "dt4", data)} />);
+
+    const button = screen.getByRole("button", { name: "Edit" });
+    expect(button).not.toBeDisabled();
+
+    fireEvent.click(button);
+    expect(mockRouter.visit).toHaveBeenCalledWith("/admin/connectors/7/edit");
+  });
+
   it("asks for the flash and the errors after a POST row action, so its toast shows", async () => {
     const { DenseTableBlock } = await import("@/base/blocks/DenseTableBlock");
     const data = tableWithRowAction();

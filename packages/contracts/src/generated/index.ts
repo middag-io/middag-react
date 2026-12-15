@@ -9,7 +9,7 @@
  *
  * @source middag-io/middag-php-ui@v2.0.0-rc.9 schema/{page-contract.json,fragment.json,shared-props.json,page-props.json}
  * @contract-version 2
- * @hash 1a2dfeff2de639d7
+ * @hash 74fbdc6d3e016893
  */
 export * from "./types.js";
 export * from "./schemas.js";

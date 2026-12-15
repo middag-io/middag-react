@@ -9,7 +9,7 @@
  *
  * @source middag-io/middag-php-ui@v2.0.0-rc.9 schema/{page-contract.json,fragment.json,shared-props.json,page-props.json}
  * @contract-version 2
- * @hash 1a2dfeff2de639d7
+ * @hash 74fbdc6d3e016893
  */
 import { z } from "zod";
 import type { ConditionalAction, DenseTableBlockData, FormSectionNode, FormGroupNode, FormSchemaNode, DetailPanelSectionDef, DetailPanelBlockData, CardGridBlockData, Tab, TabsBlockData, ActionGridItem, ActionGridBlockData, BlockDescriptor, ActionTarget, Action, NavigationNode } from "./types.js";
@@ -796,10 +796,6 @@ export const ActionTargetSchema: z.ZodType<ActionTarget> = z.union([z.object({
   "href": z.string(),
   "external": z.literal(true).optional(),
 }), z.object({
-  "kind": z.literal("route"),
-  "route": z.string(),
-  "params": z.record(z.string(), z.unknown()).optional(),
-}), z.object({
   "kind": z.literal("request"),
   "endpoint": z.string(),
   "method": HttpMethodSchema,
@@ -1077,7 +1073,7 @@ export const LinkGroupItemSchema = z.object({
   "external": z.boolean().optional(),
 });
 
-export const ActionTargetKindSchema = z.enum(["link", "route", "request", "panel", "modal"]);
+export const ActionTargetKindSchema = z.enum(["link", "request", "panel", "modal"]);
 
 export const FieldTypeSchema = z.union([z.enum(["text", "textarea", "richtext", "password", "otp", "email", "url", "int", "float", "slider", "select", "multiselect", "native_select", "radio", "checkbox", "switch", "date", "datetime", "time", "duration", "file", "entity_picker", "autocomplete", "tags", "hidden", "static", "header"]), z.string()]);
 

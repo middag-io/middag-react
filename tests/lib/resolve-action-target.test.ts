@@ -64,15 +64,13 @@ describe("resolveActionTarget — canonical target shape", () => {
     expect(r.external).toBe(false);
   });
 
-  it("resolves a route target", () => {
+  it("has no route kind: the host resolved the route to a URL, so it arrives as a link", () => {
     const r = resolveActionTarget({
-      target: { kind: "route", route: "course.show", params: { id: 7 } },
+      target: { kind: "route", route: "course.show" } as never,
     });
-    expect(r.kind).toBe("route");
-    expect(r.route).toBe("course.show");
-    expect(r.params).toEqual({ id: 7 });
-    expect(r.url).toBe("");
-    expect(r.method).toBe("get");
+    // An unknown kind falls through to the legacy flat read, which derives a
+    // link from the absent method — never a "route" target.
+    expect(r.kind).not.toBe("route");
   });
 
   it("resolves a request target with explicit method", () => {
@@ -116,9 +114,9 @@ describe("resolveActionTarget — panel kind", () => {
 });
 
 describe("isNavigationTarget", () => {
-  it("is true for link and route, false for request", () => {
+  it("is true for a link, false for a request", () => {
     expect(isNavigationTarget(resolveActionTarget({ href: "/x" }))).toBe(true);
-    expect(isNavigationTarget(resolveActionTarget({ target: { kind: "route", route: "r" } }))).toBe(
+    expect(isNavigationTarget(resolveActionTarget({ target: { kind: "link", href: "/x" } }))).toBe(
       true,
     );
     expect(isNavigationTarget(resolveActionTarget({ href: "/x", method: "post" }))).toBe(false);

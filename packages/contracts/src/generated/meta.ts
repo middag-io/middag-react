@@ -9,13 +9,13 @@
  *
  * @source middag-io/middag-php-ui@v2.0.0-rc.9 schema/{page-contract.json,fragment.json,shared-props.json,page-props.json}
  * @contract-version 2
- * @hash 1a2dfeff2de639d7
+ * @hash 74fbdc6d3e016893
  */
 /** Breaking version of the wire contract (`x-contract-version`). */
 export const CONTRACT_VERSION = "2" as const;
 
 /** Hash of the mirrored schemas this package was generated from. */
-export const SCHEMA_HASH = "1a2dfeff2de639d7" as const;
+export const SCHEMA_HASH = "74fbdc6d3e016893" as const;
 
 /** Producer of the schemas and the release they were mirrored from. */
 export const PRODUCER = {

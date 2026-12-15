@@ -37,7 +37,10 @@ import type { ActionConfirmation, DenseTableBlockData } from "@/contracts/block-
 import type { BlockProps } from "@/engine/registries";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
-import { resolveActionTarget } from "@/lib/actions/resolve-action-target";
+import {
+  resolveActionTarget,
+  type ResolvedActionTarget,
+} from "@/lib/actions/resolve-action-target";
 
 /**
  * Debounced search writes closer together than this replace the history entry
@@ -70,6 +73,14 @@ function plainText(value: unknown): ReactNode {
 
 /** Row action variants the table draws; any other value falls back to the icon. */
 const ROW_ACTION_VARIANTS = ["icon", "button"] as const;
+
+/**
+ * Whether the target needs a URL to do anything. `panel` and `modal` carry
+ * content, not a destination, so an empty url is correct for them.
+ */
+function needsHref(kind: ResolvedActionTarget["kind"]): boolean {
+  return kind === "link" || kind === "request";
+}
 
 export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): ReactElement {
   const { t, locale } = useTranslation();
@@ -146,7 +157,9 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
       }
       if (data.rowHref) {
         const href = interpolate(data.rowHref, row);
-        router.visit(href);
+        // A row that does not carry the field the template names interpolates
+        // to "", and visiting "" reloads the page the reader is already on.
+        if (href !== "") router.visit(href);
       }
     },
     [inspectorEnabled, rowKeyField, select, data.rowHref],
@@ -364,6 +377,11 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
       onAction: (row: Record<string, unknown>) => {
         const resolvedHref = interpolate(target.url, row);
 
+        // The action is already disabled for this row; this is the second lock,
+        // for a table renderer that draws the control anyway. Navigating to ""
+        // reloads the current page, which reads as "the click did nothing".
+        if (needsHref(target.kind) && resolvedHref === "") return;
+
         // Editable panel: open the side drawer for this row (data resolved from
         // the page-level `editablePanel` config). No navigation, no confirmation.
         if (target.kind === "panel") {
@@ -412,6 +430,10 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
       disabled: (row: Record<string, unknown>) => {
         if (action.loadingWhen && evaluateCondition(action.loadingWhen, row)) return true;
         if (action.disabledWhen && evaluateCondition(action.disabledWhen, row)) return true;
+        // The host resolves a route to a URL per row, so a row whose URL field
+        // is missing has nowhere to send the reader: draw the action dead
+        // rather than let the click resolve to "".
+        if (needsHref(target.kind) && interpolate(target.url, row) === "") return true;
         return false;
       },
       loading: (row: Record<string, unknown>) => {
