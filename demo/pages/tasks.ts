@@ -77,10 +77,19 @@ export const tasksContract: PageContract = {
               { key: "status", label: "Status", variant: "badge" },
               { key: "priority", label: "Priority" },
               { key: "created", label: "Created", variant: "timestamp" },
+              { key: "due", label: "Due", format: "date", formatOptions: { dateStyle: "medium" } },
+              {
+                key: "estimate",
+                label: "Estimate",
+                format: "currency",
+                formatOptions: { currency: "BRL", decimals: 2 },
+              },
             ],
             rows: [
               {
                 id: 1,
+                due: "2024-06-14",
+                estimate: 1200,
                 title: "Write onboarding docs",
                 status: "open",
                 priority: "high",
@@ -88,6 +97,8 @@ export const tasksContract: PageContract = {
               },
               {
                 id: 2,
+                due: "2024-06-07",
+                estimate: 350.5,
                 title: "Review pull request",
                 status: "open",
                 priority: "normal",
@@ -95,6 +106,8 @@ export const tasksContract: PageContract = {
               },
               {
                 id: 3,
+                due: "2024-06-01",
+                estimate: 0,
                 title: "Ship the release",
                 status: "done",
                 priority: "low",

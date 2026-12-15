@@ -34,6 +34,44 @@ describe("DenseTableBlock", () => {
     expect(screen.getByText("Email")).toBeDefined();
   });
 
+  it("formats a column by format and formatOptions; a variant or timestampFormat wins", async () => {
+    const { DenseTableBlock } = await import("@/base/blocks/DenseTableBlock");
+    const { I18nProvider } = await import("@/i18n/I18nProvider");
+    const descriptor = block("dense_table", "test-table-format", {
+      ...denseTableData(),
+      columns: [
+        { key: "name", label: "Name" },
+        {
+          key: "price",
+          label: "Price",
+          format: "currency",
+          formatOptions: { currency: "USD", decimals: 2 },
+        },
+        { key: "qty", label: "Qty", format: "number", formatOptions: { unknown: true } },
+        { key: "seen", label: "Seen", format: "date", timestampFormat: "relative" },
+      ],
+      rows: [{ id: 1, name: "Alice", price: 1234.5, qty: 7, seen: "2026-12-11T13:00:00Z" }],
+    } as never);
+
+    render(
+      <I18nProvider>
+        <DenseTableBlock block={descriptor} />
+      </I18nProvider>,
+    );
+
+    expect(screen.getByText("$1,234.50")).toBeDefined();
+    // Unknown option: the raw value as plain text.
+    expect(screen.getByText("7")).toBeDefined();
+    // timestampFormat wins over format: no medium date string.
+    expect(
+      screen.queryByText(
+        new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(
+          new Date("2026-12-11T13:00:00Z"),
+        ),
+      ),
+    ).toBeNull();
+  });
+
   it("renders sortable headers as keyboard-operable buttons", async () => {
     const { DenseTableBlock } = await import("@/base/blocks/DenseTableBlock");
     const { I18nProvider } = await import("@/i18n/I18nProvider");

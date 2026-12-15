@@ -55,8 +55,6 @@ const IGNORED: Record<string, string> = {
   "SharedAuth.roles": "the Community client reads capabilities, not roles",
   "TableDisplayOptions.sortColumn": "table display options are not read by the Community client",
   "TableDisplayOptions.sortDirection": "table display options are not read by the Community client",
-  "Column.formatOptions": "column format options are not read by the Community client",
-  "DenseTableColumnDef.formatOptions": "column format options are not read by the Community client",
   "Pagination.lastPage": "the Community client derives the last page from total and perPage",
   "DenseTablePagination.lastPage":
     "the Community client derives the last page from total and perPage",
