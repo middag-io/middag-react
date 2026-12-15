@@ -232,7 +232,7 @@ function MobileCardView<TData>({
             className={cn(
               "rounded-medium space-y-2 border p-4 transition-colors",
               clickable && "hover:border-primary/50 cursor-pointer",
-              isSelected && "bg-muted/50 border-primary/30",
+              isSelected && "bg-muted/50 border-selected",
             )}
             role={clickable ? "button" : undefined}
             tabIndex={clickable ? 0 : undefined}

@@ -215,7 +215,7 @@ export function InlineEditablePanel({
       <div
         role="dialog"
         aria-modal="true"
-        className="bg-background z-modal fixed top-0 right-0 bottom-0 flex flex-col overflow-hidden border-l shadow-2xl"
+        className="bg-background z-modal shadow-overlay fixed top-0 right-0 bottom-0 flex flex-col overflow-hidden border-l"
         style={{ width: effectiveWidth }}
       >
         <div

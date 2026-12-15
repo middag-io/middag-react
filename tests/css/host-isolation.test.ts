@@ -476,6 +476,22 @@ describe.each(ENGINES)(
       expect(await style("#ind", "position")).toBe("absolute");
       expect(await style("#ind", "transform")).toBe("matrix(1, 0, 0, 1, 12, 0)");
     });
+
+    it("gives every overlay the overlay elevation and the selected border 2px", async (ctx) => {
+      if (!browser) return ctx.skip();
+      await render(
+        [libraryCss],
+        `<div class="middag-root" style="--elevation-overlay: rgb(1, 2, 3) 0px 9px 9px 0px; --border-selected: rgb(4, 5, 6)">
+         <div data-slot="dialog-content" data-state="open" id="dialog" class="shadow-lg">x</div>
+         <div data-slot="dropdown-menu-content" data-state="open" id="menu" class="shadow-md">x</div>
+         <div id="card" class="border-selected border">x</div>
+       </div>`,
+      );
+      expect(await style("#dialog", "box-shadow")).toBe("rgb(1, 2, 3) 0px 9px 9px 0px");
+      expect(await style("#menu", "box-shadow")).toBe("rgb(1, 2, 3) 0px 9px 9px 0px");
+      expect(await style("#card", "border-top-color")).toBe("rgb(4, 5, 6)");
+      expect(await style("#card", "outline-width")).toBe("1px");
+    });
   },
 );
 

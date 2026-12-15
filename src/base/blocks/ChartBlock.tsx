@@ -25,7 +25,7 @@ export function ChartBlock({ block }: BlockProps<ChartBlockData>): ReactElement 
   const config: ChartConfig = Object.fromEntries(
     series.map((s, i) => [
       s.key,
-      { label: s.label, color: s.color ?? `var(--chart-${(i % 5) + 1})` },
+      { label: s.label, color: s.color ?? `var(--chart-${(i % 8) + 1})` },
     ]),
   );
 

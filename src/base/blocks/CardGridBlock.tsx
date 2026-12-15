@@ -153,8 +153,8 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
             className={cn(
               "bg-card text-card-foreground rounded-medium relative border p-5 text-left transition-all",
               "cursor-pointer",
-              "hover:border-primary/50 hover:shadow-sm",
-              isSelected && "border-primary ring-primary/20 ring-2",
+              "hover:border-primary/50 hover:shadow-raised",
+              isSelected && "border-selected",
             )}
           >
             {hasActions && (

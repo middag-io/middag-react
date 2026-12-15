@@ -122,7 +122,7 @@ describe("CardGridBlock", () => {
 
     // The selected card (uuid-2) carries the ring highlight — proves
     // `selectedId === id` matches string ids, not a coerced NaN.
-    const selected = buttons.find((b) => b.className.includes("ring-2"));
+    const selected = buttons.find((b) => b.className.includes("border-selected"));
     expect(selected?.textContent).toContain("Item Two");
 
     // Clicking the first card selects with the verbatim string id, not

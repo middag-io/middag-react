@@ -13,6 +13,8 @@
  *   - Dark mode variant
  */
 
+/* Code font (decision: one open font for code, JetBrains Mono), loaded with the tokens. */
+@import "@fontsource-variable/jetbrains-mono";
 @import "./base/theme/tokens.css";
 @import "./base/theme/design-tokens.css";
 
@@ -64,6 +66,9 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-chart-7: var(--chart-7);
+  --color-chart-8: var(--chart-8);
 
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
