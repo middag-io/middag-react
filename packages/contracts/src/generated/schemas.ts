@@ -7,7 +7,7 @@
  * Regenerate:  npm run gen:contracts
  * Drift gate:  npm run gen:contracts:check
  *
- * @source middag-io/middag-php-ui@v2.0.0-rc.9 schema/{page-contract.json,fragment.json,shared-props.json,page-props.json}
+ * @source middag-io/middag-php-ui@v2.0.0-rc.10 schema/{page-contract.json,fragment.json,shared-props.json,page-props.json}
  * @contract-version 2
  * @hash 74fbdc6d3e016893
  */
