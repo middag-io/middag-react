@@ -6,9 +6,9 @@
  * (offending type, per-field validation list) is DEV-only and not asserted here.
  */
 
-import type { ReactElement } from "react";
-import { cleanup, render, screen } from "@testing-library/react";
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { StrictMode, type ReactElement } from "react";
+import { act, cleanup, render, screen } from "@testing-library/react";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import "../setup";
 
@@ -113,6 +113,105 @@ describe("ContractPage diagnostics", () => {
     renderPage({}, "pt-BR");
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("Contrato de página inválido.");
+  });
+
+  it("reloads once for an unknown contract version, then renders the diagnostic", async () => {
+    const reload = vi.fn();
+    const original = window.location;
+    Object.defineProperty(window, "location", {
+      configurable: true,
+      value: { ...original, reload },
+    });
+
+    try {
+      // First arrival: nothing renders and the page reloads.
+      renderPage(validContract({ version: "99" } as unknown as Partial<PageContract>));
+      expect(screen.queryByRole("alert")).toBeNull();
+      expect(screen.queryByTestId("shell")).toBeNull();
+      expect(reload).toHaveBeenCalledTimes(1);
+      cleanup();
+
+      // The same version after the reload: no second reload, the diagnostic.
+      renderPage(validContract({ version: "99" } as unknown as Partial<PageContract>));
+      const alert = await screen.findByRole("alert");
+      expect(alert).toHaveTextContent("Invalid page contract.");
+      expect(reload).toHaveBeenCalledTimes(1);
+    } finally {
+      Object.defineProperty(window, "location", { configurable: true, value: original });
+      window.sessionStorage.clear();
+    }
+  });
+
+  describe("when the reload cannot run", () => {
+    let reload: ReturnType<typeof vi.fn>;
+    const original = window.location;
+
+    beforeEach(() => {
+      reload = vi.fn();
+      Object.defineProperty(window, "location", {
+        configurable: true,
+        value: { ...original, reload },
+      });
+    });
+
+    afterEach(() => {
+      Object.defineProperty(window, "location", { configurable: true, value: original });
+      vi.restoreAllMocks();
+      vi.useRealTimers();
+      window.sessionStorage.clear();
+    });
+
+    it("renders the diagnostic when storage refuses the guard", async () => {
+      vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+        throw new DOMException("full", "QuotaExceededError");
+      });
+
+      renderPage(validContract({ version: "99" } as unknown as Partial<PageContract>));
+
+      const alert = await screen.findByRole("alert");
+      expect(alert).toHaveTextContent("Invalid page contract.");
+      expect(reload).not.toHaveBeenCalled();
+    });
+
+    it("renders the diagnostic when the reload does not leave the page", () => {
+      vi.useFakeTimers();
+
+      renderPage(validContract({ version: "99" } as unknown as Partial<PageContract>));
+      expect(reload).toHaveBeenCalledTimes(1);
+      expect(screen.queryByRole("alert")).toBeNull();
+
+      act(() => {
+        vi.advanceTimersByTime(3000);
+      });
+
+      expect(screen.getByRole("alert")).toHaveTextContent("Invalid page contract.");
+      expect(reload).toHaveBeenCalledTimes(1);
+    });
+
+    it("reloads once under StrictMode", () => {
+      mockUsePage.mockReturnValue({
+        props: {
+          theme: { appearance: "light", strings: {} },
+          flash: {},
+          locale: "en",
+          version: "0.0.0-test",
+          scope: {},
+        },
+        url: "/test",
+      });
+      render(
+        <StrictMode>
+          <I18nProvider>
+            <ContractPage
+              contract={validContract({ version: "99" } as unknown as Partial<PageContract>)}
+            />
+          </I18nProvider>
+        </StrictMode>,
+      );
+
+      expect(reload).toHaveBeenCalledTimes(1);
+      expect(screen.queryByRole("alert")).toBeNull();
+    });
   });
 
   it("renders a translated alert for an unknown shell", async () => {
