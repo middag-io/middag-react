@@ -30,6 +30,20 @@ Sortable, filterable data table with row actions.
 }
 ```
 
+#### Column formatting
+
+A plain text column (no `variant` other than `text`, no `timestampFormat`) honours `format` and `formatOptions`, rendered with the current locale through `Intl`:
+
+| `format` | Accepted `formatOptions` | Example |
+| --- | --- | --- |
+| `number` | `decimals` (integer 0–20, fixed fraction digits) | `{ format: 'number', formatOptions: { decimals: 2 } }` |
+| `currency` | `currency` (ISO 4217 code, required), `decimals` | `{ format: 'currency', formatOptions: { currency: 'BRL' } }` |
+| `date` | `dateStyle` (`short`, `medium`, `long`, `full`; default `medium`) | `{ format: 'date', formatOptions: { dateStyle: 'long' } }` |
+| `datetime` | `dateStyle` (default `medium`), `timeStyle` (`short`, `medium`, `long`, `full`; default `short`) | `{ format: 'datetime' }` |
+| `time` | `timeStyle` (default `short`) | `{ format: 'time', formatOptions: { timeStyle: 'medium' } }` |
+
+Any other `format`, an unknown `formatOptions` key, an invalid option value, or a cell value the format cannot read renders the raw value as plain text, without an error. A `variant` or a `timestampFormat` on the column takes precedence over `format`.
+
 ### detail_panel
 
 Key-value detail view organized in sections.

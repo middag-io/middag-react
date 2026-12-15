@@ -41,10 +41,7 @@ const IGNORED: Record<string, string> = {
   "PageProps.help": "contextual help is rendered by the Pro client only",
   "PageProps.inspector": "the inspector is rendered by the Pro client only",
   // Hints and envelope keys the Community client does not act on.
-  "PageContract.version": "the client validates the shape and does not branch on the version",
   "Fragment.version": "provisional shape, no reader yet",
-  "PageProps.editablePanel":
-    "the page-level editable panel config is not rendered by the Community client",
   "BlockDescriptor.deferred": "the client reads meta.lazyProp, not the deferred flag",
   "NavigationNode.drilldown": "a hint for the client shell; the Community shells do not read it",
   // Carried on the wire, not used by the Community blocks today.
@@ -57,8 +54,6 @@ const IGNORED: Record<string, string> = {
   "SharedAuth.roles": "the Community client reads capabilities, not roles",
   "TableDisplayOptions.sortColumn": "table display options are not read by the Community client",
   "TableDisplayOptions.sortDirection": "table display options are not read by the Community client",
-  "Column.formatOptions": "column format options are not read by the Community client",
-  "DenseTableColumnDef.formatOptions": "column format options are not read by the Community client",
   "Pagination.lastPage": "the Community client derives the last page from total and perPage",
   "DenseTablePagination.lastPage":
     "the Community client derives the last page from total and perPage",

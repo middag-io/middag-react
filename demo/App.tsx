@@ -15,7 +15,7 @@ import { PageProvider } from "./adapters/inertia-react";
 import { loginContract } from "./pages/login";
 import { taskDetailContract } from "./pages/task-detail";
 import { editTaskContract, newTaskContract } from "./pages/task-form";
-import { tasksContract } from "./pages/tasks";
+import { tasksContract, tasksEditablePanel } from "./pages/tasks";
 
 function NavigateBridge() {
   const navigate = useNavigate();
@@ -44,11 +44,19 @@ function buildNavigation(activeKey: string) {
   };
 }
 
-function MockRoute({ contract, activeKey }: { contract: PageContract; activeKey: string }) {
+function MockRoute({
+  contract,
+  activeKey,
+  pageProps = {},
+}: {
+  contract: PageContract;
+  activeKey: string;
+  pageProps?: Record<string, unknown>;
+}) {
   return (
     <PageProvider
       value={{
-        props: { ...sharedProps, contract, navigation: buildNavigation(activeKey) },
+        props: { ...sharedProps, ...pageProps, contract, navigation: buildNavigation(activeKey) },
         url: window.location.pathname,
       }}
     >
@@ -70,7 +78,16 @@ export function App() {
           <NavigateBridge />
           <Routes>
             <Route path="/login" element={<MockRoute contract={loginContract} activeKey="" />} />
-            <Route path="/" element={<MockRoute contract={tasksContract} activeKey="tasks" />} />
+            <Route
+              path="/"
+              element={
+                <MockRoute
+                  contract={tasksContract}
+                  activeKey="tasks"
+                  pageProps={{ editablePanel: tasksEditablePanel }}
+                />
+              }
+            />
             <Route
               path="/tasks/new"
               element={<MockRoute contract={newTaskContract} activeKey="tasks.new" />}

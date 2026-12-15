@@ -18,6 +18,9 @@ import { router } from "@inertiajs/core";
 import { Link, usePage } from "@inertiajs/react";
 
 import { useIsDark } from "@/base/hooks/useIsDark";
+import type { EditablePanelConfig } from "@/base/shell/partials/EditablePanelContext";
+import { EditablePanelProvider } from "@/base/shell/partials/EditablePanelProvider";
+import { InlineEditablePanel } from "@/base/shell/partials/InlineEditablePanel";
 import { PageActionButton } from "@/base/shell/partials/PageActionButton";
 import { setAppearance } from "@/base/theme/appearance";
 import { useDeclaredAppearance } from "@/base/theme/useDeclaredAppearance";
@@ -229,8 +232,13 @@ export function BasicShell({
   const logoutUrl =
     auth?.logoutUrl ?? ((props as Record<string, unknown>).logoutUrl as string | undefined);
   const csrfToken = (props as Record<string, unknown>).csrfToken as string | undefined;
+  // `editablePanel` (a page prop): when present, the shell mounts the editable
+  // panel, so a dense_table row action whose target kind is `panel` opens the
+  // side drawer. Absent, no provider is mounted and the drawer never renders.
+  const editablePanel = (props as SharedProps & { editablePanel?: EditablePanelConfig })
+    .editablePanel;
 
-  return (
+  const shell = (
     <SidebarProvider>
       {/* First focusable element: lets keyboard users skip the navigation. */}
       {/* Hidden until focused by an unlayered rule in tailwind.css, not by
@@ -369,7 +377,15 @@ export function BasicShell({
         </main>
       </div>
 
+      {editablePanel ? <InlineEditablePanel /> : null}
+
       <Toaster position="bottom-right" richColors />
     </SidebarProvider>
+  );
+
+  return editablePanel ? (
+    <EditablePanelProvider config={editablePanel}>{shell}</EditablePanelProvider>
+  ) : (
+    shell
   );
 }

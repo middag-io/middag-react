@@ -4,8 +4,42 @@
  * Demonstrates two free blocks plus row-level actions:
  *   - metric_card (task count)
  *   - dense_table (rows, rowHref for navigation, rowActions for edit/delete)
+ *   - a `panel` row action that opens the editable panel the shell mounts
+ *     from the `editablePanel` page prop ({@link tasksEditablePanel})
  */
-import type { PageContract } from "@middag-io/react";
+import type { EditablePanelConfig, PageContract } from "@middag-io/react";
+
+/**
+ * The `editablePanel` page prop of the tasks page. A real backend sends
+ * `endpoint`, and the panel loads the form from it; the demo has no backend,
+ * so it passes the form inline as `descriptor`.
+ */
+export const tasksEditablePanel: EditablePanelConfig = {
+  submitEndpoint: "/tasks/{id}",
+  submitMethod: "patch",
+  width: 420,
+  descriptor: {
+    title: "Quick edit",
+    submitLabel: "Save",
+    schema: [
+      { kind: "field", key: "title", component: "text", props: { label: "Title", required: true } },
+      {
+        kind: "field",
+        key: "priority",
+        component: "select",
+        props: {
+          label: "Priority",
+          options: [
+            { value: "high", label: "High" },
+            { value: "normal", label: "Normal" },
+            { value: "low", label: "Low" },
+          ],
+        },
+      },
+    ],
+    values: { title: "", priority: "normal" },
+  },
+};
 
 export const tasksContract: PageContract = {
   version: "2",
@@ -43,10 +77,19 @@ export const tasksContract: PageContract = {
               { key: "status", label: "Status", variant: "badge" },
               { key: "priority", label: "Priority" },
               { key: "created", label: "Created", variant: "timestamp" },
+              { key: "due", label: "Due", format: "date", formatOptions: { dateStyle: "medium" } },
+              {
+                key: "estimate",
+                label: "Estimate",
+                format: "currency",
+                formatOptions: { currency: "BRL", decimals: 2 },
+              },
             ],
             rows: [
               {
                 id: 1,
+                due: "2024-06-14",
+                estimate: 1200,
                 title: "Write onboarding docs",
                 status: "open",
                 priority: "high",
@@ -54,6 +97,8 @@ export const tasksContract: PageContract = {
               },
               {
                 id: 2,
+                due: "2024-06-07",
+                estimate: 350.5,
                 title: "Review pull request",
                 status: "open",
                 priority: "normal",
@@ -61,6 +106,8 @@ export const tasksContract: PageContract = {
               },
               {
                 id: 3,
+                due: "2024-06-01",
+                estimate: 0,
                 title: "Ship the release",
                 status: "done",
                 priority: "low",
@@ -78,6 +125,13 @@ export const tasksContract: PageContract = {
                 intent: "secondary",
                 icon: "pencil",
                 target: { kind: "link", href: "/tasks/{id}/edit" },
+              },
+              {
+                id: "quick_edit",
+                label: "Quick edit",
+                intent: "secondary",
+                icon: "edit",
+                target: { kind: "panel" },
               },
               {
                 id: "delete",

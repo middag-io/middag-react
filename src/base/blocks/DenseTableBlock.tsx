@@ -5,7 +5,15 @@
  * Server interactions use Inertia partial reload.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import { router } from "@inertiajs/core";
 
 import { usePolling } from "@/base/hooks/usePolling";
@@ -15,6 +23,7 @@ import type { DataTableParamChange } from "@/base/partials/DataTable/types";
 import { useEditablePanel } from "@/base/shell/partials/EditablePanelContext";
 import { useInspector } from "@/base/shell/partials/InspectorContext";
 import { isDangerIntent } from "@/base/utils/action-intent";
+import { formatColumnValue, isColumnFormat } from "@/base/utils/column-format";
 import { evaluateCondition } from "@/base/utils/conditions";
 import { interpolate } from "@/base/utils/interpolate";
 import { knownValue, mapOrUndefined, normalizeFilters, normalizeRows } from "@/base/utils/php-wire";
@@ -51,11 +60,19 @@ function sameFilters(
   return norm(a) === norm(b);
 }
 
+/** A cell value as plain text, as the table's default text cell draws it. */
+function plainText(value: unknown): ReactNode {
+  if (value == null || value === "") {
+    return <span className="text-muted-foreground">&mdash;</span>;
+  }
+  return String(value);
+}
+
 /** Row action variants the table draws; any other value falls back to the icon. */
 const ROW_ACTION_VARIANTS = ["icon", "button"] as const;
 
 export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): ReactElement {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const { data, key, meta } = block;
   // PHP sends an empty map as `[]`: normalise rows and filters once, here.
   const rows = useMemo(() => normalizeRows(data.rows), [data.rows]);
@@ -311,6 +328,16 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
     href: col.href,
     entityType: col.entity?.type,
     entityIdField: col.entity?.id,
+    // `format` + `formatOptions` (number, currency, date, datetime, time),
+    // only for a plain text column: a variant or a timestampFormat wins. A
+    // value the format cannot read, or unknown options, render as plain text.
+    render:
+      (col.variant === undefined || col.variant === "text") &&
+      col.timestampFormat === undefined &&
+      isColumnFormat(col.format)
+        ? (value: unknown) =>
+            formatColumnValue(value, col.format, col.formatOptions, locale) ?? plainText(value)
+        : undefined,
   }));
 
   // Map sort
