@@ -26,6 +26,32 @@ describe("buildFormSchema", () => {
     expect(optional.safeParse({ name: "" }).success).toBe(true);
   });
 
+  it("tests a validation pattern against the whole value", () => {
+    const field = (pattern: string) =>
+      buildShape([
+        {
+          kind: "field",
+          key: "code",
+          component: "text",
+          props: { label: "Code", validation: { pattern } },
+        },
+      ]);
+
+    const coupon = field("[A-Z0-9]{8}");
+    expect(coupon.safeParse({ code: "ABCDEFGH" }).success).toBe(true);
+    expect(coupon.safeParse({ code: "xxABCDEFGH12" }).success).toBe(false);
+
+    // An already anchored pattern keeps its meaning.
+    const anchored = field("^a+$");
+    expect(anchored.safeParse({ code: "aaa" }).success).toBe(true);
+    expect(anchored.safeParse({ code: "baaa" }).success).toBe(false);
+
+    // An alternation matches one whole branch, not a part of the value.
+    const either = field("a|b");
+    expect(either.safeParse({ code: "a" }).success).toBe(true);
+    expect(either.safeParse({ code: "ab" }).success).toBe(false);
+  });
+
   it("applies requiredWhen only when the controlling field matches", () => {
     const nodes: FormSchemaNode[] = [
       { kind: "field", key: "type", component: "text", props: { label: "Type" } },

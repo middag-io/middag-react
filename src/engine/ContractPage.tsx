@@ -69,7 +69,10 @@ export function ContractPage({
   }, [contractVersion, reloadDue]);
 
   // page.notifications -> the same toasts as the flash messages.
-  useContractNotifications(validationErrors ? undefined : contract?.notifications);
+  useContractNotifications(
+    validationErrors ? undefined : contract?.notifications,
+    contract?.page?.key,
+  );
 
   const Shell = useMemo(
     () => resolveShell(contract?.shell) ?? resolveShell("immersive"),
