@@ -85,6 +85,10 @@ jobs:
   publish:
     name: Publish @middag-io/react
     needs: release
+    outputs:
+      # true for a prerelease tag (X.Y.Z-<id>.N): sync-docs then keeps the
+      # bucket's manifest.json, so the hub's latest stays on the last stable.
+      prerelease: ${{ steps.tag.outputs.prerelease }}
     # workflow_dispatch keeps a manual heal path: every publish step below is
     # idempotent (skips when the version is already on the registry), so a
     # partially failed publish can be re-run without a new release.
@@ -134,6 +138,10 @@ jobs:
           fi
           echo "Building $PKG_PATH from $TAG"
           echo "ref=refs/tags/$TAG" >> "$GITHUB_OUTPUT"
+          case "$TAG" in
+            *-*) echo "prerelease=true" >> "$GITHUB_OUTPUT" ;;
+            *) echo "prerelease=false" >> "$GITHUB_OUTPUT" ;;
+          esac
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ steps.tag.outputs.ref }}
@@ -599,6 +607,9 @@ jobs:
   # refuses a version whose prefix already holds an object under any kind
   # (docs, xref, schemas), writes each object with a conditional PUT, never
   # deletes, and writes manifest.json (the mutable latest pointer) last.
+  # A prerelease publishes its version objects only (write-manifest false):
+  # the payload's manifest names that version alone as latest, and the hub
+  # (middag-docs-proxy-client) resolves its latest channel from that field.
   #
   # Repository variable (no value is written here), read by the component as
   # the default of its bucket input:
@@ -617,6 +628,7 @@ jobs:
     with:
       artifact-name: docs-dist
       package-name: middag-react
+      write-manifest: ${{ needs.publish.outputs.prerelease != 'true' }}
     secrets:
       endpoint: ${{ secrets.CLOUDFLARE_R2_DOCS_PUBLISH_ENDPOINT }}
       access-key-id: ${{ secrets.CLOUDFLARE_R2_DOCS_PUBLISH_ACCESS_KEY_ID }}
