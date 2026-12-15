@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.0-rc.1](https://github.com/middag-io/middag-react/compare/ui-contracts-v0.10.0...ui-contracts-v2.0.0-rc.1) (2026-12-15)
+
+
+### Miscellaneous
+
+* cut the first 2.0 release candidate ([9eb7135](https://github.com/middag-io/middag-react/commit/9eb713587e5f692e61e9f6300f7266cc27f36dc2))
+
 ## [0.10.0](https://github.com/middag-io/middag-react/compare/ui-contracts-v0.9.0...ui-contracts-v0.10.0) (2026-12-12)
 
 
