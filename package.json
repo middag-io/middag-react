@@ -115,6 +115,8 @@
     "contracts:build": "rm -rf packages/contracts/dist && tsc -p packages/contracts/tsconfig.json",
     "contracts:pack-check": "node packages/contracts/scripts/pack-check.mjs",
     "codegen:pack-check": "node packages/contracts-codegen/scripts/pack-check.mjs",
+    "api:check": "node scripts/check-api-surface.mjs",
+    "api:update": "node scripts/check-api-surface.mjs --update",
     "doctor": "bash scripts/doctor.sh",
     "i18n:extract": "i18next --config i18next-parser.config.js",
     "test": "vitest run",
