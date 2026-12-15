@@ -14,7 +14,6 @@
 
 ### Bug Fixes
 
-* **dense-table:** refuse a row action with no URL instead of going nowhere ([6d79ea4](https://github.com/middag-io/middag-react/commit/6d79ea4430b85953fdedc4b6da7a938e7b3aba1e))
 * **dense-table:** refuse a row action with no URL instead of going nowhere ([1d21e04](https://github.com/middag-io/middag-react/commit/1d21e04b0a75810f1075c1224e7b2411f3afa0bc))
 
 ## [2.0.0-rc.1](https://github.com/middag-io/middag-react/compare/v0.70.0...v2.0.0-rc.1) (2026-12-15)
