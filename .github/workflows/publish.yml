@@ -198,6 +198,9 @@ jobs:
           node scripts/npm-public-package.mjs stage "$STAGE_DIR"
           node scripts/npm-public-package.mjs verify "$STAGE_DIR"
 
+      # Dist-tag: a prerelease X.Y.Z-<id>.N goes to the dist-tag <id> (rc,
+      # beta), never latest; npm 11 refuses a prerelease without --tag. A
+      # stable version goes to latest. Same rule in every publish step below.
       # NOTE (first publish from this repository): the @middag-io/react package
       # on GitHub Packages is linked to the repository that first published it.
       # Before the FIRST publish from this repo succeeds, an org admin must
@@ -206,12 +209,11 @@ jobs:
       - name: Publish to GitHub Packages if changed
         run: |
           LOCAL_VERSION=$(node -e "console.log(require('./package.json').version)")
-          GH_VERSION=$(npm view @middag-io/react version 2>/dev/null || echo "0.0.0")
-          echo "Local: $LOCAL_VERSION, GitHub Packages: $GH_VERSION"
-          if [ "$LOCAL_VERSION" = "$GH_VERSION" ]; then
+          DIST_TAG=$(node -p "(/^\d+\.\d+\.\d+-([0-9A-Za-z]+)/.exec(require('./package.json').version) || [, 'latest'])[1]")
+          if npm view "@middag-io/react@$LOCAL_VERSION" version >/dev/null 2>&1; then
             echo "Version $LOCAL_VERSION already on GitHub Packages, skipping."
           else
-            npm publish
+            npm publish --tag "$DIST_TAG"
           fi
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -220,21 +222,17 @@ jobs:
       - name: Publish compiled-only to public npm
         run: |
           LOCAL_VERSION=$(node -e "console.log(require('./package.json').version)")
+          DIST_TAG=$(node -p "(/^\d+\.\d+\.\d+-([0-9A-Za-z]+)/.exec(require('./package.json').version) || [, 'latest'])[1]")
 
-          # Query public npm directly (the runner .npmrc routes @middag-io to GitHub Packages)
-          NPM_VERSION=$(curl -sf "https://registry.npmjs.org/@middag-io%2freact" | node -e "
-            let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{
-              try{console.log(JSON.parse(d)['dist-tags']['latest'])}catch{console.log('0.0.0')}
-            })
-          ")
-          echo "Local: $LOCAL_VERSION, npm: $NPM_VERSION"
-
-          if [ "$LOCAL_VERSION" = "$NPM_VERSION" ]; then
+          # Query public npm directly for this exact version (the runner .npmrc
+          # routes @middag-io to GitHub Packages). The latest dist-tag is not
+          # the version: a prerelease never moves it.
+          if curl -sf "https://registry.npmjs.org/@middag-io%2freact/$LOCAL_VERSION" >/dev/null; then
             echo "Version $LOCAL_VERSION already on npm, skipping."
             exit 0
           fi
 
-          echo "Publishing $LOCAL_VERSION to npm (current: $NPM_VERSION)"
+          echo "Publishing $LOCAL_VERSION to npm (dist-tag $DIST_TAG)"
 
           TEMP_DIR=$(mktemp -d)
 
@@ -255,7 +253,7 @@ jobs:
 
           # Publish to public npm (treat "already published" as success)
           cd "$TEMP_DIR"
-          npm publish --access public 2>&1 | tee /tmp/npm-publish.log
+          npm publish --access public --tag "$DIST_TAG" 2>&1 | tee /tmp/npm-publish.log
           EXIT_CODE=${PIPESTATUS[0]}
           if [ $EXIT_CODE -ne 0 ]; then
             if grep -q "cannot publish over the previously published" /tmp/npm-publish.log; then
@@ -403,10 +401,11 @@ jobs:
         run: |
           NAME=$(node -p "require('./package.json').name")
           VERSION=$(node -p "require('./package.json').version")
+          DIST_TAG=$(node -p "(/^\d+\.\d+\.\d+-([0-9A-Za-z]+)/.exec(require('./package.json').version) || [, 'latest'])[1]")
           if npm view "$NAME@$VERSION" version >/dev/null 2>&1; then
             echo "$NAME@$VERSION already on GitHub Packages, skipping."
           else
-            npm publish
+            npm publish --tag "$DIST_TAG"
           fi
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -421,6 +420,7 @@ jobs:
         run: |
           NAME=$(node -p "require('./package.json').name")
           VERSION=$(node -p "require('./package.json').version")
+          DIST_TAG=$(node -p "(/^\d+\.\d+\.\d+-([0-9A-Za-z]+)/.exec(require('./package.json').version) || [, 'latest'])[1]")
           if curl -sf "https://registry.npmjs.org/${NAME/\//%2f}/$VERSION" >/dev/null; then
             echo "$NAME@$VERSION already on npm, skipping."
             exit 0
@@ -429,7 +429,7 @@ jobs:
           npm pack --ignore-scripts --pack-destination "$STAGE_DIR"
           cd "$STAGE_DIR"
           echo "@middag-io:registry=https://registry.npmjs.org" > .npmrc
-          npm publish ./*.tgz --access public --provenance
+          npm publish ./*.tgz --access public --provenance --tag "$DIST_TAG"
 
   # @middag-io/ui-contracts versions on its own (release-please component
   # ui-contracts, tag ui-contracts-vX.Y.Z), with the version policy of its
@@ -563,10 +563,11 @@ jobs:
         run: |
           NAME=$(node -p "require('./package.json').name")
           VERSION=$(node -p "require('./package.json').version")
+          DIST_TAG=$(node -p "(/^\d+\.\d+\.\d+-([0-9A-Za-z]+)/.exec(require('./package.json').version) || [, 'latest'])[1]")
           if npm view "$NAME@$VERSION" version >/dev/null 2>&1; then
             echo "$NAME@$VERSION already on GitHub Packages, skipping."
           else
-            npm publish
+            npm publish --tag "$DIST_TAG"
           fi
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -581,6 +582,7 @@ jobs:
         run: |
           NAME=$(node -p "require('./package.json').name")
           VERSION=$(node -p "require('./package.json').version")
+          DIST_TAG=$(node -p "(/^\d+\.\d+\.\d+-([0-9A-Za-z]+)/.exec(require('./package.json').version) || [, 'latest'])[1]")
           if curl -sf "https://registry.npmjs.org/${NAME/\//%2f}/$VERSION" >/dev/null; then
             echo "$NAME@$VERSION already on npm, skipping."
             exit 0
@@ -589,7 +591,7 @@ jobs:
           npm pack --ignore-scripts --pack-destination "$STAGE_DIR"
           cd "$STAGE_DIR"
           echo "@middag-io:registry=https://registry.npmjs.org" > .npmrc
-          npm publish ./*.tgz --access public --provenance
+          npm publish ./*.tgz --access public --provenance --tag "$DIST_TAG"
 
   # R2 publication through the
   # cloudflare-r2-docs-publish component of the public middag-io/actions
