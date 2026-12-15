@@ -80,7 +80,7 @@
     border-top: 1px solid var(--border);
   }
 
-  :root.dark .product-shell__content {
+  .dark .product-shell__content {
     border-top: 1px solid oklch(0.3 0.005 286.32);
   }
 
@@ -140,7 +140,7 @@
     scrollbar-color: oklch(0 0 0 / 0.08) transparent;
   }
 
-  :root.dark .sidebar-scroll {
+  .dark .sidebar-scroll {
     scrollbar-color: oklch(1 0 0 / 0.08) transparent;
   }
 
@@ -161,11 +161,11 @@
     background: oklch(0 0 0 / 0.15);
   }
 
-  :root.dark .sidebar-scroll::-webkit-scrollbar-thumb {
+  .dark .sidebar-scroll::-webkit-scrollbar-thumb {
     background: oklch(1 0 0 / 0.08);
   }
 
-  :root.dark .sidebar-scroll::-webkit-scrollbar-thumb:hover {
+  .dark .sidebar-scroll::-webkit-scrollbar-thumb:hover {
     background: oklch(1 0 0 / 0.15);
   }
 }

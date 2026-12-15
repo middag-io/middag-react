@@ -254,7 +254,7 @@
 /* ---------------------------------------------------------------------------
  * DARK MODE
  * ------------------------------------------------------------------------- */
-:root.dark .theme-middag,
+.dark .theme-middag,
 [data-theme="dark"] .theme-middag {
   --primary: var(--middag-cyan);
   --primary-foreground: var(--middag-cyan-950);
@@ -311,7 +311,7 @@
 
 /* Dark: the coral destructive fill is light, so white text fails contrast;
    use the token's dark foreground instead. */
-:root.dark .theme-middag .bg-destructive.text-white,
+.dark .theme-middag .bg-destructive.text-white,
 [data-theme="dark"] .theme-middag .bg-destructive.text-white {
   color: var(--destructive-foreground);
 }
