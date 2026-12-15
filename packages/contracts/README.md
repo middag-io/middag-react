@@ -52,14 +52,25 @@ TypeScript types keep the strict shape.
 
 ## Versioning
 
-The package versions on its own, not with `@middag-io/react` or the PHP library.
+From `2.0.0` this package joins the MIDDAG library **version family**: it shares the
+MAJOR with the PHP libraries and with `@middag-io/react`, and it ships `2.0.0` in the
+same block release as `middag-io/ui`, the producer of the schemas it mirrors. Until
+that cut it is on the `2.0.0-rc.N` prerelease line. `@middag-io/ui-contracts-codegen`
+is not in the family and keeps its own version line.
+
+A wire change still decides which part moves:
 
 | Wire change | npm |
 |---|---|
-| breaking (`x-contract-version` goes up) | major (minor while 0.x) |
+| breaking (`x-contract-version` goes up) | major, coordinated across the family |
 | additive: new `$def`, new optional field, new value of an open enum | minor |
-| new value of a control enum | major (minor while 0.x) |
+| new value of a control enum | major, coordinated across the family |
 | regeneration with no wire change | patch |
+
+A break ships only in a MAJOR from `2.0.0`, so a mirror that breaks the wire lands
+inside the rc interval or waits for the next family MAJOR. The rules are on the hub page
+[Versioning and compatibility](https://docs.middag.dev/libraries/reference/versioning-and-compatibility);
+what is public and supported is [`API-STABILITY.md`](../../API-STABILITY.md).
 
 ### Open and control enums
 

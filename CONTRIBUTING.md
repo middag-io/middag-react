@@ -40,8 +40,12 @@ npm run dev        # demo harness (demo/) — http://localhost:5173
 5. Push and open a PR against `main`
 
 Versioning is automated: [release-please](https://github.com/googleapis/release-please)
-scans Conventional Commits on `main` and opens the release PR. Your commit type
-decides the bump (`feat`/breaking = minor, `fix` = patch) — no manual version step.
+scans Conventional Commits on `main` and opens the release PR — no manual version
+step. Until the `2.0.0` cut both published packages are on the `2.0.0-rc.N`
+prerelease line, so every merge cuts the next rc whatever the commit type. From
+`2.0.0` a `fix:` cuts a PATCH, a `feat:` cuts a MINOR and never breaks, and a
+break waits for the next MAJOR of the whole library family. Breaking
+work therefore lands **before** the cut, inside the rc interval.
 
 ## Git hooks
 

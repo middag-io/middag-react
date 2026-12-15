@@ -20,12 +20,18 @@
   "packages": {
     ".": {
       "release-type": "node",
+      "versioning": "prerelease",
+      "prerelease-type": "rc",
+      "prerelease": true,
       "package-name": "@middag-io/react",
       "changelog-path": "CHANGELOG.md",
       "exclude-paths": ["docs/guides", "docs/reference", "packages/contracts", "packages/contracts-codegen"]
     },
     "packages/contracts": {
       "release-type": "node",
+      "versioning": "prerelease",
+      "prerelease-type": "rc",
+      "prerelease": true,
       "package-name": "@middag-io/ui-contracts",
       "component": "ui-contracts",
       "include-component-in-tag": true,

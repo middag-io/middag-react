@@ -268,7 +268,11 @@ Configured via `.githooks/` (activated by `npm run prepare`):
 
 ## Versioning
 
-[release-please](https://github.com/googleapis/release-please) owns versioning: it scans Conventional Commits on `main`, opens a release PR (version bump + `CHANGELOG.md`) and, on merge, cuts the tag + GitHub release and publishes. Commit types decide the bump (0.x rule: `feat`/breaking = minor, `fix` = patch).
+[release-please](https://github.com/googleapis/release-please) owns versioning: it scans Conventional Commits on `main`, opens a release PR (version bump + `CHANGELOG.md`) and, on merge, cuts the tag + GitHub release and publishes.
+
+`@middag-io/react` and `@middag-io/ui-contracts` join the MIDDAG library **version family** at `2.0.0` and share its MAJOR with the PHP libraries. They ship `2.0.0` in the same block release as `middag-io/ui`, as a proven pair, and they are on the `2.0.0-rc.N` prerelease line until then: every merge to `main` cuts the next rc, whatever the commit type. `@middag-io/react-pro` and `@middag-io/ui-contracts-codegen` stay outside the family and keep their own version lines.
+
+From `2.0.0`, a `fix:` cuts a PATCH, a `feat:` cuts a MINOR and never breaks, and a break waits for the next MAJOR, coordinated across the family. The rules are on the hub page [Versioning and compatibility](https://docs.middag.dev/libraries/reference/versioning-and-compatibility). What is public and supported is [`API-STABILITY.md`](API-STABILITY.md).
 
 ## CLI
 
@@ -317,7 +321,7 @@ The package includes a CLI for bootstrapping and maintaining the UI layer in con
 
 ## Help and status
 
-- **Status:** the 0.x line is pre-stable; minor releases may break the API.
+- **Status:** the `2.0.0` release candidates. The `0.x` line is pre-stable and closed; `2.0.0` is the first supported release, and support starts there ([`API-STABILITY.md`](API-STABILITY.md)).
 - **Documentation:** https://docs.middag.dev/framework/explanation/ui/overview
 - **Questions and bugs:** https://github.com/middag-io/middag-react/issues
 - **Security reports:** see [`SECURITY.md`](SECURITY.md) (do not open a public issue).
