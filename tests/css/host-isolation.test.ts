@@ -425,6 +425,37 @@ describe.each(ENGINES)(
       expect(await style("#field", "color")).toBe("rgb(4, 5, 6)");
     });
 
+    it("keeps the toast description in body text color and darkens the light title", async (ctx) => {
+      if (!browser) return ctx.skip();
+      const toast = (
+        wrapper: string,
+      ) => `${wrapper}<div class="middag-root" style="--muted-foreground: rgb(1, 2, 3); --foreground: rgb(4, 5, 6); --destructive-text: rgb(7, 8, 9)">
+         <section data-sonner-toaster="true">
+           <ol><li data-sonner-toast data-type="error">
+             <div data-title id="title">Failed</div>
+             <div data-description id="desc">Try again.</div>
+           </li></ol>
+         </section>
+       </div>${wrapper ? "</div>" : ""}
+       <span id="mix" style="color: color-mix(in oklab, rgb(7, 8, 9) 80%, black)">ref</span>`;
+
+      // Light mode: description muted, title is the type color 20% toward black.
+      await render([libraryCss], toast(""));
+      expect(await style("#desc", "color")).toBe("rgb(1, 2, 3)");
+      expect(await style("#title", "color")).toBe(await style("#mix", "color"));
+
+      // Dark mode by class on <html>: description foreground, title the type color.
+      await render([libraryCss], toast(""));
+      await page.evaluate(() => document.documentElement.classList.add("dark"));
+      expect(await style("#desc", "color")).toBe("rgb(4, 5, 6)");
+      expect(await style("#title", "color")).toBe("rgb(7, 8, 9)");
+
+      // Dark mode by data-theme on an ancestor: same result.
+      await render([libraryCss], toast('<div data-theme="dark">'));
+      expect(await style("#desc", "color")).toBe("rgb(4, 5, 6)");
+      expect(await style("#title", "color")).toBe("rgb(7, 8, 9)");
+    });
+
     it("component-decisions.css applies inside .middag-root", async (ctx) => {
       if (!browser) return ctx.skip();
       await render(

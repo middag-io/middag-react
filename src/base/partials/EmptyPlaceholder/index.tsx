@@ -5,7 +5,7 @@
  */
 
 import { lazy, Suspense, type ReactElement } from "react";
-import { Cancel01Icon, InboxIcon, LockIcon } from "@hugeicons/core-free-icons";
+import { ArrowRight02Icon, Cancel01Icon, InboxIcon, LockIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Link } from "@inertiajs/react";
 
@@ -172,8 +172,18 @@ export function EmptyPlaceholder({
       )}
 
       {ctaSecondary && (
-        <Link href={ctaSecondary.href} className="text-info-text type-body-sm mt-3 hover:underline">
-          {ctaSecondary.label} &rarr;
+        <Link
+          href={ctaSecondary.href}
+          className="text-info-text type-body-sm mt-3 inline-flex items-center gap-1 hover:underline"
+        >
+          {ctaSecondary.label}
+          {/* Library icon, not the → character: it follows the text size and color. */}
+          <HugeiconsIcon
+            icon={ArrowRight02Icon}
+            size="1em"
+            aria-hidden="true"
+            data-slot="empty-placeholder-arrow"
+          />
         </Link>
       )}
     </div>

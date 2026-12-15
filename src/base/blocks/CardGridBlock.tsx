@@ -307,9 +307,7 @@ function StoreCard({ row }: { row: Record<string, unknown> }): ReactElement {
         </div>
         <div className="min-w-0 flex-1">
           <div className="truncate font-bold">{String(row.fullname ?? "")}</div>
-          <div className="text-muted-foreground type-body-sm tracking-wider uppercase">
-            {provider}
-          </div>
+          <div className="text-muted-foreground type-body-sm">{provider}</div>
         </div>
       </div>
       <div className="flex items-center justify-between border-t pt-3">
