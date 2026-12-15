@@ -455,7 +455,7 @@ function MinimalColumnHeader<TData, TValue>({
       <button
         type="button"
         onClick={handleClick}
-        className="text-muted-foreground hover:text-secondary-foreground type-body-sm flex h-full cursor-pointer items-center font-medium tracking-[0.04em] whitespace-nowrap uppercase select-none"
+        className="text-muted-foreground hover:text-secondary-foreground type-body-sm flex h-full cursor-pointer items-center font-medium whitespace-nowrap select-none"
       >
         {title}
         <span
@@ -468,7 +468,7 @@ function MinimalColumnHeader<TData, TValue>({
   }
 
   return (
-    <div className="text-muted-foreground type-body-sm flex h-full items-center font-medium tracking-[0.04em] whitespace-nowrap uppercase select-none">
+    <div className="text-muted-foreground type-body-sm flex h-full items-center font-medium whitespace-nowrap select-none">
       {title}
     </div>
   );
@@ -1149,7 +1149,7 @@ export function DataTable<TData extends object>({
                     <th
                       key={header.id}
                       scope="col"
-                      className="text-muted-foreground type-body-sm h-8 px-4 text-left font-medium tracking-[0.04em] uppercase"
+                      className="text-muted-foreground type-body-sm h-8 px-4 text-left font-medium"
                       style={{
                         ...(header.getSize() !== 150 ? { width: header.getSize() } : {}),
                         maxWidth: columnMaxWidth(header.column.id),

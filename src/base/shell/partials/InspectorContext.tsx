@@ -190,7 +190,7 @@ export function InspectorSectionContent({ sections }: { sections: InspectorSecti
           <dl className="space-y-4">
             {section.fields.map((field) => (
               <div key={field.key}>
-                <dt className="text-muted-foreground type-body-sm mb-0.5 font-medium tracking-[0.04em] uppercase">
+                <dt className="text-muted-foreground type-body-sm mb-0.5 font-medium">
                   {field.label}
                 </dt>
                 <dd className="text-foreground type-body">

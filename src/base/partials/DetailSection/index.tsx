@@ -249,7 +249,7 @@ function Section({ section }: { section: DetailSectionSection }): ReactElement {
                 className="group/field border-border/50 grid grid-cols-1 gap-1 border-b py-3 last:border-b-0 md:grid-cols-[1fr_2fr] md:items-center md:gap-4"
               >
                 {/* Label */}
-                <dt className="text-muted-foreground type-body-sm md:type-body font-medium tracking-wide uppercase md:tracking-normal md:normal-case">
+                <dt className="text-muted-foreground type-body-sm md:type-body font-medium">
                   {field.label}
                 </dt>
 

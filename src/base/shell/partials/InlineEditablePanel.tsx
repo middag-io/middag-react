@@ -79,9 +79,7 @@ function renderNodes(
         return (
           <section key={node.id} className="space-y-3">
             {sectionLabel && (
-              <div className="text-muted-foreground type-body-sm font-medium tracking-[0.04em] uppercase">
-                {sectionLabel}
-              </div>
+              <div className="text-muted-foreground type-body-sm font-medium">{sectionLabel}</div>
             )}
             {renderNodes(node.children, values, errors, setValue, t, headingLevel)}
           </section>
@@ -230,7 +228,7 @@ export function InlineEditablePanel({
         <div className="border-border/60 flex items-start gap-2 border-b px-4 pt-3 pb-3">
           <div className="min-w-0 flex-1">
             {descriptor?.subtitle && (
-              <div className="text-muted-foreground type-code-block mb-0.5 font-medium tracking-wide uppercase">
+              <div className="text-muted-foreground type-code-block mb-0.5 font-medium">
                 {descriptor.subtitle}
               </div>
             )}

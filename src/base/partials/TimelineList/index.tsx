@@ -234,9 +234,7 @@ export function TimelineList({
       {groups.map((group) => (
         <section key={group.label} aria-label={group.label}>
           {/* Date group header */}
-          <h4 className="text-muted-foreground type-heading-2xs mb-4 tracking-wide uppercase">
-            {group.label}
-          </h4>
+          <h4 className="text-muted-foreground type-heading-2xs mb-4">{group.label}</h4>
 
           {/* Entries */}
           <ol className="space-y-0">
