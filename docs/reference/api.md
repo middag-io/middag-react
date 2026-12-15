@@ -157,6 +157,10 @@ The `ProductShell` provides:
 - Optional admin tab bar (rendered when `admin_tabs` shared prop is present)
 - Zero padding on the `<main>` content area (layouts control all spacing)
 
+### Editable panel {#editable-panel}
+
+`BasicShell` (shell keys `basic` and `product`) mounts the editable panel when the page props carry `editablePanel` (`endpoint`, `submitEndpoint`, `submitMethod`, `width`). A `dense_table` row action whose target kind is `panel` then opens the side drawer: the panel loads the form from `endpoint` with `{id}` replaced by the row id, and submits with `submitMethod` (`post`, `put` or `patch`) to `submitEndpoint`, or to `endpoint` when absent. Without `editablePanel`, no provider is mounted, a `panel` row action does nothing, and no drawer renders. A custom shell mounts the same pieces with the exported `EditablePanelProvider` and `InlineEditablePanel`.
+
 ## Lazy Block Loading {#lazy-blocks}
 
 ### LazyBlock
