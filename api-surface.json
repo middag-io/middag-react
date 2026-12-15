@@ -2074,6 +2074,7 @@
           "resolves": [
             "action-intent.ts",
             "clipboard.ts",
+            "column-format.ts",
             "conditions.ts",
             "icon-registry.ts",
             "icons.ts",
