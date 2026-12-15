@@ -18,14 +18,20 @@ import { useTranslation } from "@/i18n/useTranslation";
  * (http, https or a relative URL) becomes the toast action; other action kinds
  * are not rendered by the Community client.
  *
- * The toasts fire once per array the server sent: the array is compared by
- * identity, because Inertia hands over a new object on every response and a
- * re-render keeps the reference. The same notification in a second response
- * therefore shows again, and a response without notifications resets the guard.
+ * The toasts fire once per page: the notifications are compared by content,
+ * together with the page key. A partial reload of the same page (a server-mode
+ * table changing its sort, page, search or filter) sends the same
+ * notifications again in a new array, and they do not show again. A different
+ * page, or a change of the notifications, shows them; a response without
+ * notifications resets the guard, so the same notifications coming back later
+ * show again.
  */
-export function useContractNotifications(notifications: Notification[] | undefined): void {
+export function useContractNotifications(
+  notifications: Notification[] | undefined,
+  pageKey?: string,
+): void {
   const { t } = useTranslation();
-  const lastRef = useRef<Notification[] | undefined>(undefined);
+  const lastRef = useRef<string | undefined>(undefined);
 
   useEffect(() => {
     if (!notifications || notifications.length === 0) {
@@ -33,8 +39,9 @@ export function useContractNotifications(notifications: Notification[] | undefin
       return;
     }
 
-    if (notifications === lastRef.current) return;
-    lastRef.current = notifications;
+    const signature = `${pageKey ?? ""}\u0000${JSON.stringify(notifications)}`;
+    if (signature === lastRef.current) return;
+    lastRef.current = signature;
 
     for (const notification of notifications) {
       const level = ["success", "info", "warning", "error"].includes(notification.level)
@@ -65,7 +72,7 @@ export function useContractNotifications(notifications: Notification[] | undefin
             : undefined,
       });
     }
-  }, [notifications, t]);
+  }, [notifications, pageKey, t]);
 }
 
 /** Sonner treats 0 as "use the default" and a negative value as "close now": 0 or less means "stay". */

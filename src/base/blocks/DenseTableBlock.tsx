@@ -84,6 +84,10 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
   // the single `contract` prop, so that is the default; the block key is not a
   // page prop and asking for it reloaded nothing.
   const reloadKey = (meta?.partialReloadKey as string | undefined) ?? "contract";
+  // A row or bulk action's response also carries the flash and the
+  // validation errors its handler queued: a partial reload of `reloadKey`
+  // alone drops the shared props, and the toast would never show (#218).
+  const actionReloadKeys = useMemo(() => [reloadKey, "flash", "errors"], [reloadKey]);
   // The search box shows `<key>[search]` from the URL. The contract does not
   // echo the search, so the URL is where it survives a reload; a client-side
   // table reads it once on load, so a deep link can open it filtered.
@@ -304,11 +308,11 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
         { ids: selectedKeys } as Record<string, unknown> as any,
         {
           preserveState: true,
-          only: [reloadKey],
+          only: actionReloadKeys,
         },
       );
     },
-    [reloadKey, data.bulkActions],
+    [actionReloadKeys, data.bulkActions],
   );
 
   // Map block columns to DataTable columns
@@ -389,13 +393,13 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
         } else if (target.method === "delete") {
           router.delete(resolvedHref, {
             preserveState: true,
-            only: [reloadKey],
+            only: actionReloadKeys,
           });
         } else {
           const method = target.method as "post" | "put" | "patch";
           router[method](resolvedHref, {} as never, {
             preserveState: true,
-            only: [reloadKey],
+            only: actionReloadKeys,
           });
         }
       },
@@ -441,17 +445,17 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
         router.delete(href, {
           ...(payload ? { data: payload as never } : {}),
           preserveState: true,
-          only: [reloadKey],
+          only: actionReloadKeys,
         });
       } else {
         const reqMethod = (method ?? "post") as "post" | "put" | "patch";
         router[reqMethod](href, (payload ?? {}) as never, {
           preserveState: true,
-          only: [reloadKey],
+          only: actionReloadKeys,
         });
       }
     }
-  }, [confirmDialog, reloadKey]);
+  }, [confirmDialog, actionReloadKeys]);
 
   const handleCloseConfirm = useCallback(() => {
     setConfirmDialog(null);

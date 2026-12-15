@@ -70,8 +70,13 @@ function buildFieldSchema(
         s = s.min(v.minLength, t("middag.ui.validation.min_length", { min: v.minLength }));
       if (v?.maxLength)
         s = s.max(v.maxLength, t("middag.ui.validation.max_length", { max: v.maxLength }));
+      // The schema tests the pattern against the whole value, as the
+      // server's anchored check does: anchor it here too.
       if (v?.pattern)
-        s = s.regex(new RegExp(v.pattern), v.patternMessage ?? t("middag.ui.validation.pattern"));
+        s = s.regex(
+          new RegExp(`^(?:${v.pattern})$`),
+          v.patternMessage ?? t("middag.ui.validation.pattern"),
+        );
       return req ? s : s.or(z.literal(""));
     }
 
