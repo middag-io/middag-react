@@ -14,6 +14,8 @@
  *   - Duration and layer utilities, so no one writes a bare number.
  *   - A four-step radius scale and nine highlight colors per theme.
  *   - Named dialog widths.
+ *   - Named elevation (shadow-sunken/-default/-raised/-overflow/-overlay) and
+ *     one easing curve per use (ease-panel-enter, ease-modal, ease-popup, ease-exit).
  *
  * Imported by tailwind.css (the shipped stylesheet) and theme.css (hosts that
  * build their own Tailwind), so the utilities exist in both.
@@ -68,6 +70,30 @@
 
   /* ── Layout ────────────────────────────────────────────────────────────── */
   --content-narrow: 864px;
+
+  /* ── Motion: one curve per use ─────────────────────────────────────────── */
+  --ease-panel-enter: cubic-bezier(0.2, 0, 0, 1); /* sheet, drawer, side panel coming in */
+  --ease-modal: cubic-bezier(0.32, 0.72, 0, 1); /* dialog opening: fast start, soft landing */
+  --ease-popup: cubic-bezier(0, 0, 0.2, 1); /* menus, popovers, selects, tooltips opening */
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1); /* anything leaving: speeds up as it goes */
+}
+
+/* ── Elevation: four named levels (+ overflow) ────────────────────────────────
+ * Built on each theme's shadow scale, so the MIDDAG theme keeps its tinted
+ * shadows and dark mode its heavier ones. Declared on every theme class too:
+ * a custom property on :root would resolve with the :root shadows only.
+ * Sunken and default have no shadow (a transparent one, so the value still
+ * composes with Tailwind's ring and inset shadows). */
+:root,
+[class*="theme-"] {
+  --elevation-sunken: 0 0 #0000; /* below the page: wells, kanban columns */
+  --elevation-default: 0 0 #0000; /* the page and flat cards: border, no shadow */
+  --elevation-raised: var(--shadow-sm); /* lifted from the page: hover cards, login card */
+  --elevation-overflow: var(--shadow-md); /* edge of scrolled content, when a border is lost */
+  --elevation-overlay: var(--shadow-lg); /* above everything: dialogs, menus, popovers */
+
+  /* Selected color: the line around what the person chose (card, row, option). */
+  --border-selected: var(--primary);
 }
 
 /* ── Typography utilities: one class per style ───────────────────────────── */
@@ -163,6 +189,7 @@
 }
 @utility type-code-block {
   font-family: var(--font-mono);
+  font-variant-ligatures: none; /* code shows the characters typed (=> stays =>) */
   font-size: var(--type-code-block-size);
   line-height: var(--type-code-block-line);
   font-weight: var(--type-weight-regular);
@@ -170,6 +197,7 @@
 /* Code inside running text: inherits size and line height from the sentence. */
 @utility type-code-inline {
   font-family: var(--font-mono);
+  font-variant-ligatures: none; /* code shows the characters typed (=> stays =>) */
   font-size: 0.85em;
 }
 
@@ -178,7 +206,7 @@
   opacity: var(--opacity-disabled);
 }
 @utility max-w-content {
-  max-width: var(--content-max-width, 1280px);
+  max-width: var(--content-max-width, 1296px);
 }
 @utility max-w-content-narrow {
   max-width: var(--content-narrow);
@@ -196,6 +224,45 @@
 }
 @utility duration-slow {
   transition-duration: var(--duration-slow, 300ms);
+}
+@utility ease-panel-enter {
+  transition-timing-function: var(--ease-panel-enter);
+}
+@utility ease-modal {
+  transition-timing-function: var(--ease-modal);
+}
+@utility ease-popup {
+  transition-timing-function: var(--ease-popup);
+}
+@utility ease-exit {
+  transition-timing-function: var(--ease-exit);
+}
+
+/* ── Selected border ──────────────────────────────────────────────────────────
+ * 2px in the selected color around a selected card, row or option. The extra
+ * pixel is an outline over the 1px border, so selecting does not move the
+ * content. A keyboard focus ring (also an outline) takes its place while focused. */
+@utility border-selected {
+  border-color: var(--border-selected);
+  outline: calc(var(--border-width-selected) - var(--border-width)) solid var(--border-selected);
+  outline-offset: 0;
+}
+
+/* ── Elevation utilities (use these, not shadow-xs … shadow-2xl) ──────────── */
+@utility shadow-sunken {
+  box-shadow: var(--elevation-sunken);
+}
+@utility shadow-default {
+  box-shadow: var(--elevation-default);
+}
+@utility shadow-raised {
+  box-shadow: var(--elevation-raised);
+}
+@utility shadow-overflow {
+  box-shadow: var(--elevation-overflow);
+}
+@utility shadow-overlay {
+  box-shadow: var(--elevation-overlay);
 }
 
 /* ── Layer utilities (the z-index scale in tokens.css) ────────────────────── */
