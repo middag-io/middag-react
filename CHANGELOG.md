@@ -12,7 +12,6 @@
 
 ### Bug Fixes
 
-* **engine:** reload once when a contract has an unknown version ([0fe22f3](https://github.com/middag-io/middag-react/commit/0fe22f39fe7ea973e8eb273150dcc0d79f9606a9))
 * **engine:** reload once when a contract has an unknown version ([14590fb](https://github.com/middag-io/middag-react/commit/14590fbedc4c38c15e38a41bc438365c0d399363))
 * **engine:** show the diagnostic when the contract reload cannot run ([4999a9b](https://github.com/middag-io/middag-react/commit/4999a9bf0d9448c3ada0a3b6c9302d1f183b11eb))
 
