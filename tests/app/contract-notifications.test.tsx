@@ -93,19 +93,44 @@ describe("useContractNotifications", () => {
     expect(toastMock.info).toHaveBeenCalledTimes(1);
   });
 
-  it("shows again for a new response with the same content", () => {
+  it("shows once per page when a partial reload sends the same content again", () => {
     const first: Notification[] = [{ level: "info", message: "Run sync", dismissible: true }];
-    const { rerender } = renderHook(({ list }) => useContractNotifications(list), {
-      initialProps: { list: first },
+    const { rerender } = renderHook(({ list, page }) => useContractNotifications(list, page), {
+      initialProps: { list: first, page: "tickets.index" },
     });
 
-    rerender({ list: [{ level: "info", message: "Run sync", dismissible: true }] });
+    // A server-mode table reload: a new array, same content, same page.
+    rerender({
+      list: [{ level: "info", message: "Run sync", dismissible: true }],
+      page: "tickets.index",
+    });
+    rerender({
+      list: [{ level: "info", message: "Run sync", dismissible: true }],
+      page: "tickets.index",
+    });
+    expect(toastMock.info).toHaveBeenCalledTimes(1);
+
+    // Another page with the same notification shows it.
+    rerender({
+      list: [{ level: "info", message: "Run sync", dismissible: true }],
+      page: "tickets.show",
+    });
     expect(toastMock.info).toHaveBeenCalledTimes(2);
 
-    // A page without notifications, then the same notification again.
-    rerender({ list: [] as Notification[] });
-    rerender({ list: [{ level: "info", message: "Run sync", dismissible: true }] });
+    // A changed notification on the same page shows it.
+    rerender({
+      list: [{ level: "info", message: "Sync done", dismissible: true }],
+      page: "tickets.show",
+    });
     expect(toastMock.info).toHaveBeenCalledTimes(3);
+
+    // A response without notifications, then the same notification again.
+    rerender({ list: [] as Notification[], page: "tickets.show" });
+    rerender({
+      list: [{ level: "info", message: "Sync done", dismissible: true }],
+      page: "tickets.show",
+    });
+    expect(toastMock.info).toHaveBeenCalledTimes(4);
   });
 
   it("uses the title as the heading and the message as the description", () => {

@@ -168,7 +168,32 @@ describe("DenseTableBlock — row action execution (interpolate preserved)", () 
 
     expect(mockRouter.delete).toHaveBeenCalledWith("/items/7/delete", {
       preserveState: true,
-      only: ["contract"],
+      // The action reload also asks for the flash and the errors (#218).
+      only: ["contract", "flash", "errors"],
     });
+  });
+
+  it("asks for the flash and the errors after a POST row action, so its toast shows", async () => {
+    const { DenseTableBlock } = await import("@/base/blocks/DenseTableBlock");
+    const data = tableWithRowAction();
+    data.rowActions[0] = {
+      id: "close",
+      label: "Close",
+      target: {
+        kind: "request" as const,
+        endpoint: "/items/{id}/close",
+        method: "post" as unknown as "delete",
+      },
+      intent: "danger" as const,
+    };
+    await renderWithI18n(<DenseTableBlock block={block("dense_table", "dt2", data)} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+
+    expect(mockRouter.post).toHaveBeenCalledWith(
+      "/items/7/close",
+      {},
+      { preserveState: true, only: ["contract", "flash", "errors"] },
+    );
   });
 });
