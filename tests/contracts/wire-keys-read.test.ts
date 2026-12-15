@@ -41,7 +41,6 @@ const IGNORED: Record<string, string> = {
   "PageProps.help": "contextual help is rendered by the Pro client only",
   "PageProps.inspector": "the inspector is rendered by the Pro client only",
   // Hints and envelope keys the Community client does not act on.
-  "PageContract.version": "the client validates the shape and does not branch on the version",
   "Fragment.version": "provisional shape, no reader yet",
   "PageProps.editablePanel":
     "the page-level editable panel config is not rendered by the Community client",
