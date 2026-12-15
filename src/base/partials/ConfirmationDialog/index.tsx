@@ -13,7 +13,7 @@
 import { type ReactElement } from "react";
 
 import { DialogBody } from "@/base/partials/DialogBody";
-import { buttonVariantForIntent } from "@/base/utils/action-intent";
+import { buttonPropsForIntent } from "@/base/utils/action-intent";
 import type { ActionIntent } from "@/contracts/generated";
 import { useTranslation } from "@/i18n/useTranslation";
 import { TEST_IDS } from "@/lib/test-ids";
@@ -76,7 +76,7 @@ export function ConfirmationDialog({
   waitingMessage,
 }: ConfirmationDialogProps): ReactElement {
   const { t } = useTranslation();
-  const confirmVariant = buttonVariantForIntent(intent, "default");
+  const confirmProps = buttonPropsForIntent(intent, "default");
 
   return (
     <Dialog
@@ -125,7 +125,7 @@ export function ConfirmationDialog({
           </Button>
           <Button
             type="button"
-            variant={confirmVariant}
+            {...confirmProps}
             onClick={onConfirm}
             disabled={waiting}
             data-testid={TEST_IDS.confirmDialogConfirm}

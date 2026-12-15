@@ -529,7 +529,7 @@
             },
             "DataTableRowAction": {
               "kind": "interface",
-              "signature": "disabled?: ((row: TData) => boolean) | undefined; disabledReason?: ((row: TData) => string | undefined) | undefined; hidden?: ((row: TData) => boolean) | undefined; icon?: string | undefined; id: string; intent?: \"danger\" | \"default\" | undefined; label: string; loading?: ((row: TData) => boolean) | undefined; onAction: (row: TData) => void; variant?: \"icon\" | \"button\" | undefined"
+              "signature": "disabled?: ((row: TData) => boolean) | undefined; disabledReason?: ((row: TData) => string | undefined) | undefined; hidden?: ((row: TData) => boolean) | undefined; icon?: string | undefined; id: string; intent?: ActionIntent | \"default\" | undefined; label: string; loading?: ((row: TData) => boolean) | undefined; onAction: (row: TData) => void; variant?: \"icon\" | \"button\" | undefined"
             },
             "DataTableSort": {
               "kind": "interface",

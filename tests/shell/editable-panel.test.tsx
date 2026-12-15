@@ -141,12 +141,12 @@ describe("InlineEditablePanel", () => {
 
   it("lets the action size prevail over the page drawer width", async () => {
     await renderPanel({ size: "lg" });
-    expect(screen.getByRole("dialog").style.width).toBe("640px");
+    expect(screen.getByRole("dialog").style.width).toBe("var(--drawer-width-lg, 640px)");
   });
 
   it("opens a full-size panel across the viewport", async () => {
     await renderPanel({ size: "full" });
-    expect(screen.getByRole("dialog").style.width).toBe("100vw");
+    expect(screen.getByRole("dialog").style.width).toBe("var(--drawer-width-full, 100vw)");
   });
 
   it("falls back to the page drawer width for an unknown size", async () => {
@@ -185,7 +185,7 @@ describe("EditablePanelProvider size", () => {
     );
 
     fireEvent.click(screen.getByText("open"));
-    expect(screen.getByRole("dialog").style.width).toBe("384px");
+    expect(screen.getByRole("dialog").style.width).toBe("var(--drawer-width-sm, 384px)");
   });
 });
 
@@ -254,13 +254,13 @@ describe("InlineEditablePanel manual resize", () => {
 
     fireEvent.click(screen.getByText("close-panel"));
     fireEvent.click(screen.getByText("open-lg"));
-    expect(screen.getByRole("dialog").style.width).toBe("640px");
+    expect(screen.getByRole("dialog").style.width).toBe("var(--drawer-width-lg, 640px)");
   });
 
   it("does not snap an xl drawer down to the default maximum on drag", async () => {
     await renderWithOpeners();
     fireEvent.click(screen.getByText("open-xl"));
-    expect(screen.getByRole("dialog").style.width).toBe("800px");
+    expect(screen.getByRole("dialog").style.width).toBe("var(--drawer-width-xl, 800px)");
     drag(-10);
     expect(screen.getByRole("dialog").style.width).toBe("800px");
     drag(20);

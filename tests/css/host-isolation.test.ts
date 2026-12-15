@@ -456,6 +456,24 @@ describe.each(ENGINES)(
       expect(await style("#title", "color")).toBe("rgb(7, 8, 9)");
     });
 
+    it("paints success, warning and info buttons with the role colors of the theme", async (ctx) => {
+      if (!browser) return ctx.skip();
+      await render(
+        [libraryCss],
+        `<div class="middag-root" style="--success: rgb(1, 2, 3); --success-foreground: rgb(4, 5, 6); --warning: rgb(7, 8, 9); --warning-foreground: rgb(10, 11, 12); --info: rgb(13, 14, 15); --info-foreground: rgb(16, 17, 18)">
+         <button data-slot="button" data-intent="success" id="ok" class="bg-primary text-primary-foreground">x</button>
+         <button data-slot="button" data-intent="warning" id="warn" class="bg-primary text-primary-foreground">x</button>
+         <button data-slot="button" data-intent="info" id="info" class="bg-primary text-primary-foreground">x</button>
+       </div>`,
+      );
+      expect(await style("#ok", "background-color")).toBe("rgb(1, 2, 3)");
+      expect(await style("#ok", "color")).toBe("rgb(4, 5, 6)");
+      expect(await style("#warn", "background-color")).toBe("rgb(7, 8, 9)");
+      expect(await style("#warn", "color")).toBe("rgb(10, 11, 12)");
+      expect(await style("#info", "background-color")).toBe("rgb(13, 14, 15)");
+      expect(await style("#info", "color")).toBe("rgb(16, 17, 18)");
+    });
+
     it("component-decisions.css applies inside .middag-root", async (ctx) => {
       if (!browser) return ctx.skip();
       await render(

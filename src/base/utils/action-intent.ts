@@ -32,15 +32,27 @@ export type IntentButtonVariant =
 
 const INTENT_BUTTON_VARIANT: Readonly<Record<string, IntentButtonVariant>> = {
   primary: "default",
-  secondary: "outline",
+  secondary: "secondary",
   danger: "destructive",
   ghost: "ghost",
+  link: "link",
+  // Solid buttons painted with the role colors of the active theme: the
+  // variant gives the shape, `data-intent` the color (component-decisions.css).
+  success: "default",
+  warning: "default",
+  info: "default",
 };
 
+/** Intents whose button is painted with a role color of the active theme. */
+export type IntentButtonTone = "success" | "warning" | "info";
+
+const TONE_INTENTS: ReadonlySet<string> = new Set<IntentButtonTone>(["success", "warning", "info"]);
+
 /**
- * Button variant for an action intent. A missing intent, or a known intent with
- * no dedicated variant (success, warning, info, link), gets `fallback`; an unknown
- * intent is styled as destructive (fail safe).
+ * Button variant for an action intent. A missing intent gets `fallback`; an
+ * unknown intent is styled as destructive (fail safe). success, warning and
+ * info return `default` and need `data-intent` for their color: use
+ * {@link buttonPropsForIntent} to get both.
  */
 export function buttonVariantForIntent(
   intent: string | undefined | null,
@@ -49,4 +61,15 @@ export function buttonVariantForIntent(
   if (!intent) return fallback;
   if (isDangerIntent(intent)) return "destructive";
   return INTENT_BUTTON_VARIANT[intent] ?? fallback;
+}
+
+/** Button props for an action intent: the variant, plus `data-intent` for the role-colored ones. */
+export function buttonPropsForIntent(
+  intent: string | undefined | null,
+  fallback: IntentButtonVariant,
+): { variant: IntentButtonVariant; "data-intent"?: IntentButtonTone } {
+  const variant = buttonVariantForIntent(intent, fallback);
+  return intent && TONE_INTENTS.has(intent)
+    ? { variant, "data-intent": intent as IntentButtonTone }
+    : { variant };
 }

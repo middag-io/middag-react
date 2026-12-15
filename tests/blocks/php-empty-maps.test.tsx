@@ -115,6 +115,6 @@ describe("open enum values the renderer does not know", () => {
       </I18nProvider>,
     );
 
-    expect(container.querySelector(".text-destructive")).toBeTruthy();
+    expect(container.querySelector(".text-destructive-text")).toBeTruthy();
   });
 });

@@ -423,11 +423,20 @@
   color: var(--highlight-9-text);
 }
 
-/* ── Dialog widths ─────────────────────────────────────────────────────────── */
+/* ── Dialog and drawer widths ─────────────────────────────────────────────────
+ * Every size a producer can ask for is a variable, so a host can override it. */
 :root {
+  --dialog-width-xs: 24rem; /* 384px at a 16px root, as the former max-w-sm */
   --dialog-width-sm: 400px;
   --dialog-width-md: 600px;
   --dialog-width-lg: 800px;
   --dialog-width-xl: 968px;
+  --dialog-width-full: min(72rem, calc(100vw - 4rem));
+  --drawer-width-xs: 320px;
+  --drawer-width-sm: 384px;
+  --drawer-width-md: 480px;
+  --drawer-width-lg: 640px;
+  --drawer-width-xl: 800px;
+  --drawer-width-full: 100vw;
   --dialog-padding: var(--space-6, 24px);
 }

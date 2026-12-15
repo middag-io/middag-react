@@ -182,6 +182,35 @@
   color: var(--toast-text, var(--foreground)) !important;
 }
 
+/* ── Buttons in role colors ───────────────────────────────────────────────────
+ * The action intents success, warning and info render the solid button shape
+ * (variant default) with data-intent; the color comes from the role tokens of
+ * the active theme, so every theme paints its own. Hover dims the fill like
+ * the other solid variants. */
+.middag-root [data-slot="button"][data-intent="success"] {
+  --button-role: var(--success);
+  --button-role-foreground: var(--success-foreground);
+}
+.middag-root [data-slot="button"][data-intent="warning"] {
+  --button-role: var(--warning);
+  --button-role-foreground: var(--warning-foreground);
+}
+.middag-root [data-slot="button"][data-intent="info"] {
+  --button-role: var(--info);
+  --button-role-foreground: var(--info-foreground);
+}
+.middag-root [data-slot="button"][data-intent="success"],
+.middag-root [data-slot="button"][data-intent="warning"],
+.middag-root [data-slot="button"][data-intent="info"] {
+  background-color: var(--button-role) !important;
+  color: var(--button-role-foreground) !important;
+}
+.middag-root [data-slot="button"][data-intent="success"]:hover,
+.middag-root [data-slot="button"][data-intent="warning"]:hover,
+.middag-root [data-slot="button"][data-intent="info"]:hover {
+  background-color: color-mix(in oklab, var(--button-role) 90%, transparent) !important;
+}
+
 /* ── Dialog body ──────────────────────────────────────────────────────────────
  * DialogBody (base/partials/DialogBody): the only part of a dialog that scrolls.
  * It bleeds through the dialog padding with the same token and shows a line on
