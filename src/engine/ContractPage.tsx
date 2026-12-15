@@ -9,14 +9,19 @@
  * contracts render a diagnostic panel in dev, preventing white screens.
  *
  * Fallbacks (D5): Unknown layout falls back to "stack" with console.warn.
+ *
+ * Contract version: a contract whose `version` this client does not know
+ * reloads the page once (see `contract-version.ts`); if the same version comes
+ * back, the invalid-contract diagnostic renders instead.
  */
 
-import { Suspense, useCallback, useMemo, type ReactElement } from "react";
+import { Suspense, useCallback, useEffect, useMemo, type ReactElement } from "react";
 
 import { NavErrorBoundary } from "@/base/shell/partials/NavErrorBoundary";
 import { OverlayScreen } from "@/base/shell/partials/OverlayScreen";
 import type { BlockDescriptor, ContractPageProps } from "@/contracts/page-contract";
 import { validatePageContract } from "@/contracts/page-contract-schema";
+import { applyContractVersion, shouldReloadForContractVersion } from "@/engine/contract-version";
 import { EntityRoutesProvider } from "@/engine/EntityRoutes";
 import { isLazyBlock, LazyBlock } from "@/engine/LazyBlock";
 import { useContractNotifications } from "@/engine/providers/contract-notifications";
@@ -34,6 +39,18 @@ export function ContractPage({
   // All hooks called unconditionally before any early returns.
   const { t } = useTranslation();
   const validationErrors = useMemo(() => validatePageContract(contract), [contract]);
+
+  // Unknown contract version: while a reload is due, render nothing; the
+  // effect records the version and reloads. Once this tab already reloaded
+  // for that version, the validation diagnostic below renders instead.
+  const contractVersion = contract?.version;
+  const reloadDue = useMemo(
+    () => shouldReloadForContractVersion(contractVersion),
+    [contractVersion],
+  );
+  useEffect(() => {
+    applyContractVersion(contractVersion);
+  }, [contractVersion]);
 
   // page.notifications -> the same toasts as the flash messages.
   useContractNotifications(validationErrors ? undefined : contract?.notifications);
@@ -99,6 +116,10 @@ export function ContractPage({
   );
 
   // ── Early returns after all hooks ───────────────────────────────────────
+
+  if (reloadDue) {
+    return <></>;
+  }
 
   if (validationErrors) {
     // The per-field validation list is a dev diagnostic; prod

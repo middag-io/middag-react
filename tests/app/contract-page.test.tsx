@@ -8,7 +8,7 @@
 
 import type { ReactElement } from "react";
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import "../setup";
 
@@ -113,6 +113,33 @@ describe("ContractPage diagnostics", () => {
     renderPage({}, "pt-BR");
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("Contrato de página inválido.");
+  });
+
+  it("reloads once for an unknown contract version, then renders the diagnostic", async () => {
+    const reload = vi.fn();
+    const original = window.location;
+    Object.defineProperty(window, "location", {
+      configurable: true,
+      value: { ...original, reload },
+    });
+
+    try {
+      // First arrival: nothing renders and the page reloads.
+      renderPage(validContract({ version: "99" } as unknown as Partial<PageContract>));
+      expect(screen.queryByRole("alert")).toBeNull();
+      expect(screen.queryByTestId("shell")).toBeNull();
+      expect(reload).toHaveBeenCalledTimes(1);
+      cleanup();
+
+      // The same version after the reload: no second reload, the diagnostic.
+      renderPage(validContract({ version: "99" } as unknown as Partial<PageContract>));
+      const alert = await screen.findByRole("alert");
+      expect(alert).toHaveTextContent("Invalid page contract.");
+      expect(reload).toHaveBeenCalledTimes(1);
+    } finally {
+      Object.defineProperty(window, "location", { configurable: true, value: original });
+      window.sessionStorage.clear();
+    }
   });
 
   it("renders a translated alert for an unknown shell", async () => {
