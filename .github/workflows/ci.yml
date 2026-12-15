@@ -46,6 +46,16 @@ jobs:
       - name: Theme contrast gate
         run: npm run theme:contrast
 
+      # The public surface of @middag-io/react and @middag-io/ui-contracts, as
+      # API-STABILITY.md declares it, recorded export by export in
+      # api-surface.json. A pull request that adds, removes or reshapes a
+      # public export carries the updated snapshot, so the change is visible
+      # in review and can be weighed against the promise of the version
+      # family: from 2.0.0 a MINOR only adds and a break waits for the next
+      # MAJOR. It reads the sources, so it needs no build.
+      - name: Public surface gate
+        run: npm run api:check
+
       # Generated contracts must stay in sync with the php-ui schema mirror
       # committed in docs/public/schemas/.
       - name: Contracts drift gate
