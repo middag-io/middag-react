@@ -4,8 +4,42 @@
  * Demonstrates two free blocks plus row-level actions:
  *   - metric_card (task count)
  *   - dense_table (rows, rowHref for navigation, rowActions for edit/delete)
+ *   - a `panel` row action that opens the editable panel the shell mounts
+ *     from the `editablePanel` page prop ({@link tasksEditablePanel})
  */
-import type { PageContract } from "@middag-io/react";
+import type { EditablePanelConfig, PageContract } from "@middag-io/react";
+
+/**
+ * The `editablePanel` page prop of the tasks page. A real backend sends
+ * `endpoint`, and the panel loads the form from it; the demo has no backend,
+ * so it passes the form inline as `descriptor`.
+ */
+export const tasksEditablePanel: EditablePanelConfig = {
+  submitEndpoint: "/tasks/{id}",
+  submitMethod: "patch",
+  width: 420,
+  descriptor: {
+    title: "Quick edit",
+    submitLabel: "Save",
+    schema: [
+      { kind: "field", key: "title", component: "text", props: { label: "Title", required: true } },
+      {
+        kind: "field",
+        key: "priority",
+        component: "select",
+        props: {
+          label: "Priority",
+          options: [
+            { value: "high", label: "High" },
+            { value: "normal", label: "Normal" },
+            { value: "low", label: "Low" },
+          ],
+        },
+      },
+    ],
+    values: { title: "", priority: "normal" },
+  },
+};
 
 export const tasksContract: PageContract = {
   version: "2",
@@ -78,6 +112,13 @@ export const tasksContract: PageContract = {
                 intent: "secondary",
                 icon: "pencil",
                 target: { kind: "link", href: "/tasks/{id}/edit" },
+              },
+              {
+                id: "quick_edit",
+                label: "Quick edit",
+                intent: "secondary",
+                icon: "edit",
+                target: { kind: "panel" },
               },
               {
                 id: "delete",

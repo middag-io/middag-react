@@ -43,8 +43,6 @@ const IGNORED: Record<string, string> = {
   // Hints and envelope keys the Community client does not act on.
   "PageContract.version": "the client validates the shape and does not branch on the version",
   "Fragment.version": "provisional shape, no reader yet",
-  "PageProps.editablePanel":
-    "the page-level editable panel config is not rendered by the Community client",
   "BlockDescriptor.deferred": "the client reads meta.lazyProp, not the deferred flag",
   "NavigationNode.drilldown": "a hint for the client shell; the Community shells do not read it",
   // Carried on the wire, not used by the Community blocks today.
