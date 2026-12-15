@@ -1,5 +1,24 @@
 # Changelog
 
+## [2.0.0-rc.1](https://github.com/middag-io/middag-react/compare/v0.70.0...v2.0.0-rc.1) (2026-12-15)
+
+
+### Features
+
+* **api:** declare the public surface and gate it in CI ([43eb930](https://github.com/middag-io/middag-react/commit/43eb93095cff930b4d1684f28173be4f579648a2))
+
+
+### Bug Fixes
+
+* **blocks:** show the flash of a dense_table row or bulk action ([8b642c2](https://github.com/middag-io/middag-react/commit/8b642c2b48d9df6044178be71e6ac66fe51ff15c)), closes [#218](https://github.com/middag-io/middag-react/issues/218)
+* show action flashes, page notifications once, anchored field patterns ([683249d](https://github.com/middag-io/middag-react/commit/683249daad7313d02a9fbd7c20d418ab25516e1e))
+* show page notifications once per page and anchor field patterns ([f2fda25](https://github.com/middag-io/middag-react/commit/f2fda25627251736c53477513874b86b70e08485))
+
+
+### Miscellaneous
+
+* cut the first 2.0 release candidate ([9eb7135](https://github.com/middag-io/middag-react/commit/9eb713587e5f692e61e9f6300f7266cc27f36dc2))
+
 ## [0.70.0](https://github.com/middag-io/middag-react/compare/v0.69.0...v0.70.0) (2026-12-15)
 
 
