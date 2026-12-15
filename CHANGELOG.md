@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.70.0](https://github.com/middag-io/middag-react/compare/v0.69.0...v0.70.0) (2026-12-15)
+
+
+### Features
+
+* **blocks:** honour column format and formatOptions in dense_table ([ce5a9e0](https://github.com/middag-io/middag-react/commit/ce5a9e03bca3592ecd7e8dd69376ceccbb4d567b)), closes [#160](https://github.com/middag-io/middag-react/issues/160)
+* render editablePanel and dense_table column format in the Community client ([57139fe](https://github.com/middag-io/middag-react/commit/57139fe5250a707c9e81ea09f78deb0cda65d66b))
+* **shell:** mount the editable panel in BasicShell from the page props ([5b9bf6c](https://github.com/middag-io/middag-react/commit/5b9bf6cd1b7d7b8d4128230107fb60aa86e2b1b3)), closes [#160](https://github.com/middag-io/middag-react/issues/160)
+
+
+### Bug Fixes
+
+* **engine:** reload once when a contract has an unknown version ([0fe22f3](https://github.com/middag-io/middag-react/commit/0fe22f39fe7ea973e8eb273150dcc0d79f9606a9))
+* **engine:** reload once when a contract has an unknown version ([14590fb](https://github.com/middag-io/middag-react/commit/14590fbedc4c38c15e38a41bc438365c0d399363))
+* **engine:** show the diagnostic when the contract reload cannot run ([4999a9b](https://github.com/middag-io/middag-react/commit/4999a9bf0d9448c3ada0a3b6c9302d1f183b11eb))
+
 ## [0.69.0](https://github.com/middag-io/middag-react/compare/v0.68.1...v0.69.0) (2026-12-14)
 
 
