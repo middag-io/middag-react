@@ -47,7 +47,7 @@ export function shouldReloadForContractVersion(version: unknown): boolean {
   // contract version: no reload, the validation diagnostic renders.
   if (typeof version !== "string" || isKnownContractVersion(version)) return false;
   const store = storage();
-  return store !== null && store.getItem(RELOAD_KEY) !== String(version);
+  return store !== null && store.getItem(RELOAD_KEY) !== version;
 }
 
 /**
@@ -60,13 +60,23 @@ export function applyContractVersion(
   reload: () => void = () => window.location.reload(),
 ): boolean {
   if (isKnownContractVersion(version)) {
-    storage()?.removeItem(RELOAD_KEY);
+    try {
+      storage()?.removeItem(RELOAD_KEY);
+    } catch {
+      // Nothing to clear when storage refuses the write.
+    }
     return false;
   }
 
   if (!shouldReloadForContractVersion(version)) return false;
 
-  storage()?.setItem(RELOAD_KEY, String(version));
+  try {
+    storage()?.setItem(RELOAD_KEY, version as string);
+  } catch {
+    // A full or read-only storage cannot hold the guard: no reload, so a
+    // reload can never loop; the caller renders the diagnostic.
+    return false;
+  }
   reload();
   return true;
 }

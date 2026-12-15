@@ -15,7 +15,7 @@
  * back, the invalid-contract diagnostic renders instead.
  */
 
-import { Suspense, useCallback, useEffect, useMemo, type ReactElement } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState, type ReactElement } from "react";
 
 import { NavErrorBoundary } from "@/base/shell/partials/NavErrorBoundary";
 import { OverlayScreen } from "@/base/shell/partials/OverlayScreen";
@@ -30,6 +30,9 @@ import { useTranslation } from "@/i18n/useTranslation";
 
 // Registry-based dynamic component resolution. Shell and Layout are
 // stable singleton references retrieved from the registry — not new components.
+/** How long a reload may take to leave the page before the diagnostic shows. */
+const RELOAD_GRACE_MS = 3000;
+
 /* eslint-disable react-hooks/static-components */
 export function ContractPage({
   contract,
@@ -42,15 +45,28 @@ export function ContractPage({
 
   // Unknown contract version: while a reload is due, render nothing; the
   // effect records the version and reloads. Once this tab already reloaded
-  // for that version, the validation diagnostic below renders instead.
+  // for that version, the validation diagnostic below renders instead. When
+  // the reload cannot start (storage refuses the guard) or does not leave the
+  // page (a cancelled beforeunload prompt), the diagnostic renders too.
   const contractVersion = contract?.version;
+  const [stuckVersion, setStuckVersion] = useState<unknown>(undefined);
   const reloadDue = useMemo(
-    () => shouldReloadForContractVersion(contractVersion),
-    [contractVersion],
+    () => stuckVersion !== contractVersion && shouldReloadForContractVersion(contractVersion),
+    [contractVersion, stuckVersion],
   );
   useEffect(() => {
-    applyContractVersion(contractVersion);
-  }, [contractVersion]);
+    const reloaded = applyContractVersion(contractVersion);
+    if (!reloadDue) return undefined;
+    // The guard is set when this run or an earlier one (StrictMode) started
+    // the reload: give it time to leave the page. Otherwise storage refused
+    // the guard and no reload started: show the diagnostic now.
+    const underWay = reloaded || !shouldReloadForContractVersion(contractVersion);
+    const timer = window.setTimeout(
+      () => setStuckVersion(contractVersion),
+      underWay ? RELOAD_GRACE_MS : 0,
+    );
+    return () => window.clearTimeout(timer);
+  }, [contractVersion, reloadDue]);
 
   // page.notifications -> the same toasts as the flash messages.
   useContractNotifications(validationErrors ? undefined : contract?.notifications);

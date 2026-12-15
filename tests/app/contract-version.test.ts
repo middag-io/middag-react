@@ -61,6 +61,17 @@ describe("contract version guard", () => {
     expect(shouldReloadForContractVersion("3")).toBe(true);
   });
 
+  it("does not reload when storage refuses the guard", () => {
+    const reload = vi.fn();
+    const spy = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("full", "QuotaExceededError");
+    });
+
+    expect(applyContractVersion("3", reload)).toBe(false);
+    expect(reload).not.toHaveBeenCalled();
+    spy.mockRestore();
+  });
+
   it("never reloads for a missing or non-string version", () => {
     const reload = vi.fn();
     for (const version of [undefined, null, 2, {}]) {
