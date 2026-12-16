@@ -1,12 +1,12 @@
 "use client";
 
-import { useMemo, useState, type ReactElement, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactElement, type ReactNode } from "react";
 import type { TFunction } from "i18next";
 
 import { buildFormSchema } from "@/base/form/form-schema-builder";
 import { isFieldVisible } from "@/base/form/form-utils";
 import { FormField, type HeadingLevel } from "@/base/form/FormField";
-import { drawerWidth } from "@/base/utils/size";
+import { drawerWidth, drawerWidthStyle } from "@/base/utils/size";
 import type { FormFieldNode, FormSchemaNode } from "@/contracts/block-data";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
@@ -79,9 +79,7 @@ function renderNodes(
         return (
           <section key={node.id} className="space-y-3">
             {sectionLabel && (
-              <div className="text-muted-foreground type-body-sm font-medium tracking-[0.04em] uppercase">
-                {sectionLabel}
-              </div>
+              <div className="text-muted-foreground type-body-sm font-medium">{sectionLabel}</div>
             )}
             {renderNodes(node.children, values, errors, setValue, t, headingLevel)}
           </section>
@@ -149,6 +147,8 @@ export function InlineEditablePanel({
 
   // A size asked by the opening action prevails over the page drawer width.
   const baseWidth = drawerWidth(size, width);
+  const baseWidthStyle = drawerWidthStyle(size, width);
+  const panelRef = useRef<HTMLDivElement>(null);
   const [resizeWidth, setResizeWidth] = useState<number | null>(null);
   // A manual resize lasts only while the same panel stays open with the same
   // size: closing, opening another record or a new size drops it, so the size
@@ -159,6 +159,9 @@ export function InlineEditablePanel({
     setResizeWidth(null);
   }
   const effectiveWidth = resizeWidth ?? baseWidth;
+  // Rendered width: a manual resize in pixels, otherwise the size variable
+  // (a host may override --drawer-width-*).
+  const styleWidth = resizeWidth ?? baseWidthStyle;
 
   const setValue = useMemo(
     () => (key: string, value: unknown) => {
@@ -178,10 +181,21 @@ export function InlineEditablePanel({
   const onResizeDown = (e: React.PointerEvent) => {
     e.preventDefault();
     const startX = e.clientX;
-    const startW = typeof effectiveWidth === "number" ? effectiveWidth : window.innerWidth;
+    // Start from the width on screen (it may come from a host override of the
+    // size variable); without layout (tests), from the default width.
+    const measured = panelRef.current?.getBoundingClientRect().width ?? 0;
+    const startW =
+      measured > 0
+        ? measured
+        : typeof effectiveWidth === "number"
+          ? effectiveWidth
+          : window.innerWidth;
     // The drag range reaches at least the opening width, so a large size
     // (xl, full) does not snap down to the default maximum on the first drag.
-    const opened = typeof baseWidth === "number" ? baseWidth : window.innerWidth;
+    const opened = Math.max(
+      typeof baseWidth === "number" ? baseWidth : window.innerWidth,
+      resizeWidth === null ? measured : 0,
+    );
     const maxW = Math.max(MAX_RESIZE_WIDTH, opened);
     const move = (ev: PointerEvent) => {
       setResizeWidth(Math.min(maxW, Math.max(MIN_RESIZE_WIDTH, startW + (startX - ev.clientX))));
@@ -217,8 +231,9 @@ export function InlineEditablePanel({
       <div
         role="dialog"
         aria-modal="true"
-        className="bg-background z-modal fixed top-0 right-0 bottom-0 flex flex-col overflow-hidden border-l shadow-2xl"
-        style={{ width: effectiveWidth }}
+        className="bg-background z-modal shadow-overlay fixed top-0 right-0 bottom-0 flex flex-col overflow-hidden border-l"
+        ref={panelRef}
+        style={{ width: styleWidth }}
       >
         <div
           onPointerDown={onResizeDown}
@@ -230,7 +245,7 @@ export function InlineEditablePanel({
         <div className="border-border/60 flex items-start gap-2 border-b px-4 pt-3 pb-3">
           <div className="min-w-0 flex-1">
             {descriptor?.subtitle && (
-              <div className="text-muted-foreground type-code-block mb-0.5 font-medium tracking-wide uppercase">
+              <div className="text-muted-foreground type-code-block mb-0.5 font-medium">
                 {descriptor.subtitle}
               </div>
             )}

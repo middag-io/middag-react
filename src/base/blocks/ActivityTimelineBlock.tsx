@@ -89,9 +89,7 @@ export function ActivityTimelineBlock({
     <ol role="list" aria-label={t("middag.ui.activity.timeline_label")} className="space-y-6">
       {data.groups.map((group) => (
         <li key={group.label}>
-          <h3 className="text-muted-foreground type-heading-2xs mb-3 tracking-wide uppercase">
-            {group.label}
-          </h3>
+          <h3 className="text-muted-foreground type-heading-2xs mb-3">{group.label}</h3>
           <ol className="space-y-3">
             {group.entries.map((entry) => (
               <li

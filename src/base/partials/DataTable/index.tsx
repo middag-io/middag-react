@@ -32,6 +32,7 @@ import {
 import { useRemember } from "@/base/hooks/useRemember";
 import { EmptyPlaceholder } from "@/base/partials/EmptyPlaceholder";
 import { FilterBar } from "@/base/partials/FilterBar";
+import { buttonPropsForIntent, isDangerIntent } from "@/base/utils/action-intent";
 import { getIcon } from "@/base/utils/icons";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
@@ -57,6 +58,11 @@ import type {
   DataTableProps,
   DataTableRowAction,
 } from "./types";
+
+/** Row action intent as an action intent: `default` is the neutral one (none). */
+function actionIntent(intent: string | undefined): string | undefined {
+  return intent === "default" ? undefined : intent;
+}
 
 // ---------------------------------------------------------------------------
 // Null-safe text fallback (used when no cell renderer is registered)
@@ -99,7 +105,9 @@ function RowActionButtons<TData>({
           <Button
             key={action.id}
             data-testid={rowActionTestId(action.id)}
-            variant={isButton ? (action.intent === "danger" ? "destructive" : "outline") : "ghost"}
+            {...(isButton
+              ? buttonPropsForIntent(actionIntent(action.intent), "outline")
+              : { variant: "ghost" as const })}
             size={isButton ? "xs" : "icon-xs"}
             onClick={(e) => {
               e.stopPropagation();
@@ -108,7 +116,9 @@ function RowActionButtons<TData>({
             title={isDisabled && reason ? reason : action.label}
             disabled={isDisabled || isLoading}
             className={cn(
-              !isButton && action.intent === "danger" && "text-destructive hover:text-destructive",
+              !isButton &&
+                isDangerIntent(actionIntent(action.intent)) &&
+                "text-destructive hover:text-destructive",
             )}
           >
             {isLoading ? (
@@ -168,7 +178,7 @@ function RowActionButtons<TData>({
                     if (!isDisabled && !isLoading) action.onAction(row);
                   }}
                   disabled={isDisabled || isLoading}
-                  className={cn(action.intent === "danger" && "text-destructive")}
+                  className={cn(isDangerIntent(actionIntent(action.intent)) && "text-destructive")}
                 >
                   {action.icon && (
                     <HugeiconsIcon
@@ -232,7 +242,7 @@ function MobileCardView<TData>({
             className={cn(
               "rounded-medium space-y-2 border p-4 transition-colors",
               clickable && "hover:border-primary/50 cursor-pointer",
-              isSelected && "bg-muted/50 border-primary/30",
+              isSelected && "bg-muted/50 border-selected",
             )}
             role={clickable ? "button" : undefined}
             tabIndex={clickable ? 0 : undefined}
@@ -455,7 +465,7 @@ function MinimalColumnHeader<TData, TValue>({
       <button
         type="button"
         onClick={handleClick}
-        className="text-muted-foreground hover:text-secondary-foreground type-body-sm flex h-full cursor-pointer items-center font-medium tracking-[0.04em] whitespace-nowrap uppercase select-none"
+        className="text-muted-foreground hover:text-secondary-foreground type-body-sm flex h-full cursor-pointer items-center font-medium whitespace-nowrap select-none"
       >
         {title}
         <span
@@ -468,7 +478,7 @@ function MinimalColumnHeader<TData, TValue>({
   }
 
   return (
-    <div className="text-muted-foreground type-body-sm flex h-full items-center font-medium tracking-[0.04em] whitespace-nowrap uppercase select-none">
+    <div className="text-muted-foreground type-body-sm flex h-full items-center font-medium whitespace-nowrap select-none">
       {title}
     </div>
   );
@@ -1149,7 +1159,7 @@ export function DataTable<TData extends object>({
                     <th
                       key={header.id}
                       scope="col"
-                      className="text-muted-foreground type-body-sm h-8 px-4 text-left font-medium tracking-[0.04em] uppercase"
+                      className="text-muted-foreground type-body-sm h-8 px-4 text-left font-medium"
                       style={{
                         ...(header.getSize() !== 150 ? { width: header.getSize() } : {}),
                         maxWidth: columnMaxWidth(header.column.id),

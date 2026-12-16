@@ -248,7 +248,7 @@ export function BasicShell({
         <a
           href="#middag-main-content"
           data-slot="skip-link"
-          className="bg-background text-foreground focus-visible:ring-ring rounded-small type-body px-3 py-2 font-medium shadow-md focus-visible:ring-2 focus-visible:outline-none"
+          className="bg-background text-foreground focus-visible:ring-ring rounded-small type-body shadow-overlay px-3 py-2 font-medium focus-visible:ring-2 focus-visible:outline-none"
         >
           {t("middag.ui.shell.skip_to_content")}
         </a>

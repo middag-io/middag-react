@@ -38,6 +38,8 @@
    entries that re-import this file (demo/, react-demo mock) add their own
    @source directives on top. */
 @import "tailwindcss" source("../src");
+/* Code font (decision: one open font for code, JetBrains Mono), loaded with the tokens. */
+@import "@fontsource-variable/jetbrains-mono";
 @import "./base/theme/tokens.css";
 @import "./base/theme/theme-bridge.css";
 /* Compile-time utility→token mapping, shared with the react-pro CSS build

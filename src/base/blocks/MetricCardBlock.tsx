@@ -46,7 +46,7 @@ const DELTA_DIRECTIONS = ["positive", "negative", "neutral"] as const;
 
 const DELTA_STYLES = {
   positive: "text-success-text",
-  negative: "text-destructive",
+  negative: "text-destructive-text",
   neutral: "text-muted-foreground",
 };
 
@@ -80,7 +80,7 @@ export function MetricCardBlock({ block }: BlockProps<MetricCardBlockData>): Rea
     <Card
       className={cn(
         "duration-normal gap-3 py-4 transition-shadow",
-        data.href && "hover:bg-accent/50 cursor-pointer hover:shadow-sm",
+        data.href && "hover:bg-accent/50 hover:shadow-raised cursor-pointer",
       )}
     >
       <CardHeader className="pb-0">

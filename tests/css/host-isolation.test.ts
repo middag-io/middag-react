@@ -425,6 +425,55 @@ describe.each(ENGINES)(
       expect(await style("#field", "color")).toBe("rgb(4, 5, 6)");
     });
 
+    it("keeps the toast description in body text color and darkens the light title", async (ctx) => {
+      if (!browser) return ctx.skip();
+      const toast = (
+        wrapper: string,
+      ) => `${wrapper}<div class="middag-root" style="--muted-foreground: rgb(1, 2, 3); --foreground: rgb(4, 5, 6); --destructive-text: rgb(7, 8, 9)">
+         <section data-sonner-toaster="true">
+           <ol><li data-sonner-toast data-type="error">
+             <div data-title id="title">Failed</div>
+             <div data-description id="desc">Try again.</div>
+           </li></ol>
+         </section>
+       </div>${wrapper ? "</div>" : ""}
+       <span id="mix" style="color: color-mix(in oklab, rgb(7, 8, 9) 80%, black)">ref</span>`;
+
+      // Light mode: description muted, title is the type color 20% toward black.
+      await render([libraryCss], toast(""));
+      expect(await style("#desc", "color")).toBe("rgb(1, 2, 3)");
+      expect(await style("#title", "color")).toBe(await style("#mix", "color"));
+
+      // Dark mode by class on <html>: description foreground, title the type color.
+      await render([libraryCss], toast(""));
+      await page.evaluate(() => document.documentElement.classList.add("dark"));
+      expect(await style("#desc", "color")).toBe("rgb(4, 5, 6)");
+      expect(await style("#title", "color")).toBe("rgb(7, 8, 9)");
+
+      // Dark mode by data-theme on an ancestor: same result.
+      await render([libraryCss], toast('<div data-theme="dark">'));
+      expect(await style("#desc", "color")).toBe("rgb(4, 5, 6)");
+      expect(await style("#title", "color")).toBe("rgb(7, 8, 9)");
+    });
+
+    it("paints success, warning and info buttons with the role colors of the theme", async (ctx) => {
+      if (!browser) return ctx.skip();
+      await render(
+        [libraryCss],
+        `<div class="middag-root" style="--success: rgb(1, 2, 3); --success-foreground: rgb(4, 5, 6); --warning: rgb(7, 8, 9); --warning-foreground: rgb(10, 11, 12); --info: rgb(13, 14, 15); --info-foreground: rgb(16, 17, 18)">
+         <button data-slot="button" data-intent="success" id="ok" class="bg-primary text-primary-foreground">x</button>
+         <button data-slot="button" data-intent="warning" id="warn" class="bg-primary text-primary-foreground">x</button>
+         <button data-slot="button" data-intent="info" id="info" class="bg-primary text-primary-foreground">x</button>
+       </div>`,
+      );
+      expect(await style("#ok", "background-color")).toBe("rgb(1, 2, 3)");
+      expect(await style("#ok", "color")).toBe("rgb(4, 5, 6)");
+      expect(await style("#warn", "background-color")).toBe("rgb(7, 8, 9)");
+      expect(await style("#warn", "color")).toBe("rgb(10, 11, 12)");
+      expect(await style("#info", "background-color")).toBe("rgb(13, 14, 15)");
+      expect(await style("#info", "color")).toBe("rgb(16, 17, 18)");
+    });
+
     it("component-decisions.css applies inside .middag-root", async (ctx) => {
       if (!browser) return ctx.skip();
       await render(
@@ -444,6 +493,22 @@ describe.each(ENGINES)(
       expect(await style("#sep", "transform", "::after")).toBe("matrix(1, 0, 0, 0, 0, 0)");
       expect(await style("#ind", "position")).toBe("absolute");
       expect(await style("#ind", "transform")).toBe("matrix(1, 0, 0, 1, 12, 0)");
+    });
+
+    it("gives every overlay the overlay elevation and the selected border 2px", async (ctx) => {
+      if (!browser) return ctx.skip();
+      await render(
+        [libraryCss],
+        `<div class="middag-root" style="--elevation-overlay: rgb(1, 2, 3) 0px 9px 9px 0px; --border-selected: rgb(4, 5, 6)">
+         <div data-slot="dialog-content" data-state="open" id="dialog" class="shadow-lg">x</div>
+         <div data-slot="dropdown-menu-content" data-state="open" id="menu" class="shadow-md">x</div>
+         <div id="card" class="border-selected border">x</div>
+       </div>`,
+      );
+      expect(await style("#dialog", "box-shadow")).toBe("rgb(1, 2, 3) 0px 9px 9px 0px");
+      expect(await style("#menu", "box-shadow")).toBe("rgb(1, 2, 3) 0px 9px 9px 0px");
+      expect(await style("#card", "border-top-color")).toBe("rgb(4, 5, 6)");
+      expect(await style("#card", "outline-width")).toBe("1px");
     });
   },
 );

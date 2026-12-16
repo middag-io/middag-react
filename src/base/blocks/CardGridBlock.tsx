@@ -153,8 +153,8 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
             className={cn(
               "bg-card text-card-foreground rounded-medium relative border p-5 text-left transition-all",
               "cursor-pointer",
-              "hover:border-primary/50 hover:shadow-sm",
-              isSelected && "border-primary ring-primary/20 ring-2",
+              "hover:border-primary/50 hover:shadow-raised",
+              isSelected && "border-selected",
             )}
           >
             {hasActions && (
@@ -307,9 +307,7 @@ function StoreCard({ row }: { row: Record<string, unknown> }): ReactElement {
         </div>
         <div className="min-w-0 flex-1">
           <div className="truncate font-bold">{String(row.fullname ?? "")}</div>
-          <div className="text-muted-foreground type-body-sm tracking-wider uppercase">
-            {provider}
-          </div>
+          <div className="text-muted-foreground type-body-sm">{provider}</div>
         </div>
       </div>
       <div className="flex items-center justify-between border-t pt-3">

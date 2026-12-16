@@ -138,12 +138,77 @@
   --toast-tone: var(--destructive) !important;
   --toast-text: var(--destructive-text, var(--foreground)) !important;
 }
-/* Description of every toast (typed or not) uses the toast's own text color.
- * Sonner paints it grey for the theme it believes is active; when that does not
- * match the page mode, dark grey lands on a dark toast. The repeated attribute
- * beats Sonner's rule, which is injected after this sheet. */
+/* Description of every toast (typed or not) is body text, never tinted by the
+ * type color (the type color stays on the icon, title and border): muted grey
+ * in light mode, the foreground color in dark mode. It reads the page mode, not
+ * Sonner's: Sonner paints it grey for the theme it believes is active, and when
+ * that does not match the page, dark grey lands on a dark toast. The repeated
+ * attribute beats Sonner's rule, which is injected after this sheet. */
 .middag-root [data-sonner-toaster][data-sonner-toaster] [data-sonner-toast] [data-description] {
-  color: var(--normal-text) !important;
+  color: var(--muted-foreground) !important;
+}
+:root.dark
+  .middag-root
+  [data-sonner-toaster][data-sonner-toaster]
+  [data-sonner-toast]
+  [data-description],
+[data-theme="dark"]
+  .middag-root
+  [data-sonner-toaster][data-sonner-toaster]
+  [data-sonner-toast]
+  [data-description] {
+  color: var(--foreground) !important;
+}
+/* Title of a typed toast: in light mode, the type color mixed 20% toward
+ * black, so it reaches 4.5:1 on the tinted fill (the plain warning, info and
+ * success text colors measured 2.9 to 4.1:1). Dark mode (by class or by
+ * data-theme on an ancestor) keeps the type color as is. */
+.middag-root
+  [data-sonner-toaster][data-sonner-toaster]
+  [data-sonner-toast][data-type]
+  [data-title] {
+  color: color-mix(in oklab, var(--toast-text, var(--foreground)) 80%, black) !important;
+}
+:root.dark
+  .middag-root
+  [data-sonner-toaster][data-sonner-toaster]
+  [data-sonner-toast][data-type]
+  [data-title],
+[data-theme="dark"]
+  .middag-root
+  [data-sonner-toaster][data-sonner-toaster]
+  [data-sonner-toast][data-type]
+  [data-title] {
+  color: var(--toast-text, var(--foreground)) !important;
+}
+
+/* ── Buttons in role colors ───────────────────────────────────────────────────
+ * The action intents success, warning and info render the solid button shape
+ * (variant default) with data-intent; the color comes from the role tokens of
+ * the active theme, so every theme paints its own. Hover dims the fill like
+ * the other solid variants. */
+.middag-root [data-slot="button"][data-intent="success"] {
+  --button-role: var(--success);
+  --button-role-foreground: var(--success-foreground);
+}
+.middag-root [data-slot="button"][data-intent="warning"] {
+  --button-role: var(--warning);
+  --button-role-foreground: var(--warning-foreground);
+}
+.middag-root [data-slot="button"][data-intent="info"] {
+  --button-role: var(--info);
+  --button-role-foreground: var(--info-foreground);
+}
+.middag-root [data-slot="button"][data-intent="success"],
+.middag-root [data-slot="button"][data-intent="warning"],
+.middag-root [data-slot="button"][data-intent="info"] {
+  background-color: var(--button-role) !important;
+  color: var(--button-role-foreground) !important;
+}
+.middag-root [data-slot="button"][data-intent="success"]:hover,
+.middag-root [data-slot="button"][data-intent="warning"]:hover,
+.middag-root [data-slot="button"][data-intent="info"]:hover {
+  background-color: color-mix(in oklab, var(--button-role) 90%, transparent) !important;
 }
 
 /* ── Dialog body ──────────────────────────────────────────────────────────────
@@ -245,10 +310,11 @@
   }
 }
 .middag-root [data-slot="sheet-overlay"][data-state="open"] {
-  animation: middag-sheet-fade-in var(--duration-slow, 300ms) var(--ease-default, ease-out) !important;
+  animation: middag-sheet-fade-in var(--duration-slow, 300ms) var(--ease-panel-enter, ease-out) !important;
 }
 .middag-root [data-slot="sheet-overlay"][data-state="closed"] {
-  animation: middag-sheet-fade-out var(--duration-moderate, 200ms) ease-in forwards !important;
+  animation: middag-sheet-fade-out var(--duration-moderate, 200ms) var(--ease-exit, ease-in)
+    forwards !important;
 }
 .middag-root [data-slot="sheet-content"].inset-y-0.right-0 {
   --sheet-from-x: 100% !important;
@@ -263,10 +329,65 @@
   --sheet-from-y: 100% !important;
 }
 .middag-root [data-slot="sheet-content"][data-state="open"] {
-  animation: middag-sheet-in var(--duration-slow, 300ms) var(--ease-default, ease-out) !important;
+  animation: middag-sheet-in var(--duration-slow, 300ms) var(--ease-panel-enter, ease-out) !important;
 }
 .middag-root [data-slot="sheet-content"][data-state="closed"] {
-  animation: middag-sheet-out var(--duration-moderate, 200ms) ease-in forwards !important;
+  animation: middag-sheet-out var(--duration-moderate, 200ms) var(--ease-exit, ease-in) forwards !important;
+}
+
+/* ── Overlays: elevation and easing ───────────────────────────────────────────
+ * Everything that floats above the page (dialogs, sheets, drawers, menus,
+ * popovers, selects, hover cards) has the overlay elevation, whatever shadow
+ * the primitive ships with. Opening uses the curve for its use (modal or
+ * popup); closing always uses the exit curve. Only the timing changes here:
+ * the primitives' own fade and zoom keep running. */
+.middag-root [data-slot="dialog-content"][data-slot],
+.middag-root [data-slot="alert-dialog-content"][data-slot],
+.middag-root [data-slot="sheet-content"][data-slot],
+.middag-root [data-slot="drawer-content"][data-slot],
+.middag-root [data-slot="popover-content"][data-slot],
+.middag-root [data-slot="dropdown-menu-content"][data-slot],
+.middag-root [data-slot="dropdown-menu-sub-content"][data-slot],
+.middag-root [data-slot="context-menu-content"][data-slot],
+.middag-root [data-slot="context-menu-sub-content"][data-slot],
+.middag-root [data-slot="menubar-content"][data-slot],
+.middag-root [data-slot="menubar-sub-content"][data-slot],
+.middag-root [data-slot="select-content"][data-slot],
+.middag-root [data-slot="hover-card-content"][data-slot],
+.middag-root [data-slot="combobox-content"][data-slot],
+.middag-root [data-slot="autocomplete-popup"][data-slot] {
+  box-shadow: var(--elevation-overlay) !important;
+}
+.middag-root [data-slot="dialog-content"][data-state="open"],
+.middag-root [data-slot="alert-dialog-content"][data-state="open"] {
+  animation-timing-function: var(--ease-modal) !important;
+}
+.middag-root [data-slot="popover-content"][data-state="open"],
+.middag-root [data-slot="dropdown-menu-content"][data-state="open"],
+.middag-root [data-slot="dropdown-menu-sub-content"][data-state="open"],
+.middag-root [data-slot="context-menu-content"][data-state="open"],
+.middag-root [data-slot="context-menu-sub-content"][data-state="open"],
+.middag-root [data-slot="menubar-content"][data-state="open"],
+.middag-root [data-slot="menubar-sub-content"][data-state="open"],
+.middag-root [data-slot="select-content"][data-state="open"],
+.middag-root [data-slot="hover-card-content"][data-state="open"],
+.middag-root [data-slot="tooltip-content"][data-state="delayed-open"],
+.middag-root [data-slot="tooltip-content"][data-state="instant-open"] {
+  animation-timing-function: var(--ease-popup) !important;
+}
+.middag-root [data-slot="dialog-content"][data-state="closed"],
+.middag-root [data-slot="alert-dialog-content"][data-state="closed"],
+.middag-root [data-slot="popover-content"][data-state="closed"],
+.middag-root [data-slot="dropdown-menu-content"][data-state="closed"],
+.middag-root [data-slot="dropdown-menu-sub-content"][data-state="closed"],
+.middag-root [data-slot="context-menu-content"][data-state="closed"],
+.middag-root [data-slot="context-menu-sub-content"][data-state="closed"],
+.middag-root [data-slot="menubar-content"][data-state="closed"],
+.middag-root [data-slot="menubar-sub-content"][data-state="closed"],
+.middag-root [data-slot="select-content"][data-state="closed"],
+.middag-root [data-slot="hover-card-content"][data-state="closed"],
+.middag-root [data-slot="tooltip-content"][data-state="closed"] {
+  animation-timing-function: var(--ease-exit) !important;
 }
 
 /* ── Timeline motion ──────────────────────────────────────────────────────────

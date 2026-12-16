@@ -22,7 +22,6 @@ import { DataTable } from "@/base/partials/DataTable";
 import type { DataTableParamChange } from "@/base/partials/DataTable/types";
 import { useEditablePanel } from "@/base/shell/partials/EditablePanelContext";
 import { useInspector } from "@/base/shell/partials/InspectorContext";
-import { isDangerIntent } from "@/base/utils/action-intent";
 import { formatColumnValue, isColumnFormat } from "@/base/utils/column-format";
 import { evaluateCondition } from "@/base/utils/conditions";
 import { interpolate } from "@/base/utils/interpolate";
@@ -372,7 +371,9 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
       id: action.id,
       label: renderLabel(action.label, t),
       icon: action.icon,
-      intent: isDangerIntent(action.intent) ? ("danger" as const) : ("default" as const),
+      // Passed as sent: DataTable picks the variant (role colors, link) and
+      // styles an unknown intent as destructive.
+      intent: action.intent,
       variant: knownValue(action.variant, ROW_ACTION_VARIANTS),
       onAction: (row: Record<string, unknown>) => {
         const resolvedHref = interpolate(target.url, row);
