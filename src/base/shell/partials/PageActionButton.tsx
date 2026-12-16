@@ -26,6 +26,7 @@ import type { PageAction } from "@/contracts/page-contract";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
 import { resolveActionTarget } from "@/lib/actions/resolve-action-target";
+import { warnUnsupportedActionTarget } from "@/lib/actions/unsupported-target";
 import { actionTestId } from "@/lib/test-ids";
 import { Button } from "@/primitives/reui/button";
 
@@ -42,7 +43,14 @@ export function PageActionButton({ action }: { action: PageAction }): ReactEleme
   const effectiveLoading = isLoading || action.loading === true;
 
   const executeAction = useCallback(() => {
-    if (!target.url) return;
+    if (!target.url) {
+      warnUnsupportedActionTarget(target, {
+        actionId: action.id,
+        surface: "a page action",
+        requestedKind: action.target?.kind,
+      });
+      return;
+    }
 
     if (isNavigation) {
       router.visit(target.url);
