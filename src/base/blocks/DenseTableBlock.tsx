@@ -341,6 +341,7 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
           ((col.variant as any) ?? ("text" as const)),
     timestampFormat: col.timestampFormat,
     sortable: col.sortable,
+    searchable: col.searchable,
     minWidth: col.minWidth,
     maxWidth: col.maxWidth,
     statusMap: mapOrUndefined(col.statusMap),
@@ -512,6 +513,8 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
         onRowClick={inspectorEnabled || data.rowHref ? handleRowClick : undefined}
         selectedRowKey={inspectorEnabled && selectedId ? String(selectedId) : undefined}
         isLoading={isLoading}
+        // The table says whether it offers a search box; no options means it does.
+        searchable={data.options?.searchable ?? true}
         searchValue={urlSearch}
         searchPlaceholder={data.searchPlaceholder}
         emptyStateIcon={data.emptyState?.icon}

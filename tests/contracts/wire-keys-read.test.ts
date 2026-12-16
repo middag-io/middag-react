@@ -46,9 +46,11 @@ const IGNORED: Record<string, string> = {
   "NavigationNode.drilldown": "a hint for the client shell; the Community shells do not read it",
   // Carried on the wire, not used by the Community blocks today.
   "TableDisplayOptions.selectable": "table display options are not read by the Community client",
-  // The name check alone would pass: the filters primitive has its own
-  // `searchable` field option, unrelated to the table's display options.
-  "TableDisplayOptions.searchable": "table display options are not read by the Community client",
+  // `TableConfig` is declared in the schema and nothing references it, so no
+  // block can carry a `Column`: the key cannot reach the client. The name
+  // check alone would pass anyway — the filters primitive has its own
+  // `searchable` field option, unrelated to a table column.
+  "Column.searchable": "TableConfig, the only owner of Column, is unreferenced in the schema",
   "ActivityTimelineBlockData.limit": "the Community client renders every entry it receives",
   "Identity.roles": "the Community client reads capabilities, not roles",
   "SharedAuth.roles": "the Community client reads capabilities, not roles",

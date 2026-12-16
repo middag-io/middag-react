@@ -505,6 +505,7 @@ export function DataTable<TData extends object>({
   bulkActions,
   isLoading = false,
   searchPlaceholder: _searchPlaceholder,
+  searchable = true,
   searchValue: controlledSearch = "",
   emptyStateIcon,
   emptyStateTitle: _emptyStateTitle,
@@ -528,6 +529,14 @@ export function DataTable<TData extends object>({
   // -----------------------------------------------------------------------
   // Local state
   // -----------------------------------------------------------------------
+  // Null when no column says: the search reads every value of the row.
+  const searchableKeys = useMemo(
+    () =>
+      columns.some((column) => column.searchable !== undefined)
+        ? columns.filter((column) => column.searchable).map((column) => column.key)
+        : null,
+    [columns],
+  );
   const [searchInput, setSearchInput] = useState(controlledSearch);
   const debouncedSearch = useDebounce(searchInput, 300);
   const prevDebouncedRef = useRef(debouncedSearch);
@@ -796,6 +805,14 @@ export function DataTable<TData extends object>({
     globalFilterFn: (row, _columnId, filterValue) => {
       if (filterValue == null || filterValue === "") return true;
       const needle = String(filterValue).toLowerCase();
+      // A column says whether the search reads it. When no column of the table
+      // says, the search reads the whole row, which is what it did before the
+      // key was honoured.
+      const source = searchableKeys
+        ? Object.fromEntries(
+            searchableKeys.map((key) => [key, (row.original as Record<string, unknown>)[key]]),
+          )
+        : row.original;
       const collect = (v: unknown): string => {
         if (v == null) return "";
         if (Array.isArray(v)) return v.map(collect).join(" ");
@@ -807,7 +824,7 @@ export function DataTable<TData extends object>({
         }
         return String(v);
       };
-      return collect(row.original).toLowerCase().includes(needle);
+      return collect(source).toLowerCase().includes(needle);
     },
     onSortingChange: handleSortingChange,
     onRowSelectionChange: setRowSelection,
@@ -979,26 +996,28 @@ export function DataTable<TData extends object>({
 
       {/* Toolbar (Jira-like enterprise style) */}
       <div className="border-border/50 flex flex-wrap items-center gap-2 border-b px-4 py-2">
-        {/* Search input */}
-        <div className="relative w-[220px]">
-          <svg
-            className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
-          >
-            <circle cx="11" cy="11" r="8" />
-            <path d="m21 21-4.35-4.35" />
-          </svg>
-          <input
-            type="text"
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            placeholder={_searchPlaceholder ?? t("middag.ui.table.search_placeholder")}
-            className="border-border bg-popover text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-primary/20 rounded-small type-body-sm h-[30px] w-full border pr-3 pl-8 transition-[border-color,box-shadow] outline-none focus:ring-2"
-          />
-        </div>
+        {/* Search input — the table says whether it offers one. */}
+        {searchable && (
+          <div className="relative w-[220px]">
+            <svg
+              className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+            >
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.35-4.35" />
+            </svg>
+            <input
+              type="text"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              placeholder={_searchPlaceholder ?? t("middag.ui.table.search_placeholder")}
+              className="border-border bg-popover text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-primary/20 rounded-small type-body-sm h-[30px] w-full border pr-3 pl-8 transition-[border-color,box-shadow] outline-none focus:ring-2"
+            />
+          </div>
+        )}
 
         {/* Applied filter chips (enterprise label:value style) */}
         {Object.entries(activeFilters).map(([key, value]) => {
