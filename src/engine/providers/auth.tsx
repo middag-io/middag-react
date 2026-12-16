@@ -72,6 +72,26 @@ export function useAuth(): AuthContextValue {
   return ctx;
 }
 
+/**
+ * The capability check, tolerant of a missing provider — for library code that
+ * gates an action and must not make AuthProvider mandatory.
+ *
+ * With no provider the host never opted into capabilities: nothing is gated,
+ * which is what it had before, and the server is still what refuses the
+ * action. Inside the provider a guest page has no `auth`, so every gated
+ * action is hidden: the host asked for the gate and nothing here can tell
+ * whether the guest qualifies.
+ *
+ * Internal: not exported from the package barrel. Hosts use `useAuth`.
+ */
+// eslint-disable-next-line react-refresh/only-export-components
+export function useCapabilityCheck(): (capability: string) => boolean {
+  const ctx = useContext(AuthContext);
+  return ctx ? ctx.can : ALLOW_EVERY_CAPABILITY;
+}
+
+const ALLOW_EVERY_CAPABILITY = () => true;
+
 /** Render children only if user has the capability. */
 export function Can({ capability, children }: { capability: string; children: ReactNode }) {
   const { can } = useAuth();

@@ -20,15 +20,18 @@ import type {
   ExecutableAction,
 } from "@/contracts/block-data";
 import { EntityLink } from "@/engine/EntityRoutes";
+import { useCapabilityCheck } from "@/engine/providers/auth";
 import type { BlockProps } from "@/engine/registries";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
+import { allowedByCapability } from "@/lib/actions/capability";
 import { resolveActionTarget } from "@/lib/actions/resolve-action-target";
 import { Button } from "@/primitives/reui/button";
 import { Skeleton } from "@/primitives/reui/skeleton";
 
 export function DetailPanelBlock({ block }: BlockProps<DetailPanelBlockData>): ReactElement {
   const { t } = useTranslation();
+  const can = useCapabilityCheck();
   const { data, meta } = block;
   const isLoading = meta?.loading === true;
 
@@ -57,9 +60,10 @@ export function DetailPanelBlock({ block }: BlockProps<DetailPanelBlockData>): R
             <h3 id={`${section.id}-heading`} className="text-foreground type-heading-md">
               {renderLabel(section.title, t)}
             </h3>
-            {section.actions && section.actions.length > 0 && (
+            {/* The host gates an action the user may not run; the server still refuses it. */}
+            {allowedByCapability(section.actions, can).length > 0 && (
               <div className="flex gap-2">
-                {section.actions.map((action) => (
+                {allowedByCapability(section.actions, can).map((action) => (
                   <SectionActionButton key={action.id} action={action} />
                 ))}
               </div>

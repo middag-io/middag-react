@@ -33,9 +33,11 @@ import {
   type TableQueryState,
 } from "@/base/utils/table-query";
 import type { ActionConfirmation, DenseTableBlockData } from "@/contracts/block-data";
+import { useCapabilityCheck } from "@/engine/providers/auth";
 import type { BlockProps } from "@/engine/registries";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
+import { allowedByCapability } from "@/lib/actions/capability";
 import {
   resolveActionTarget,
   type ResolvedActionTarget,
@@ -83,6 +85,7 @@ function needsHref(kind: ResolvedActionTarget["kind"]): boolean {
 
 export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): ReactElement {
   const { t, locale } = useTranslation();
+  const can = useCapabilityCheck();
   const { data, key, meta } = block;
   // PHP sends an empty map as `[]`: normalise rows and filters once, here.
   const rows = useMemo(() => normalizeRows(data.rows), [data.rows]);
@@ -365,7 +368,8 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
     : undefined;
 
   // Map row actions with condition evaluation and confirmation support
-  const rowActions = data.rowActions?.map((action) => {
+  // The host gates an action the user may not run; the server still refuses it.
+  const rowActions = allowedByCapability(data.rowActions, can).map((action) => {
     const target = resolveActionTarget(action);
     return {
       id: action.id,

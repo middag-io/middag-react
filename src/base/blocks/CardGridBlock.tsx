@@ -29,16 +29,21 @@ import type {
   CardGridBlockData,
   CardGridColumnDef,
 } from "@/contracts/block-data";
+import { useCapabilityCheck } from "@/engine/providers/auth";
 import type { BlockProps } from "@/engine/registries";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
+import { allowedByCapability } from "@/lib/actions/capability";
 import { resolveActionTarget } from "@/lib/actions/resolve-action-target";
 import { cn } from "@/lib/utils";
 import { Button } from "@/primitives/reui/button";
 
 export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactElement {
   const { t } = useTranslation();
+  const can = useCapabilityCheck();
   const { data } = block;
+  // The host gates an action the user may not run; the server still refuses it.
+  const visibleRowActions = allowedByCapability(data.rowActions, can);
   // PHP sends an empty row as `[]`: normalise the rows once, here.
   const rows = useMemo(() => normalizeRows(data.rows), [data.rows]);
   const { select, selectedId, enabled } = useInspector();
@@ -136,7 +141,7 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
 
         const canSelect = enabled && id != null;
         const editHref = data.editHref ? interpolate(data.editHref, row) : undefined;
-        const hasActions = editHref != null || (data.rowActions?.length ?? 0) > 0;
+        const hasActions = editHref != null || visibleRowActions.length > 0;
 
         return (
           <div
@@ -182,7 +187,7 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
                     </Link>
                   </Button>
                 )}
-                {data.rowActions?.map((action) => (
+                {visibleRowActions.map((action) => (
                   <Button
                     key={action.id}
                     variant="ghost"

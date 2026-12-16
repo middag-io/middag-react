@@ -18,9 +18,11 @@ import { ContentDialog } from "@/base/partials/ContentDialog";
 import { getIcon } from "@/base/utils/icons";
 import type { ActionGridBlockData } from "@/contracts/block-data";
 import type { BlockDescriptor } from "@/contracts/page-contract";
+import { useCapabilityCheck } from "@/engine/providers/auth";
 import type { BlockProps } from "@/engine/registries";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
+import { allowedByCapability } from "@/lib/actions/capability";
 import { resolveActionTarget } from "@/lib/actions/resolve-action-target";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/primitives/reui/alert";
 import { Badge } from "@/primitives/reui/badge";
@@ -30,7 +32,10 @@ import { Spinner } from "@/primitives/reui/spinner";
 
 export function ActionGridBlock({ block }: BlockProps<ActionGridBlockData>): ReactElement {
   const { t } = useTranslation();
+  const can = useCapabilityCheck();
   const { data } = block;
+  // The host gates an action the user may not run; the server still refuses it.
+  const items = allowedByCapability(data.items, can);
   // Tie dismissal to the specific flash, so a new server message re-shows the
   // alert instead of staying suppressed after a previous dismissal.
   const flashKey = data.flash ? `${data.flash.success}:${data.flash.message}` : null;
@@ -60,7 +65,7 @@ export function ActionGridBlock({ block }: BlockProps<ActionGridBlockData>): Rea
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {data.items.map((item) => (
+        {items.map((item) => (
           <ActionCard key={item.id} item={item} />
         ))}
       </div>
