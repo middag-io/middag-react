@@ -10,6 +10,7 @@ import { beforeAll, describe, expect, test } from "vitest";
 
 import { BasicShell } from "@/base/shell/BasicShell";
 import type { BlockDescriptor, PageContract } from "@/contracts/page-contract";
+import { validatePageContract } from "@/contracts/page-contract-schema";
 import { registerDefaults } from "@/engine/register-defaults";
 import { registerShell, resolveBlock, resolveLayout, resolveShell } from "@/engine/registries";
 
@@ -49,5 +50,17 @@ describe.each(Object.entries(contracts))("FREE demo contract: %s", (_name, contr
     for (const block of blocks) {
       expect(resolveBlock(block.type), `block "${block.type}" must resolve`).toBeDefined();
     }
+  });
+
+  /**
+   * Resolving a block type is not the same as sending a valid one. A block
+   * whose `data` misses a required key falls out of its own branch of the
+   * schema union and into the custom-block branch, which refuses a reserved
+   * `type` — so the page renders "Invalid page contract" and the only place
+   * that says so is the browser. The demo is documentation: it has to be a
+   * payload a host could copy.
+   */
+  test("validates against the published page contract schema", () => {
+    expect(validatePageContract(contract)).toBeNull();
   });
 });

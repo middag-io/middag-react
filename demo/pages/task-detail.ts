@@ -92,6 +92,7 @@ export const taskDetailContract: PageContract = {
           data: {
             sections: [
               {
+                id: "summary",
                 title: "Summary",
                 // The section action names the record it opens. Without this
                 // `entity` the client would have nothing to open on: a
