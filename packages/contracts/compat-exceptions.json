@@ -272,5 +272,59 @@
       }
     ],
     "reason": "Extra restrictions mirrored from the producer: the key of a server-mode dense_table (meta.clientSide not true) must match ^[a-z][a-z0-9_]*$ and not be a reserved query parameter, and a DenseTableFilterDef key must match ^[A-Za-z0-9_]+$. The client mirrors these restrictions and stays strict like the producer: a page carrying a server-mode dense_table whose key breaks them (a hyphen, an uppercase letter or a reserved name), or a filter key outside that pattern, valid under rc.8, is now rejected by the client as middag.ui.contract.invalid, as the rc.9 producer rejects it. The contract version stays \"2\"."
+  },
+  {
+    "producerTag": "v2.0.0-rc.10",
+    "accept": [
+      {
+        "path": "ActionTarget",
+        "change": "oneOf lost 1 branch(es)"
+      },
+      {
+        "path": "ActionTarget.oneOf[1].kind",
+        "change": "const \"route\" -> \"request\""
+      },
+      {
+        "path": "ActionTarget.oneOf[1].route",
+        "change": "property removed"
+      },
+      {
+        "path": "ActionTarget.oneOf[1].params",
+        "change": "property removed"
+      },
+      {
+        "path": "ActionTarget.oneOf[1].endpoint",
+        "change": "new required property"
+      },
+      {
+        "path": "ActionTarget.oneOf[1].method",
+        "change": "new required property"
+      },
+      {
+        "path": "ActionTarget.oneOf[2].kind",
+        "change": "const \"request\" -> \"panel\""
+      },
+      {
+        "path": "ActionTarget.oneOf[2].endpoint",
+        "change": "property removed"
+      },
+      {
+        "path": "ActionTarget.oneOf[2].method",
+        "change": "property removed"
+      },
+      {
+        "path": "ActionTarget.oneOf[3].kind",
+        "change": "const \"panel\" -> \"modal\""
+      },
+      {
+        "path": "ActionTarget.oneOf[3].blocks",
+        "change": "new required property"
+      },
+      {
+        "path": "ActionTargetKind",
+        "change": "enum value \"route\" removed"
+      }
+    ],
+    "reason": "The route target kind leaves the wire: the host resolves a named route to a URL while it builds the page, so the target travels as a plain link. Nothing ever emitted kind: \"route\" \u2014 the client has no route table of the host, so the click reached router.visit(\"\") and went nowhere (#217) \u2014 so no payload the old schema accepted stops validating. Eleven of the twelve are the index shift of the branches after the removed one; the twelfth is the removed enum value. The contract version stays \"2\"."
   }
 ]

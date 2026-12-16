@@ -2192,15 +2192,15 @@
             },
             "ActionTarget": {
               "kind": "type",
-              "signature": "{ kind: \"link\"; href: string; external?: true; } | { kind: \"route\"; route: string; params?: { [k: string]: unknown; }; } | { kind: \"request\"; endpoint: string; method: HttpMethod; } | { kind: \"panel\"; size?: Size; } | { kind: \"modal\"; blocks: BlockDescriptor[]; title?: Label; size?: Size; }"
+              "signature": "{ kind: \"link\"; href: string; external?: true; } | { kind: \"request\"; endpoint: string; method: HttpMethod; } | { kind: \"panel\"; size?: Size; } | { kind: \"modal\"; blocks: BlockDescriptor[]; title?: Label; size?: Size; }"
             },
             "ActionTargetKind": {
               "kind": "type",
-              "signature": "\"link\" | \"route\" | \"request\" | \"panel\" | \"modal\""
+              "signature": "\"link\" | \"request\" | \"panel\" | \"modal\""
             },
             "ActionTargetKindSchema": {
               "kind": "const",
-              "signature": "z.ZodEnum<{ link: \"link\"; route: \"route\"; request: \"request\"; panel: \"panel\"; modal: \"modal\"; }>"
+              "signature": "z.ZodEnum<{ link: \"link\"; request: \"request\"; panel: \"panel\"; modal: \"modal\"; }>"
             },
             "ActionTargetSchema": {
               "kind": "const",
@@ -2824,7 +2824,7 @@
             },
             "PRODUCER": {
               "kind": "const",
-              "signature": "{ readonly package: \"middag-io/ui\"; readonly repository: \"middag-io/middag-php-ui\"; readonly ref: \"v2.0.0-rc.9\"; readonly sha: \"fb8612c1cac3bfb1427968fc437b3bd940c7b0d0\"; }"
+              "signature": "{ readonly package: \"middag-io/ui\"; readonly repository: \"middag-io/middag-php-ui\"; readonly ref: \"v2.0.0-rc.10\"; readonly sha: \"bf02c29412dfc973433806fb9843cf1fd1ff0e8c\"; }"
             },
             "ProgressValue": {
               "kind": "interface",
@@ -2868,7 +2868,7 @@
             },
             "SCHEMA_HASH": {
               "kind": "const",
-              "signature": "\"1a2dfeff2de639d7\""
+              "signature": "\"74fbdc6d3e016893\""
             },
             "SharedAuth": {
               "kind": "interface",
@@ -3021,11 +3021,11 @@
             },
             "ActionTarget": {
               "kind": "type",
-              "signature": "{ kind: \"link\"; href: string; external?: true; } | { kind: \"route\"; route: string; params?: { [k: string]: unknown; }; } | { kind: \"request\"; endpoint: string; method: HttpMethod; } | { kind: \"panel\"; size?: Size; } | { kind: \"modal\"; blocks: BlockDescriptor[]; title?: Label; size?: Size; }"
+              "signature": "{ kind: \"link\"; href: string; external?: true; } | { kind: \"request\"; endpoint: string; method: HttpMethod; } | { kind: \"panel\"; size?: Size; } | { kind: \"modal\"; blocks: BlockDescriptor[]; title?: Label; size?: Size; }"
             },
             "ActionTargetKind": {
               "kind": "type",
-              "signature": "\"link\" | \"route\" | \"request\" | \"panel\" | \"modal\""
+              "signature": "\"link\" | \"request\" | \"panel\" | \"modal\""
             },
             "ActivityTimelineBlockData": {
               "kind": "interface",
@@ -3418,11 +3418,11 @@
             },
             "PRODUCER": {
               "kind": "const",
-              "signature": "{ readonly package: \"middag-io/ui\"; readonly repository: \"middag-io/middag-php-ui\"; readonly ref: \"v2.0.0-rc.9\"; readonly sha: \"fb8612c1cac3bfb1427968fc437b3bd940c7b0d0\"; }"
+              "signature": "{ readonly package: \"middag-io/ui\"; readonly repository: \"middag-io/middag-php-ui\"; readonly ref: \"v2.0.0-rc.10\"; readonly sha: \"bf02c29412dfc973433806fb9843cf1fd1ff0e8c\"; }"
             },
             "SCHEMA_HASH": {
               "kind": "const",
-              "signature": "\"1a2dfeff2de639d7\""
+              "signature": "\"74fbdc6d3e016893\""
             }
           }
         }

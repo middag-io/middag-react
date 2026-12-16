@@ -84,7 +84,7 @@ const goldenContract = {
         {
           id: "create",
           label: "New connector",
-          target: { kind: "route", name: "connectors.create" },
+          target: { kind: "link", href: "/admin/connectors/create" },
           intent: "primary",
         },
       ],
@@ -172,7 +172,7 @@ describe("PageContract nested rejection", () => {
               // BlockDescriptor.actions is a typed Action[] (id required) — unlike
               // `data`, which is deliberately an opaque blob on the wire.
               actions: [
-                { label: "Broken", target: { kind: "route", name: "x" }, intent: "primary" },
+                { label: "Broken", target: { kind: "link", href: "/x" }, intent: "primary" },
               ],
             },
           ],

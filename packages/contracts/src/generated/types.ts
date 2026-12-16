@@ -7,9 +7,9 @@
  * Regenerate:  npm run gen:contracts
  * Drift gate:  npm run gen:contracts:check
  *
- * @source middag-io/middag-php-ui@v2.0.0-rc.9 schema/{page-contract.json,fragment.json,shared-props.json,page-props.json}
+ * @source middag-io/middag-php-ui@v2.0.0-rc.10 schema/{page-contract.json,fragment.json,shared-props.json,page-props.json}
  * @contract-version 2
- * @hash 1a2dfeff2de639d7
+ * @hash 74fbdc6d3e016893
  */
 export type Label = string | Translatable;
 export type ActionTarget =
@@ -17,13 +17,6 @@ export type ActionTarget =
       kind: "link";
       href: string;
       external?: true;
-    }
-  | {
-      kind: "route";
-      route: string;
-      params?: {
-        [k: string]: unknown;
-      };
     }
   | {
       kind: "request";
@@ -578,7 +571,7 @@ export type FileValue =
  * Provisional: outside the support promise until a first-party client reads it; may change or be removed in any release.
  */
 export type RegionUpdateMode = "replace" | "append" | "prepend" | "remove" | "update";
-export type ActionTargetKind = "link" | "route" | "request" | "panel" | "modal";
+export type ActionTargetKind = "link" | "request" | "panel" | "modal";
 export type FieldType =
   | "text"
   | "textarea"
@@ -652,6 +645,9 @@ export interface PageContract {
   page: PageMeta;
   layout: LayoutDescriptor;
   notifications?: Notification[];
+  /**
+   * Entity type to route pattern, for example {"user": "/users/{id}"}. `{id}` is the only placeholder: a client resolves an entity reference by substituting the entity id for that literal token, and leaves every other character of the pattern as it is. A pattern without `{id}` resolves to itself. Blocks that carry an entity reference (a table cell, a link) resolve it against this map.
+   */
   entities?: {
     [k: string]: string;
   };

@@ -24,11 +24,14 @@ export type ResolvedActionMethod = "get" | "post" | "put" | "patch" | "delete";
  * Discriminated target kind — mirror of php-ui ActionTargetKind, plus the free
  * `panel` kind that opens the editable-panel side drawer for the acting row.
  *
+ * There is no `route` kind: the host resolves a named route to a URL while it
+ * builds the page, so a route reaches the client as a plain `link`.
+ *
  * `modal` is the one target that carries content instead of a destination: the
  * reader stays where they are and the body renders from blocks. See
  * {@link ContentDialog}.
  */
-export type ActionTargetKind = "link" | "route" | "request" | "panel" | "modal";
+export type ActionTargetKind = "link" | "request" | "panel" | "modal";
 
 /**
  * Canonical discriminated target (php-ui ActionTarget VO). Defined locally for the
@@ -40,10 +43,6 @@ export interface ActionTargetInput {
   href?: string;
   /** kind=link: open as external / new tab. */
   external?: boolean;
-  /** kind=route: named route. */
-  route?: string;
-  /** kind=route: route params. */
-  params?: Record<string, unknown>;
   /** kind=request: request endpoint URL. */
   endpoint?: string;
   /** kind=request: HTTP method. */
@@ -70,15 +69,12 @@ export interface ResolvableAction {
 export interface ResolvedActionTarget {
   kind: ActionTargetKind;
   /**
-   * Destination URL for `link` and `request` kinds. Empty string for pure `route`
-   * targets. May contain `{placeholder}` tokens — callers interpolate per row.
+   * Destination URL for `link` and `request` kinds. Empty string for `panel` and
+   * `modal`, which carry no destination. May contain `{placeholder}` tokens —
+   * callers interpolate per row.
    */
   url: string;
-  /** Named route, when kind === "route". */
-  route?: string;
-  /** Route params, when kind === "route". */
-  params?: Record<string, unknown>;
-  /** HTTP method. "get" for link/route, request method otherwise. */
+  /** HTTP method. "get" for a link, the request method otherwise. */
   method: ResolvedActionMethod;
   /** Whether the link points outside the app. */
   external: boolean;
@@ -125,15 +121,6 @@ export function resolveActionTarget(action: ResolvableAction): ResolvedActionTar
           method: "get",
           external: target.external ?? false,
         };
-      case "route":
-        return {
-          kind: "route",
-          url: "",
-          route: target.route,
-          params: target.params,
-          method: "get",
-          external: false,
-        };
       case "request":
         return {
           kind: "request",
@@ -177,7 +164,7 @@ export function resolveActionTarget(action: ResolvableAction): ResolvedActionTar
   };
 }
 
-/** True when the target is in-app/external navigation (a GET link or named route). */
+/** True when the target is navigation: a GET link, in-app or external. */
 export function isNavigationTarget(target: ResolvedActionTarget): boolean {
-  return target.kind === "link" || target.kind === "route";
+  return target.kind === "link";
 }
