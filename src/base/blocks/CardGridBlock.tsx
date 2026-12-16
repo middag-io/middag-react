@@ -18,6 +18,7 @@ import { router } from "@inertiajs/core";
 import { Link } from "@inertiajs/react";
 
 import { ConfirmationDialog } from "@/base/partials/ConfirmationDialog";
+import { ContentDialog } from "@/base/partials/ContentDialog";
 import { useInspector } from "@/base/shell/partials/InspectorContext";
 import { isDangerIntent } from "@/base/utils/action-intent";
 import { getIcon } from "@/base/utils/icons";
@@ -29,6 +30,8 @@ import type {
   CardGridBlockData,
   CardGridColumnDef,
 } from "@/contracts/block-data";
+import type { ActionTarget } from "@/contracts/generated";
+import type { BlockDescriptor } from "@/contracts/page-contract";
 import { useCapabilityCheck } from "@/engine/providers/auth";
 import type { BlockProps } from "@/engine/registries";
 import { renderLabel } from "@/i18n/render-label";
@@ -38,9 +41,13 @@ import { resolveActionTarget } from "@/lib/actions/resolve-action-target";
 import { cn } from "@/lib/utils";
 import { Button } from "@/primitives/reui/button";
 
+/** The modal variant of the action target: the only one that carries a body. */
+type ModalActionTarget = Extract<ActionTarget, { kind: "modal" }>;
+
 export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactElement {
   const { t } = useTranslation();
   const can = useCapabilityCheck();
+  const [modalTarget, setModalTarget] = useState<ModalActionTarget | null>(null);
   const { data } = block;
   // The host gates an action the user may not run; the server still refuses it.
   const visibleRowActions = allowedByCapability(data.rowActions, can);
@@ -83,6 +90,11 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
       row: Record<string, unknown>,
     ) => {
       const target = resolveActionTarget(action);
+      // Nowhere to navigate: the body travels on the target and opens here.
+      if (target.kind === "modal") {
+        setModalTarget(action.target as ModalActionTarget);
+        return;
+      }
       const resolvedHref = interpolate(target.url, row);
 
       if (action.confirmation) {
@@ -230,6 +242,16 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
           intent={confirmDialog.confirmation.intent}
           confirmLabel={renderLabel(confirmDialog.confirmation.confirmLabel, t) || undefined}
           cancelLabel={renderLabel(confirmDialog.confirmation.cancelLabel, t) || undefined}
+        />
+      )}
+
+      {modalTarget && (
+        <ContentDialog
+          open
+          onClose={() => setModalTarget(null)}
+          title={modalTarget.title ? renderLabel(modalTarget.title, t) : undefined}
+          blocks={(modalTarget.blocks ?? []) as BlockDescriptor[]}
+          size={modalTarget.size}
         />
       )}
     </div>

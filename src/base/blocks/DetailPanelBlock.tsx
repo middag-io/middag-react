@@ -12,6 +12,7 @@ import { router } from "@inertiajs/core";
 import type { TFunction } from "i18next";
 
 import { ConfirmationDialog } from "@/base/partials/ConfirmationDialog";
+import { ContentDialog } from "@/base/partials/ContentDialog";
 import { buttonPropsForIntent } from "@/base/utils/action-intent";
 import { getIcon } from "@/base/utils/icons";
 import type {
@@ -19,6 +20,7 @@ import type {
   DetailPanelFieldDef,
   ExecutableAction,
 } from "@/contracts/block-data";
+import type { BlockDescriptor } from "@/contracts/page-contract";
 import { EntityLink } from "@/engine/EntityRoutes";
 import { useCapabilityCheck } from "@/engine/providers/auth";
 import type { BlockProps } from "@/engine/registries";
@@ -90,10 +92,16 @@ export function DetailPanelBlock({ block }: BlockProps<DetailPanelBlockData>): R
 function SectionActionButton({ action }: { action: ExecutableAction }): ReactElement {
   const { t } = useTranslation();
   const [showConfirm, setShowConfirm] = useState(false);
+  const [showModal, setShowModal] = useState(false);
   const Icon = action.icon ? getIcon(action.icon) : undefined;
 
   const executeAction = useCallback(() => {
     const target = resolveActionTarget(action);
+    // Nowhere to navigate: the body travels on the target and opens here.
+    if (target.kind === "modal") {
+      setShowModal(true);
+      return;
+    }
     if (target.kind === "link") {
       router.visit(target.url);
     } else if (target.method === "delete") {
@@ -125,6 +133,15 @@ function SectionActionButton({ action }: { action: ExecutableAction }): ReactEle
         {Icon && <HugeiconsIcon icon={Icon} size={14} className="mr-1.5" />}
         {renderLabel(action.label, t)}
       </Button>
+      {action.target?.kind === "modal" && (
+        <ContentDialog
+          open={showModal}
+          onClose={() => setShowModal(false)}
+          title={action.target.title ? renderLabel(action.target.title, t) : undefined}
+          blocks={(action.target.blocks ?? []) as BlockDescriptor[]}
+          size={action.target.size}
+        />
+      )}
       {confirmation && (
         <ConfirmationDialog
           open={showConfirm}

@@ -20,9 +20,10 @@ import { router } from "@inertiajs/core";
 import { Link } from "@inertiajs/react";
 
 import { ConfirmationDialog } from "@/base/partials/ConfirmationDialog";
+import { ContentDialog } from "@/base/partials/ContentDialog";
 import { buttonPropsForIntent } from "@/base/utils/action-intent";
 import { getIcon, hasIcon } from "@/base/utils/icons";
-import type { PageAction } from "@/contracts/page-contract";
+import type { BlockDescriptor, PageAction } from "@/contracts/page-contract";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
 import { resolveActionTarget } from "@/lib/actions/resolve-action-target";
@@ -35,6 +36,7 @@ export function PageActionButton({ action }: { action: PageAction }): ReactEleme
   const [isLoading, setIsLoading] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [isWaiting, setIsWaiting] = useState(false);
+  const [showModal, setShowModal] = useState(false);
 
   const target = resolveActionTarget(action);
   const intentProps = buttonPropsForIntent(action.intent, "outline");
@@ -43,6 +45,12 @@ export function PageActionButton({ action }: { action: PageAction }): ReactEleme
   const effectiveLoading = isLoading || action.loading === true;
 
   const executeAction = useCallback(() => {
+    // Nowhere to navigate: the body travels on the target and opens here.
+    if (target.kind === "modal") {
+      setShowModal(true);
+      return;
+    }
+
     if (!target.url) {
       warnUnsupportedActionTarget(target, {
         actionId: action.id,
@@ -177,6 +185,16 @@ export function PageActionButton({ action }: { action: PageAction }): ReactEleme
         )}
         {label}
       </Button>
+
+      {action.target?.kind === "modal" && (
+        <ContentDialog
+          open={showModal}
+          onClose={() => setShowModal(false)}
+          title={action.target.title ? renderLabel(action.target.title, t) : undefined}
+          blocks={(action.target.blocks ?? []) as BlockDescriptor[]}
+          size={action.target.size}
+        />
+      )}
 
       {confirmation && (
         <ConfirmationDialog

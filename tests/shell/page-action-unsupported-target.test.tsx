@@ -38,14 +38,23 @@ describe("a page action whose target the surface cannot carry out", () => {
     cleanup();
   });
 
-  it.each(["modal", "panel"] as const)("warns for a %s target", (kind) => {
-    clickAction({ kind } as PageAction["target"]);
+  it("warns for a panel target", () => {
+    clickAction({ kind: "panel" } as PageAction["target"]);
 
     expect(warn).toHaveBeenCalledTimes(1);
     const message = String(warn.mock.calls[0]?.[0]);
     expect(message).toContain("@middag-io/react");
-    expect(message).toContain(kind);
+    expect(message).toContain("panel");
     expect(message).toContain("edit");
+  });
+
+  it("stays quiet for a modal target, which a page action now opens", () => {
+    clickAction({ kind: "modal", blocks: [] } as unknown as PageAction["target"]);
+
+    const ours = warn.mock.calls.filter((call: unknown[]) =>
+      String(call[0]).includes("[@middag-io/react] Action"),
+    );
+    expect(ours).toHaveLength(0);
   });
 
   // `route` is no longer a kind of the contract: the host resolves it and sends
