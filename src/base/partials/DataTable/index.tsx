@@ -100,6 +100,10 @@ function RowActionButtons<TData>({
         const isLoading = action.loading?.(row) ?? false;
         const reason = action.disabledReason?.(row);
         const isButton = action.variant === "button";
+        // An icon-variant action with no icon has nothing to draw, so it falls
+        // back to its label and is sized for text instead of as a square icon
+        // button. Without this it renders as an empty, invisible button.
+        const showsLabel = isButton || !action.icon;
 
         return (
           <Button
@@ -108,7 +112,7 @@ function RowActionButtons<TData>({
             {...(isButton
               ? buttonPropsForIntent(actionIntent(action.intent), "outline")
               : { variant: "ghost" as const })}
-            size={isButton ? "xs" : "icon-xs"}
+            size={showsLabel ? "xs" : "icon-xs"}
             onClick={(e) => {
               e.stopPropagation();
               if (!isDisabled && !isLoading) action.onAction(row);
@@ -148,7 +152,7 @@ function RowActionButtons<TData>({
                 className="size-3.5"
               />
             ) : null}
-            {isButton && <span className="type-body-sm">{action.label}</span>}
+            {showsLabel && <span className="type-body-sm">{action.label}</span>}
           </Button>
         );
       })}
