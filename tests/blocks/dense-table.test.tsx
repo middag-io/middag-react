@@ -657,6 +657,132 @@ describe("DenseTableBlock — panel row action", () => {
     fireEvent.click(screen.getAllByRole("button", { name: "Edit" })[0]);
     expect(open).toHaveBeenCalledWith({ id: 1 }, { size: "lg", source: undefined });
   });
+
+  /**
+   * Row actions are declared once per table, so an `entity` on a row action is
+   * the same record on every row — that is what the server asked for (UI-006).
+   * A row action that is about its own row leaves `entity` out, which is the
+   * test above.
+   */
+  it("opens the record the target names, from every row, not the row's own", async () => {
+    const { DenseTableBlock } = await import("@/base/blocks/DenseTableBlock");
+    const { EditablePanelContext } = await import("@/base/shell/partials/EditablePanelContext");
+    const { I18nProvider } = await import("@/i18n/I18nProvider");
+    const open = vi.fn();
+    const data = {
+      ...denseTableData(),
+      rowActions: [
+        {
+          id: "edit",
+          label: "Edit",
+          intent: "secondary" as const,
+          target: {
+            kind: "panel" as const,
+            size: "lg",
+            entity: { type: "project", id: 99 },
+          },
+        },
+      ],
+    };
+
+    render(
+      <I18nProvider>
+        <EditablePanelContext.Provider
+          value={{
+            enabled: true,
+            isOpen: true,
+            selectedId: null,
+            selectedType: null,
+            open,
+            close: vi.fn(),
+            descriptor: null,
+            loading: false,
+            saving: false,
+            submit: vi.fn(),
+            width: 440,
+          }}
+        >
+          <DenseTableBlock block={block("dense_table", "test-table-panel-entity", data)} />
+        </EditablePanelContext.Provider>
+      </I18nProvider>,
+    );
+
+    const buttons = screen.getAllByRole("button", { name: "Edit" });
+    expect(buttons).toHaveLength(2);
+
+    // Row 1 (id 1) and row 2 (id 2) both open the record the target names.
+    fireEvent.click(buttons[0]);
+    fireEvent.click(buttons[1]);
+
+    expect(open).toHaveBeenCalledTimes(2);
+    for (const call of open.mock.calls) {
+      expect(call[0]).toEqual({ type: "project", id: 99 });
+    }
+  });
+
+  /**
+   * The target's own URLs are interpolated with the row that drew the action,
+   * as `link` and `request` targets are there — except `{id}`, which names the
+   * record and is filled by the panel, after the record is decided.
+   */
+  it("fills {field} of the target's URLs from the row and leaves {id} alone", async () => {
+    const { DenseTableBlock } = await import("@/base/blocks/DenseTableBlock");
+    const { EditablePanelContext } = await import("@/base/shell/partials/EditablePanelContext");
+    const { I18nProvider } = await import("@/i18n/I18nProvider");
+    const open = vi.fn();
+    const data = {
+      ...denseTableData(),
+      rowActions: [
+        {
+          id: "edit",
+          label: "Edit",
+          intent: "secondary" as const,
+          target: {
+            kind: "panel" as const,
+            endpoint: "/people/{name}/{id}/edit",
+            submitEndpoint: "/people/{name}/{id}",
+            submitMethod: "patch" as const,
+          },
+        },
+      ],
+    };
+
+    render(
+      <I18nProvider>
+        <EditablePanelContext.Provider
+          value={{
+            enabled: true,
+            isOpen: true,
+            selectedId: null,
+            selectedType: null,
+            open,
+            close: vi.fn(),
+            descriptor: null,
+            loading: false,
+            saving: false,
+            submit: vi.fn(),
+            width: 440,
+          }}
+        >
+          <DenseTableBlock block={block("dense_table", "test-table-panel-urls", data)} />
+        </EditablePanelContext.Provider>
+      </I18nProvider>,
+    );
+
+    fireEvent.click(screen.getAllByRole("button", { name: "Edit" })[1]);
+
+    expect(open).toHaveBeenCalledWith(
+      { id: 2 },
+      {
+        size: undefined,
+        source: {
+          endpoint: "/people/Bob/{id}/edit",
+          submitEndpoint: "/people/Bob/{id}",
+          submitMethod: "patch",
+        },
+      },
+    );
+  });
 });
 
 describe("DenseTableBlock — conditional row actions", () => {
