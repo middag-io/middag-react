@@ -159,7 +159,14 @@ if (CHECK) {
     output("changed", String(mirrored.changed));
     if (!mirrored.changed) {
       console.log(`gen-contracts: ${PRODUCER_REPOSITORY}@${MIRROR_REF} carries the same schemas.`);
-      process.exit(0);
+      // The schemas are the same, but the recorded source may not be: a mirror
+      // taken from a pull request head is promoted to the tag that shipped it.
+      // The generated files carry the ref in their banner, so they are rebuilt
+      // below instead of exiting here.
+      if (!mirrored.provenance) process.exit(0);
+      console.log(
+        `gen-contracts: provenance moved from ${mirrored.provenance.from} to ${mirrored.provenance.to}.`,
+      );
     }
     const report = mirrored.report;
     output("level", report?.level ?? "additive");

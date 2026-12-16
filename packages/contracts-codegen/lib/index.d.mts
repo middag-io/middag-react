@@ -129,7 +129,16 @@ export function liftRefSiblings<T>(node: T): T;
 export function mirror(
   packageDir: string,
   options: { repository: string; ref: string; path?: string; token?: string },
-): Promise<{ changed: boolean; report?: CompatReport | null }>;
+): Promise<{
+  changed: boolean;
+  report?: CompatReport | null;
+  /**
+   * Set when the schemas were already identical and only the recorded source
+   * moved — a mirror taken from a pull request head, promoted to the tag that
+   * shipped those schemas.
+   */
+  provenance?: { from: string; to: string };
+}>;
 export function verifySource(
   packageDir: string,
   options?: { token?: string },

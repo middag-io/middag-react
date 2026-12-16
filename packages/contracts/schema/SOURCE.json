@@ -1,7 +1,7 @@
 {
   "repository": "middag-io/middag-php-ui",
-  "ref": "refs/pull/179/head",
-  "sha": "e6365127af1412368eee1846ab1a1d38c1c86679",
+  "ref": "v2.0.0-rc.11",
+  "sha": "9eb993cf244e906f75d418bb9ae3abab502bf9b9",
   "path": "schema",
   "files": {
     "page-contract.json": "3085ab063e7a7cf25a09bf3840f5c946f40302231f209b7ba4e9d30a028a3841",
