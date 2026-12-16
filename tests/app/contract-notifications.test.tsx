@@ -31,7 +31,7 @@ describe("useContractNotifications", () => {
   it("shows each notification with the toast of its level", () => {
     const notifications: Notification[] = [
       { level: "success", message: "Saved", dismissible: true },
-      { level: "error", message: "Failed", dismissible: false, title: "Heads up", timeout: 8000 },
+      { level: "danger", message: "Failed", dismissible: false, title: "Heads up", timeout: 8000 },
     ];
 
     renderHook(() => useContractNotifications(notifications));
@@ -49,6 +49,32 @@ describe("useContractNotifications", () => {
         closeButton: false,
       }),
     );
+  });
+
+  it("shows the danger level as the error toast", () => {
+    renderHook(() =>
+      useContractNotifications([{ level: "danger", message: "Failed", dismissible: true }]),
+    );
+
+    expect(toastMock.error).toHaveBeenCalledTimes(1);
+    expect(toastMock.info).not.toHaveBeenCalled();
+  });
+
+  it("still shows the legacy error level (outside the contract) as the error toast", () => {
+    renderHook(() =>
+      useContractNotifications([{ level: "error", message: "Old", dismissible: true }]),
+    );
+
+    expect(toastMock.error).toHaveBeenCalledTimes(1);
+    expect(toastMock.info).not.toHaveBeenCalled();
+  });
+
+  it("falls back to an info toast for a level named like an Object property", () => {
+    renderHook(() =>
+      useContractNotifications([{ level: "constructor", message: "Odd", dismissible: true }]),
+    );
+
+    expect(toastMock.info).toHaveBeenCalledTimes(1);
   });
 
   it("falls back to an info toast for a level it does not know", () => {
