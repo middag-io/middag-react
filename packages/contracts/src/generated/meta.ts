@@ -7,7 +7,7 @@
  * Regenerate:  npm run gen:contracts
  * Drift gate:  npm run gen:contracts:check
  *
- * @source middag-io/middag-php-ui@refs/pull/179/head schema/{page-contract.json,fragment.json,shared-props.json,page-props.json}
+ * @source middag-io/middag-php-ui@v2.0.0-rc.11 schema/{page-contract.json,fragment.json,shared-props.json,page-props.json}
  * @contract-version 2
  * @hash ef88fd47caca1acd
  */
@@ -21,6 +21,6 @@ export const SCHEMA_HASH = "ef88fd47caca1acd" as const;
 export const PRODUCER = {
   "package": "middag-io/ui",
   "repository": "middag-io/middag-php-ui",
-  "ref": "refs/pull/179/head",
-  "sha": "e6365127af1412368eee1846ab1a1d38c1c86679"
+  "ref": "v2.0.0-rc.11",
+  "sha": "9eb993cf244e906f75d418bb9ae3abab502bf9b9"
 } as const;

@@ -573,7 +573,22 @@ export async function mirror(packageDir, { repository, ref, path = SCHEMA_DIR, t
     const current = join(dir, name);
     return existsSync(current) && readFileSync(current, "utf8") === fetched[name];
   });
-  if (unchanged) return { changed: false };
+  if (unchanged) {
+    // Same bytes does not mean same provenance. A mirror taken from a pull
+    // request head, which is how the client is built while the producer has
+    // not cut the tag yet, carries that ref in SOURCE.json and in the banner
+    // of every generated file. Re-mirroring on the released tag then has
+    // nothing to copy — and used to leave the pull request named as the
+    // source of a published package. Promote the record instead.
+    const source = readSource(packageDir);
+    if (source.ref === ref) return { changed: false };
+
+    const sha = await resolveGitHubSha({ repository, ref, token });
+    const hashes = Object.fromEntries(config.schemas.map((n) => [n, sha256(fetched[n])]));
+    writeSource(packageDir, { repository, ref, sha, path, files: hashes });
+
+    return { changed: false, provenance: { from: source.ref, to: ref } };
+  }
 
   const baseTag = sourceRef(dir);
   const baseDir = join(dir, ".base");

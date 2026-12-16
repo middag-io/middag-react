@@ -2848,7 +2848,7 @@
             },
             "PRODUCER": {
               "kind": "const",
-              "signature": "{ readonly package: \"middag-io/ui\"; readonly repository: \"middag-io/middag-php-ui\"; readonly ref: \"refs/pull/179/head\"; readonly sha: \"e6365127af1412368eee1846ab1a1d38c1c86679\"; }"
+              "signature": "{ readonly package: \"middag-io/ui\"; readonly repository: \"middag-io/middag-php-ui\"; readonly ref: \"v2.0.0-rc.11\"; readonly sha: \"9eb993cf244e906f75d418bb9ae3abab502bf9b9\"; }"
             },
             "ProgressValue": {
               "kind": "interface",
@@ -3446,7 +3446,7 @@
             },
             "PRODUCER": {
               "kind": "const",
-              "signature": "{ readonly package: \"middag-io/ui\"; readonly repository: \"middag-io/middag-php-ui\"; readonly ref: \"refs/pull/179/head\"; readonly sha: \"e6365127af1412368eee1846ab1a1d38c1c86679\"; }"
+              "signature": "{ readonly package: \"middag-io/ui\"; readonly repository: \"middag-io/middag-php-ui\"; readonly ref: \"v2.0.0-rc.11\"; readonly sha: \"9eb993cf244e906f75d418bb9ae3abab502bf9b9\"; }"
             },
             "SCHEMA_HASH": {
               "kind": "const",
