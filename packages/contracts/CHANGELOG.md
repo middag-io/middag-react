@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.0.0-rc.2](https://github.com/middag-io/middag-react/compare/ui-contracts-v2.0.0-rc.1...ui-contracts-v2.0.0-rc.2) (2026-12-16)
+
+
+### ⚠ BREAKING CHANGES
+
+* **actions:** drop the route target kind and refuse an action with no URL
+
+### Features
+
+* **actions:** drop the route target kind and refuse an action with no URL ([22ac5b0](https://github.com/middag-io/middag-react/commit/22ac5b03f35ad88e087c52d1a92a9a3c1beab466))
+
 ## [2.0.0-rc.1](https://github.com/middag-io/middag-react/compare/ui-contracts-v0.10.0...ui-contracts-v2.0.0-rc.1) (2026-12-15)
 
 
