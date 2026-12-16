@@ -48,6 +48,15 @@ describe("FlashProvider", () => {
     expect(toast.warning.mock.calls).toEqual([["careful-1"], ["careful-2"]]);
   });
 
+  it("keeps the flash key error on the error toast after NotificationLevel renamed it to danger", () => {
+    // SharedProps.flash follows the FlashBag shape ({ error: [...] }), not
+    // NotificationLevel: the key stays `error` in the 2.0.0 contract.
+    mount({ error: ["Failed"] });
+
+    expect(toast.error.mock.calls).toEqual([["Failed"]]);
+    expect(toast.info).not.toHaveBeenCalled();
+  });
+
   it("fires nothing for an absent or empty flash", () => {
     mount({});
     mount(undefined);

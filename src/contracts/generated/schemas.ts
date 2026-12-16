@@ -7,9 +7,9 @@
  * Regenerate:  npm run gen:contracts
  * Drift gate:  npm run gen:contracts:check
  *
- * @source middag-io/middag-php-ui@v2.0.0-rc.11 schema/{page-contract.json,fragment.json,shared-props.json,page-props.json}
+ * @source middag-io/middag-php-ui@v2.0.0-rc.12 schema/{page-contract.json,fragment.json,shared-props.json,page-props.json}
  * @contract-version 2
- * @hash ef88fd47caca1acd
+ * @hash 25d7319bf65c68bf
  */
 import { z } from "zod";
 import type { ConditionalAction, DenseTableBlockData, FormSectionNode, FormGroupNode, FormSchemaNode, DetailPanelSectionDef, DetailPanelBlockData, CardGridBlockData, Tab, TabsBlockData, ActionGridItem, ActionGridBlockData, BlockDescriptor, ActionTarget, Action, NavigationNode } from "./types.js";
@@ -842,7 +842,7 @@ export const LayoutDescriptorSchema = z.object({
   "meta": z.record(z.string(), z.unknown()).optional(),
 });
 
-export const NotificationLevelSchema = z.union([z.enum(["success", "info", "warning", "error"]), z.string()]);
+export const NotificationLevelSchema = z.union([z.enum(["success", "info", "warning", "danger"]), z.string()]);
 
 export const NotificationSchema = z.object({
   "level": NotificationLevelSchema,

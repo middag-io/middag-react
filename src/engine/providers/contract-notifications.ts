@@ -44,8 +44,9 @@ export function useContractNotifications(
     lastRef.current = signature;
 
     for (const notification of notifications) {
-      const level = ["success", "info", "warning", "error"].includes(notification.level)
-        ? (notification.level as "success" | "info" | "warning" | "error")
+      // Own keys only: a level such as "constructor" must not reach Object.prototype.
+      const level = Object.hasOwn(TOAST_FOR_LEVEL, notification.level)
+        ? TOAST_FOR_LEVEL[notification.level]
         : "info";
       const target = notification.action?.target;
 
@@ -74,6 +75,23 @@ export function useContractNotifications(
     }
   }, [notifications, pageKey, t]);
 }
+
+/**
+ * Sonner toast for each notification level of the contract. `danger` (the
+ * contract name since 2.0.0) shows the error toast, and so does the legacy
+ * `error`. A level this client does not know falls back to an info toast.
+ */
+const TOAST_FOR_LEVEL: Readonly<Record<string, "success" | "info" | "warning" | "error">> = {
+  success: "success",
+  info: "info",
+  warning: "warning",
+  danger: "error",
+  // Legacy, outside the contract: `error` was renamed to `danger` in the 2.0.0
+  // contract. A host still on an older middag-php-ui keeps sending `error`;
+  // it shows the error toast, not an info one, during the transition. Remove
+  // in a future major.
+  error: "error",
+};
 
 /** Sonner treats 0 as "use the default" and a negative value as "close now": 0 or less means "stay". */
 function durationOf(timeout: number | undefined): number | undefined {
