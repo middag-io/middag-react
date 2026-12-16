@@ -37,6 +37,35 @@ describe("getEffectiveTheme", () => {
     expect(getEffectiveTheme("dark")).toBe("dark");
   });
 
+  it.each([
+    [true, "dark"],
+    [false, "light"],
+  ])("follows prefers-color-scheme (dark: %s) when the host gives no signal", (dark, theme) => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query === "(prefers-color-scheme: dark)" ? dark : !dark,
+    }));
+    const result = getEffectiveTheme("system");
+    vi.unstubAllGlobals();
+    expect(result).toBe(theme);
+  });
+
+  it.each([
+    [true, "dark"],
+    [false, "light"],
+  ])(
+    "treats data-theme=auto on the host as an opt-in to prefers-color-scheme (dark: %s)",
+    (dark, theme) => {
+      document.documentElement.setAttribute("data-theme", "auto");
+      vi.stubGlobal("matchMedia", (query: string) => ({
+        matches: query === "(prefers-color-scheme: dark)" ? dark : !dark,
+      }));
+      const result = getEffectiveTheme("system");
+      vi.unstubAllGlobals();
+      document.documentElement.removeAttribute("data-theme");
+      expect(result).toBe(theme);
+    },
+  );
+
   it("resolves an unknown preference like system, never returning it", () => {
     vi.stubGlobal("matchMedia", () => ({ matches: false }));
     const result = getEffectiveTheme("sepia" as Appearance);

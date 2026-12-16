@@ -474,6 +474,41 @@ describe.each(ENGINES)(
       expect(await style("#info", "color")).toBe("rgb(16, 17, 18)");
     });
 
+    it("lets a host override a token on the root or an ancestor, whatever holds the theme class", async (ctx) => {
+      if (!browser) return ctx.skip();
+      const bg = () => style("#x", "background-color");
+      // The host sets the primary color on the app root, loaded before the library.
+      const host = `.middag-root { --primary: rgb(1, 2, 3); }`;
+      for (const markup of [
+        `<div class="theme-classic"><div class="middag-root"><button id="x" class="bg-primary">x</button></div></div>`,
+        `<div class="middag-root theme-classic"><button id="x" class="bg-primary">x</button></div>`,
+        `<div class="middag-root"><button id="x" class="bg-primary">x</button></div>`,
+      ]) {
+        await render([host, libraryCss], markup);
+        expect(await bg()).toBe("rgb(1, 2, 3)");
+      }
+    });
+
+    it("follows the host dark mode through .dark or data-theme on any ancestor", async (ctx) => {
+      if (!browser) return ctx.skip();
+      const markup = (open: string) =>
+        `${open}<div class="theme-classic"><div class="middag-root"><button id="x" class="bg-background">x</button></div></div></div>`;
+      await render([libraryCss], markup("<div>"));
+      const light = await style("#x", "background-color");
+      // Not on <html>: a wrapper the host controls.
+      await render([libraryCss], markup('<div class="dark">'));
+      const dark = await style("#x", "background-color");
+      expect(dark).not.toBe(light);
+      await render([libraryCss], markup('<div data-theme="dark">'));
+      expect(await style("#x", "background-color")).toBe(dark);
+      // And a host override of a dark token reaches the utilities.
+      await render(
+        [`.dark .middag-root { --background: rgb(9, 9, 9); }`, libraryCss],
+        markup('<div class="dark">'),
+      );
+      expect(await style("#x", "background-color")).toBe("rgb(9, 9, 9)");
+    });
+
     it("component-decisions.css applies inside .middag-root", async (ctx) => {
       if (!browser) return ctx.skip();
       await render(

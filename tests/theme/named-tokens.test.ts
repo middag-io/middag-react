@@ -32,11 +32,11 @@ const CHARTS = [1, 2, 3, 4, 5, 6, 7, 8];
 describe("eight categorical chart colors", () => {
   it.each([
     ["tokens.css", ":root {"],
-    ["tokens.css", ":root.dark,"],
+    ["tokens.css", ".dark,"],
     ["themes/classic.css", ".theme-classic {"],
-    ["themes/classic.css", ":root.dark .theme-classic,"],
+    ["themes/classic.css", ".dark .theme-classic,"],
     ["themes/middag.css", ".theme-middag {"],
-    ["themes/middag.css", ":root.dark .theme-middag,"],
+    ["themes/middag.css", ".dark .theme-middag,"],
   ])("%s %s declares --chart-1 to --chart-8", (file, selector) => {
     const body = block(read(file), selector);
     for (const n of CHARTS) expect(body).toMatch(new RegExp(`--chart-${n}:`));
@@ -61,7 +61,7 @@ describe("named elevation, easing and selected border", () => {
   const tokens = read("design-tokens.css");
 
   it("declares the elevation levels on every theme class, not only on :root", () => {
-    const body = block(tokens, ':root,\n[class*="theme-"] {');
+    const body = block(tokens, ':root,\n[class*="theme-"],\n.middag-root {');
     for (const level of ["sunken", "default", "raised", "overflow", "overlay"])
       expect(body).toMatch(new RegExp(`--elevation-${level}:`));
     expect(body).toMatch(/--border-selected:/);

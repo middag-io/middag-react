@@ -85,7 +85,8 @@
  * Sunken and default have no shadow (a transparent one, so the value still
  * composes with Tailwind's ring and inset shadows). */
 :root,
-[class*="theme-"] {
+[class*="theme-"],
+.middag-root {
   --elevation-sunken: 0 0 #0000; /* below the page: wells, kanban columns */
   --elevation-default: 0 0 #0000; /* the page and flat cards: border, no shadow */
   --elevation-raised: var(--shadow-sm); /* lifted from the page: hover cards, login card */
@@ -291,7 +292,8 @@
  * fixed scale (--radius-sm … --radius-2xl, rounded-sm …) keeps working.
  * Also declared on the theme class, so the math uses the active theme's --radius. */
 :root,
-[class*="theme-"] {
+[class*="theme-"],
+.middag-root {
   --radius-small: calc(var(--radius) * 0.5);
   --radius-medium: var(--radius);
   --radius-large: calc(var(--radius) * 1.5);
@@ -332,7 +334,8 @@
  * (outline) and text (text on subtle, at least 4.5:1). Declared on the theme class so
  * they use the active theme's background and mode. */
 :root,
-[class*="theme-"] {
+[class*="theme-"],
+.middag-root {
   --highlight-1-subtle: color-mix(in oklab, var(--highlight-1) 16%, var(--background));
   --highlight-1-border: color-mix(in oklab, var(--highlight-1) 45%, var(--background));
   --highlight-1-text: color-mix(in oklab, var(--highlight-1) 58%, black);
@@ -361,10 +364,12 @@
   --highlight-9-border: color-mix(in oklab, var(--highlight-9) 45%, var(--background));
   --highlight-9-text: color-mix(in oklab, var(--highlight-9) 58%, black);
 }
-:root.dark,
-:root.dark [class*="theme-"],
+.dark,
+.dark [class*="theme-"],
+.dark .middag-root,
 [data-theme="dark"],
-[data-theme="dark"] [class*="theme-"] {
+[data-theme="dark"] [class*="theme-"],
+[data-theme="dark"] .middag-root {
   --highlight-1-text: color-mix(in oklab, var(--highlight-1) 58%, white);
   --highlight-2-text: color-mix(in oklab, var(--highlight-2) 58%, white);
   --highlight-3-text: color-mix(in oklab, var(--highlight-3) 58%, white);

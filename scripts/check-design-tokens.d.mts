@@ -5,9 +5,12 @@
 export interface Finding {
   file: string;
   line: number;
-  rule: "color" | "space" | "type" | "radius" | "layer" | "motion";
+  rule: "color" | "space" | "type" | "radius" | "layer" | "motion" | "shadow";
   match: string;
   why: string;
 }
 
 export function scanSource(source: string, file?: string): Finding[];
+
+/** Same rules over the declaration values of a CSS source. */
+export function scanCss(source: string, file?: string): Finding[];

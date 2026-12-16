@@ -153,6 +153,7 @@
   --duration-moderate: 200ms;
   --duration-slow: 300ms;
   --duration-slower: 500ms;
+  --duration-stagger: 60ms; /* delay between items entering in sequence (timeline) */
 
   /* ── Motion Easing Functions ── */
   --ease-default: cubic-bezier(0.2, 0, 0, 1);
@@ -215,7 +216,7 @@
   --radius-full: 9999px;
 }
 
-:root.dark,
+.dark,
 [data-theme="dark"] {
   /* ── Canvas ── */
   --background: oklch(0.13 0.01 285.82);

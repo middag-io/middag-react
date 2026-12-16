@@ -11,7 +11,7 @@ import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { scanSource } from "../../scripts/check-design-tokens.mjs";
+import { scanCss, scanSource } from "../../scripts/check-design-tokens.mjs";
 
 const rules = (src: string) => scanSource(src).map((f) => `${f.rule}:${f.match}`);
 
@@ -53,6 +53,43 @@ describe("check-design-tokens scanner", () => {
     expect(rules(`"bg-black/40" // design-tokens-ignore: backdrop`)).toEqual([]);
     expect(rules(`// design-tokens-ignore: backdrop\n"bg-black/40"`)).toEqual([]);
     expect(rules(`"bg-black/40" // design-tokens-ignore:`)).toEqual(["color:bg-black/40"]);
+  });
+});
+
+describe("check-design-tokens CSS scanner", () => {
+  const css = (src: string) => scanCss(src).map((f) => `${f.rule}:${f.match}`);
+
+  it("flags literal colors, spacing, radius, type, layer and time in declarations", () => {
+    expect(
+      css(
+        `.a { color: #ff0000; padding: 12px; border-radius: 4px; font-size: 13px; font-weight: 600; z-index: 50; transition: opacity 150ms; box-shadow: 0 2px 4px var(--shadow-color); }`,
+      ),
+    ).toEqual([
+      "color:#ff0000",
+      "space:padding: 12px",
+      "radius:border-radius: 4px",
+      "type:font-size: 13px",
+      "type:font-weight: 600",
+      "layer:z-index: 50",
+      "motion:transition: 150ms",
+      "shadow:box-shadow: 2px",
+      "shadow:box-shadow: 4px",
+    ]);
+  });
+
+  it("keeps tokens, var() fallbacks, zero and custom property definitions", () => {
+    expect(
+      css(
+        `.a { padding: var(--space-2, 8px); margin: 0; animation-delay: 0ms; color: var(--primary); --local: #0000; transition-duration: var(--duration-fast, 100ms); box-shadow: var(--elevation-overlay); border: 1px solid var(--border); width: 320px; }`,
+      ),
+    ).toEqual([]);
+  });
+
+  it("ignores comments and honors a reasoned opt-out", () => {
+    expect(
+      css(`/* padding: 12px */\n.a { z-index: 1; /* design-tokens-ignore: local stacking */ }`),
+    ).toEqual([]);
+    expect(css(`.a {\n  /* design-tokens-ignore: local stacking */\n  z-index: 1;\n}`)).toEqual([]);
   });
 });
 
