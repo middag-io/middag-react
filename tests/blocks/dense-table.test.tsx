@@ -527,6 +527,7 @@ describe("DenseTableBlock — panel row action", () => {
         <EditablePanelContext.Provider
           value={{
             enabled: true,
+            isOpen: true,
             selectedId: null,
             open,
             close: vi.fn(),

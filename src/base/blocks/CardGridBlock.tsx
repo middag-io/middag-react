@@ -19,6 +19,7 @@ import { Link } from "@inertiajs/react";
 
 import { ConfirmationDialog } from "@/base/partials/ConfirmationDialog";
 import { ContentDialog } from "@/base/partials/ContentDialog";
+import { useEditablePanel } from "@/base/shell/partials/EditablePanelContext";
 import { useInspector } from "@/base/shell/partials/InspectorContext";
 import { isDangerIntent } from "@/base/utils/action-intent";
 import { getIcon } from "@/base/utils/icons";
@@ -38,6 +39,7 @@ import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
 import { allowedByCapability } from "@/lib/actions/capability";
 import { resolveActionTarget } from "@/lib/actions/resolve-action-target";
+import { warnUnsupportedActionTarget } from "@/lib/actions/unsupported-target";
 import { cn } from "@/lib/utils";
 import { Button } from "@/primitives/reui/button";
 
@@ -48,6 +50,7 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
   const { t } = useTranslation();
   const can = useCapabilityCheck();
   const [modalTarget, setModalTarget] = useState<ModalActionTarget | null>(null);
+  const { open: openPanel, enabled: panelEnabled } = useEditablePanel();
   const { data } = block;
   // The host gates an action the user may not run; the server still refuses it.
   const visibleRowActions = allowedByCapability(data.rowActions, can);
@@ -90,6 +93,24 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
       row: Record<string, unknown>,
     ) => {
       const target = resolveActionTarget(action);
+      // The panel resolves its data from the page-level `editablePanel` config,
+      // keyed by the id of the card's own row.
+      if (target.kind === "panel") {
+        const id = row.id;
+        // No panel on the page, or a card with no id: either way the action
+        // cannot be carried out, and silence would read as a broken server.
+        if (!panelEnabled || id == null) {
+          warnUnsupportedActionTarget(target, {
+            actionId: action.id,
+            surface: "a card action",
+            requestedKind: action.target?.kind,
+          });
+          return;
+        }
+        openPanel(id as string | number, { size: target.size });
+        return;
+      }
+
       // Nowhere to navigate: the body travels on the target and opens here.
       if (target.kind === "modal") {
         setModalTarget(action.target as ModalActionTarget);
@@ -118,7 +139,7 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
         router[method](resolvedHref, {} as never, { preserveState: true, only: [reloadKey] });
       }
     },
-    [reloadKey],
+    [reloadKey, openPanel, panelEnabled],
   );
 
   if (rows.length === 0 && data.emptyState) {

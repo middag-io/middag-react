@@ -28,6 +28,7 @@ import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
 import { allowedByCapability } from "@/lib/actions/capability";
 import { resolveActionTarget } from "@/lib/actions/resolve-action-target";
+import { warnUnsupportedActionTarget } from "@/lib/actions/unsupported-target";
 import { Button } from "@/primitives/reui/button";
 import { Skeleton } from "@/primitives/reui/skeleton";
 
@@ -102,6 +103,17 @@ function SectionActionButton({ action }: { action: ExecutableAction }): ReactEle
       setShowModal(true);
       return;
     }
+    // No destination: a panel target has no row here, and an unknown kind
+    // resolves to an empty link. Navigating to "" would reload the page.
+    if (!target.url) {
+      warnUnsupportedActionTarget(target, {
+        actionId: action.id,
+        surface: "a detail panel action",
+        requestedKind: action.target?.kind,
+      });
+      return;
+    }
+
     if (target.kind === "link") {
       router.visit(target.url);
     } else if (target.method === "delete") {

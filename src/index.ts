@@ -319,6 +319,7 @@ export {
 export {
   useEditablePanel,
   type EditablePanelConfig,
+  type EditablePanelContextValue,
   type EditablePanelDescriptor,
   type EditablePanelOpenOptions,
 } from "@/base/shell/partials/EditablePanelContext";

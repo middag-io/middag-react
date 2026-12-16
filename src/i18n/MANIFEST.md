@@ -7,7 +7,7 @@ host-provided strings resolve lazily via `useHostString`.
 ## Stack
 
 | Package                            | Version | Role                                                  |
-|------------------------------------|---------|-------------------------------------------------------|
+| ---------------------------------- | ------- | ----------------------------------------------------- |
 | `i18next`                          | ^26.3.1 | Core translation engine (native CLDR plurals)         |
 | `react-i18next`                    | ^17.0.8 | React bindings (`useTranslation`, store re-render)    |
 | `i18next-browser-languagedetector` | ^8.2.1  | Locale detection (localStorage → navigator → htmlTag) |
@@ -21,7 +21,7 @@ The library bundles flat, dotted keys (`keySeparator: false`) under two
 namespaces; hosts contribute a third axis at runtime.
 
 | Namespace                    | Owner                  | Bundled? | Notes                                                                                                                          |
-|------------------------------|------------------------|----------|--------------------------------------------------------------------------------------------------------------------------------|
+| ---------------------------- | ---------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | `ui`                         | this library           | yes      | Default namespace. UI chrome strings (`middag.ui.*`), EN + pt-BR.                                                              |
 | `validators`                 | this library           | yes      | Validation messages mirroring the framework violation keys, EN + pt-BR.                                                        |
 | host component / text-domain | the host (Moodle / WP) | **no**   | Moodle component (e.g. `mod_unidade`) or WP text-domain. Added at runtime via `addResource`; returned RAW (D5). Never bundled. |

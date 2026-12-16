@@ -24,7 +24,9 @@ export type ActionSurface =
 
 const WHY: Record<string, string> = {
   modal: "this surface does not open a modal yet",
-  panel: "this surface does not open the editable panel yet",
+  panel:
+    "the editable panel is about one entity, and this surface does not say which: " +
+    "a detail panel keeps the identity per field, not per section",
   route: "the host resolves a route to a URL and sends a link; the client has no resolver",
 };
 

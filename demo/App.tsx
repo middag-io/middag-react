@@ -26,7 +26,14 @@ function NavigateBridge() {
 }
 
 const sharedProps = {
-  auth: { id: "1", name: "Dev User", email: "dev@localhost", capabilities: [] },
+  // The dev user holds `demo/tasks:edit` and NOT `demo/tasks:archive`, so the
+  // tasks table shows one capability-gated row action and hides the other.
+  auth: {
+    id: "1",
+    name: "Dev User",
+    email: "dev@localhost",
+    capabilities: ["demo/tasks:edit"],
+  },
   theme: { appearance: "light" as const, strings: {} as Record<string, string> },
   flash: {},
   locale: "en",

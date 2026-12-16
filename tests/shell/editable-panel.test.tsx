@@ -60,6 +60,7 @@ async function renderPanel(
     open: vi.fn(),
     close: vi.fn(),
     enabled: true,
+    isOpen: true,
     descriptor: descriptor({ fullname: "Enrolment form", status: "published" }),
     loading: false,
     saving: false,
@@ -104,9 +105,16 @@ describe("InlineEditablePanel", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("renders nothing when no row is selected", async () => {
-    await renderPanel({ selectedId: null });
+  it("renders nothing when it is not open", async () => {
+    await renderPanel({ isOpen: false });
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  // Being open and having a selection are no longer the same thing: a panel
+  // opened from the config's inline descriptor has no row behind it.
+  it("renders with no row selected, for a panel opened from an inline descriptor", async () => {
+    await renderPanel({ selectedId: null });
+    expect(screen.getByRole("dialog")).toBeDefined();
   });
 
   it("renders the descriptor's title and fields", async () => {

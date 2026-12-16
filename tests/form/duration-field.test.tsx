@@ -275,6 +275,7 @@ describe("duration initial value in forms", () => {
       open: vi.fn(),
       close: vi.fn(),
       enabled: true,
+      isOpen: true,
       descriptor: {
         title: "Session",
         submitLabel: "Save",
@@ -330,6 +331,7 @@ describe("new field types in the inline panel", () => {
       open: vi.fn(),
       close: vi.fn(),
       enabled: true,
+      isOpen: true,
       descriptor: { title: "Session", submitLabel: "Save", schema: schema(required), values },
       loading: false,
       saving: false,

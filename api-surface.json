@@ -723,6 +723,10 @@
               "kind": "interface",
               "signature": "descriptor?: EditablePanelDescriptor | undefined; endpoint?: string | undefined; submitEndpoint?: string | undefined; submitMethod?: \"post\" | \"put\" | \"patch\" | undefined; width?: number | undefined"
             },
+            "EditablePanelContextValue": {
+              "kind": "interface",
+              "signature": "close: () => void; descriptor: EditablePanelDescriptor | null; enabled: boolean; isOpen: boolean; loading: boolean; open: (id: string | number | null, options?: EditablePanelOpenOptions) => void; saving: boolean; selectedId: string | number | null; size?: Size | undefined; submit: (values: Record<string, unknown>) => void; width: number"
+            },
             "EditablePanelDescriptor": {
               "kind": "interface",
               "signature": "cancelLabel?: string | undefined; schema: Array<FormSchemaNode>; submitLabel?: string | undefined; subtitle?: string | undefined; title: string; values?: Record<string, unknown> | undefined"
