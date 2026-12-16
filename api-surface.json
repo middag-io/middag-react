@@ -725,7 +725,7 @@
             },
             "EditablePanelContextValue": {
               "kind": "interface",
-              "signature": "close: () => void; descriptor: EditablePanelDescriptor | null; enabled: boolean; isOpen: boolean; loading: boolean; open: (id: string | number | null, options?: EditablePanelOpenOptions) => void; saving: boolean; selectedId: string | number | null; size?: Size | undefined; submit: (values: Record<string, unknown>) => void; width: number"
+              "signature": "close: () => void; descriptor: EditablePanelDescriptor | null; enabled: boolean; isOpen: boolean; loading: boolean; open: (record: PanelRecord | null, options?: EditablePanelOpenOptions) => void; saving: boolean; selectedId: string | number | null; selectedType: string | null; size?: Size | undefined; submit: (values: Record<string, unknown>) => void; width: number"
             },
             "EditablePanelDescriptor": {
               "kind": "interface",
@@ -733,7 +733,7 @@
             },
             "EditablePanelOpenOptions": {
               "kind": "interface",
-              "signature": "size?: Size | undefined"
+              "signature": "size?: Size | undefined; source?: PanelSource | undefined"
             },
             "EditablePanelProvider": {
               "kind": "function",
@@ -1286,6 +1286,18 @@
             "PageMeta": {
               "kind": "type",
               "signature": "Pick<WirePageMeta, \"key\" | \"title\" | \"subtitle\" | \"breadcrumbs\"> & { [key: string]: unknown; } & { actions?: PageAction[]; }"
+            },
+            "PanelRecord": {
+              "kind": "interface",
+              "signature": "id: string | number; type?: string | undefined"
+            },
+            "panelRecordOf": {
+              "kind": "function",
+              "signature": "(target: ResolvedActionTarget, surfaceId?: unknown): PanelRecord | null"
+            },
+            "PanelSource": {
+              "kind": "interface",
+              "signature": "endpoint: string; submitEndpoint?: string | undefined; submitMethod?: \"post\" | \"put\" | \"patch\" | undefined"
             },
             "ParsedLogLine": {
               "kind": "interface",
@@ -2196,7 +2208,7 @@
             },
             "ActionTarget": {
               "kind": "type",
-              "signature": "{ kind: \"link\"; href: string; external?: true; } | { kind: \"request\"; endpoint: string; method: HttpMethod; } | { kind: \"panel\"; size?: Size; } | { kind: \"modal\"; blocks: BlockDescriptor[]; title?: Label; size?: Size; }"
+              "signature": "{ kind: \"link\"; href: string; external?: true; } | { kind: \"request\"; endpoint: string; method: HttpMethod; } | { kind: \"panel\"; size?: Size; entity?: { type: string; id: string | number; }; endpoint?: string; submitEndpoint?: string; submitMethod?: \"post\" | \"put\" | \"patch\"; } | { kind: \"modal\"; blocks: BlockDescriptor[]; title?: Label; size?: Size; }"
             },
             "ActionTargetKind": {
               "kind": "type",
@@ -2341,6 +2353,14 @@
             "CONTRACT_VERSION": {
               "kind": "const",
               "signature": "\"2\""
+            },
+            "DateRangeValue": {
+              "kind": "type",
+              "signature": "[] | { period?: \"day\" | \"month\" | \"quarter\" | \"half-year\" | \"year\"; operator?: \"is\" | \"before\" | \"after\" | \"between\"; startDate?: string; endDate?: string; year?: number; month?: number; quarter?: number; halfYear?: number; rangeStart?: { year: number; value: number; }; rangeEnd?: { year: number; value: number; }; }"
+            },
+            "DateRangeValueSchema": {
+              "kind": "const",
+              "signature": "z.ZodUnion<readonly [z.ZodObject<{ period: z.ZodOptional<z.ZodEnum<{ day: \"day\"; month: \"month\"; quarter: \"quarter\"; \"half-year\": \"half-year\"; year: \"year\"; }>>; operator: z.ZodOptional<z.ZodEnum<{ is: \"is\"; before: \"before\"; after: \"after\"; between: \"between\"; }>>; startDate: z.ZodOptional<z.ZodString>; endDate: z.ZodOptional<z.ZodString>; year: z.ZodOptional<z.ZodNumber>; month: z.ZodOptional<z.ZodNumber>; quarter: z.ZodOptional<z.ZodNumber>; halfYear: z.ZodOptional<z.ZodNumber>; rangeStart: z.ZodOptional<z.ZodObject<{ year: z.ZodNumber; value: z.ZodNumber; }, z.core.$strip>>; rangeEnd: z.ZodOptional<z.ZodObject<{ year: z.ZodNumber; value: z.ZodNumber; }, z.core.$strip>>; }, z.core.$strip>, z.ZodArray<z.ZodUnknown>]>"
             },
             "DeltaDirection": {
               "kind": "type",
@@ -2828,7 +2848,7 @@
             },
             "PRODUCER": {
               "kind": "const",
-              "signature": "{ readonly package: \"middag-io/ui\"; readonly repository: \"middag-io/middag-php-ui\"; readonly ref: \"v2.0.0-rc.10\"; readonly sha: \"bf02c29412dfc973433806fb9843cf1fd1ff0e8c\"; }"
+              "signature": "{ readonly package: \"middag-io/ui\"; readonly repository: \"middag-io/middag-php-ui\"; readonly ref: \"refs/pull/179/head\"; readonly sha: \"e6365127af1412368eee1846ab1a1d38c1c86679\"; }"
             },
             "ProgressValue": {
               "kind": "interface",
@@ -2872,7 +2892,7 @@
             },
             "SCHEMA_HASH": {
               "kind": "const",
-              "signature": "\"74fbdc6d3e016893\""
+              "signature": "\"ef88fd47caca1acd\""
             },
             "SharedAuth": {
               "kind": "interface",
@@ -3025,7 +3045,7 @@
             },
             "ActionTarget": {
               "kind": "type",
-              "signature": "{ kind: \"link\"; href: string; external?: true; } | { kind: \"request\"; endpoint: string; method: HttpMethod; } | { kind: \"panel\"; size?: Size; } | { kind: \"modal\"; blocks: BlockDescriptor[]; title?: Label; size?: Size; }"
+              "signature": "{ kind: \"link\"; href: string; external?: true; } | { kind: \"request\"; endpoint: string; method: HttpMethod; } | { kind: \"panel\"; size?: Size; entity?: { type: string; id: string | number; }; endpoint?: string; submitEndpoint?: string; submitMethod?: \"post\" | \"put\" | \"patch\"; } | { kind: \"modal\"; blocks: BlockDescriptor[]; title?: Label; size?: Size; }"
             },
             "ActionTargetKind": {
               "kind": "type",
@@ -3094,6 +3114,10 @@
             "Confirmation": {
               "kind": "interface",
               "signature": "cancelLabel?: Label | undefined; confirmLabel?: Label | undefined; intent?: ActionIntent | undefined; message: Label; title: Label"
+            },
+            "DateRangeValue": {
+              "kind": "type",
+              "signature": "[] | { period?: \"day\" | \"month\" | \"quarter\" | \"half-year\" | \"year\"; operator?: \"is\" | \"before\" | \"after\" | \"between\"; startDate?: string; endDate?: string; year?: number; month?: number; quarter?: number; halfYear?: number; rangeStart?: { year: number; value: number; }; rangeEnd?: { year: number; value: number; }; }"
             },
             "DeltaDirection": {
               "kind": "type",
@@ -3422,11 +3446,11 @@
             },
             "PRODUCER": {
               "kind": "const",
-              "signature": "{ readonly package: \"middag-io/ui\"; readonly repository: \"middag-io/middag-php-ui\"; readonly ref: \"v2.0.0-rc.10\"; readonly sha: \"bf02c29412dfc973433806fb9843cf1fd1ff0e8c\"; }"
+              "signature": "{ readonly package: \"middag-io/ui\"; readonly repository: \"middag-io/middag-php-ui\"; readonly ref: \"refs/pull/179/head\"; readonly sha: \"e6365127af1412368eee1846ab1a1d38c1c86679\"; }"
             },
             "SCHEMA_HASH": {
               "kind": "const",
-              "signature": "\"74fbdc6d3e016893\""
+              "signature": "\"ef88fd47caca1acd\""
             }
           }
         }

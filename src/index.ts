@@ -323,6 +323,11 @@ export {
   type EditablePanelDescriptor,
   type EditablePanelOpenOptions,
 } from "@/base/shell/partials/EditablePanelContext";
+// The record a panel opens and the URLs one opening may carry: both are named
+// by `EditablePanelContextValue.open` and by `EditablePanelOpenOptions`, so a
+// host that calls the panel or mounts it in its own shell can name them too.
+export { panelRecordOf, type PanelRecord } from "@/lib/actions/panel-record";
+export type { PanelSource } from "@/lib/actions/resolve-action-target";
 export { EditablePanelProvider } from "@/base/shell/partials/EditablePanelProvider";
 export {
   InlineEditablePanel,
