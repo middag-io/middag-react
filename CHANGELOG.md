@@ -1,5 +1,22 @@
 # Changelog
 
+## [2.0.0-rc.3](https://github.com/middag-io/middag-react/compare/v2.0.0-rc.2...v2.0.0-rc.3) (2026-12-16)
+
+
+### Features
+
+* **actions:** hide an action the user has no capability for ([60c8f19](https://github.com/middag-io/middag-react/commit/60c8f19214ab7de3188eb0317514f731725bf411))
+* **actions:** open a modal target on every surface that draws actions ([ea3b0fa](https://github.com/middag-io/middag-react/commit/ea3b0facb5c5b061e3c940f18107579d1f310427))
+* **actions:** open a panel target where the surface can say which entity ([8c1d339](https://github.com/middag-io/middag-react/commit/8c1d3395d6b882080db026dff8d0c4fa2fc0f8c4))
+* **actions:** say in dev when a surface cannot carry out an action target ([5c4b188](https://github.com/middag-io/middag-react/commit/5c4b188167e9571e902da7d2a02464dca49dcf29))
+* **table:** honour the searchable keys of the dense table contract ([87fffda](https://github.com/middag-io/middag-react/commit/87fffda1f4312a80a7c6b6a025bc76c779154420))
+
+
+### Bug Fixes
+
+* **cards:** show the label when a card row action has no icon ([1c77550](https://github.com/middag-io/middag-react/commit/1c775500ea3603983ce1bd3511a7cd74bdf5cd49))
+* **table:** show the label when a row action has no icon ([ea249b8](https://github.com/middag-io/middag-react/commit/ea249b855395744089a648307a60fe07c113c0bd))
+
 ## [2.0.0-rc.2](https://github.com/middag-io/middag-react/compare/v2.0.0-rc.1...v2.0.0-rc.2) (2026-12-15)
 
 
