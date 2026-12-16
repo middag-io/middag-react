@@ -18,6 +18,7 @@ import { router } from "@inertiajs/core";
 
 import { usePolling } from "@/base/hooks/usePolling";
 import { ConfirmationDialog } from "@/base/partials/ConfirmationDialog";
+import { ContentDialog } from "@/base/partials/ContentDialog";
 import { DataTable } from "@/base/partials/DataTable";
 import type { DataTableParamChange } from "@/base/partials/DataTable/types";
 import { useEditablePanel } from "@/base/shell/partials/EditablePanelContext";
@@ -33,9 +34,13 @@ import {
   type TableQueryState,
 } from "@/base/utils/table-query";
 import type { ActionConfirmation, DenseTableBlockData } from "@/contracts/block-data";
+import type { ActionTarget } from "@/contracts/generated";
+import type { BlockDescriptor } from "@/contracts/page-contract";
+import { useCapabilityCheck } from "@/engine/providers/auth";
 import type { BlockProps } from "@/engine/registries";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
+import { allowedByCapability } from "@/lib/actions/capability";
 import {
   resolveActionTarget,
   type ResolvedActionTarget,
@@ -81,8 +86,13 @@ function needsHref(kind: ResolvedActionTarget["kind"]): boolean {
   return kind === "link" || kind === "request";
 }
 
+/** The modal variant of the action target: the only one that carries a body. */
+type ModalActionTarget = Extract<ActionTarget, { kind: "modal" }>;
+
 export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): ReactElement {
   const { t, locale } = useTranslation();
+  const can = useCapabilityCheck();
+  const [modalTarget, setModalTarget] = useState<ModalActionTarget | null>(null);
   const { data, key, meta } = block;
   // PHP sends an empty map as `[]`: normalise rows and filters once, here.
   const rows = useMemo(() => normalizeRows(data.rows), [data.rows]);
@@ -338,6 +348,7 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
           ((col.variant as any) ?? ("text" as const)),
     timestampFormat: col.timestampFormat,
     sortable: col.sortable,
+    searchable: col.searchable,
     minWidth: col.minWidth,
     maxWidth: col.maxWidth,
     statusMap: mapOrUndefined(col.statusMap),
@@ -365,7 +376,9 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
     : undefined;
 
   // Map row actions with condition evaluation and confirmation support
-  const rowActions = data.rowActions?.map((action) => {
+  // The host gates an action the user may not run; the server still refuses it.
+  const bulkActions = allowedByCapability(data.bulkActions, can);
+  const rowActions = allowedByCapability(data.rowActions, can).map((action) => {
     const target = resolveActionTarget(action);
     return {
       id: action.id,
@@ -385,6 +398,12 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
 
         // Editable panel: open the side drawer for this row (data resolved from
         // the page-level `editablePanel` config). No navigation, no confirmation.
+        // Nowhere to navigate: the body travels on the target and opens here.
+        if (target.kind === "modal") {
+          setModalTarget(action.target as ModalActionTarget);
+          return;
+        }
+
         if (target.kind === "panel") {
           if (panelEnabled) {
             const id = row[rowKeyField];
@@ -503,10 +522,12 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
         appliedFilters={filters?.applied}
         rowActions={rowActions}
         actionsAlwaysVisible={meta?.actionsAlwaysVisible === true}
-        bulkActions={data.bulkActions}
+        bulkActions={bulkActions}
         onRowClick={inspectorEnabled || data.rowHref ? handleRowClick : undefined}
         selectedRowKey={inspectorEnabled && selectedId ? String(selectedId) : undefined}
         isLoading={isLoading}
+        // The table says whether it offers a search box; no options means it does.
+        searchable={data.options?.searchable ?? true}
         searchValue={urlSearch}
         searchPlaceholder={data.searchPlaceholder}
         emptyStateIcon={data.emptyState?.icon}
@@ -546,6 +567,16 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
           cancelLabel={renderLabel(confirmDialog.confirmation.cancelLabel, t) || undefined}
           waiting={confirmDialog.waiting}
           waitingMessage={confirmDialog.confirmation.waitingMessage}
+        />
+      )}
+
+      {modalTarget && (
+        <ContentDialog
+          open
+          onClose={() => setModalTarget(null)}
+          title={modalTarget.title ? renderLabel(modalTarget.title, t) : undefined}
+          blocks={(modalTarget.blocks ?? []) as BlockDescriptor[]}
+          size={modalTarget.size}
         />
       )}
     </>

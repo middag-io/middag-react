@@ -6,6 +6,11 @@
  *   - dense_table (rows, rowHref for navigation, rowActions for edit/delete)
  *   - a `panel` row action that opens the editable panel the shell mounts
  *     from the `editablePanel` page prop ({@link tasksEditablePanel})
+ *   - a `modal` target on a PAGE action, not only in an action grid
+ *   - a row action with no icon, which falls back to its label
+ *   - two capability-gated row actions, one the dev user holds and one it
+ *     does not, so the gate is visible both ways
+ *   - `options.searchable` and the `searchable` flag of each column
  */
 import type { EditablePanelConfig, PageContract } from "@middag-io/react";
 
@@ -56,6 +61,32 @@ export const tasksContract: PageContract = {
         icon: "plus",
         target: { kind: "link", href: "/tasks/new" },
       },
+      {
+        // A `modal` target on a PAGE action: the body travels on the target
+        // and opens where the reader already is. Only the action grid used to
+        // honour this.
+        id: "about",
+        label: "About this list",
+        intent: "secondary",
+        icon: "information-circle",
+        target: {
+          kind: "modal",
+          title: "About this list",
+          size: "md",
+          blocks: [
+            {
+              type: "markdown_panel",
+              key: "about_body",
+              data: {
+                content:
+                  "Every task of the demo backend.\n\nThe table reads `options.searchable` " +
+                  "and the `searchable` flag of each column, so the search box covers the " +
+                  "title and the status, and not the dates.",
+              },
+            },
+          ],
+        },
+      },
     ],
   },
   layout: {
@@ -73,9 +104,9 @@ export const tasksContract: PageContract = {
           title: "All tasks",
           data: {
             columns: [
-              { key: "title", label: "Title" },
-              { key: "status", label: "Status", variant: "badge" },
-              { key: "priority", label: "Priority" },
+              { key: "title", label: "Title", searchable: true },
+              { key: "status", label: "Status", variant: "badge", searchable: true },
+              { key: "priority", label: "Priority", searchable: true },
               { key: "created", label: "Created", variant: "timestamp" },
               { key: "due", label: "Due", format: "date", formatOptions: { dateStyle: "medium" } },
               {
@@ -115,6 +146,9 @@ export const tasksContract: PageContract = {
               },
             ],
             pagination: { page: 1, perPage: 10, total: 3, lastPage: 1 },
+            // The table says it offers a search box; the columns above say
+            // which of them the search reads.
+            options: { perPage: 10, sortDirection: "desc", selectable: false, searchable: true },
             sort: { column: "created", direction: "desc" },
             filters: { available: [], applied: {} },
             rowHref: "/tasks/{id}",
@@ -132,6 +166,33 @@ export const tasksContract: PageContract = {
                 intent: "secondary",
                 icon: "edit",
                 target: { kind: "panel" },
+              },
+              {
+                // No `icon` in the default icon variant: it used to render as
+                // an empty, invisible button, and now falls back to its label.
+                id: "close",
+                label: "Close",
+                intent: "secondary",
+                target: { kind: "request", endpoint: "/tasks/{id}/close", method: "post" },
+              },
+              {
+                // The dev user holds this capability, so the action is offered.
+                id: "rename",
+                label: "Rename",
+                intent: "secondary",
+                icon: "text",
+                capability: "demo/tasks:edit",
+                target: { kind: "link", href: "/tasks/{id}/edit" },
+              },
+              {
+                // The dev user does NOT hold this one, so it never renders.
+                // The server is still what refuses the request.
+                id: "archive",
+                label: "Archive",
+                intent: "secondary",
+                icon: "archive",
+                capability: "demo/tasks:archive",
+                target: { kind: "request", endpoint: "/tasks/{id}/archive", method: "post" },
               },
               {
                 id: "delete",

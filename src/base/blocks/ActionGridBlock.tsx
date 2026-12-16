@@ -15,13 +15,17 @@ import { router } from "@inertiajs/core";
 
 import { ConfirmationDialog } from "@/base/partials/ConfirmationDialog";
 import { ContentDialog } from "@/base/partials/ContentDialog";
+import { useEditablePanel } from "@/base/shell/partials/EditablePanelContext";
 import { getIcon } from "@/base/utils/icons";
 import type { ActionGridBlockData } from "@/contracts/block-data";
 import type { BlockDescriptor } from "@/contracts/page-contract";
+import { useCapabilityCheck } from "@/engine/providers/auth";
 import type { BlockProps } from "@/engine/registries";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
+import { allowedByCapability } from "@/lib/actions/capability";
 import { resolveActionTarget } from "@/lib/actions/resolve-action-target";
+import { warnUnsupportedActionTarget } from "@/lib/actions/unsupported-target";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/primitives/reui/alert";
 import { Badge } from "@/primitives/reui/badge";
 import { Button } from "@/primitives/reui/button";
@@ -30,7 +34,10 @@ import { Spinner } from "@/primitives/reui/spinner";
 
 export function ActionGridBlock({ block }: BlockProps<ActionGridBlockData>): ReactElement {
   const { t } = useTranslation();
+  const can = useCapabilityCheck();
   const { data } = block;
+  // The host gates an action the user may not run; the server still refuses it.
+  const items = allowedByCapability(data.items, can);
   // Tie dismissal to the specific flash, so a new server message re-shows the
   // alert instead of staying suppressed after a previous dismissal.
   const flashKey = data.flash ? `${data.flash.success}:${data.flash.message}` : null;
@@ -60,7 +67,7 @@ export function ActionGridBlock({ block }: BlockProps<ActionGridBlockData>): Rea
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {data.items.map((item) => (
+        {items.map((item) => (
           <ActionCard key={item.id} item={item} />
         ))}
       </div>
@@ -73,9 +80,24 @@ function ActionCard({ item }: { item: ActionGridBlockData["items"][number] }): R
   const Icon = getIcon(item.icon ?? "");
   const [showConfirm, setShowConfirm] = useState(false);
   const [showContent, setShowContent] = useState(false);
+  const { open: openPanel, enabled: panelEnabled } = useEditablePanel();
 
   const executeAction = useCallback(() => {
     const target = resolveActionTarget(item);
+    // An action grid item is about the page, not a row: the panel opens with
+    // no id and shows the inline descriptor the config carries.
+    if (target.kind === "panel") {
+      if (!panelEnabled) {
+        warnUnsupportedActionTarget(target, {
+          actionId: item.id,
+          surface: "an action grid item",
+          requestedKind: item.target?.kind,
+        });
+        return;
+      }
+      openPanel(null, { size: target.size });
+      return;
+    }
     if (target.kind === "modal") {
       // Nowhere to navigate: the body travels on the target and opens here.
       setShowContent(true);
@@ -87,7 +109,7 @@ function ActionCard({ item }: { item: ActionGridBlockData["items"][number] }): R
       const method = target.method as "post" | "put" | "patch";
       router[method](target.url);
     }
-  }, [item]);
+  }, [item, openPanel, panelEnabled]);
 
   const handleClick = useCallback(() => {
     if (item.confirmation) {

@@ -37,6 +37,12 @@ export interface DataTableColumn<TData> {
   timestampFormat?: TimestampFormat;
   /** Whether the column is sortable. Defaults to false. */
   sortable?: boolean;
+  /**
+   * Whether the search reads this column. When no column of the table says,
+   * the search reads them all, which is what the table did before the key was
+   * honoured.
+   */
+  searchable?: boolean;
   /** Whether the column can be hidden via column visibility. Defaults to true. */
   hideable?: boolean;
   /** Whether the column is visible by default. Defaults to true. */
@@ -182,6 +188,8 @@ export interface DataTableProps<TData> {
 
   /** Placeholder for the search input. */
   searchPlaceholder?: string;
+  /** Whether the table offers a search box. Defaults to true. */
+  searchable?: boolean;
   /** Initial search value (controlled externally). */
   searchValue?: string;
 

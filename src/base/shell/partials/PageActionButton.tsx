@@ -20,12 +20,15 @@ import { router } from "@inertiajs/core";
 import { Link } from "@inertiajs/react";
 
 import { ConfirmationDialog } from "@/base/partials/ConfirmationDialog";
+import { ContentDialog } from "@/base/partials/ContentDialog";
+import { useEditablePanel } from "@/base/shell/partials/EditablePanelContext";
 import { buttonPropsForIntent } from "@/base/utils/action-intent";
 import { getIcon, hasIcon } from "@/base/utils/icons";
-import type { PageAction } from "@/contracts/page-contract";
+import type { BlockDescriptor, PageAction } from "@/contracts/page-contract";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
 import { resolveActionTarget } from "@/lib/actions/resolve-action-target";
+import { warnUnsupportedActionTarget } from "@/lib/actions/unsupported-target";
 import { actionTestId } from "@/lib/test-ids";
 import { Button } from "@/primitives/reui/button";
 
@@ -34,6 +37,8 @@ export function PageActionButton({ action }: { action: PageAction }): ReactEleme
   const [isLoading, setIsLoading] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [isWaiting, setIsWaiting] = useState(false);
+  const [showModal, setShowModal] = useState(false);
+  const { open: openPanel, enabled: panelEnabled } = useEditablePanel();
 
   const target = resolveActionTarget(action);
   const intentProps = buttonPropsForIntent(action.intent, "outline");
@@ -42,7 +47,37 @@ export function PageActionButton({ action }: { action: PageAction }): ReactEleme
   const effectiveLoading = isLoading || action.loading === true;
 
   const executeAction = useCallback(() => {
-    if (!target.url) return;
+    // A page action is about the page, not a row: the panel opens with no id
+    // and shows the inline descriptor the config carries.
+    if (target.kind === "panel") {
+      // A page that ships no `editablePanel` config has no panel to open, so
+      // the action cannot be carried out and says so instead of going quiet.
+      if (!panelEnabled) {
+        warnUnsupportedActionTarget(target, {
+          actionId: action.id,
+          surface: "a page action",
+          requestedKind: action.target?.kind,
+        });
+        return;
+      }
+      openPanel(null, { size: target.size });
+      return;
+    }
+
+    // Nowhere to navigate: the body travels on the target and opens here.
+    if (target.kind === "modal") {
+      setShowModal(true);
+      return;
+    }
+
+    if (!target.url) {
+      warnUnsupportedActionTarget(target, {
+        actionId: action.id,
+        surface: "a page action",
+        requestedKind: action.target?.kind,
+      });
+      return;
+    }
 
     if (isNavigation) {
       router.visit(target.url);
@@ -71,7 +106,7 @@ export function PageActionButton({ action }: { action: PageAction }): ReactEleme
     if (action.confirmation?.waitForPolling) {
       setIsWaiting(true);
     }
-  }, [action, target, isNavigation]);
+  }, [action, target, isNavigation, openPanel, panelEnabled]);
 
   const confirmation = action.confirmation;
 
@@ -169,6 +204,16 @@ export function PageActionButton({ action }: { action: PageAction }): ReactEleme
         )}
         {label}
       </Button>
+
+      {action.target?.kind === "modal" && (
+        <ContentDialog
+          open={showModal}
+          onClose={() => setShowModal(false)}
+          title={action.target.title ? renderLabel(action.target.title, t) : undefined}
+          blocks={(action.target.blocks ?? []) as BlockDescriptor[]}
+          size={action.target.size}
+        />
+      )}
 
       {confirmation && (
         <ConfirmationDialog

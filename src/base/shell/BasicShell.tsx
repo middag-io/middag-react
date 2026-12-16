@@ -28,9 +28,11 @@ import { resolveEmphasis, resolveTone, toneBadgeClass, toneStyle } from "@/base/
 import type { NavigationNode, NavigationTree } from "@/contracts/navigation";
 import type { PageMeta } from "@/contracts/page-contract";
 import type { SharedAuth, SharedProps } from "@/contracts/shared-props";
+import { useCapabilityCheck } from "@/engine/providers/auth";
 import type { ShellProps } from "@/engine/registries";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
+import { allowedByCapability } from "@/lib/actions/capability";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/primitives/reui/avatar";
 import {
@@ -219,6 +221,7 @@ export function BasicShell({
   useDeclaredAppearance((props as SharedProps).theme?.appearance);
 
   const nav: NavigationTree = (props as SharedProps).navigation ?? EMPTY_NAV;
+  const can = useCapabilityCheck();
   const page: PageMeta = (props as SharedProps & { contract?: { page?: PageMeta } }).contract
     ?.page ?? { key: "unknown", title: "", breadcrumbs: [], actions: [] };
 
@@ -226,7 +229,8 @@ export function BasicShell({
   // (Edit, back, etc.) — previously destructured into `page` but never rendered.
   // `logoutUrl`/`csrfToken` are optional shared props the app supplies.
   const auth: SharedAuth | null | undefined = (props as SharedProps).auth;
-  const actions = page.actions ?? [];
+  // The host gates an action the user may not run; the server still refuses it.
+  const actions = allowedByCapability(page.actions, can);
   // Canonical source is `auth.logoutUrl`; a top-level `logoutUrl` shared prop
   // is accepted as a fallback for hosts that inject it outside the auth object.
   const logoutUrl =

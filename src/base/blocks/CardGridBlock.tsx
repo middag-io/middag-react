@@ -18,6 +18,8 @@ import { router } from "@inertiajs/core";
 import { Link } from "@inertiajs/react";
 
 import { ConfirmationDialog } from "@/base/partials/ConfirmationDialog";
+import { ContentDialog } from "@/base/partials/ContentDialog";
+import { useEditablePanel } from "@/base/shell/partials/EditablePanelContext";
 import { useInspector } from "@/base/shell/partials/InspectorContext";
 import { isDangerIntent } from "@/base/utils/action-intent";
 import { getIcon } from "@/base/utils/icons";
@@ -29,16 +31,29 @@ import type {
   CardGridBlockData,
   CardGridColumnDef,
 } from "@/contracts/block-data";
+import type { ActionTarget } from "@/contracts/generated";
+import type { BlockDescriptor } from "@/contracts/page-contract";
+import { useCapabilityCheck } from "@/engine/providers/auth";
 import type { BlockProps } from "@/engine/registries";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
+import { allowedByCapability } from "@/lib/actions/capability";
 import { resolveActionTarget } from "@/lib/actions/resolve-action-target";
+import { warnUnsupportedActionTarget } from "@/lib/actions/unsupported-target";
 import { cn } from "@/lib/utils";
 import { Button } from "@/primitives/reui/button";
 
+/** The modal variant of the action target: the only one that carries a body. */
+type ModalActionTarget = Extract<ActionTarget, { kind: "modal" }>;
+
 export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactElement {
   const { t } = useTranslation();
+  const can = useCapabilityCheck();
+  const [modalTarget, setModalTarget] = useState<ModalActionTarget | null>(null);
+  const { open: openPanel, enabled: panelEnabled } = useEditablePanel();
   const { data } = block;
+  // The host gates an action the user may not run; the server still refuses it.
+  const visibleRowActions = allowedByCapability(data.rowActions, can);
   // PHP sends an empty row as `[]`: normalise the rows once, here.
   const rows = useMemo(() => normalizeRows(data.rows), [data.rows]);
   const { select, selectedId, enabled } = useInspector();
@@ -78,6 +93,29 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
       row: Record<string, unknown>,
     ) => {
       const target = resolveActionTarget(action);
+      // The panel resolves its data from the page-level `editablePanel` config,
+      // keyed by the id of the card's own row.
+      if (target.kind === "panel") {
+        const id = row.id;
+        // No panel on the page, or a card with no id: either way the action
+        // cannot be carried out, and silence would read as a broken server.
+        if (!panelEnabled || id == null) {
+          warnUnsupportedActionTarget(target, {
+            actionId: action.id,
+            surface: "a card action",
+            requestedKind: action.target?.kind,
+          });
+          return;
+        }
+        openPanel(id as string | number, { size: target.size });
+        return;
+      }
+
+      // Nowhere to navigate: the body travels on the target and opens here.
+      if (target.kind === "modal") {
+        setModalTarget(action.target as ModalActionTarget);
+        return;
+      }
       const resolvedHref = interpolate(target.url, row);
 
       if (action.confirmation) {
@@ -101,7 +139,7 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
         router[method](resolvedHref, {} as never, { preserveState: true, only: [reloadKey] });
       }
     },
-    [reloadKey],
+    [reloadKey, openPanel, panelEnabled],
   );
 
   if (rows.length === 0 && data.emptyState) {
@@ -136,7 +174,7 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
 
         const canSelect = enabled && id != null;
         const editHref = data.editHref ? interpolate(data.editHref, row) : undefined;
-        const hasActions = editHref != null || (data.rowActions?.length ?? 0) > 0;
+        const hasActions = editHref != null || visibleRowActions.length > 0;
 
         return (
           <div
@@ -182,22 +220,27 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
                     </Link>
                   </Button>
                 )}
-                {data.rowActions?.map((action) => (
+                {visibleRowActions.map((action) => (
                   <Button
                     key={action.id}
                     variant="ghost"
-                    size="icon-xs"
+                    // An action with no icon has nothing to draw, so it falls
+                    // back to its label and is sized for text. Without this it
+                    // renders as an empty, invisible button (#224).
+                    size={action.icon ? "icon-xs" : "xs"}
                     className={cn(
                       isDangerIntent(action.intent) && "text-destructive hover:text-destructive",
                     )}
                     title={renderLabel(action.label, t)}
                     onClick={() => runRowAction(action, row)}
                   >
-                    {action.icon && (
+                    {action.icon ? (
                       <HugeiconsIcon
                         icon={getIcon(action.icon) as unknown as IconSvgElement}
                         className="size-3.5"
                       />
+                    ) : (
+                      <span className="type-body-sm">{renderLabel(action.label, t)}</span>
                     )}
                   </Button>
                 ))}
@@ -220,6 +263,16 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
           intent={confirmDialog.confirmation.intent}
           confirmLabel={renderLabel(confirmDialog.confirmation.confirmLabel, t) || undefined}
           cancelLabel={renderLabel(confirmDialog.confirmation.cancelLabel, t) || undefined}
+        />
+      )}
+
+      {modalTarget && (
+        <ContentDialog
+          open
+          onClose={() => setModalTarget(null)}
+          title={modalTarget.title ? renderLabel(modalTarget.title, t) : undefined}
+          blocks={(modalTarget.blocks ?? []) as BlockDescriptor[]}
+          size={modalTarget.size}
         />
       )}
     </div>

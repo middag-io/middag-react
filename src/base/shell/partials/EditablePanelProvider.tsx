@@ -43,10 +43,26 @@ export function EditablePanelProvider({ config, children }: EditablePanelProvide
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [size, setSize] = useState<Size | undefined>(undefined);
+  const [isOpen, setIsOpen] = useState(false);
 
   const open = useCallback(
-    (id: string | number, options?: EditablePanelOpenOptions) => {
+    (id: string | number | null, options?: EditablePanelOpenOptions) => {
+      // With no id there is nothing to interpolate into the endpoint, so the
+      // panel can only show an inline descriptor. Without one it stays shut
+      // and says so, rather than opening empty.
+      if (id === null && !config.descriptor) {
+        if (import.meta.env.DEV) {
+          console.warn(
+            "[@middag-io/react] The editable panel was opened with no id, and the page " +
+              "ships no inline `descriptor` to show — only an endpoint, which needs one. " +
+              "Docs: https://ui-docs.middag.io/reference/blocks",
+          );
+        }
+        return;
+      }
+
       setSelectedId(id);
+      setIsOpen(true);
       setSize(options?.size);
       // Inline descriptor (contract-embedded) — no round-trip.
       if (config.descriptor) {
@@ -60,6 +76,7 @@ export function EditablePanelProvider({ config, children }: EditablePanelProvide
 
   const close = useCallback(() => {
     setSelectedId(null);
+    setIsOpen(false);
     if (!config.descriptor) setDescriptor(null);
   }, [config.descriptor]);
 
@@ -91,10 +108,24 @@ export function EditablePanelProvider({ config, children }: EditablePanelProvide
 
   const submit = useCallback(
     (values: Record<string, unknown>) => {
-      if (selectedId === null) return;
+      if (!isOpen) return;
       const base = config.submitEndpoint ?? config.endpoint;
       if (!base) return;
-      const url = withId(base, selectedId);
+      // Opened with no id, the endpoint has nothing to interpolate: it must
+      // already be absolute. Posting a URL with the literal `{id}` in it would
+      // reach the wrong place, so the save is refused and says why.
+      const url = selectedId === null ? base : withId(base, selectedId);
+      if (url.includes("{id}")) {
+        if (import.meta.env.DEV) {
+          console.warn(
+            `[@middag-io/react] The editable panel cannot save: "${base}" still needs an ` +
+              "id and the panel was opened without one. A panel opened from an inline " +
+              "descriptor needs a `submitEndpoint` that carries no `{id}`. " +
+              "Docs: https://ui-docs.middag.io/reference/blocks",
+          );
+        }
+        return;
+      }
       const method = config.submitMethod ?? "post";
       setSaving(true);
       router[method](url, values as Record<string, string>, {
@@ -104,12 +135,13 @@ export function EditablePanelProvider({ config, children }: EditablePanelProvide
         onFinish: () => setSaving(false),
       });
     },
-    [selectedId, config.submitEndpoint, config.endpoint, config.submitMethod, close],
+    [isOpen, selectedId, config.submitEndpoint, config.endpoint, config.submitMethod, close],
   );
 
   const ctx = useMemo<EditablePanelContextValue>(
     () => ({
       selectedId,
+      isOpen,
       open,
       close,
       enabled: true,
@@ -120,7 +152,7 @@ export function EditablePanelProvider({ config, children }: EditablePanelProvide
       width: config.width ?? 420,
       size,
     }),
-    [selectedId, open, close, descriptor, loading, saving, submit, config.width, size],
+    [selectedId, isOpen, open, close, descriptor, loading, saving, submit, config.width, size],
   );
 
   return <EditablePanelContext.Provider value={ctx}>{children}</EditablePanelContext.Provider>;

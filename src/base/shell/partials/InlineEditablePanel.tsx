@@ -126,7 +126,7 @@ export function InlineEditablePanel({
   headingLevel = 4,
 }: InlineEditablePanelProps = {}): ReactElement | null {
   const { t } = useTranslation();
-  const { enabled, selectedId, descriptor, loading, saving, submit, close, width, size } =
+  const { enabled, isOpen, selectedId, descriptor, loading, saving, submit, close, width, size } =
     useEditablePanel();
 
   const [values, setValues] = useState<Values>(() =>
@@ -176,7 +176,7 @@ export function InlineEditablePanel({
     [],
   );
 
-  if (!enabled || selectedId === null) return null;
+  if (!enabled || !isOpen) return null;
 
   const onResizeDown = (e: React.PointerEvent) => {
     e.preventDefault();

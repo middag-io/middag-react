@@ -489,7 +489,7 @@
             },
             "DataTable": {
               "kind": "function",
-              "signature": "<TData extends object>({ columns, rows, rowKey: rowKeyProp, pagination, sort, filters, appliedFilters, rowActions, actionsAlwaysVisible, bulkActions, isLoading, searchPlaceholder: _searchPlaceholder, searchValue: controlledSearch, emptyStateIcon, emptyStateTitle: _emptyStateTitle, emptyStateDescription, emptyStateCTA, onParamChange, onBulkAction, onSaveView, savedView, saveViewLabel, onRowClick, selectedRowKey, remember, rememberKey, clientSide, }: DataTableProps<TData> & { clientSide?: boolean; }): ReactElement"
+              "signature": "<TData extends object>({ columns, rows, rowKey: rowKeyProp, pagination, sort, filters, appliedFilters, rowActions, actionsAlwaysVisible, bulkActions, isLoading, searchPlaceholder: _searchPlaceholder, searchable, searchValue: controlledSearch, emptyStateIcon, emptyStateTitle: _emptyStateTitle, emptyStateDescription, emptyStateCTA, onParamChange, onBulkAction, onSaveView, savedView, saveViewLabel, onRowClick, selectedRowKey, remember, rememberKey, clientSide, }: DataTableProps<TData> & { clientSide?: boolean; }): ReactElement"
             },
             "DataTableAppliedFilters": {
               "kind": "type",
@@ -505,7 +505,7 @@
             },
             "DataTableColumn": {
               "kind": "interface",
-              "signature": "entityIdField?: string | undefined; entityType?: string | undefined; hideable?: boolean | undefined; href?: string | undefined; key: string; label: string; maxWidth?: number | undefined; minWidth?: number | undefined; render?: ((value: unknown, row: TData) => ReactNode) | undefined; sortable?: boolean | undefined; statusMap?: Record<string, Tone> | undefined; timestampFormat?: TimestampFormat | undefined; type?: DataTableCellType | undefined; visible?: boolean | undefined; width?: number | undefined"
+              "signature": "entityIdField?: string | undefined; entityType?: string | undefined; hideable?: boolean | undefined; href?: string | undefined; key: string; label: string; maxWidth?: number | undefined; minWidth?: number | undefined; render?: ((value: unknown, row: TData) => ReactNode) | undefined; searchable?: boolean | undefined; sortable?: boolean | undefined; statusMap?: Record<string, Tone> | undefined; timestampFormat?: TimestampFormat | undefined; type?: DataTableCellType | undefined; visible?: boolean | undefined; width?: number | undefined"
             },
             "DataTableFilterDef": {
               "kind": "type",
@@ -525,7 +525,7 @@
             },
             "DataTableProps": {
               "kind": "interface",
-              "signature": "actionsAlwaysVisible?: boolean | undefined; appliedFilters?: AppliedFilters | undefined; bulkActions?: Array<import(\"src/contracts/block-data/actions\").Action> | undefined; columns: Array<DataTableColumn<TData>>; emptyStateCTA?: EmptyPlaceholderCTA | undefined; emptyStateDescription?: string | undefined; emptyStateIcon?: string | undefined; emptyStateTitle?: string | undefined; filters?: Array<FilterDef> | undefined; isLoading?: boolean | undefined; onBulkAction?: ((actionId: string, selectedKeys: string[]) => void) | undefined; onParamChange?: ((params: DataTableParamChange) => void) | undefined; onRowClick?: ((row: TData) => void) | undefined; onSaveView?: (() => void) | undefined; pagination?: DataTablePagination | undefined; remember?: boolean | undefined; rememberKey?: string | undefined; rowActions?: Array<DataTableRowAction<TData>> | undefined; rowKey: keyof TData | ((row: TData) => string); rows: Array<TData>; saveViewLabel?: string | undefined; savedView?: boolean | undefined; searchPlaceholder?: string | undefined; searchValue?: string | undefined; selectedRowKey?: string | undefined; sort?: DataTableSort | undefined"
+              "signature": "actionsAlwaysVisible?: boolean | undefined; appliedFilters?: AppliedFilters | undefined; bulkActions?: Array<import(\"src/contracts/block-data/actions\").Action> | undefined; columns: Array<DataTableColumn<TData>>; emptyStateCTA?: EmptyPlaceholderCTA | undefined; emptyStateDescription?: string | undefined; emptyStateIcon?: string | undefined; emptyStateTitle?: string | undefined; filters?: Array<FilterDef> | undefined; isLoading?: boolean | undefined; onBulkAction?: ((actionId: string, selectedKeys: string[]) => void) | undefined; onParamChange?: ((params: DataTableParamChange) => void) | undefined; onRowClick?: ((row: TData) => void) | undefined; onSaveView?: (() => void) | undefined; pagination?: DataTablePagination | undefined; remember?: boolean | undefined; rememberKey?: string | undefined; rowActions?: Array<DataTableRowAction<TData>> | undefined; rowKey: keyof TData | ((row: TData) => string); rows: Array<TData>; saveViewLabel?: string | undefined; savedView?: boolean | undefined; searchPlaceholder?: string | undefined; searchValue?: string | undefined; searchable?: boolean | undefined; selectedRowKey?: string | undefined; sort?: DataTableSort | undefined"
             },
             "DataTableRowAction": {
               "kind": "interface",
@@ -722,6 +722,10 @@
             "EditablePanelConfig": {
               "kind": "interface",
               "signature": "descriptor?: EditablePanelDescriptor | undefined; endpoint?: string | undefined; submitEndpoint?: string | undefined; submitMethod?: \"post\" | \"put\" | \"patch\" | undefined; width?: number | undefined"
+            },
+            "EditablePanelContextValue": {
+              "kind": "interface",
+              "signature": "close: () => void; descriptor: EditablePanelDescriptor | null; enabled: boolean; isOpen: boolean; loading: boolean; open: (id: string | number | null, options?: EditablePanelOpenOptions) => void; saving: boolean; selectedId: string | number | null; size?: Size | undefined; submit: (values: Record<string, unknown>) => void; width: number"
             },
             "EditablePanelDescriptor": {
               "kind": "interface",

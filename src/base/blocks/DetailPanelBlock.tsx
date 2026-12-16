@@ -12,6 +12,7 @@ import { router } from "@inertiajs/core";
 import type { TFunction } from "i18next";
 
 import { ConfirmationDialog } from "@/base/partials/ConfirmationDialog";
+import { ContentDialog } from "@/base/partials/ContentDialog";
 import { buttonPropsForIntent } from "@/base/utils/action-intent";
 import { getIcon } from "@/base/utils/icons";
 import type {
@@ -19,16 +20,21 @@ import type {
   DetailPanelFieldDef,
   ExecutableAction,
 } from "@/contracts/block-data";
+import type { BlockDescriptor } from "@/contracts/page-contract";
 import { EntityLink } from "@/engine/EntityRoutes";
+import { useCapabilityCheck } from "@/engine/providers/auth";
 import type { BlockProps } from "@/engine/registries";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
+import { allowedByCapability } from "@/lib/actions/capability";
 import { resolveActionTarget } from "@/lib/actions/resolve-action-target";
+import { warnUnsupportedActionTarget } from "@/lib/actions/unsupported-target";
 import { Button } from "@/primitives/reui/button";
 import { Skeleton } from "@/primitives/reui/skeleton";
 
 export function DetailPanelBlock({ block }: BlockProps<DetailPanelBlockData>): ReactElement {
   const { t } = useTranslation();
+  const can = useCapabilityCheck();
   const { data, meta } = block;
   const isLoading = meta?.loading === true;
 
@@ -57,9 +63,10 @@ export function DetailPanelBlock({ block }: BlockProps<DetailPanelBlockData>): R
             <h3 id={`${section.id}-heading`} className="text-foreground type-heading-md">
               {renderLabel(section.title, t)}
             </h3>
-            {section.actions && section.actions.length > 0 && (
+            {/* The host gates an action the user may not run; the server still refuses it. */}
+            {allowedByCapability(section.actions, can).length > 0 && (
               <div className="flex gap-2">
-                {section.actions.map((action) => (
+                {allowedByCapability(section.actions, can).map((action) => (
                   <SectionActionButton key={action.id} action={action} />
                 ))}
               </div>
@@ -86,10 +93,27 @@ export function DetailPanelBlock({ block }: BlockProps<DetailPanelBlockData>): R
 function SectionActionButton({ action }: { action: ExecutableAction }): ReactElement {
   const { t } = useTranslation();
   const [showConfirm, setShowConfirm] = useState(false);
+  const [showModal, setShowModal] = useState(false);
   const Icon = action.icon ? getIcon(action.icon) : undefined;
 
   const executeAction = useCallback(() => {
     const target = resolveActionTarget(action);
+    // Nowhere to navigate: the body travels on the target and opens here.
+    if (target.kind === "modal") {
+      setShowModal(true);
+      return;
+    }
+    // No destination: a panel target has no row here, and an unknown kind
+    // resolves to an empty link. Navigating to "" would reload the page.
+    if (!target.url) {
+      warnUnsupportedActionTarget(target, {
+        actionId: action.id,
+        surface: "a detail panel action",
+        requestedKind: action.target?.kind,
+      });
+      return;
+    }
+
     if (target.kind === "link") {
       router.visit(target.url);
     } else if (target.method === "delete") {
@@ -121,6 +145,15 @@ function SectionActionButton({ action }: { action: ExecutableAction }): ReactEle
         {Icon && <HugeiconsIcon icon={Icon} size={14} className="mr-1.5" />}
         {renderLabel(action.label, t)}
       </Button>
+      {action.target?.kind === "modal" && (
+        <ContentDialog
+          open={showModal}
+          onClose={() => setShowModal(false)}
+          title={action.target.title ? renderLabel(action.target.title, t) : undefined}
+          blocks={(action.target.blocks ?? []) as BlockDescriptor[]}
+          size={action.target.size}
+        />
+      )}
       {confirmation && (
         <ConfirmationDialog
           open={showConfirm}

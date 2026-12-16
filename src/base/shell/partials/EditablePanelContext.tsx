@@ -58,7 +58,13 @@ export interface EditablePanelOpenOptions {
 
 export interface EditablePanelContextValue {
   selectedId: string | number | null;
-  open: (id: string | number, options?: EditablePanelOpenOptions) => void;
+  /**
+   * Whether the panel is showing. Distinct from `selectedId`: the panel opens
+   * with no id when the config carries an inline descriptor, which is how a
+   * surface with no row — a page action — opens it.
+   */
+  isOpen: boolean;
+  open: (id: string | number | null, options?: EditablePanelOpenOptions) => void;
   close: () => void;
   enabled: boolean;
   descriptor: EditablePanelDescriptor | null;
@@ -80,6 +86,7 @@ export interface EditablePanelContextValue {
 
 export const EditablePanelContext = createContext<EditablePanelContextValue>({
   selectedId: null,
+  isOpen: false,
   open: () => {},
   close: () => {},
   enabled: false,
