@@ -325,6 +325,16 @@
         "change": "enum value \"route\" removed"
       }
     ],
-    "reason": "The route target kind leaves the wire: the host resolves a named route to a URL while it builds the page, so the target travels as a plain link. Nothing ever emitted kind: \"route\" \u2014 the client has no route table of the host, so the click reached router.visit(\"\") and went nowhere (#217) \u2014 so no payload the old schema accepted stops validating. Eleven of the twelve are the index shift of the branches after the removed one; the twelfth is the removed enum value. The contract version stays \"2\"."
+    "reason": "The route target kind leaves the wire: the host resolves a named route to a URL while it builds the page, so the target travels as a plain link. Nothing ever emitted kind: \"route\" — the client has no route table of the host, so the click reached router.visit(\"\") and went nowhere (#217) — so no payload the old schema accepted stops validating. Eleven of the twelve are the index shift of the branches after the removed one; the twelfth is the removed enum value. The contract version stays \"2\"."
+  },
+  {
+    "producerTag": "v2.0.0-rc.12",
+    "accept": [
+      {
+        "path": "NotificationLevel",
+        "change": "enum value \"error\" removed"
+      }
+    ],
+    "reason": "NotificationLevel renames error to danger before the 2.0.0 cut (middag-io/middag-php-ui#172), the same word as the action intents and tones. Break accepted in the 2.0.0 window together with the producer. The client still shows a legacy error notification as the error toast, outside the contract, during the transition. The contract version stays \"2\"."
   }
 ]
