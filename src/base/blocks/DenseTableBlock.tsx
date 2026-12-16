@@ -369,6 +369,7 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
 
   // Map row actions with condition evaluation and confirmation support
   // The host gates an action the user may not run; the server still refuses it.
+  const bulkActions = allowedByCapability(data.bulkActions, can);
   const rowActions = allowedByCapability(data.rowActions, can).map((action) => {
     const target = resolveActionTarget(action);
     return {
@@ -507,7 +508,7 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
         appliedFilters={filters?.applied}
         rowActions={rowActions}
         actionsAlwaysVisible={meta?.actionsAlwaysVisible === true}
-        bulkActions={data.bulkActions}
+        bulkActions={bulkActions}
         onRowClick={inspectorEnabled || data.rowHref ? handleRowClick : undefined}
         selectedRowKey={inspectorEnabled && selectedId ? String(selectedId) : undefined}
         isLoading={isLoading}

@@ -4,7 +4,7 @@
  * user is not offered a button that will be rejected.
  */
 
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import "../setup";
@@ -335,5 +335,57 @@ describe("a block rendered outside AuthProvider", () => {
     );
 
     expect(screen.queryAllByText("Wipe Data").length).toBeGreaterThan(0);
+  });
+});
+
+describe("a bulk action of a dense table gated by a capability", () => {
+  beforeEach(() => withCapabilities([]));
+  afterEach(() => cleanup());
+
+  async function renderAndSelectRows(capabilities: string[]) {
+    withCapabilities(capabilities);
+    const { DenseTableBlock } = await import("@/base/blocks/DenseTableBlock");
+    const { I18nProvider } = await import("@/i18n/I18nProvider");
+    const { AuthProvider } = await import("@/engine/providers/auth");
+    const data = {
+      ...denseTableData(),
+      bulkActions: [
+        {
+          id: "archive",
+          label: "Archive",
+          intent: "secondary" as const,
+          target: { kind: "request" as const, endpoint: "/x/archive", method: "post" as const },
+        },
+        {
+          id: "wipe",
+          label: "Wipe",
+          intent: "danger" as const,
+          capability: MANAGE,
+          target: { kind: "request" as const, endpoint: "/x/wipe", method: "post" as const },
+        },
+      ],
+    };
+    render(
+      <I18nProvider>
+        <AuthProvider>
+          <DenseTableBlock block={block("dense_table", "bulk", data)} />
+        </AuthProvider>
+      </I18nProvider>,
+    );
+    // The first checkbox is select-all; it arms the bulk bar.
+    fireEvent.click(screen.getAllByRole("checkbox")[0]);
+  }
+
+  it("is hidden when the user does not have the capability", async () => {
+    await renderAndSelectRows([]);
+
+    expect(await screen.findByRole("button", { name: /Archive/ })).toBeDefined();
+    expect(screen.queryAllByRole("button", { name: /Wipe/ })).toHaveLength(0);
+  });
+
+  it("is shown when the user has it", async () => {
+    await renderAndSelectRows([MANAGE]);
+
+    expect(await screen.findByRole("button", { name: /Wipe/ })).toBeDefined();
   });
 });

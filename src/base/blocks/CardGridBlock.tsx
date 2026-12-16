@@ -191,18 +191,23 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
                   <Button
                     key={action.id}
                     variant="ghost"
-                    size="icon-xs"
+                    // An action with no icon has nothing to draw, so it falls
+                    // back to its label and is sized for text. Without this it
+                    // renders as an empty, invisible button (#224).
+                    size={action.icon ? "icon-xs" : "xs"}
                     className={cn(
                       isDangerIntent(action.intent) && "text-destructive hover:text-destructive",
                     )}
                     title={renderLabel(action.label, t)}
                     onClick={() => runRowAction(action, row)}
                   >
-                    {action.icon && (
+                    {action.icon ? (
                       <HugeiconsIcon
                         icon={getIcon(action.icon) as unknown as IconSvgElement}
                         className="size-3.5"
                       />
+                    ) : (
+                      <span className="type-body-sm">{renderLabel(action.label, t)}</span>
                     )}
                   </Button>
                 ))}
