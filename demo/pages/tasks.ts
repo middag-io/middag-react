@@ -5,7 +5,10 @@
  *   - metric_card (task count)
  *   - dense_table (rows, rowHref for navigation, rowActions for edit/delete)
  *   - a `panel` row action that opens the editable panel the shell mounts
- *     from the `editablePanel` page prop ({@link tasksEditablePanel})
+ *     from the `editablePanel` page prop ({@link tasksEditablePanel}), on the
+ *     row it was drawn in
+ *   - a `panel` PAGE action that opens the same panel with no record at all:
+ *     a fixed resource, the "new task" form (UI-006)
  *   - a `modal` target on a PAGE action, not only in an action grid
  *   - a row action with no icon, which falls back to its label
  *   - two capability-gated row actions, one the dev user holds and one it
@@ -60,6 +63,22 @@ export const tasksContract: PageContract = {
         intent: "primary",
         icon: "plus",
         target: { kind: "link", href: "/tasks/new" },
+      },
+      {
+        // A `panel` PAGE action with no `entity`: the panel opens as a fixed
+        // resource — the form that creates a record, not one that edits one.
+        // Before UI-006 this opening only worked with a client-side inline
+        // descriptor, because the wire had no way to say "no record".
+        //
+        // A real backend puts the URLs on the action itself (`endpoint`,
+        // `submitEndpoint`, `submitMethod`), and they must carry no `{id}`.
+        // The demo has no backend, so the page descriptor's inline form is
+        // what shows.
+        id: "quick-new",
+        label: "Quick add",
+        intent: "secondary",
+        icon: "plus",
+        target: { kind: "panel" },
       },
       {
         // A `modal` target on a PAGE action: the body travels on the target

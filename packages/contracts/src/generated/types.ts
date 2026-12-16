@@ -7,9 +7,9 @@
  * Regenerate:  npm run gen:contracts
  * Drift gate:  npm run gen:contracts:check
  *
- * @source middag-io/middag-php-ui@v2.0.0-rc.10 schema/{page-contract.json,fragment.json,shared-props.json,page-props.json}
+ * @source middag-io/middag-php-ui@refs/pull/179/head schema/{page-contract.json,fragment.json,shared-props.json,page-props.json}
  * @contract-version 2
- * @hash 74fbdc6d3e016893
+ * @hash ef88fd47caca1acd
  */
 export type Label = string | Translatable;
 export type ActionTarget =
@@ -26,6 +26,25 @@ export type ActionTarget =
   | {
       kind: "panel";
       size?: Size;
+      /**
+       * The record this panel opens. Absent: the record comes from the surface that draws the action (a table row, a card), or the panel opens with no record, as a fixed resource.
+       */
+      entity?: {
+        type: string;
+        id: string | number;
+      };
+      /**
+       * GET URL of the panel's form for this action, resolved by the server. When present, endpoint, submitEndpoint and submitMethod of this target replace the page editablePanel for this opening.
+       */
+      endpoint?: string;
+      /**
+       * Save URL. Defaults to endpoint. Only with endpoint.
+       */
+      submitEndpoint?: string;
+      /**
+       * Save method. Defaults to post. Only with endpoint.
+       */
+      submitMethod?: "post" | "put" | "patch";
     }
   | {
       kind: "modal";
@@ -471,6 +490,9 @@ export type FormFieldNode =
       key: string;
       component: "date_range";
       props: FieldPropsBase & {
+        /**
+         * Preset of the field: which operator the selector opens with. The operator the user then chose travels in the value, as DateRangeValue.operator; the two are not the same key.
+         */
         operator?: string;
       };
     }
@@ -567,6 +589,53 @@ export type FileValue =
       id?: string;
       uploadToken?: string;
     };
+export type DateRangeValue =
+  | {
+      /**
+       * The calendar unit the selector works in. Not the field preset: that is FormFieldNode props.operator.
+       */
+      period?: "day" | "month" | "quarter" | "half-year" | "year";
+      /**
+       * How the chosen unit is read as a range, as the user set it. The field preset of the same name lives in FormFieldNode props.operator.
+       */
+      operator?: "is" | "before" | "after" | "between";
+      /**
+       * A calendar day (YYYY-MM-DD), year 0001 to 9999; never an instant and never a date-time. An end the user left open is an omitted key, not null and not an empty string.
+       */
+      startDate?: string;
+      /**
+       * A calendar day (YYYY-MM-DD), year 0001 to 9999; never an instant and never a date-time. An end the user left open is an omitted key, not null and not an empty string.
+       */
+      endDate?: string;
+      year?: number;
+      /**
+       * Zero-based index inside the year, not an ordinal: January is 0, the first quarter 0, the first half 0.
+       */
+      month?: number;
+      /**
+       * Zero-based index inside the year, not an ordinal: January is 0, the first quarter 0, the first half 0.
+       */
+      quarter?: number;
+      /**
+       * Zero-based index inside the year, not an ordinal: January is 0, the first quarter 0, the first half 0.
+       */
+      halfYear?: number;
+      rangeStart?: {
+        year: number;
+        /**
+         * Zero-based index of the unit inside the year: January or the first quarter or the first half is 0.
+         */
+        value: number;
+      };
+      rangeEnd?: {
+        year: number;
+        /**
+         * Zero-based index of the unit inside the year: January or the first quarter or the first half is 0.
+         */
+        value: number;
+      };
+    }
+  | [];
 /**
  * Provisional: outside the support promise until a first-party client reads it; may change or be removed in any release.
  */
@@ -705,6 +774,9 @@ export interface DenseTableBlockData {
   filters?:
     | {
         available: DenseTableFilterDef[];
+        /**
+         * The applied value of each filter, keyed by filter key. A select filter applies one string; a multiselect applies a list of strings; a date_range applies a positional [from, to] pair of calendar days (YYYY-MM-DD), each end an empty string when the user left it open — position is what says which end it is, so an open end is never dropped from the list. Both ends empty removes the filter. A date_range filter value is not a DateRangeValue: that is the shape of a date_range form field.
+         */
         applied:
           | {
               [k: string]: string | string[];
@@ -766,6 +838,9 @@ export interface DenseTableSort {
 export interface DenseTableFilterDef {
   key: string;
   label: string;
+  /**
+   * What the filter applies: select one string, multiselect a list of strings, date_range a positional [from, to] pair of calendar days (YYYY-MM-DD) with an empty string for an end left open. The applied values live in the block data under filters.applied.
+   */
   type: "select" | "multiselect" | "date_range";
   options?: {
     value: string;
@@ -1145,7 +1220,7 @@ export interface Fragment {
   customType?: string;
 }
 /**
- * The props of a page response: the contract plus the page-level settings that travel next to it. overlay is rendered by the open-source client; editablePanel is rendered by a shell that mounts the editable panel (the open-source client exports the components, none of its shells mounts them); help and inspector are the open layer that carries data to a commercial client. The root is open so a host can merge its own props.
+ * The props of a page response: the contract plus the page-level settings that travel next to it. overlay is rendered by the open-source client, whose BasicShell also mounts editablePanel from this prop; an ActionTarget of kind panel that carries its own endpoint replaces it for that opening. help and inspector are the open layer that carries data to a commercial client. The root is open so a host can merge its own props.
  */
 export interface PageProps {
   contract: PageContract;

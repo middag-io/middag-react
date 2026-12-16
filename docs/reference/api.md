@@ -159,7 +159,21 @@ The `ProductShell` provides:
 
 ### Editable panel {#editable-panel}
 
-`BasicShell` (shell keys `basic` and `product`) mounts the editable panel when the page props carry `editablePanel` (`endpoint`, `submitEndpoint`, `submitMethod`, `width`). A `dense_table` row action whose target kind is `panel` then opens the side drawer: the panel loads the form from `endpoint` with `{id}` replaced by the row id, and submits with `submitMethod` (`post`, `put` or `patch`) to `submitEndpoint`, or to `endpoint` when absent. Without `editablePanel`, no provider is mounted, a `panel` row action does nothing, and no drawer renders. A custom shell mounts the same pieces with the exported `EditablePanelProvider` and `InlineEditablePanel`.
+`BasicShell` (shell keys `basic` and `product`) mounts the editable panel and its provider on every page, and the drawer renders once an action opens it. The page props may carry `editablePanel` (`endpoint`, `submitEndpoint`, `submitMethod`, `width`) as the page-level source; an action may carry its own URLs instead. A custom shell mounts the same pieces with the exported `EditablePanelProvider` and `InlineEditablePanel`.
+
+**Which record the panel opens.** An action whose target kind is `panel` opens, in this order:
+
+1. `target.entity` — `{ type, id }`, the record the server put on the action. It wins on every surface.
+2. the identity of the surface that drew the action: the row key of a `dense_table` row (`meta.rowKey`, `id` when absent) or the `id` of a `card_grid` card.
+3. otherwise none.
+
+A page action, an `action_grid` item and a `detail_panel` section action have no identity of their own, so they open the record the target names, or none. A row action that is about its own row leaves `entity` out.
+
+**A panel with no record is a fixed resource** — the form that creates a record, or a screen that is not about a record at all. Its `endpoint` and `submitEndpoint` must carry no `{id}`: the client refuses to open or to save otherwise, and logs a development diagnostic naming the URL rather than sending a literal `{id}`. With a record, `{id}` is replaced by the id, percent-encoded as a path segment.
+
+**Where the URLs come from.** The source of one opening is all or nothing. When the `panel` target carries `endpoint`, that opening takes `endpoint`, `submitEndpoint` and `submitMethod` from the target, and the page `editablePanel` gives only its `width`; the target's `size`, when present, still prevails over that width. Without `endpoint` on the target, the page `editablePanel` is the source. With neither, nothing opens and a development diagnostic says that the action carries no `endpoint` and the page ships no config. On a row or card surface, `{field}` in the target's URLs is filled from the row, as it is for `link` and `request` targets there; `{id}` is left for the panel.
+
+**Diagnostics.** Every refusal says so in development: a `panel` target on a surface with no panel mounted, an opening or a save whose URL still needs an id, and a `panel` target on a `dense_table` bulk action or `saveViewAction` — a bulk action is about the selection and saving a view is about neither, so both are refused instead of sending a request to an empty URL. A `modal` target on those two opens its dialog.
 
 ## Lazy Block Loading {#lazy-blocks}
 

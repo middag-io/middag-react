@@ -243,6 +243,7 @@ const EXPECTED_EXPORTS = [
   "normalizeLocale",
   "onSystemThemeChange",
   "pageContractSchema",
+  "panelRecordOf",
   "registerBlock",
   "registerCellRenderer",
   "registerDefaultCells",

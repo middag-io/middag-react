@@ -7,9 +7,9 @@
  * Regenerate:  npm run gen:contracts
  * Drift gate:  npm run gen:contracts:check
  *
- * @source middag-io/middag-php-ui@v2.0.0-rc.10 schema/{page-contract.json,fragment.json,shared-props.json,page-props.json}
+ * @source middag-io/middag-php-ui@refs/pull/179/head schema/{page-contract.json,fragment.json,shared-props.json,page-props.json}
  * @contract-version 2
- * @hash 74fbdc6d3e016893
+ * @hash ef88fd47caca1acd
  */
 import { z } from "zod";
 import type { ConditionalAction, DenseTableBlockData, FormSectionNode, FormGroupNode, FormSchemaNode, DetailPanelSectionDef, DetailPanelBlockData, CardGridBlockData, Tab, TabsBlockData, ActionGridItem, ActionGridBlockData, BlockDescriptor, ActionTarget, Action, NavigationNode } from "./types.js";
@@ -802,6 +802,13 @@ export const ActionTargetSchema: z.ZodType<ActionTarget> = z.union([z.object({
 }), z.object({
   "kind": z.literal("panel"),
   "size": SizeSchema.optional(),
+  "entity": z.object({
+    "type": z.string(),
+    "id": z.union([z.string(), z.number()]),
+  }).optional(),
+  "endpoint": z.string().optional(),
+  "submitEndpoint": z.string().optional(),
+  "submitMethod": z.enum(["post", "put", "patch"]).optional(),
 }), z.object({
   "kind": z.literal("modal"),
   "blocks": z.array(BlockDescriptorSchema),
@@ -1024,6 +1031,25 @@ export const FileValueSchema = z.union([z.string(), z.object({
   "id": z.string().optional(),
   "uploadToken": z.string().optional(),
 })]);
+
+export const DateRangeValueSchema = z.union([z.object({
+  "period": z.enum(["day", "month", "quarter", "half-year", "year"]).optional(),
+  "operator": z.enum(["is", "before", "after", "between"]).optional(),
+  "startDate": z.string().regex(new RegExp("^(?!0000)\\d{4}-\\d{2}-\\d{2}$")).optional(),
+  "endDate": z.string().regex(new RegExp("^(?!0000)\\d{4}-\\d{2}-\\d{2}$")).optional(),
+  "year": z.number().int().optional(),
+  "month": z.number().int().optional(),
+  "quarter": z.number().int().optional(),
+  "halfYear": z.number().int().optional(),
+  "rangeStart": z.object({
+    "year": z.number().int(),
+    "value": z.number().int(),
+  }).optional(),
+  "rangeEnd": z.object({
+    "year": z.number().int(),
+    "value": z.number().int(),
+  }).optional(),
+}), z.array(z.unknown()).max(0)]);
 
 export const RegionUpdateModeSchema = z.enum(["replace", "append", "prepend", "remove", "update"]);
 

@@ -178,6 +178,116 @@ describe("DenseTableBlock", () => {
     expect(screen.getByText("Archive the selected courses?")).toBeDefined();
   });
 
+  it("refuses a panel bulk action and sends nothing, instead of reloading the page", async () => {
+    const { DenseTableBlock } = await import("@/base/blocks/DenseTableBlock");
+    const { I18nProvider } = await import("@/i18n/I18nProvider");
+    const { mockRouter } = await import("../setup");
+    mockRouter.post.mockClear();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    const data = {
+      ...denseTableData(),
+      bulkActions: [
+        {
+          id: "edit",
+          label: "Archive",
+          intent: "secondary" as const,
+          target: { kind: "panel" as const },
+        },
+      ],
+    };
+
+    render(
+      <I18nProvider>
+        <DenseTableBlock block={block("dense_table", "test-table-bulk-panel", data)} />
+      </I18nProvider>,
+    );
+
+    fireEvent.click(screen.getAllByRole("checkbox")[0]);
+    fireEvent.click(await screen.findByRole("button", { name: /Archive/ }));
+
+    // A `panel` target resolves to an empty url. It used to fall through to
+    // `router.post("")`, which reloads the page and reads as a dead click.
+    expect(mockRouter.post).not.toHaveBeenCalled();
+    const ours = warn.mock.calls.filter((call: unknown[]) =>
+      String(call[0]).includes("[@middag-io/react] Action"),
+    );
+    expect(ours).toHaveLength(1);
+    expect(String(ours[0]?.[0])).toContain("a table bulk action");
+
+    warn.mockRestore();
+  });
+
+  it("opens the modal of a modal bulk action", async () => {
+    const { DenseTableBlock } = await import("@/base/blocks/DenseTableBlock");
+    const { I18nProvider } = await import("@/i18n/I18nProvider");
+    const { mockRouter } = await import("../setup");
+    mockRouter.post.mockClear();
+
+    const data = {
+      ...denseTableData(),
+      bulkActions: [
+        {
+          id: "report",
+          label: "Archive",
+          intent: "secondary" as const,
+          target: {
+            kind: "modal" as const,
+            title: "Bulk report",
+            blocks: [{ type: "markdown_panel", key: "body", data: { content: "# Selected rows" } }],
+          },
+        },
+      ],
+    };
+
+    render(
+      <I18nProvider>
+        <DenseTableBlock block={block("dense_table", "test-table-bulk-modal", data)} />
+      </I18nProvider>,
+    );
+
+    fireEvent.click(screen.getAllByRole("checkbox")[0]);
+    fireEvent.click(await screen.findByRole("button", { name: /Archive/ }));
+
+    expect(await screen.findByRole("dialog")).toBeDefined();
+    expect(mockRouter.post).not.toHaveBeenCalled();
+  });
+
+  it("refuses a panel save-view action and sends nothing", async () => {
+    const { DenseTableBlock } = await import("@/base/blocks/DenseTableBlock");
+    const { I18nProvider } = await import("@/i18n/I18nProvider");
+    const { mockRouter } = await import("../setup");
+    mockRouter.post.mockClear();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    const data = {
+      ...denseTableData(),
+      saveViewAction: {
+        id: "fav",
+        label: "Favorite this view",
+        intent: "secondary" as const,
+        target: { kind: "panel" as const },
+      },
+    };
+
+    render(
+      <I18nProvider>
+        <DenseTableBlock block={block("dense_table", "test-table-star-panel", data)} />
+      </I18nProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Favorite this view" }));
+
+    expect(mockRouter.post).not.toHaveBeenCalled();
+    const ours = warn.mock.calls.filter((call: unknown[]) =>
+      String(call[0]).includes("[@middag-io/react] Action"),
+    );
+    expect(ours).toHaveLength(1);
+    expect(String(ours[0]?.[0])).toContain("a table save-view action");
+
+    warn.mockRestore();
+  });
+
   it("hides the save-as-view control until the contract declares its action", async () => {
     const { DenseTableBlock } = await import("@/base/blocks/DenseTableBlock");
     const { I18nProvider } = await import("@/i18n/I18nProvider");
@@ -529,6 +639,7 @@ describe("DenseTableBlock — panel row action", () => {
             enabled: true,
             isOpen: true,
             selectedId: null,
+            selectedType: null,
             open,
             close: vi.fn(),
             descriptor: null,
@@ -544,7 +655,133 @@ describe("DenseTableBlock — panel row action", () => {
     );
 
     fireEvent.click(screen.getAllByRole("button", { name: "Edit" })[0]);
-    expect(open).toHaveBeenCalledWith(1, { size: "lg" });
+    expect(open).toHaveBeenCalledWith({ id: 1 }, { size: "lg", source: undefined });
+  });
+
+  /**
+   * Row actions are declared once per table, so an `entity` on a row action is
+   * the same record on every row — that is what the server asked for (UI-006).
+   * A row action that is about its own row leaves `entity` out, which is the
+   * test above.
+   */
+  it("opens the record the target names, from every row, not the row's own", async () => {
+    const { DenseTableBlock } = await import("@/base/blocks/DenseTableBlock");
+    const { EditablePanelContext } = await import("@/base/shell/partials/EditablePanelContext");
+    const { I18nProvider } = await import("@/i18n/I18nProvider");
+    const open = vi.fn();
+    const data = {
+      ...denseTableData(),
+      rowActions: [
+        {
+          id: "edit",
+          label: "Edit",
+          intent: "secondary" as const,
+          target: {
+            kind: "panel" as const,
+            size: "lg",
+            entity: { type: "project", id: 99 },
+          },
+        },
+      ],
+    };
+
+    render(
+      <I18nProvider>
+        <EditablePanelContext.Provider
+          value={{
+            enabled: true,
+            isOpen: true,
+            selectedId: null,
+            selectedType: null,
+            open,
+            close: vi.fn(),
+            descriptor: null,
+            loading: false,
+            saving: false,
+            submit: vi.fn(),
+            width: 440,
+          }}
+        >
+          <DenseTableBlock block={block("dense_table", "test-table-panel-entity", data)} />
+        </EditablePanelContext.Provider>
+      </I18nProvider>,
+    );
+
+    const buttons = screen.getAllByRole("button", { name: "Edit" });
+    expect(buttons).toHaveLength(2);
+
+    // Row 1 (id 1) and row 2 (id 2) both open the record the target names.
+    fireEvent.click(buttons[0]);
+    fireEvent.click(buttons[1]);
+
+    expect(open).toHaveBeenCalledTimes(2);
+    for (const call of open.mock.calls) {
+      expect(call[0]).toEqual({ type: "project", id: 99 });
+    }
+  });
+
+  /**
+   * The target's own URLs are interpolated with the row that drew the action,
+   * as `link` and `request` targets are there — except `{id}`, which names the
+   * record and is filled by the panel, after the record is decided.
+   */
+  it("fills {field} of the target's URLs from the row and leaves {id} alone", async () => {
+    const { DenseTableBlock } = await import("@/base/blocks/DenseTableBlock");
+    const { EditablePanelContext } = await import("@/base/shell/partials/EditablePanelContext");
+    const { I18nProvider } = await import("@/i18n/I18nProvider");
+    const open = vi.fn();
+    const data = {
+      ...denseTableData(),
+      rowActions: [
+        {
+          id: "edit",
+          label: "Edit",
+          intent: "secondary" as const,
+          target: {
+            kind: "panel" as const,
+            endpoint: "/people/{name}/{id}/edit",
+            submitEndpoint: "/people/{name}/{id}",
+            submitMethod: "patch" as const,
+          },
+        },
+      ],
+    };
+
+    render(
+      <I18nProvider>
+        <EditablePanelContext.Provider
+          value={{
+            enabled: true,
+            isOpen: true,
+            selectedId: null,
+            selectedType: null,
+            open,
+            close: vi.fn(),
+            descriptor: null,
+            loading: false,
+            saving: false,
+            submit: vi.fn(),
+            width: 440,
+          }}
+        >
+          <DenseTableBlock block={block("dense_table", "test-table-panel-urls", data)} />
+        </EditablePanelContext.Provider>
+      </I18nProvider>,
+    );
+
+    fireEvent.click(screen.getAllByRole("button", { name: "Edit" })[1]);
+
+    expect(open).toHaveBeenCalledWith(
+      { id: 2 },
+      {
+        size: undefined,
+        source: {
+          endpoint: "/people/Bob/{id}/edit",
+          submitEndpoint: "/people/Bob/{id}",
+          submitMethod: "patch",
+        },
+      },
+    );
   });
 });
 
