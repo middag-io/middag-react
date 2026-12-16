@@ -177,7 +177,21 @@ export function EditablePanelProvider({ config, children }: EditablePanelProvide
       const base = source
         ? (source.submitEndpoint ?? source.endpoint)
         : (config.submitEndpoint ?? config.endpoint);
-      if (!base) return;
+
+      // An empty save URL is not "no save configured": on a row surface the
+      // target's URLs go through `{field}` interpolation, and a field the row
+      // does not carry leaves an empty string behind. Saving to "" would post
+      // to the current page; returning without a word is the dead click this
+      // panel is meant not to have.
+      if (!base) {
+        warn(
+          `The editable panel cannot save ${nameOf(
+            selectedId === null ? null : { id: selectedId },
+          )}: it has no save URL. The action carries none, the page \`editablePanel\` ships ` +
+            "none, or a `{field}` in the action's URL is a field this row does not carry.",
+        );
+        return;
+      }
 
       // Opened with no record, the save URL has nothing to interpolate: it must
       // already be absolute. Sending a URL with the literal `{id}` in it would

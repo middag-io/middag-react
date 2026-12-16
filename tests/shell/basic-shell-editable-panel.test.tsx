@@ -197,6 +197,40 @@ describe("BasicShell editable panel", () => {
     warn.mockRestore();
   });
 
+  /**
+   * On a row surface the target's URLs go through `{field}` interpolation, and
+   * a field the row does not carry leaves an empty string behind. Saving to ""
+   * posts to the current page.
+   */
+  it("refuses to save to an empty URL and says which half is missing", () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          title: "T",
+          submitLabel: "Save",
+          schema: [{ kind: "field", key: "fullname", component: "text", props: { label: "N" } }],
+          values: { fullname: "x" },
+        }),
+        { headers: { "Content-Type": "application/json" } },
+      ),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    mockRouter.post.mockClear();
+
+    renderShell({}, <OpenFixedResource source={{ endpoint: "/forms/new", submitEndpoint: "" }} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "new record" }));
+
+    return waitFor(() => expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument())
+      .then(() => {
+        fireEvent.click(screen.getByRole("button", { name: "Save" }));
+        expect(mockRouter.post).not.toHaveBeenCalled();
+        expect(warn).toHaveBeenCalledWith(expect.stringContaining("no save URL"));
+      })
+      .finally(() => warn.mockRestore());
+  });
+
   it("percent-encodes the record id it puts in the URL", async () => {
     const fetchMock = vi.fn().mockResolvedValue(
       new Response(JSON.stringify({ title: "T", schema: [] }), {
