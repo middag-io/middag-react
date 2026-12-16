@@ -1,5 +1,21 @@
 # Changelog
 
+## [2.0.0-rc.2](https://github.com/middag-io/middag-react/compare/v2.0.0-rc.1...v2.0.0-rc.2) (2026-12-15)
+
+
+### Features
+
+* **base:** map success, warning, info and link intents to their buttons ([a90a0a1](https://github.com/middag-io/middag-react/commit/a90a0a1e840eed0799200f2cbcefc1eb457402d5))
+* **base:** map success, warning, info and link intents to their buttons ([412a7e3](https://github.com/middag-io/middag-react/commit/412a7e366773d1688a8061992cf8c1dbc3764a2b)), closes [#230](https://github.com/middag-io/middag-react/issues/230)
+* **theme:** add named elevation, easing curves, eight chart colors and code font ([a3b6347](https://github.com/middag-io/middag-react/commit/a3b6347355f75b7a48ed053c6404d4f916c3175a))
+* **theme:** add named elevation, easing curves, eight chart colors and code font ([7237080](https://github.com/middag-io/middag-react/commit/7237080b1198a65216ab99d8b4b19935ebff799a)), closes [#209](https://github.com/middag-io/middag-react/issues/209)
+* **theme:** apply toast text, arrow icon and sentence case decisions ([03375b1](https://github.com/middag-io/middag-react/commit/03375b14f19f54c73809f7fdadac6363db00bb37))
+
+
+### Bug Fixes
+
+* **dense-table:** refuse a row action with no URL instead of going nowhere ([1d21e04](https://github.com/middag-io/middag-react/commit/1d21e04b0a75810f1075c1224e7b2411f3afa0bc))
+
 ## [2.0.0-rc.1](https://github.com/middag-io/middag-react/compare/v0.70.0...v2.0.0-rc.1) (2026-12-15)
 
 
