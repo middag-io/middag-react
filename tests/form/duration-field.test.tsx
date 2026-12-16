@@ -272,6 +272,7 @@ describe("duration initial value in forms", () => {
   function renderInline(required: boolean): EditablePanelContextValue {
     const ctx: EditablePanelContextValue = {
       selectedId: "session-1",
+      selectedType: null,
       open: vi.fn(),
       close: vi.fn(),
       enabled: true,
@@ -328,6 +329,7 @@ describe("new field types in the inline panel", () => {
   function renderInline(required: boolean, values: Record<string, unknown>) {
     const ctx: EditablePanelContextValue = {
       selectedId: "session-1",
+      selectedType: null,
       open: vi.fn(),
       close: vi.fn(),
       enabled: true,

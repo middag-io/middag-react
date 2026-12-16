@@ -19,14 +19,19 @@ export type ActionSurface =
   | "a page action"
   | "an action grid item"
   | "a table row action"
+  | "a table bulk action"
+  | "a table save-view action"
   | "a detail panel action"
   | "a card action";
 
 const WHY: Record<string, string> = {
   modal: "this surface does not open a modal yet",
+  // Since UI-006 the record is no longer the obstacle: the target can name it,
+  // and a panel with no record is a fixed resource. What is left is a page with
+  // no panel to open at all, or a surface that cannot be about one record.
   panel:
-    "the editable panel is about one entity, and this surface does not say which: " +
-    "a detail panel keeps the identity per field, not per section",
+    "the page mounts no editable panel: it ships no `editablePanel` config and the action " +
+    "carries no `endpoint` of its own",
   route: "the host resolves a route to a URL and sends a link; the client has no resolver",
 };
 
@@ -37,7 +42,13 @@ const WHY: Record<string, string> = {
  */
 export function warnUnsupportedActionTarget(
   target: ResolvedActionTarget,
-  context: { actionId: string; surface: ActionSurface; requestedKind?: string },
+  context: {
+    actionId: string;
+    surface: ActionSurface;
+    requestedKind?: string;
+    /** A reason this surface knows better than the table above. */
+    why?: string;
+  },
 ): void {
   if (!import.meta.env.DEV) return;
 
@@ -45,7 +56,7 @@ export function warnUnsupportedActionTarget(
   // through to the legacy shape and arrives here as an empty link. Name what
   // the wire asked for, not what the resolver settled on.
   const kind = context.requestedKind ?? target.kind;
-  const why = WHY[kind] ?? "the target carries no destination";
+  const why = context.why ?? WHY[kind] ?? "the target carries no destination";
   console.warn(
     `[@middag-io/react] Action "${context.actionId}" did nothing: its "${kind}" ` +
       `target is not carried out by ${context.surface} — ${why}. ` +

@@ -43,10 +43,24 @@ export interface ActionTargetInput {
   href?: string;
   /** kind=link: open as external / new tab. */
   external?: boolean;
-  /** kind=request: request endpoint URL. */
+  /**
+   * kind=request: request endpoint URL. kind=panel: the GET URL of this
+   * panel's form, resolved by the server; when it is present the target is the
+   * source of the opening and the page `editablePanel` gives only its width.
+   */
   endpoint?: string;
   /** kind=request: HTTP method. */
   method?: ResolvedActionMethod;
+  /**
+   * kind=panel: the record this panel opens. The client takes the record from
+   * here first, then from the identity of the surface that drew the action,
+   * and otherwise opens the panel with no record (UI-006).
+   */
+  entity?: { type: string; id: string | number };
+  /** kind=panel: save URL of the opening. Defaults to `endpoint`. */
+  submitEndpoint?: string;
+  /** kind=panel: save method of the opening. Defaults to `post`. */
+  submitMethod?: "post" | "put" | "patch";
   /** kind=modal: body of the modal, as block descriptors. */
   blocks?: unknown[];
   /** kind=modal: heading. */
@@ -84,6 +98,24 @@ export interface ResolvedActionTarget {
   title?: Label;
   /** kind=modal or kind=panel: width hint (open vocabulary). */
   size?: Size;
+  /** kind=panel: the record the target names, when it names one (UI-006). */
+  entity?: { type: string; id: string | number };
+  /**
+   * kind=panel: the URLs the target carries, when it carries them. All or
+   * nothing: with them the opening ignores the page `editablePanel` apart from
+   * its width; without them that descriptor is the source, as before.
+   */
+  source?: PanelSource;
+}
+
+/** The URLs of one panel opening, when the action carries them itself. */
+export interface PanelSource {
+  /** GET URL of the form. */
+  endpoint: string;
+  /** Save URL. Defaults to `endpoint`. */
+  submitEndpoint?: string;
+  /** Save method. Defaults to `post`. */
+  submitMethod?: "post" | "put" | "patch";
 }
 
 function normalizeMethod(
@@ -129,15 +161,30 @@ export function resolveActionTarget(action: ResolvableAction): ResolvedActionTar
           external: false,
         };
       case "panel":
-        // The editable panel resolves its data from the page-level `editablePanel`
-        // config keyed by row id; the action target carries no URL of its own,
-        // only an optional width that prevails over the page drawer width.
+        // `url` stays empty: a panel is not a destination, and every executor
+        // guards on the empty url. Its own URLs, when it has them, travel in
+        // `source`, which the provider reads per opening — the page
+        // `editablePanel` is the source only when the target carries none.
         return {
           kind: "panel",
           url: "",
           method: "get",
           external: false,
           ...(target.size !== undefined ? { size: target.size } : {}),
+          ...(target.entity ? { entity: target.entity } : {}),
+          ...(target.endpoint
+            ? {
+                source: {
+                  endpoint: target.endpoint,
+                  ...(target.submitEndpoint !== undefined
+                    ? { submitEndpoint: target.submitEndpoint }
+                    : {}),
+                  ...(target.submitMethod !== undefined
+                    ? { submitMethod: target.submitMethod }
+                    : {}),
+                },
+              }
+            : {}),
         };
       case "modal":
         // Content, not a destination: nothing to navigate to, so no URL. The

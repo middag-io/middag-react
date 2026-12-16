@@ -4,6 +4,8 @@ import { createContext, useContext } from "react";
 
 import type { FormSchemaNode } from "@/contracts/block-data";
 import type { Size } from "@/contracts/generated";
+import type { PanelRecord } from "@/lib/actions/panel-record";
+import type { PanelSource } from "@/lib/actions/resolve-action-target";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -54,17 +56,36 @@ export interface EditablePanelOpenOptions {
    * `width`; an unknown size falls back to it.
    */
   size?: Size;
+  /**
+   * The URLs the action carries itself (UI-006). All or nothing: with them
+   * this opening takes `endpoint`, `submitEndpoint` and `submitMethod` from
+   * the action and the page config gives only its `width`; without them the
+   * page config is the source, as before.
+   */
+  source?: PanelSource;
 }
 
 export interface EditablePanelContextValue {
   selectedId: string | number | null;
   /**
-   * Whether the panel is showing. Distinct from `selectedId`: the panel opens
-   * with no id when the config carries an inline descriptor, which is how a
-   * surface with no row — a page action — opens it.
+   * The entity type of the open record, when the action named one. The client
+   * does not route by it; it names it in the diagnostics so a wrong opening
+   * says what it thought it was opening.
+   */
+  selectedType: string | null;
+  /**
+   * Whether the panel is showing. Distinct from `selectedId`: a panel opened
+   * with no record is a fixed resource — the form that creates a record, or a
+   * screen that is not about a record at all — and shows with `selectedId`
+   * still `null`.
    */
   isOpen: boolean;
-  open: (id: string | number | null, options?: EditablePanelOpenOptions) => void;
+  /**
+   * Open the panel on a record, or with `null` as a fixed resource. A fixed
+   * resource needs URLs that carry no `{id}`: the opening is refused, with a
+   * development diagnostic, rather than fetching a literal `{id}`.
+   */
+  open: (record: PanelRecord | null, options?: EditablePanelOpenOptions) => void;
   close: () => void;
   enabled: boolean;
   descriptor: EditablePanelDescriptor | null;
@@ -86,6 +107,7 @@ export interface EditablePanelContextValue {
 
 export const EditablePanelContext = createContext<EditablePanelContextValue>({
   selectedId: null,
+  selectedType: null,
   isOpen: false,
   open: () => {},
   close: () => {},

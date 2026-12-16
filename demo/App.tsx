@@ -13,7 +13,7 @@ import type { PageContract } from "@middag-io/react";
 import { setMockNavigate } from "./adapters/inertia-core";
 import { PageProvider } from "./adapters/inertia-react";
 import { loginContract } from "./pages/login";
-import { taskDetailContract } from "./pages/task-detail";
+import { taskDetailContract, taskDetailEditablePanel } from "./pages/task-detail";
 import { editTaskContract, newTaskContract } from "./pages/task-form";
 import { tasksContract, tasksEditablePanel } from "./pages/tasks";
 
@@ -105,7 +105,13 @@ export function App() {
             />
             <Route
               path="/tasks/:id"
-              element={<MockRoute contract={taskDetailContract} activeKey="tasks" />}
+              element={
+                <MockRoute
+                  contract={taskDetailContract}
+                  activeKey="tasks"
+                  pageProps={{ editablePanel: taskDetailEditablePanel }}
+                />
+              }
             />
           </Routes>
         </BrowserRouter>

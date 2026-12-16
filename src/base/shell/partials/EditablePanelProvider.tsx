@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react
 import { router } from "@inertiajs/core";
 
 import type { Size } from "@/contracts/generated";
+import type { PanelRecord } from "@/lib/actions/panel-record";
+import type { PanelSource } from "@/lib/actions/resolve-action-target";
 import { trackedFetch } from "@/lib/host-pending";
 
 import {
@@ -19,24 +21,60 @@ interface EditablePanelProviderProps {
   children: ReactNode;
 }
 
-/** Interpolate the `{id}` token in an endpoint template. */
+/**
+ * Interpolate the `{id}` token in an endpoint template.
+ *
+ * The id is percent-encoded as a path segment: an id with a `/` would
+ * otherwise walk the URL into another route, and a space would make it
+ * invalid. `encodeURIComponent` is the right tool for a segment — it escapes
+ * `/` and `?`, which `encodeURI` leaves alone.
+ */
 function withId(endpoint: string, id: string | number): string {
-  return endpoint.replace("{id}", String(id));
+  return endpoint.replace("{id}", encodeURIComponent(String(id)));
+}
+
+/** The GET url of this opening, or null when the URLs still need an id. */
+function urlFor(endpoint: string | undefined, id: string | number | null): string | null {
+  if (!endpoint) return null;
+  if (id !== null) return withId(endpoint, id);
+  return endpoint.includes("{id}") ? null : endpoint;
+}
+
+function warn(message: string): void {
+  if (!import.meta.env.DEV) return;
+  console.warn(`[@middag-io/react] ${message} Docs: https://ui-docs.middag.io/reference/blocks`);
+}
+
+/** How the diagnostics name the record of an opening. */
+function nameOf(record: PanelRecord | null): string {
+  if (record === null) return "no record";
+  return record.type === undefined ? `the record "${record.id}"` : `${record.type} "${record.id}"`;
 }
 
 /**
  * EditablePanelProvider — free provider that fills EditablePanelContext with real
- * data fetching + submission. Mounted by the shell when the page ships an
- * `editablePanel` config. Does NOT render the panel — InlineEditablePanel renders
- * as a flex sibling and reads the same context via useEditablePanel().
+ * data fetching + submission. Mounted by the shell whenever the page can open a
+ * panel: because it ships an `editablePanel` config, or because an action
+ * carries its own URLs (UI-006). Does NOT render the panel — InlineEditablePanel
+ * renders as a flex sibling and reads the same context via useEditablePanel().
  *
- * Source is hybrid (D-02): an inline `descriptor` is used verbatim; otherwise the
- * descriptor is fetched per-id from `endpoint`. Submission goes through the
- * Inertia router (same transport as the form_panel block), so hosts get
- * server-driven refresh + validation errors for free.
+ * Each opening has one source. The action that opens the panel may carry its
+ * own `endpoint`, `submitEndpoint` and `submitMethod`, and then the page config
+ * gives only its `width`; otherwise the page config is the source, hybrid as
+ * before (D-02): an inline `descriptor` is used verbatim, else the descriptor is
+ * fetched from `endpoint`. Submission goes through the Inertia router (same
+ * transport as the form_panel block), so hosts get server-driven refresh +
+ * validation errors for free.
+ *
+ * A panel opened with no record is a fixed resource — a create form, a settings
+ * screen. Its URLs must carry no `{id}`: an opening or a save that still needs
+ * one is refused with a development diagnostic, and the client never sends a
+ * literal `{id}`.
  */
 export function EditablePanelProvider({ config, children }: EditablePanelProviderProps) {
   const [selectedId, setSelectedId] = useState<string | number | null>(null);
+  const [selectedType, setSelectedType] = useState<string | null>(null);
+  const [source, setSource] = useState<PanelSource | undefined>(undefined);
   const [descriptor, setDescriptor] = useState<EditablePanelDescriptor | null>(
     config.descriptor ?? null,
   );
@@ -45,46 +83,72 @@ export function EditablePanelProvider({ config, children }: EditablePanelProvide
   const [size, setSize] = useState<Size | undefined>(undefined);
   const [isOpen, setIsOpen] = useState(false);
 
+  // The page's inline descriptor belongs to the page source. An action that
+  // carries its own endpoint asked for that form, not for the page's.
+  const inlineDescriptor = source ? undefined : config.descriptor;
+  const endpoint = source?.endpoint ?? config.endpoint;
+
   const open = useCallback(
-    (id: string | number | null, options?: EditablePanelOpenOptions) => {
-      // With no id there is nothing to interpolate into the endpoint, so the
-      // panel can only show an inline descriptor. Without one it stays shut
-      // and says so, rather than opening empty.
-      if (id === null && !config.descriptor) {
-        if (import.meta.env.DEV) {
-          console.warn(
-            "[@middag-io/react] The editable panel was opened with no id, and the page " +
-              "ships no inline `descriptor` to show — only an endpoint, which needs one. " +
-              "Docs: https://ui-docs.middag.io/reference/blocks",
+    (record: PanelRecord | null, options?: EditablePanelOpenOptions) => {
+      const openingSource = options?.source;
+      const openingInline = openingSource ? undefined : config.descriptor;
+      const openingEndpoint = openingSource?.endpoint ?? config.endpoint;
+      const id = record?.id ?? null;
+
+      // An inline descriptor needs no URL at all, so it opens on anything.
+      if (!openingInline) {
+        if (!openingEndpoint) {
+          warn(
+            `The editable panel cannot open on ${nameOf(record)}: the action carries no ` +
+              "`endpoint` and the page ships no `editablePanel` config to fall back on.",
           );
+          return;
         }
-        return;
+
+        if (urlFor(openingEndpoint, id) === null) {
+          warn(
+            `The editable panel cannot open on ${nameOf(record)}: "${openingEndpoint}" still ` +
+              "needs an id, and no record was given. A panel opened with no record is a fixed " +
+              "resource — its `endpoint` and `submitEndpoint` must carry no `{id}`.",
+          );
+          return;
+        }
       }
 
       setSelectedId(id);
+      setSelectedType(record?.type ?? null);
+      setSource(openingSource);
       setIsOpen(true);
       setSize(options?.size);
-      // Inline descriptor (contract-embedded) — no round-trip.
-      if (config.descriptor) {
-        setDescriptor(config.descriptor);
+
+      if (openingInline) {
+        setDescriptor(openingInline);
         return;
       }
-      if (config.endpoint) setLoading(true);
+
+      setDescriptor(null);
+      setLoading(true);
     },
     [config.descriptor, config.endpoint],
   );
 
   const close = useCallback(() => {
     setSelectedId(null);
+    setSelectedType(null);
+    setSource(undefined);
     setIsOpen(false);
-    if (!config.descriptor) setDescriptor(null);
+    setDescriptor(config.descriptor ?? null);
   }, [config.descriptor]);
 
-  // Fetch the descriptor for the selected id (endpoint source only).
+  // Fetch the descriptor of the opening (endpoint source only). Keyed on
+  // `isOpen` as well as on the id: a fixed resource opens with no id, and
+  // waiting for one would leave it loading forever.
   useEffect(() => {
-    if (selectedId === null || config.descriptor || !config.endpoint) return;
+    if (!isOpen || inlineDescriptor) return;
 
-    const url = withId(config.endpoint, selectedId);
+    const url = urlFor(endpoint, selectedId);
+    if (url === null) return;
+
     let cancelled = false;
 
     trackedFetch(url, {
@@ -104,29 +168,31 @@ export function EditablePanelProvider({ config, children }: EditablePanelProvide
     return () => {
       cancelled = true;
     };
-  }, [selectedId, config.descriptor, config.endpoint]);
+  }, [isOpen, selectedId, inlineDescriptor, endpoint]);
 
   const submit = useCallback(
     (values: Record<string, unknown>) => {
       if (!isOpen) return;
-      const base = config.submitEndpoint ?? config.endpoint;
+
+      const base = source
+        ? (source.submitEndpoint ?? source.endpoint)
+        : (config.submitEndpoint ?? config.endpoint);
       if (!base) return;
-      // Opened with no id, the endpoint has nothing to interpolate: it must
-      // already be absolute. Posting a URL with the literal `{id}` in it would
+
+      // Opened with no record, the save URL has nothing to interpolate: it must
+      // already be absolute. Sending a URL with the literal `{id}` in it would
       // reach the wrong place, so the save is refused and says why.
-      const url = selectedId === null ? base : withId(base, selectedId);
-      if (url.includes("{id}")) {
-        if (import.meta.env.DEV) {
-          console.warn(
-            `[@middag-io/react] The editable panel cannot save: "${base}" still needs an ` +
-              "id and the panel was opened without one. A panel opened from an inline " +
-              "descriptor needs a `submitEndpoint` that carries no `{id}`. " +
-              "Docs: https://ui-docs.middag.io/reference/blocks",
-          );
-        }
+      const url = urlFor(base, selectedId);
+      if (url === null) {
+        warn(
+          `The editable panel cannot save: "${base}" still needs an id and the panel was ` +
+            "opened with no record. A panel opened as a fixed resource needs a " +
+            "`submitEndpoint` that carries no `{id}`.",
+        );
         return;
       }
-      const method = config.submitMethod ?? "post";
+
+      const method = source ? (source.submitMethod ?? "post") : (config.submitMethod ?? "post");
       setSaving(true);
       router[method](url, values as Record<string, string>, {
         preserveScroll: true,
@@ -135,12 +201,21 @@ export function EditablePanelProvider({ config, children }: EditablePanelProvide
         onFinish: () => setSaving(false),
       });
     },
-    [isOpen, selectedId, config.submitEndpoint, config.endpoint, config.submitMethod, close],
+    [
+      isOpen,
+      selectedId,
+      source,
+      config.submitEndpoint,
+      config.endpoint,
+      config.submitMethod,
+      close,
+    ],
   );
 
   const ctx = useMemo<EditablePanelContextValue>(
     () => ({
       selectedId,
+      selectedType,
       isOpen,
       open,
       close,
@@ -152,7 +227,19 @@ export function EditablePanelProvider({ config, children }: EditablePanelProvide
       width: config.width ?? 420,
       size,
     }),
-    [selectedId, isOpen, open, close, descriptor, loading, saving, submit, config.width, size],
+    [
+      selectedId,
+      selectedType,
+      isOpen,
+      open,
+      close,
+      descriptor,
+      loading,
+      saving,
+      submit,
+      config.width,
+      size,
+    ],
   );
 
   return <EditablePanelContext.Provider value={ctx}>{children}</EditablePanelContext.Provider>;

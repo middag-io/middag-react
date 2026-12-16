@@ -13,6 +13,7 @@ import type { TFunction } from "i18next";
 
 import { ConfirmationDialog } from "@/base/partials/ConfirmationDialog";
 import { ContentDialog } from "@/base/partials/ContentDialog";
+import { useEditablePanel } from "@/base/shell/partials/EditablePanelContext";
 import { buttonPropsForIntent } from "@/base/utils/action-intent";
 import { getIcon } from "@/base/utils/icons";
 import type {
@@ -27,6 +28,7 @@ import type { BlockProps } from "@/engine/registries";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
 import { allowedByCapability } from "@/lib/actions/capability";
+import { panelRecordOf } from "@/lib/actions/panel-record";
 import { resolveActionTarget } from "@/lib/actions/resolve-action-target";
 import { warnUnsupportedActionTarget } from "@/lib/actions/unsupported-target";
 import { Button } from "@/primitives/reui/button";
@@ -95,6 +97,7 @@ function SectionActionButton({ action }: { action: ExecutableAction }): ReactEle
   const [showConfirm, setShowConfirm] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const Icon = action.icon ? getIcon(action.icon) : undefined;
+  const { open: openPanel, enabled: panelEnabled } = useEditablePanel();
 
   const executeAction = useCallback(() => {
     const target = resolveActionTarget(action);
@@ -103,8 +106,27 @@ function SectionActionButton({ action }: { action: ExecutableAction }): ReactEle
       setShowModal(true);
       return;
     }
-    // No destination: a panel target has no row here, and an unknown kind
-    // resolves to an empty link. Navigating to "" would reload the page.
+
+    // A detail panel section has no record of its own — `DetailPanelFieldDef`
+    // keeps the identity per field, and that field often points at another
+    // record. So the section action was refused outright. Since UI-006 the
+    // target can name the record the page is about, and with none it opens a
+    // fixed resource, so the refusal is now only about having a panel at all.
+    if (target.kind === "panel") {
+      if (!panelEnabled) {
+        warnUnsupportedActionTarget(target, {
+          actionId: action.id,
+          surface: "a detail panel action",
+          requestedKind: action.target?.kind,
+        });
+        return;
+      }
+      openPanel(panelRecordOf(target), { size: target.size, source: target.source });
+      return;
+    }
+
+    // No destination: an unknown kind resolves to an empty link, and
+    // navigating to "" would reload the page.
     if (!target.url) {
       warnUnsupportedActionTarget(target, {
         actionId: action.id,
@@ -122,7 +144,7 @@ function SectionActionButton({ action }: { action: ExecutableAction }): ReactEle
       const method = target.method as "post" | "put" | "patch";
       router[method](target.url, {} as never, { preserveState: true });
     }
-  }, [action]);
+  }, [action, openPanel, panelEnabled]);
 
   const handleClick = useCallback(() => {
     if (action.confirmation) {

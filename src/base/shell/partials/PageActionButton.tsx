@@ -27,6 +27,7 @@ import { getIcon, hasIcon } from "@/base/utils/icons";
 import type { BlockDescriptor, PageAction } from "@/contracts/page-contract";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
+import { panelRecordOf } from "@/lib/actions/panel-record";
 import { resolveActionTarget } from "@/lib/actions/resolve-action-target";
 import { warnUnsupportedActionTarget } from "@/lib/actions/unsupported-target";
 import { actionTestId } from "@/lib/test-ids";
@@ -47,11 +48,12 @@ export function PageActionButton({ action }: { action: PageAction }): ReactEleme
   const effectiveLoading = isLoading || action.loading === true;
 
   const executeAction = useCallback(() => {
-    // A page action is about the page, not a row: the panel opens with no id
-    // and shows the inline descriptor the config carries.
+    // A page action has no record of its own, so the panel opens on the record
+    // the target names, and otherwise as a fixed resource — a create form, a
+    // settings screen (UI-006).
     if (target.kind === "panel") {
-      // A page that ships no `editablePanel` config has no panel to open, so
-      // the action cannot be carried out and says so instead of going quiet.
+      // No provider on the page: nothing can open, so the action says so
+      // instead of going quiet.
       if (!panelEnabled) {
         warnUnsupportedActionTarget(target, {
           actionId: action.id,
@@ -60,7 +62,7 @@ export function PageActionButton({ action }: { action: PageAction }): ReactEleme
         });
         return;
       }
-      openPanel(null, { size: target.size });
+      openPanel(panelRecordOf(target), { size: target.size, source: target.source });
       return;
     }
 

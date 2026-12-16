@@ -24,6 +24,7 @@ import type { BlockProps } from "@/engine/registries";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
 import { allowedByCapability } from "@/lib/actions/capability";
+import { panelRecordOf } from "@/lib/actions/panel-record";
 import { resolveActionTarget } from "@/lib/actions/resolve-action-target";
 import { warnUnsupportedActionTarget } from "@/lib/actions/unsupported-target";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/primitives/reui/alert";
@@ -84,8 +85,8 @@ function ActionCard({ item }: { item: ActionGridBlockData["items"][number] }): R
 
   const executeAction = useCallback(() => {
     const target = resolveActionTarget(item);
-    // An action grid item is about the page, not a row: the panel opens with
-    // no id and shows the inline descriptor the config carries.
+    // An action grid item has no record of its own, so the panel opens on the
+    // record the target names, and otherwise as a fixed resource (UI-006).
     if (target.kind === "panel") {
       if (!panelEnabled) {
         warnUnsupportedActionTarget(target, {
@@ -95,7 +96,7 @@ function ActionCard({ item }: { item: ActionGridBlockData["items"][number] }): R
         });
         return;
       }
-      openPanel(null, { size: target.size });
+      openPanel(panelRecordOf(target), { size: target.size, source: target.source });
       return;
     }
     if (target.kind === "modal") {

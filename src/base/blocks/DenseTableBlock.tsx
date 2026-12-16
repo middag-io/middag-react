@@ -41,10 +41,12 @@ import type { BlockProps } from "@/engine/registries";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
 import { allowedByCapability } from "@/lib/actions/capability";
+import { panelRecordOf, panelSourceForRow } from "@/lib/actions/panel-record";
 import {
   resolveActionTarget,
   type ResolvedActionTarget,
 } from "@/lib/actions/resolve-action-target";
+import { warnUnsupportedActionTarget } from "@/lib/actions/unsupported-target";
 
 /**
  * Debounced search writes closer together than this replace the history entry
@@ -286,6 +288,28 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
     const action = data.saveViewAction;
     if (!action) return;
     const target = resolveActionTarget(action);
+
+    // `panel` and `modal` carry no destination, and the save-view star is not a
+    // place to open either: it saves the current view. Without this guard both
+    // fell through to a request on the empty url, which reloads the page and
+    // reads as "the click did nothing".
+    if (target.kind === "modal") {
+      setModalTarget(action.target as ModalActionTarget);
+      return;
+    }
+    if (target.kind === "panel" || !target.url) {
+      warnUnsupportedActionTarget(target, {
+        actionId: action.id,
+        surface: "a table save-view action",
+        requestedKind: action.target?.kind,
+        why:
+          target.kind === "panel"
+            ? "saving a view is not about a record, and the editable panel is"
+            : undefined,
+      });
+      return;
+    }
+
     if (target.kind === "link") {
       router.visit(target.url, { preserveState: true, preserveScroll: true });
       return;
@@ -302,6 +326,29 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
       const action = data.bulkActions?.find((a) => a.id === actionId);
       if (!action) return;
       const target = resolveActionTarget(action);
+
+      // A bulk action is about the selected keys, which travel in the body, so
+      // there is always a URL to send them to — unless the target carries none.
+      // `modal` opens its own body; `panel` cannot, because a panel is about
+      // one record and a selection is many. Both used to fall through to a
+      // request on the empty url, reloading the page.
+      if (target.kind === "modal") {
+        setModalTarget(action.target as ModalActionTarget);
+        return;
+      }
+      if (target.kind === "panel" || !target.url) {
+        warnUnsupportedActionTarget(target, {
+          actionId: action.id,
+          surface: "a table bulk action",
+          requestedKind: action.target?.kind,
+          why:
+            target.kind === "panel"
+              ? "the editable panel is about one record, and a bulk action is about the selection"
+              : undefined,
+        });
+        return;
+      }
+
       const method = (target.kind === "link" ? "post" : target.method) as
         | "post"
         | "put"
@@ -405,10 +452,20 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
         }
 
         if (target.kind === "panel") {
-          if (panelEnabled) {
-            const id = row[rowKeyField];
-            if (id != null) openPanel(id as string | number, { size: target.size });
+          // No provider on the page: nothing can open, and a click that does
+          // nothing without a word reads as a broken server.
+          if (!panelEnabled) {
+            warnUnsupportedActionTarget(target, {
+              actionId: action.id,
+              surface: "a table row action",
+              requestedKind: action.target?.kind,
+            });
+            return;
           }
+          openPanel(panelRecordOf(target, row[rowKeyField]), {
+            size: target.size,
+            source: panelSourceForRow(target.source, row),
+          });
           return;
         }
 

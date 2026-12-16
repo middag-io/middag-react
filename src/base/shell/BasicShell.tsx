@@ -236,9 +236,16 @@ export function BasicShell({
   const logoutUrl =
     auth?.logoutUrl ?? ((props as Record<string, unknown>).logoutUrl as string | undefined);
   const csrfToken = (props as Record<string, unknown>).csrfToken as string | undefined;
-  // `editablePanel` (a page prop): when present, the shell mounts the editable
-  // panel, so a dense_table row action whose target kind is `panel` opens the
-  // side drawer. Absent, no provider is mounted and the drawer never renders.
+  // `editablePanel` (a page prop): the page-level source of the drawer — the
+  // form URL with its `{id}`, the save URL and the width.
+  //
+  // The provider is mounted either way. Since UI-006 a `panel` action can
+  // carry its own `endpoint`, `submitEndpoint` and `submitMethod`, so a page
+  // with no `editablePanel` prop can still open a panel, and mounting only on
+  // the prop would make those actions do nothing. The provider costs a context
+  // and `InlineEditablePanel` renders nothing until something opens it; an
+  // action that carries no URLs on a page that ships no config is refused by
+  // the provider, with a diagnostic naming both halves of the reason.
   const editablePanel = (props as SharedProps & { editablePanel?: EditablePanelConfig })
     .editablePanel;
 
@@ -381,15 +388,11 @@ export function BasicShell({
         </main>
       </div>
 
-      {editablePanel ? <InlineEditablePanel /> : null}
+      <InlineEditablePanel />
 
       <Toaster position="bottom-right" richColors />
     </SidebarProvider>
   );
 
-  return editablePanel ? (
-    <EditablePanelProvider config={editablePanel}>{shell}</EditablePanelProvider>
-  ) : (
-    shell
-  );
+  return <EditablePanelProvider config={editablePanel ?? {}}>{shell}</EditablePanelProvider>;
 }

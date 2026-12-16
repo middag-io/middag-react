@@ -38,6 +38,7 @@ import type { BlockProps } from "@/engine/registries";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
 import { allowedByCapability } from "@/lib/actions/capability";
+import { panelRecordOf } from "@/lib/actions/panel-record";
 import { resolveActionTarget } from "@/lib/actions/resolve-action-target";
 import { warnUnsupportedActionTarget } from "@/lib/actions/unsupported-target";
 import { cn } from "@/lib/utils";
@@ -93,13 +94,12 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
       row: Record<string, unknown>,
     ) => {
       const target = resolveActionTarget(action);
-      // The panel resolves its data from the page-level `editablePanel` config,
-      // keyed by the id of the card's own row.
+      // The record is the one the target names, and otherwise the card's own
+      // id; with neither, the panel opens as a fixed resource (UI-006).
       if (target.kind === "panel") {
-        const id = row.id;
-        // No panel on the page, or a card with no id: either way the action
-        // cannot be carried out, and silence would read as a broken server.
-        if (!panelEnabled || id == null) {
+        // No provider on the page: nothing can open, and silence would read as
+        // a broken server.
+        if (!panelEnabled) {
           warnUnsupportedActionTarget(target, {
             actionId: action.id,
             surface: "a card action",
@@ -107,7 +107,7 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
           });
           return;
         }
-        openPanel(id as string | number, { size: target.size });
+        openPanel(panelRecordOf(target, row.id), { size: target.size, source: target.source });
         return;
       }
 

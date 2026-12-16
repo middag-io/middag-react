@@ -57,6 +57,7 @@ async function renderPanel(
 
   const ctx: EditablePanelContextValue = {
     selectedId: "form-1",
+    selectedType: null,
     open: vi.fn(),
     close: vi.fn(),
     enabled: true,
@@ -175,7 +176,7 @@ describe("EditablePanelProvider size", () => {
     function Opener() {
       const { open } = useEditablePanel();
       return (
-        <button type="button" onClick={() => open("form-1", { size: "sm" })}>
+        <button type="button" onClick={() => open({ id: "form-1" }, { size: "sm" })}>
           open
         </button>
       );
@@ -210,13 +211,13 @@ describe("InlineEditablePanel manual resize", () => {
       const { open, close } = useEditablePanel();
       return (
         <>
-          <button type="button" onClick={() => open("form-1")}>
+          <button type="button" onClick={() => open({ id: "form-1" })}>
             open-default
           </button>
-          <button type="button" onClick={() => open("form-1", { size: "lg" })}>
+          <button type="button" onClick={() => open({ id: "form-1" }, { size: "lg" })}>
             open-lg
           </button>
-          <button type="button" onClick={() => open("form-1", { size: "xl" })}>
+          <button type="button" onClick={() => open({ id: "form-1" }, { size: "xl" })}>
             open-xl
           </button>
           <button type="button" onClick={close}>
