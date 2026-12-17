@@ -4,7 +4,7 @@ The MIDDAG design system is built on CSS custom properties (design tokens) using
 
 ## Token Reference {#token-reference}
 
-All tokens are defined in `:root` and can be overridden at any scope. Dark mode values are applied via `:root.dark` or `[data-theme="dark"]`.
+The token sheets define every token on `:root`. In a host build, `cssIsolate({ scope })` moves them onto the plugin's root, `.middag-root[data-middag-scope="<scope>"]`, so each plugin on a page keeps its own values (see [Plugin scope](#plugin-scope)). Dark mode values apply through `.dark` (on `<html>` or any ancestor) or `[data-theme="dark"]`.
 
 ### Canvas
 
@@ -483,7 +483,7 @@ If you use Tailwind v4 `@theme` with `var()` references, custom theme classes ne
 The `middag-account` WordPress plugin overrides the default Figtree font and injects a brand color. The plugin's PHP enqueues a stylesheet that sets:
 
 ```css
-:root {
+html .middag-root[data-middag-scope="middag_account"] {
   /* Override the font stack to match WordPress admin */
   --font-sans:
     -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell,
@@ -494,7 +494,7 @@ The `middag-account` WordPress plugin overrides the default Figtree font and inj
 }
 ```
 
-The `--middag-brand` custom property is special: the Tailwind `@theme` block maps `--color-primary` to `var(--middag-brand, var(--primary))`, so setting `--middag-brand` overrides the primary color without touching the base token. This allows the host application to brand the UI without conflicting with the default theme.
+The `--middag-brand` custom property is special: the Tailwind `@theme` block maps `--color-primary` to `var(--middag-brand, var(--primary))`, so setting `--middag-brand` overrides the primary color without touching the base token. The library never declares `--middag-brand`, so a value set on `:root` still reaches every plugin; set it on one plugin's root to brand that plugin only.
 
 PHP injection example:
 
@@ -540,6 +540,27 @@ Set these properties in your host adapter or inline style:
 ```
 
 For Moodle, `--host-header-height` is typically `50px` and `--host-sidebar-width` is `0px` (Moodle uses a top navigation, not a sidebar).
+
+### Plugin scope {#plugin-scope}
+
+Two plugins on one host page, from one vendor or several and on different versions of this package, each ship their own copy of the CSS. The host build scopes that copy to the plugin:
+
+```ts
+// vite.config.ts of the plugin
+cssIsolate({ scope: "local_middag" }); // the plugin's component name
+```
+
+```html
+<div class="middag-root" data-middag-scope="local_middag">…</div>
+```
+
+- Every rule, the token blocks and Tailwind's `@layer theme` land on `.middag-root[data-middag-scope="local_middag"]` (specificity (0,2,0)). The stable class stays, so a host rule on `.middag-root` still matches every plugin.
+- The appearance switch is global: `html.dark` (or `.dark` on an ancestor) and `data-theme="dark"`. Each plugin's tokens read it inside their scope.
+- Portals mount into `#middag-portals-<scope>`, which carries the scope and the theme of the same plugin's root.
+- A host overrides one plugin's tokens with `html .middag-root[data-middag-scope="local_middag"] { … }`, and its dark values with `html.dark .middag-root[data-middag-scope="local_middag"] { … }`. Both win whatever the load order.
+- `mountContract` reads the scope from its target. A host that calls `createRoot` itself calls `registerMountElement(el)` with the mount element.
+
+The full contract is in `API-STABILITY.md` (The root contract).
 
 ### Host CSS isolation {#host-css-isolation}
 

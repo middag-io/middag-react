@@ -254,6 +254,7 @@ const EXPECTED_EXPORTS = [
   "registerFieldComponent",
   "registerIcon",
   "registerLayout",
+  "registerMountElement",
   "registerShell",
   "registerUiStrings",
   "renderLabel",

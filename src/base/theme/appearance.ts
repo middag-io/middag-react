@@ -22,6 +22,7 @@
 
 import { detectHostTheme, type DetectedTheme } from "@/base/theme/host-theme-detector";
 import { getStorageItem, setStorageItem } from "@/base/utils/storage";
+import { getMountScope, rootsSelector } from "@/lib/scope";
 
 export type Appearance = "system" | "light" | "dark";
 
@@ -95,7 +96,8 @@ export function initDeclaredAppearance(declared: unknown): void {
 
 /**
  * Apply resolved theme to DOM.
- * Sets data-theme on all .middag-root elements + class dark on <html> for Tailwind.
+ * Sets data-theme on the .middag-root elements of this plugin's scope (all of them on an
+ * unscoped page) + class dark on <html> for Tailwind.
  *
  * Also syncs `color-scheme` on <html> so native form controls (text inputs,
  * textareas, native selects, date/number pickers, autofill, scrollbars) render
@@ -118,7 +120,9 @@ export function applyTheme(theme: EffectiveTheme): void {
   document.documentElement.classList.toggle("dark", theme === "dark");
   document.documentElement.style.colorScheme = theme;
 
-  const roots = document.querySelectorAll(".middag-root");
+  // Only the roots and portal containers of this plugin's scope: stamping the
+  // roots of another plugin would switch its theme too (middag-react#252).
+  const roots = document.querySelectorAll(rootsSelector(getMountScope()));
   roots.forEach((el) => {
     el.setAttribute("data-theme", theme);
   });

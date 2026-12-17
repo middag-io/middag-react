@@ -290,7 +290,7 @@ Appearance management with a server declaration, host detection and manual overr
 | `setAppearance`            | `(pref: Appearance) => void`              | Persist preference, resolve effective theme, apply to DOM.                                                                                                          |
 | `cycleAppearance`          | `() => Appearance`                        | Cycle: system > light > dark > system. Persists and applies.                                                                                                        |
 | `getEffectiveTheme`        | `(pref: Appearance) => 'light' \| 'dark'` | Resolve 'system' to concrete theme via host detection + OS.                                                                                                         |
-| `applyTheme`               | `(theme: EffectiveTheme) => void`         | Apply resolved theme to DOM (data-theme on .middag-root, class on html).                                                                                            |
+| `applyTheme`               | `(theme: EffectiveTheme) => void`         | Apply resolved theme to DOM (data-theme on the .middag-root elements of the plugin's scope, class on html).                                                                                            |
 | `toggleDir`                | `() => 'ltr' \| 'rtl'`                    | Toggle document direction. Persists in localStorage.                                                                                                                |
 | `initDir`                  | `() => void`                              | Restore persisted direction on page load.                                                                                                                           |
 | `onSystemThemeChange`      | `(cb?: () => void) => () => void`         | Listen for OS theme changes. Only reacts when preference is 'system'. Returns cleanup function.                                                                     |
@@ -322,11 +322,17 @@ function Logo() {
 ## getPortalContainer {#get-portal-container}
 
 ```ts
-function getPortalContainer(): HTMLElement | undefined;
+function getPortalContainer(scope?: string): HTMLElement | undefined;
+function registerMountElement(el: Element): void;
 ```
 
-The element every portal of the library mounts into: `#middag-portals`, which
-carries `.middag-root` so the scoped styles reach it.
+The element every portal of the library mounts into: one container per plugin
+scope, `#middag-portals-<scope>`, which carries `.middag-root`,
+`data-middag-portals`, `data-middag-scope` and the theme of the root of the same
+scope, so the scoped styles reach it (`#middag-portals` on an unscoped page).
+The scope defaults to the mount element's `data-middag-scope`: `mountContract`
+registers its target; a host that calls `createRoot` itself calls
+`registerMountElement(el)` once with the mount element.
 
 **The library creates it.** A host does not need to mount a container, and one
 that already does keeps working — the existing node is reused. Returns

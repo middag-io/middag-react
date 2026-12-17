@@ -41,6 +41,11 @@ import { isolateCss } from "../../src/build/vite-plugin-css-isolate";
 const ROOT = path.resolve(__dirname, "../..");
 
 function compileLibraryCss(): string {
+  return isolateCss(compileRawCss(), { scope: "test" }).css;
+}
+
+/** The CLI output before the build's isolate pass (what a consumer bundles). */
+function compileRawCss(): string {
   const require = createRequire(import.meta.url);
   const pkg = require.resolve("@tailwindcss/cli/package.json");
   const bin = path.join(
@@ -57,7 +62,7 @@ function compileLibraryCss(): string {
     // The shipped stylesheet is the CLI output AFTER the build's isolate
     // transform. Asserting against the raw CLI output would test a stylesheet
     // nobody serves — and would have missed that scoping is half the defence.
-    return isolateCss(readFileSync(out, "utf8")).css;
+    return readFileSync(out, "utf8");
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -148,7 +153,7 @@ describe.each(ENGINES)("host CSS isolation in %s", (name, browserType) => {
     await render(
       [REBOOT, libraryCss],
       `<header id="out" class="flex">x</header>
-       <div class="middag-root"><header id="in" class="flex h-14">x</header></div>`,
+       <div data-middag-scope="test" class="middag-root"><header id="in" class="flex h-14">x</header></div>`,
     );
     expect(await style("#in", "display")).toBe("flex");
     expect(await style("#in", "height")).toBe("56px");
@@ -160,7 +165,7 @@ describe.each(ENGINES)("host CSS isolation in %s", (name, browserType) => {
     await render(
       [CARD, libraryCss],
       `<div class="card flex" id="out">x</div>
-       <div class="middag-root"><div class="card flex" id="in">x</div></div>`,
+       <div data-middag-scope="test" class="middag-root"><div class="card flex" id="in">x</div></div>`,
     );
     expect(await style("#in", "display")).toBe("flex");
     expect(await style("#out", "display")).toBe("block");
@@ -173,7 +178,7 @@ describe.each(ENGINES)("host CSS isolation in %s", (name, browserType) => {
     // order stops deciding and the library keeps its own utility.
     await render(
       [libraryCss, CARD],
-      `<div class="middag-root"><div class="card flex" id="in">x</div></div>`,
+      `<div data-middag-scope="test" class="middag-root"><div class="card flex" id="in">x</div></div>`,
     );
     expect(await style("#in", "display")).toBe("flex");
   });
@@ -186,7 +191,7 @@ describe.each(ENGINES)("host CSS isolation in %s", (name, browserType) => {
     // how deeply its selector happens to nest.
     await render(
       [`.middag-root .card { display: block; }`, libraryCss],
-      `<div class="middag-root"><div class="card flex" id="in">x</div></div>`,
+      `<div data-middag-scope="test" class="middag-root"><div class="card flex" id="in">x</div></div>`,
     );
     expect(await style("#in", "display")).toBe("flex");
   });
@@ -194,28 +199,35 @@ describe.each(ENGINES)("host CSS isolation in %s", (name, browserType) => {
   it("an !important host rule overrides by specificity or by load order", async (ctx) => {
     if (!browser) return ctx.skip();
     // `!important` only gets the host into the same bracket as the utility.
-    // Inside the bracket the ordinary cascade decides, so a host rule at the
-    // SAME specificity that loads first still loses — this is the shape of the
-    // override a host actually has, and it is worth pinning because Moodle
-    // serves the theme before the plugin's stylesheet.
+    // Inside the bracket the ordinary cascade decides. A scoped utility is
+    // (0,3,0): the scoped root (0,2,0) plus the class (middag-react#252). A
+    // host rule at that SAME specificity that loads first still loses — this
+    // is the shape of the override a host actually has, and it is worth
+    // pinning because Moodle serves the theme before the plugin's stylesheet.
+    const root =
+      '<div data-middag-scope="test" class="middag-root"><div class="card flex" id="in">x</div></div>';
     await render(
-      [`.middag-root .card { display: block !important; }`, libraryCss],
-      `<div class="middag-root"><div class="card flex" id="in">x</div></div>`,
+      [`.middag-root[data-middag-scope] .card { display: block !important; }`, libraryCss],
+      root,
     );
+    expect(await style("#in", "display")).toBe("flex");
+
+    // The unscoped class alone (0,2,0) loses too, wherever it loads first.
+    await render([`.middag-root .card { display: block !important; }`, libraryCss], root);
     expect(await style("#in", "display")).toBe("flex");
 
     // One notch of specificity wins from anywhere.
     await render(
-      [`.middag-root .card.card { display: block !important; }`, libraryCss],
-      `<div class="middag-root"><div class="card flex" id="in">x</div></div>`,
+      [`.middag-root[data-middag-scope] .card.card { display: block !important; }`, libraryCss],
+      root,
     );
     expect(await style("#in", "display")).toBe("block");
 
     // So does the same specificity loaded after — Moodle's own
     // `additionalhtmlhead` / theme custom CSS lands there.
     await render(
-      [libraryCss, `.middag-root .card { display: block !important; }`],
-      `<div class="middag-root"><div class="card flex" id="in">x</div></div>`,
+      [libraryCss, `.middag-root[data-middag-scope] .card { display: block !important; }`],
+      root,
     );
     expect(await style("#in", "display")).toBe("block");
   });
@@ -224,7 +236,7 @@ describe.each(ENGINES)("host CSS isolation in %s", (name, browserType) => {
     if (!browser) return ctx.skip();
     await render(
       [REBOOT, libraryCss],
-      `<div class="middag-root">
+      `<div data-middag-scope="test" class="middag-root">
          <a data-slot="skip-link" href="#main" id="skip">Skip</a>
          <h1 data-slot="page-title" id="title">Title</h1>
        </div>`,
@@ -247,7 +259,7 @@ describe.each(ENGINES)("host CSS isolation in %s", (name, browserType) => {
       await render(
         [REBOOT, libraryCss],
         `${markup.replace("%s", "out")}
-         <div class="middag-root">${markup.replace("%s", "in")}</div>`,
+         <div data-middag-scope="test" class="middag-root">${markup.replace("%s", "in")}</div>`,
       );
       expect(await style("#out", property, pseudo)).toBe(hostValue);
       expect(await style("#in", property, pseudo)).not.toBe(hostValue);
@@ -265,7 +277,7 @@ describe.each(ENGINES)("host CSS isolation in %s", (name, browserType) => {
     if (!browser) return ctx.skip();
     await render(
       [REBOOT, libraryCss],
-      `<p id="out">x</p><div class="middag-root"><p id="in">x</p></div>`,
+      `<p id="out">x</p><div data-middag-scope="test" class="middag-root"><p id="in">x</p></div>`,
     );
     const inside = await style("#in", "background-color", "::selection");
     const outside = await style("#out", "background-color", "::selection");
@@ -290,7 +302,7 @@ describe.each(ENGINES)("host CSS isolation in %s", (name, browserType) => {
       await render(
         [`.${utility} { ${property}: ${hostValue} !important; }`, libraryCss],
         `<span id="out" class="${utility}">host chrome</span>
-         <div class="middag-root"><span id="in" class="${utility}">x</span></div>`,
+         <div data-middag-scope="test" class="middag-root"><span id="in" class="${utility}">x</span></div>`,
       );
 
       expect(await style("#in", property)).not.toBe(hostValue);
@@ -305,7 +317,7 @@ describe.each(ENGINES)("host CSS isolation in %s", (name, browserType) => {
     await render(
       [REBOOT, libraryCss],
       `<input id="out" class="placeholder:text-muted-foreground" placeholder="x" />
-       <div class="middag-root">
+       <div data-middag-scope="test" class="middag-root">
          <input id="in" class="placeholder:text-muted-foreground" placeholder="x" />
        </div>`,
     );
@@ -328,7 +340,7 @@ describe.each(ENGINES)("host CSS isolation in %s", (name, browserType) => {
     await render(
       [REBOOT, libraryCss],
       `<p id="out">x</p>
-       <div class="middag-root" id="root">
+       <div data-middag-scope="test" class="middag-root" id="root">
          <p id="in">x</p>
          <svg id="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M0 0h24"/></svg>
          <div id="tok">x</div>
@@ -346,7 +358,7 @@ describe.each(ENGINES)("host CSS isolation in %s", (name, browserType) => {
 
   it("keeps the library look of form controls and does not fall back to browser defaults", async (ctx) => {
     if (!browser) return ctx.skip();
-    const markup = `<div class="middag-root" style="font-size: 16px; line-height: 24px; color: rgb(1, 2, 3)">
+    const markup = `<div data-middag-scope="test" class="middag-root" style="font-size: 16px; line-height: 24px; color: rgb(1, 2, 3)">
          <input id="input" class="h-9 rounded-md border px-3 text-sm">
          <input id="check" type="checkbox">
          <select id="select" class="h-9 appearance-none rounded-md border px-3 text-sm"><option>a</option></select>
@@ -416,7 +428,7 @@ describe.each(ENGINES)(
       if (!browser) return ctx.skip();
       await render(
         [libraryCss],
-        `<div class="middag-root" style="--warning-foreground: rgb(1, 2, 3); --destructive-text: rgb(4, 5, 6)">
+        `<div data-middag-scope="test" class="middag-root" style="--warning-foreground: rgb(1, 2, 3); --destructive-text: rgb(4, 5, 6)">
          <span id="warn" class="bg-warning text-white">!</span>
          <div data-slot="field" data-invalid="true" id="field">Name</div>
        </div>`,
@@ -429,7 +441,7 @@ describe.each(ENGINES)(
       if (!browser) return ctx.skip();
       const toast = (
         wrapper: string,
-      ) => `${wrapper}<div class="middag-root" style="--muted-foreground: rgb(1, 2, 3); --foreground: rgb(4, 5, 6); --destructive-text: rgb(7, 8, 9)">
+      ) => `${wrapper}<div data-middag-scope="test" class="middag-root" style="--muted-foreground: rgb(1, 2, 3); --foreground: rgb(4, 5, 6); --destructive-text: rgb(7, 8, 9)">
          <section data-sonner-toaster="true">
            <ol><li data-sonner-toast data-type="error">
              <div data-title id="title">Failed</div>
@@ -460,7 +472,7 @@ describe.each(ENGINES)(
       if (!browser) return ctx.skip();
       await render(
         [libraryCss],
-        `<div class="middag-root" style="--success: rgb(1, 2, 3); --success-foreground: rgb(4, 5, 6); --warning: rgb(7, 8, 9); --warning-foreground: rgb(10, 11, 12); --info: rgb(13, 14, 15); --info-foreground: rgb(16, 17, 18)">
+        `<div data-middag-scope="test" class="middag-root" style="--success: rgb(1, 2, 3); --success-foreground: rgb(4, 5, 6); --warning: rgb(7, 8, 9); --warning-foreground: rgb(10, 11, 12); --info: rgb(13, 14, 15); --info-foreground: rgb(16, 17, 18)">
          <button data-slot="button" data-intent="success" id="ok" class="bg-primary text-primary-foreground">x</button>
          <button data-slot="button" data-intent="warning" id="warn" class="bg-primary text-primary-foreground">x</button>
          <button data-slot="button" data-intent="info" id="info" class="bg-primary text-primary-foreground">x</button>
@@ -477,12 +489,14 @@ describe.each(ENGINES)(
     it("lets a host override a token on the root or an ancestor, whatever holds the theme class", async (ctx) => {
       if (!browser) return ctx.skip();
       const bg = () => style("#x", "background-color");
-      // The host sets the primary color on the app root, loaded before the library.
-      const host = `.middag-root { --primary: rgb(1, 2, 3); }`;
+      // The host sets the primary color on its plugin's root, loaded before the
+      // library. The tokens now live on the scoped root (0,2,0), so the
+      // documented selector adds `html` (0,2,1) to win in any order.
+      const host = `html .middag-root[data-middag-scope="test"] { --primary: rgb(1, 2, 3); }`;
       for (const markup of [
-        `<div class="theme-classic"><div class="middag-root"><button id="x" class="bg-primary">x</button></div></div>`,
-        `<div class="middag-root theme-classic"><button id="x" class="bg-primary">x</button></div>`,
-        `<div class="middag-root"><button id="x" class="bg-primary">x</button></div>`,
+        `<div class="theme-classic"><div data-middag-scope="test" class="middag-root"><button id="x" class="bg-primary">x</button></div></div>`,
+        `<div data-middag-scope="test" class="middag-root theme-classic"><button id="x" class="bg-primary">x</button></div>`,
+        `<div data-middag-scope="test" class="middag-root"><button id="x" class="bg-primary">x</button></div>`,
       ]) {
         await render([host, libraryCss], markup);
         expect(await bg()).toBe("rgb(1, 2, 3)");
@@ -492,7 +506,7 @@ describe.each(ENGINES)(
     it("follows the host dark mode through .dark or data-theme on any ancestor", async (ctx) => {
       if (!browser) return ctx.skip();
       const markup = (open: string) =>
-        `${open}<div class="theme-classic"><div class="middag-root"><button id="x" class="bg-background">x</button></div></div></div>`;
+        `${open}<div class="theme-classic"><div data-middag-scope="test" class="middag-root"><button id="x" class="bg-background">x</button></div></div></div>`;
       await render([libraryCss], markup("<div>"));
       const light = await style("#x", "background-color");
       // Not on <html>: a wrapper the host controls.
@@ -503,7 +517,10 @@ describe.each(ENGINES)(
       expect(await style("#x", "background-color")).toBe(dark);
       // And a host override of a dark token reaches the utilities.
       await render(
-        [`.dark .middag-root { --background: rgb(9, 9, 9); }`, libraryCss],
+        [
+          `html .dark .middag-root[data-middag-scope="test"] { --background: rgb(9, 9, 9); }`,
+          libraryCss,
+        ],
         markup('<div class="dark">'),
       );
       expect(await style("#x", "background-color")).toBe("rgb(9, 9, 9)");
@@ -513,7 +530,7 @@ describe.each(ENGINES)(
       if (!browser) return ctx.skip();
       await render(
         [libraryCss],
-        `<div class="middag-root">
+        `<div data-middag-scope="test" class="middag-root">
          <div data-slot="card" id="card" class="shadow-sm">x</div>
          <div data-slot="timeline" data-orientation="vertical">
            <div data-slot="timeline-item" id="item">
@@ -534,7 +551,7 @@ describe.each(ENGINES)(
       if (!browser) return ctx.skip();
       await render(
         [libraryCss],
-        `<div class="middag-root" style="--elevation-overlay: rgb(1, 2, 3) 0px 9px 9px 0px; --border-selected: rgb(4, 5, 6)">
+        `<div data-middag-scope="test" class="middag-root" style="--elevation-overlay: rgb(1, 2, 3) 0px 9px 9px 0px; --border-selected: rgb(4, 5, 6)">
          <div data-slot="dialog-content" data-state="open" id="dialog" class="shadow-lg">x</div>
          <div data-slot="dropdown-menu-content" data-state="open" id="menu" class="shadow-md">x</div>
          <div id="card" class="border-selected border">x</div>
@@ -547,6 +564,100 @@ describe.each(ENGINES)(
     });
   },
 );
+
+/**
+ * Two plugins on one page (middag-react#252): each ships its own copy of the
+ * library CSS, maybe from another version, scoped to its own component name.
+ */
+describe.each(ENGINES)("two plugin scopes on one page in %s", (name, browserType) => {
+  let pluginA = "";
+  let pluginB = "";
+
+  beforeAll(async () => {
+    browser = await launch(browserType);
+    if (!browser) {
+      console.warn(`host-isolation: ${name} not found, suite skipped`);
+      return;
+    }
+    const raw = compileRawCss();
+    const theme = (file: string) =>
+      readFileSync(path.join(ROOT, "src/base/theme/themes", file), "utf8");
+    pluginA = isolateCss(`${raw}\n${theme("classic.css")}`, { scope: "local_a" }).css;
+    // Plugin B stands for a NEWER copy of the library: its own `p-4` is 2rem.
+    pluginB = isolateCss(`${raw}\n${theme("middag.css")}\n@layer utilities{.p-4{padding:2rem}}`, {
+      scope: "local_b",
+    }).css;
+    page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+  }, 60_000);
+
+  afterAll(async () => {
+    await browser?.close();
+    browser = null;
+  });
+
+  const MARKUP = `
+    <div class="middag-root theme-classic" data-middag-scope="local_a">
+      <button id="a" class="bg-primary p-4">A</button>
+    </div>
+    <div class="middag-root theme-middag" data-middag-scope="local_b">
+      <button id="b" class="bg-primary p-4">B</button>
+    </div>
+    <div id="middag-portals-local_a" class="middag-root theme-classic" data-middag-portals data-middag-scope="local_a">
+      <div id="pa" class="bg-primary p-4">dialog A</div>
+    </div>
+    <div id="middag-portals-local_b" class="middag-root theme-middag" data-middag-portals data-middag-scope="local_b">
+      <div id="pb" class="bg-primary p-4">dialog B</div>
+    </div>`;
+
+  it("keeps each plugin's CSS, theme tokens and portal container apart, whatever loads last", async (ctx) => {
+    if (!browser) return ctx.skip();
+    for (const order of [
+      [pluginA, pluginB],
+      [pluginB, pluginA],
+    ]) {
+      await render(order, MARKUP);
+      // Each root and its dialog read their own theme…
+      const a = await style("#a", "background-color");
+      const b = await style("#b", "background-color");
+      expect(a).not.toBe(b);
+      expect(await style("#pa", "background-color")).toBe(a);
+      expect(await style("#pb", "background-color")).toBe(b);
+      // …and their own copy of the utilities: B's newer p-4 stays in B.
+      expect(await style("#a", "padding-top")).toBe("16px");
+      expect(await style("#pa", "padding-top")).toBe("16px");
+      expect(await style("#b", "padding-top")).toBe("32px");
+      expect(await style("#pb", "padding-top")).toBe("32px");
+    }
+  });
+
+  it("keeps a host token override inside one scope", async (ctx) => {
+    if (!browser) return ctx.skip();
+    await render([pluginA, pluginB], MARKUP);
+    const before = await style("#b", "background-color");
+    await render(
+      [
+        `html .middag-root[data-middag-scope="local_a"] { --primary: rgb(1, 2, 3); }`,
+        pluginA,
+        pluginB,
+      ],
+      MARKUP,
+    );
+    expect(await style("#a", "background-color")).toBe("rgb(1, 2, 3)");
+    expect(await style("#pa", "background-color")).toBe("rgb(1, 2, 3)");
+    expect(await style("#b", "background-color")).toBe(before);
+    expect(await style("#pb", "background-color")).toBe(before);
+  });
+
+  it("follows the global dark mode inside each scope", async (ctx) => {
+    if (!browser) return ctx.skip();
+    await render([pluginA, pluginB], MARKUP);
+    const lightA = await style("#a", "background-color");
+    const lightB = await style("#b", "background-color");
+    await page.evaluate(() => document.documentElement.classList.add("dark"));
+    expect(await style("#a", "background-color")).not.toBe(lightA);
+    expect(await style("#b", "background-color")).not.toBe(lightB);
+  });
+});
 
 /**
  * Where the unwrapped block lands, checked without a browser.
@@ -562,6 +673,9 @@ describe("isolateCss puts the unwrapped rules at the end", () => {
   // `hidden … md:flex`, and a `.hidden` that lands after the `md:flex`
   // variant makes the sidebar vanish at desktop width.
   const PREBUILT = ".middag-root .hidden,.middag-root.hidden{display:none !important}";
+  // The pass scopes the prebuilt rules too (middag-react#252), so look for them scoped.
+  const S = '.middag-root[data-middag-scope="test"]';
+  const PREBUILT_SCOPED = `${S} .hidden,${S}.hidden{display:none !important}`;
   const INPUT = `@layer utilities{
     .hidden{display:none}
     @media (min-width:48rem){ .md\\:flex{display:flex} }
@@ -569,22 +683,79 @@ describe("isolateCss puts the unwrapped rules at the end", () => {
   ${PREBUILT}`;
 
   it("emits variants after plain utilities", () => {
-    const { css } = isolateCss(INPUT);
-    const plain = css.lastIndexOf(".middag-root .hidden");
+    const { css } = isolateCss(INPUT, { scope: "test" });
+    const plain = css.lastIndexOf(`${S} .hidden`);
     const variant = css.lastIndexOf("md\\:flex");
     expect(plain).toBeGreaterThanOrEqual(0);
     expect(variant).toBeGreaterThan(plain);
   });
 
   it("leaves nothing of the original stylesheet after the unwrapped block", () => {
-    const { css, unwrapped } = isolateCss(INPUT);
+    const { css, unwrapped } = isolateCss(INPUT, { scope: "test" });
     expect(unwrapped).toBe(1);
     // The invariant, stated where it can only be met one way: the stylesheet
     // ENDS with the unwrapped block. A consumer bundle appends prebuilt,
     // already-important utilities from this library and react-pro, which this
     // pass cannot see or move; anything it leaves before them loses every tie.
     expect(css.trimEnd().endsWith("}")).toBe(true);
-    expect(css.trimEnd().lastIndexOf(PREBUILT)).toBeLessThan(css.lastIndexOf("md\\:flex"));
-    expect(css.slice(css.lastIndexOf("md\\:flex"))).not.toContain(PREBUILT);
+    expect(css).not.toContain(PREBUILT);
+    const prebuiltAt = css.lastIndexOf(PREBUILT_SCOPED);
+    expect(prebuiltAt).toBeGreaterThanOrEqual(0);
+    expect(prebuiltAt).toBeLessThan(css.lastIndexOf("md\\:flex"));
+    expect(css.slice(css.lastIndexOf("md\\:flex"))).not.toContain(PREBUILT_SCOPED);
+  });
+});
+
+describe("isolateCss scopes every rule to the plugin (middag-react#252)", () => {
+  const S = '.middag-root[data-middag-scope="local_a"]';
+  const run = (css: string) => isolateCss(css, { scope: "local_a" }).css;
+  const sel = (css: string) =>
+    run(css)
+      .split("{")[0]
+      .split(",")
+      .map((x) => x.trim());
+
+  it("requires a scope and names the option", () => {
+    expect(() => isolateCss(".a{}", undefined as never)).toThrow(/`scope` option is required/);
+    expect(() => isolateCss(".a{}", { scope: "Bad Scope" })).toThrow(/`scope` option is required/);
+  });
+
+  it("moves token blocks from :root into the scoped root", () => {
+    expect(sel(":root{--primary:red}")).toEqual([S]);
+    expect(sel("@layer theme{:root,:host{--color-primary:red}}").length).toBeGreaterThan(0);
+    expect(run("@layer theme{:root,:host{--color-primary:red}}")).toContain(`${S}{`);
+  });
+
+  it("keeps the appearance switch global and also reads data-theme on the root", () => {
+    expect(sel(".dark{--primary:red}")).toEqual([`.dark ${S}`]);
+    expect(sel('[data-theme="dark"]{--primary:red}')).toEqual([
+      `[data-theme="dark"] ${S}`,
+      `${S}[data-theme="dark"]`,
+    ]);
+  });
+
+  it("matches a theme class on the root or on a descendant, without raising specificity", () => {
+    expect(sel(".theme-classic{--primary:red}")).toEqual([
+      `${S}:where(.theme-classic)`,
+      `${S} :where(.theme-classic)`,
+      `:where(.theme-classic) ${S}`,
+    ]);
+    expect(sel(".dark .theme-classic{--primary:red}")).toEqual([
+      `.dark ${S}:where(.theme-classic)`,
+      `.dark ${S} :where(.theme-classic)`,
+      `.dark :where(.theme-classic) ${S}`,
+    ]);
+  });
+
+  it("scopes the library's own rules on .middag-root and is idempotent", () => {
+    expect(sel('.middag-root [data-slot="card"][data-slot]{box-shadow:none}')).toEqual([
+      `${S} [data-slot="card"][data-slot]`,
+    ]);
+    const once = run('.middag-root [data-slot="card"]{box-shadow:none}');
+    expect(run(once)).toBe(once);
+  });
+
+  it("leaves keyframe steps alone", () => {
+    expect(run("@keyframes k{from{opacity:0}to{opacity:1}}")).toContain("from{opacity:0}");
   });
 });
