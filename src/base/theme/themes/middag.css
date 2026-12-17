@@ -315,3 +315,16 @@
 [data-theme="dark"] .theme-middag .bg-destructive.text-white {
   color: var(--destructive-foreground);
 }
+
+/* Icon button without background (ghost): the hover it always had, in the
+   accent, the brand's light cyan, also inside a lit table row (decided per
+   theme, middag-react#207). */
+.theme-middag {
+  --icon-button-hover: var(--accent);
+  --icon-button-hover-foreground: var(--accent-foreground);
+  --icon-button-hover-in-row: var(--icon-button-hover);
+}
+.dark .theme-middag,
+[data-theme="dark"] .theme-middag {
+  --icon-button-hover: color-mix(in oklab, var(--accent) 50%, transparent);
+}

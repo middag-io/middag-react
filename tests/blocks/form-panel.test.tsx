@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import "../setup";
 
 import type { FormPanelBlockData, FormSchemaNode } from "@/contracts/block-data";
+import { TEST_IDS } from "@/lib/test-ids";
 
 import { block } from "../helpers";
 import { mockRouter } from "../setup";
@@ -622,13 +623,77 @@ describe("FormPanelBlock", () => {
     // Regression: onSubmit used to be fire-and-forget (no promise returned),
     // so react-hook-form's isSubmitting flipped back to false on the next
     // microtask — the button never visibly showed "Saving…".
-    const button = await screen.findByText("Saving…");
-    expect(button).toHaveAttribute("aria-busy", "true");
-    expect(button).toBeDisabled();
+    // The button spins with "Saving…" next to the spinner (LoadingButton,
+    // middag-react#207), and a status region announces it.
+    const button = screen.getByTestId(TEST_IDS.formSubmit);
+    await waitFor(() => expect(button).toHaveAttribute("aria-busy", "true"));
+    expect(button).toHaveAttribute("data-loading");
+    expect(button.querySelector('[data-slot="loading-button-progress"]')?.textContent).toBe(
+      "Saving…",
+    );
+    expect(screen.getByRole("status").textContent).toBe("Saving…");
 
     resolveRequest();
 
-    await waitFor(() => expect(screen.getByRole("button", { name: "Save" })).not.toBeDisabled());
+    await waitFor(() => expect(button).not.toHaveAttribute("aria-busy"));
+    expect(screen.getByRole("status").textContent).toBe("");
+  });
+
+  it("reserves the width of the upload percentage when the form has a file field (middag-react#207)", async () => {
+    const { FormPanelBlock } = await import("@/base/blocks/FormPanelBlock");
+    const { I18nProvider } = await import("@/i18n/I18nProvider");
+    const name: FormSchemaNode = {
+      kind: "field",
+      key: "name",
+      component: "text",
+      props: { label: "Name" },
+    };
+    const file: FormSchemaNode = {
+      kind: "field",
+      key: "attachment",
+      component: "file",
+      props: { label: "Attachment" },
+    };
+    const schema = (withFile: boolean): FormSchemaNode[] => (withFile ? [name, file] : [name]);
+    const progress = () =>
+      screen
+        .getByTestId(TEST_IDS.formSubmit)
+        .querySelector('[data-slot="loading-button-progress"]');
+
+    const { unmount } = render(
+      <I18nProvider>
+        <FormPanelBlock
+          block={block("form_panel", "with-file", {
+            action: "/api/x",
+            method: "post",
+            schema: schema(true),
+            values: {},
+            errors: {},
+            meta: { submitLabel: "Save", validation: "both" },
+          } as FormPanelBlockData)}
+        />
+      </I18nProvider>,
+    );
+    const reserve = progress()?.querySelector('[aria-hidden="true"].invisible');
+    expect(reserve?.textContent).toBe("Saving… 100%");
+    unmount();
+
+    render(
+      <I18nProvider>
+        <FormPanelBlock
+          block={block("form_panel", "no-file", {
+            action: "/api/x",
+            method: "post",
+            schema: schema(false),
+            values: {},
+            errors: {},
+            meta: { submitLabel: "Save", validation: "both" },
+          } as FormPanelBlockData)}
+        />
+      </I18nProvider>,
+    );
+    expect(progress()?.querySelector(".invisible")).toBeNull();
+    expect(progress()?.textContent).toBe("Saving…");
   });
 
   it("surfaces a non-field error returned by the submit (onError) in the alert", async () => {

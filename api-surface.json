@@ -1164,6 +1164,14 @@
               "kind": "interface",
               "signature": "active?: boolean | undefined; description?: string | undefined; external?: boolean | undefined; href: string | null; icon?: string | undefined; label: string; trailing?: string | undefined"
             },
+            "LoadingButton": {
+              "kind": "function",
+              "signature": "({ loading, loadingText, onClick, children, asChild, ...props }: LoadingButtonProps): ReactElement"
+            },
+            "LoadingButtonProps": {
+              "kind": "type",
+              "signature": "import(\"node_modules/@types/react/index\").ClassAttributes<HTMLButtonElement> & import(\"node_modules/@types/react/index\").ButtonHTMLAttributes<HTMLButtonElement> & import(\"node_modules/class-variance-authority/dist/index\").VariantProps<(props?: ({ variant?: \"secondary\" | \"link\" | \"ghost\" | \"default\" | \"outline\" | \"destructive\" | null | undefined; size?: \"icon\" | \"xs\" | \"sm\" | \"lg\" | \"default\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null | undefined; } & import(\"node_modules/class-variance-authority/dist/types\").ClassProp) | undefined) => string> & { asChild?: boolean; } & { loading?: boolean; loadingText?: ReactNode; }"
+            },
             "LogSeverity": {
               "kind": "type",
               "signature": "\"ERROR\" | \"CRITICAL\" | \"WARNING\" | \"INFO\" | \"DEBUG\" | \"NOTICE\" | \"RAW\""

@@ -13,6 +13,7 @@
 import { type ReactElement } from "react";
 
 import { DialogBody } from "@/base/partials/DialogBody";
+import { LoadingButton } from "@/base/partials/LoadingButton";
 import { buttonPropsForIntent } from "@/base/utils/action-intent";
 import type { ActionIntent } from "@/contracts/generated";
 import { useTranslation } from "@/i18n/useTranslation";
@@ -123,16 +124,15 @@ export function ConfirmationDialog({
           >
             {cancelLabel ?? t("middag.ui.cancel")}
           </Button>
-          <Button
+          <LoadingButton
             type="button"
             {...confirmProps}
             onClick={onConfirm}
-            disabled={waiting}
+            loading={waiting}
             data-testid={TEST_IDS.confirmDialogConfirm}
           >
-            {waiting && <Spinner className="mr-2 size-4" />}
             {confirmLabel ?? t("middag.ui.confirm")}
-          </Button>
+          </LoadingButton>
         </DialogFooter>
       </DialogContent>
     </Dialog>
