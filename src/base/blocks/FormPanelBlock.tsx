@@ -25,6 +25,7 @@ import { extractFields, isFieldRequired, isFieldVisible } from "@/base/form/form
 import { FormField, type HeadingLevel } from "@/base/form/FormField";
 import { EmptyPlaceholder } from "@/base/partials/EmptyPlaceholder";
 import { FormSection } from "@/base/partials/FormSection";
+import { LoadingButton } from "@/base/partials/LoadingButton";
 import type { FormErrors, FormPanelBlockData, FormSchemaNode } from "@/contracts/block-data";
 import type { BlockProps } from "@/engine/registries";
 import { renderLabel } from "@/i18n/render-label";
@@ -180,10 +181,22 @@ export interface FormPanelBlockProps extends BlockProps<FormPanelBlockData> {
   headingLevel?: HeadingLevel;
 }
 
+/**
+ * An upload percentage padded to three digits with figure spaces (U+2007, as
+ * wide as a digit), so the Save button keeps its width from 5% to 100%.
+ */
+function formatPercent(value: number): string {
+  return `${String(Math.round(value)).padStart(3, "\u2007")}%`;
+}
+
 export function FormPanelBlock({ block, headingLevel = 4 }: FormPanelBlockProps): ReactElement {
   const { t } = useTranslation();
   const { data } = block;
   const allFields = useMemo(() => extractFields(data.schema), [data.schema]);
+  const hasFileField = useMemo(
+    () => allFields.some((field) => field.component === "file"),
+    [allFields],
+  );
   // Authoritative set of keys that map to a rendered field. Server errors whose
   // key is NOT here (form-level "_", dotted/nested paths, unknown keys) are
   // surfaced in a form-level alert instead of being routed through RHF.
@@ -246,6 +259,10 @@ export function FormPanelBlock({ block, headingLevel = 4 }: FormPanelBlockProps)
   const [showDirtyDialog, setShowDirtyDialog] = useState(false);
   // Upload progress (0-100) while a multipart submit is in flight; null otherwise.
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
+  const savingText =
+    uploadProgress !== null
+      ? `${t("middag.ui.form.saving")} ${formatPercent(uploadProgress)}`
+      : t("middag.ui.form.saving");
   // Non-field server errors captured at submit time (Inertia onError). Kept out
   // of RHF so dotted keys are not interpreted as nested paths and lost.
   const [submitFormErrors, setSubmitFormErrors] = useState<FormErrors>({});
@@ -453,19 +470,29 @@ export function FormPanelBlock({ block, headingLevel = 4 }: FormPanelBlockProps)
 
         {/* Actions */}
         <div className="flex gap-3 pt-4">
-          <Button
+          <LoadingButton
             type="submit"
             data-testid={TEST_IDS.formSubmit}
-            disabled={isSubmitting}
-            aria-disabled={isSubmitting}
-            aria-busy={isSubmitting}
+            loading={isSubmitting}
+            loadingText={
+              hasFileField ? (
+                // A form that can upload reserves the width of "Saving 100%"
+                // from the start, so the button does not grow when the
+                // percentage appears. The reserve is invisible and hidden
+                // from screen readers.
+                <span className="inline-grid">
+                  <span className="col-start-1 row-start-1">{savingText}</span>
+                  <span aria-hidden="true" className="invisible col-start-1 row-start-1">
+                    {`${t("middag.ui.form.saving")} ${formatPercent(100)}`}
+                  </span>
+                </span>
+              ) : (
+                savingText
+              )
+            }
           >
-            {isSubmitting
-              ? uploadProgress !== null
-                ? `${t("middag.ui.form.saving")} ${uploadProgress}%`
-                : t("middag.ui.form.saving")
-              : (data.meta.submitLabel ?? t("middag.ui.form.save"))}
-          </Button>
+            {data.meta.submitLabel ?? t("middag.ui.form.save")}
+          </LoadingButton>
           <Button type="button" variant="outline" onClick={handleCancel}>
             {data.meta.cancelLabel ?? t("middag.ui.cancel")}
           </Button>

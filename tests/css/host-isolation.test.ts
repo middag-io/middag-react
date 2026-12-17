@@ -40,6 +40,12 @@ import { isolateCss } from "../../src/build/vite-plugin-css-isolate";
 
 const ROOT = path.resolve(__dirname, "../..");
 
+/** A theme file as a consumer bundles it: plain CSS, through the isolate pass. */
+function themeCss(name: string): string {
+  const file = path.join(ROOT, `src/base/theme/themes/${name}.css`);
+  return isolateCss(readFileSync(file, "utf8"), { scope: "test" }).css;
+}
+
 function compileLibraryCss(): string {
   return isolateCss(compileRawCss(), { scope: "test" }).css;
 }
@@ -561,6 +567,236 @@ describe.each(ENGINES)(
       expect(await style("#menu", "box-shadow")).toBe("rgb(1, 2, 3) 0px 9px 9px 0px");
       expect(await style("#card", "border-top-color")).toBe("rgb(4, 5, 6)");
       expect(await style("#card", "outline-width")).toBe("1px");
+    });
+
+    it("keeps a loading button's width while it shows the spinner and text (middag-react#207)", async (ctx) => {
+      if (!browser) return ctx.skip();
+      const button = (id: string, loading: boolean, label: string, progress: string) =>
+        `<button data-slot="button" id="${id}" ${loading ? "data-loading" : ""} class="inline-flex h-9 gap-2 px-4 opacity-100">
+           <span data-slot="loading-button-content"><span data-slot="loading-button-label" id="${id}-label">${label}</span><span data-slot="loading-button-progress" id="${id}-progress"><svg width="16" height="16"></svg>${progress}</span></span>
+         </button>`;
+      await render(
+        [libraryCss],
+        `<div data-middag-scope="test" class="middag-root" style="--opacity-disabled: 0.25">
+         ${button("idle", false, "Save changes", "Saving…")}
+         ${button("busy", true, "Save changes", "Saving…")}
+         ${button("short", false, "Save", "Saving \u2007\u20075%")}
+         ${button("short-busy", true, "Save", "Saving 100%")}
+       </div>`,
+      );
+      const width = (sel: string) =>
+        page.evaluate((s) => document.querySelector(s)!.getBoundingClientRect().width, sel);
+      // Same width idle and loading, whichever layer is the wider.
+      expect(await width("#busy")).toBe(await width("#idle"));
+      expect(await width("#short-busy")).toBe(await width("#short"));
+      expect(await style("#idle-progress", "visibility")).toBe("hidden");
+      expect(await style("#idle-label", "visibility")).toBe("visible");
+      expect(await style("#busy-label", "visibility")).toBe("hidden");
+      expect(await style("#busy-progress", "visibility")).toBe("visible");
+      // Both layers in one cell: the loading content sits where the label is.
+      const left = (sel: string) =>
+        page.evaluate((s) => document.querySelector(s)!.getBoundingClientRect().left, sel);
+      // Full color while loading: the text reads as it does at rest.
+      expect(await style("#busy", "opacity")).toBe("1");
+      expect(await style("#busy", "cursor")).toBe("progress");
+      expect(Math.abs((await left("#busy-label")) - (await left("#busy-progress")))).toBeLessThan(
+        40,
+      );
+      expect(await style("#busy-progress", "font-variant-numeric")).toBe("tabular-nums");
+    });
+
+    it("hovers the ghost icon button with the theme's fill, a step up in a lit row (middag-react#207)", async (ctx) => {
+      if (!browser) return ctx.skip();
+      // Headless engines do not hold :hover from a synthetic pointer, so the
+      // rules are read from the stylesheet as the browser parsed it: they
+      // target the ghost icon sizes only, paint the theme token, and outrank
+      // the hover utility they replace (both important, specificity decides).
+      await render([libraryCss], `<div data-middag-scope="test" class="middag-root"></div>`);
+      const rules = await page.evaluate(() => {
+        const found: {
+          selector: string;
+          bg: string;
+          color: string;
+          important: string;
+          text: string;
+        }[] = [];
+        for (const sheet of Array.from(document.styleSheets)) {
+          const walk = (list: CSSRuleList): void => {
+            for (const rule of Array.from(list)) {
+              if (
+                rule instanceof CSSStyleRule &&
+                rule.selectorText.includes('[data-size^="icon"]:hover')
+              ) {
+                found.push({
+                  selector: rule.selectorText,
+                  bg: rule.style.getPropertyValue("background-color"),
+                  color: rule.style.getPropertyValue("color"),
+                  important: rule.style.getPropertyPriority("background-color"),
+                  text: rule.cssText,
+                });
+              }
+              if ("cssRules" in rule) walk((rule as CSSGroupingRule).cssRules);
+            }
+          };
+          walk(sheet.cssRules);
+        }
+        return found;
+      });
+      expect(rules).toHaveLength(2);
+      const [plain, inRow] = rules;
+      expect(plain.selector).toBe(
+        '.middag-root[data-middag-scope="test"] [data-slot="button"][data-variant="ghost"][data-size^="icon"]:hover',
+      );
+      expect(plain.bg).toBe("var(--icon-button-hover, var(--muted))");
+      expect(plain.color).toBe("var(--icon-button-hover-foreground, var(--foreground))");
+      expect(plain.important).toBe("important");
+      expect(inRow.selector).toContain('[data-slot="table-row"]:is(:hover');
+      // The build adds a plain fallback and nests the color-mix in @supports.
+      expect(inRow.text.replace(/\s+/g, " ")).toContain("var(--foreground) 10%");
+      expect(inRow.important).toBe("important");
+    });
+
+    it("sets the icon button hover per theme, also with the theme class on an ancestor (middag-react#207)", async (ctx) => {
+      if (!browser) return ctx.skip();
+      const markup = (theme: string, onRoot: boolean) =>
+        onRoot
+          ? `<div data-middag-scope="test" class="middag-root ${theme}"><i id="x"></i></div>`
+          : `<div class="${theme}"><div data-middag-scope="test" class="middag-root"><i id="x"></i></div></div>`;
+      /** The color a background of `value` computes to inside the root. */
+      const fill = (value: string) =>
+        page.evaluate((v) => {
+          const probe = document.createElement("b");
+          probe.style.backgroundColor = v;
+          document.getElementById("x")!.appendChild(probe);
+          const color = getComputedStyle(probe).backgroundColor;
+          probe.remove();
+          return color;
+        }, value);
+      const classicCss = themeCss("classic");
+      const middagCss = themeCss("middag");
+      for (const onRoot of [true, false]) {
+        await render([libraryCss, classicCss, middagCss], markup("theme-middag", onRoot));
+        const accent = await fill("var(--accent)");
+        expect(accent).not.toBe(await fill("var(--muted)"));
+        expect(await fill("var(--icon-button-hover)")).toBe(accent);
+        await render([libraryCss, classicCss, middagCss], markup("theme-classic", onRoot));
+        expect(await fill("var(--icon-button-hover)")).toBe(await fill("var(--muted)"));
+      }
+    });
+
+    it("carries the tooltip and touch target tokens into the plugin scope (middag-react#207)", async (ctx) => {
+      if (!browser) return ctx.skip();
+      await render(
+        [libraryCss],
+        `<div data-middag-scope="test" class="middag-root" id="root"></div><div id="outside"></div>`,
+      );
+      expect((await style("#root", "--tooltip-width")).trim()).toBe("240px");
+      expect((await style("#root", "--tooltip-width-wide")).trim()).toBe("420px");
+      expect((await style("#root", "--target-size-min")).trim()).toBe("24px");
+      // The pass moved them off :root: the host page does not get them.
+      expect((await style("#outside", "--tooltip-width")).trim()).toBe("");
+    });
+
+    it("sizes the tooltip to its text up to the cap and lets the pointer through (middag-react#207)", async (ctx) => {
+      if (!browser) return ctx.skip();
+      const long = "A long tooltip text that needs more than one line to fit. ".repeat(4);
+      // Positioned like Radix places it: absolute content with only a cap
+      // would shrink to its narrowest line.
+      const tip = (id: string, text: string, attrs = "") =>
+        `<div data-slot="tooltip-content" id="${id}" ${attrs} class="w-fit px-3 text-balance" style="position:absolute;top:0;left:0">${text}</div>`;
+      await render(
+        [libraryCss],
+        `<div data-middag-scope="test" class="middag-root" style="--tooltip-width-wide: 300px">
+         ${tip("short", "Copy")}
+         ${tip("medium", "Duplicates the course")}
+         ${tip("long", long)}
+         ${tip("wide", long, 'data-width="wide"')}
+         ${tip("room", long, 'data-width="wide" style="--radix-tooltip-content-available-width: 200px"')}
+       </div>`,
+      );
+      const box = (sel: string) =>
+        page.evaluate((s) => {
+          const r = document.querySelector(s)!.getBoundingClientRect();
+          return { w: r.width, h: r.height };
+        }, sel);
+      const line = (await box("#short")).h;
+      expect((await box("#short")).w).toBeLessThan(240);
+      // A medium text that fits in 240px stays on one line.
+      expect((await box("#medium")).w).toBeLessThan(240);
+      expect((await box("#medium")).h).toBe(line);
+      expect((await box("#long")).w).toBe(240);
+      expect((await box("#wide")).w).toBe(300);
+      // Never wider than the room Radix measures to the screen edge.
+      expect((await box("#room")).w).toBe(200);
+      expect(await style("#long", "pointer-events")).toBe("none");
+    });
+
+    it("gives checkbox and radio a 24px hit area without moving them (middag-react#207)", async (ctx) => {
+      if (!browser) return ctx.skip();
+      await render(
+        [libraryCss],
+        `<div data-middag-scope="test" class="middag-root">
+         <button data-slot="checkbox" id="cb" class="size-4 border" style="position:absolute;left:40px;top:40px"></button>
+         <button data-slot="radio-group-item" id="rd" class="size-4 border" style="position:absolute;left:40px;top:100px"></button>
+       </div>`,
+      );
+      for (const id of ["#cb", "#rd"]) {
+        expect(await style(id, "width")).toBe("16px");
+        expect(await style(id, "width", "::before")).toBe("24px");
+        expect(await style(id, "height", "::before")).toBe("24px");
+      }
+      // A point 3px outside the 16px box (inside the 24px area) hits the control.
+      const hit = (x: number, y: number) =>
+        page.evaluate(([px, py]) => document.elementFromPoint(px, py)?.id ?? null, [x, y] as const);
+      expect(await hit(37, 37)).toBe("cb");
+      expect(await hit(59, 103)).toBe("rd");
+      expect(await hit(30, 30)).not.toBe("cb");
+    });
+
+    it("draws the switch icon on the thumb only with data-icons, light and dark (middag-react#207)", async (ctx) => {
+      if (!browser) return ctx.skip();
+      const markup = (wrap: string) =>
+        `${wrap}<div data-middag-scope="test" class="middag-root" style="--primary: rgb(1, 2, 3); --muted-foreground: rgb(4, 5, 6); --background: rgb(7, 8, 9); --foreground: rgb(10, 11, 12); --primary-foreground: rgb(13, 14, 15)">
+         <button data-slot="switch" data-icons data-state="checked"><span data-slot="switch-thumb" data-state="checked" id="on" class="block size-4"></span></button>
+         <button data-slot="switch" data-icons data-state="unchecked"><span data-slot="switch-thumb" data-state="unchecked" id="off" class="block size-4"></span></button>
+         <button data-slot="switch" data-state="checked"><span data-slot="switch-thumb" data-state="checked" id="plain" class="block size-4"></span></button>
+       </div>${wrap ? "</div>" : ""}`;
+      await render([libraryCss], markup(""));
+      expect(await style("#on", "background-color", "::before")).toBe("rgb(1, 2, 3)");
+      expect(await style("#off", "background-color", "::before")).toBe("rgb(4, 5, 6)");
+      // Inset 20%: the icon is 60% of the 16px thumb.
+      expect(parseFloat(await style("#on", "width", "::before"))).toBeCloseTo(9.6, 0);
+      expect(await style("#plain", "content", "::before")).toBe("none");
+      // Dark mode, by class or by data-theme alone: the light thumb carries a
+      // dark X, the checked thumb keeps the primary check.
+      for (const wrap of ['<div class="dark">', '<div data-theme="dark">']) {
+        await render([libraryCss], markup(wrap));
+        expect(await style("#off", "background-color")).toBe("rgb(10, 11, 12)");
+        expect(await style("#off", "background-color", "::before")).toBe("rgb(7, 8, 9)");
+        expect(await style("#on", "background-color")).toBe("rgb(13, 14, 15)");
+        expect(await style("#on", "background-color", "::before")).toBe("rgb(1, 2, 3)");
+      }
+    });
+
+    it("animates the check and the radio dot, and stops under reduced motion (middag-react#207)", async (ctx) => {
+      if (!browser) return ctx.skip();
+      const markup = `<div data-middag-scope="test" class="middag-root">
+         <button data-slot="checkbox" id="cb"><span data-slot="checkbox-indicator" data-state="checked" id="check"></span></button>
+         <button data-slot="radio-group-item" id="rd"><span data-slot="radio-group-indicator" data-state="checked" id="dot"></span></button>
+       </div>`;
+      await render([libraryCss], markup);
+      expect(await style("#check", "animation-name")).toBe("middag-check-in");
+      expect(await style("#dot", "animation-name")).toBe("middag-dot-in");
+      expect(await style("#cb", "transition-property")).toContain("background-color");
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      try {
+        await render([libraryCss], markup);
+        expect(await style("#check", "animation-name")).toBe("none");
+        expect(await style("#dot", "animation-name")).toBe("none");
+        expect(await style("#cb", "transition-property")).toBe("none");
+      } finally {
+        await page.emulateMedia({ reducedMotion: null });
+      }
     });
   },
 );

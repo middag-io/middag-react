@@ -15,10 +15,20 @@ import "../setup";
 import { FormField, type FieldDescriptor } from "@/base/form/FormField";
 import { DataTable } from "@/base/partials/DataTable";
 import type { DataTableColumn, DataTableRowAction } from "@/base/partials/DataTable/types";
+import { LoadingButton } from "@/base/partials/LoadingButton";
 import { BasicShell, type BasicShellProps } from "@/base/shell/BasicShell";
 import { ImmersiveShell } from "@/base/shell/ImmersiveShell";
 import { I18nProvider } from "@/i18n/I18nProvider";
 import { Badge } from "@/primitives/reui/badge";
+import { Checkbox } from "@/primitives/reui/checkbox";
+import { RadioGroup, RadioGroupItem } from "@/primitives/reui/radio-group";
+import { Switch } from "@/primitives/reui/switch";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/primitives/reui/tooltip";
 
 import { mockUsePage } from "../setup";
 import { propsWithContract } from "../test-helpers";
@@ -553,5 +563,33 @@ describe("Badge", () => {
     for (const variant of variants) {
       expect(screen.getByText(variant).className, variant).not.toContain("text-white");
     }
+  });
+});
+
+describe("Component decisions (middag-react#207)", () => {
+  it("has no serious or critical axe violations in the new states", async () => {
+    render(
+      <TooltipProvider delayDuration={0}>
+        <main>
+          <LoadingButton loading>Save</LoadingButton>
+          <LoadingButton variant="ghost" size="icon" loading aria-label="Refresh">
+            <span aria-hidden="true">↻</span>
+          </LoadingButton>
+          <Switch data-icons="" aria-label="On" defaultChecked />
+          <Switch data-icons="" aria-label="Off" size="sm" />
+          <Checkbox aria-label="Archived" />
+          <RadioGroup aria-label="Audience" defaultValue="all">
+            <RadioGroupItem value="all" aria-label="All" />
+            <RadioGroupItem value="active" aria-label="Active only" />
+          </RadioGroup>
+          <Tooltip open>
+            <TooltipTrigger>Info</TooltipTrigger>
+            <TooltipContent data-width="wide">A longer explanation.</TooltipContent>
+          </Tooltip>
+        </main>
+      </TooltipProvider>,
+    );
+
+    expect(await blockingViolations(document.body)).toEqual([]);
   });
 });

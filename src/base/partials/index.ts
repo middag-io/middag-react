@@ -12,6 +12,7 @@ export * from "./EntityItem";
 export * from "./FilterBar";
 export * from "./FormSection";
 export * from "./InputPlain";
+export * from "./LoadingButton";
 export * from "./LogViewer";
 export * from "./MarkdownContent";
 export * from "./MenuBar";

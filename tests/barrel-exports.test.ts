@@ -154,6 +154,7 @@ const EXPECTED_EXPORTS = [
   "LinkCell",
   "LinkGroupCell",
   "LinkListBlock",
+  "LoadingButton",
   "LogViewer",
   "MIDDAGThemeProvider",
   "MarkdownContent",

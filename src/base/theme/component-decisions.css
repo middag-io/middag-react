@@ -211,6 +211,207 @@
   background-color: color-mix(in oklab, var(--button-role) 90%, transparent) !important;
 }
 
+/* ── Button: loading state ────────────────────────────────────────────────────
+ * LoadingButton (base/partials/LoadingButton) stacks its label and its loading
+ * content (spinner and text) in one grid cell: the button is as wide as the
+ * wider of the two in both states, so it never jumps. Only the one in use is
+ * visible (the other is hidden from screen readers too). While loading
+ * (data-loading) it keeps its full color, so the text reads as it does at
+ * rest (a decision of the design owner, against the disabled opacity), and
+ * shows a progress cursor. The
+ * spinner turns at a steady pace and stands still under reduced motion. */
+@keyframes middag-loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.middag-root [data-slot="loading-button-content"][data-slot] {
+  display: inline-grid !important;
+  gap: inherit !important;
+}
+.middag-root [data-slot="loading-button-label"][data-slot],
+.middag-root [data-slot="loading-button-progress"][data-slot] {
+  grid-area: 1 / 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: inherit !important;
+}
+/* A percentage that changes while loading keeps its width. */
+.middag-root [data-slot="loading-button-progress"][data-slot] {
+  font-variant-numeric: tabular-nums !important;
+}
+.middag-root [data-slot="button"]:not([data-loading]) [data-slot="loading-button-progress"],
+.middag-root [data-slot="button"][data-loading] [data-slot="loading-button-label"] {
+  visibility: hidden !important;
+}
+.middag-root [data-slot="button"][data-loading] {
+  cursor: progress !important;
+}
+.middag-root [data-slot="button"][data-loading] [data-slot="loading-button-progress"] svg {
+  /* design-tokens-ignore: one turn per second is the spinner's pace, not a UI transition */
+  animation: middag-loading-spin 1s linear infinite !important;
+}
+
+/* ── Icon button without background: hover by theme ─────────────────────────
+ * The ghost icon button hovers with the theme's icon button fill
+ * (--icon-button-hover, set by each theme: the neutral muted fill in classic,
+ * the accent in middag), falling back to the neutral fill. Inside a table row
+ * that is itself highlighted (hover, selected, menu open), the row already
+ * wears a light fill, so the button steps up 10% toward the text color to stay
+ * visible over it; a theme can set its own in-row fill with
+ * --icon-button-hover-in-row (middag keeps its plain hover there).
+ *
+ * Token exception: --icon-button-hover is set only in the theme files, not in
+ * the [class*="theme-"], .middag-root block of design-tokens.css nor in
+ * theme-bridge.css. That block also applies to the root, so a default there
+ * would reset the root to the neutral fill and wipe the middag cyan whenever
+ * the theme class sits on an ancestor of the root. theme-bridge.css only maps
+ * the Tailwind --color-* tokens, and this one is not a utility. Themes without
+ * it (the PRO themes, no theme) get the var(--muted) fallback below. */
+.middag-root [data-slot="button"][data-variant="ghost"][data-size^="icon"]:hover {
+  background-color: var(--icon-button-hover, var(--muted)) !important;
+  color: var(--icon-button-hover-foreground, var(--foreground)) !important;
+}
+.middag-root
+  [data-slot="table-row"]:is(:hover, [data-state="selected"], :has([aria-expanded="true"]))
+  [data-slot="button"][data-variant="ghost"][data-size^="icon"]:hover {
+  background-color: var(
+    --icon-button-hover-in-row,
+    color-mix(in oklab, var(--icon-button-hover, var(--muted)), var(--foreground) 10%)
+  ) !important;
+}
+
+/* ── Tooltip: maximum width, never interactive ───────────────────────────────
+ * A tooltip is as wide as its text on one line, up to 240px (420px with
+ * data-width="wide"), then wraps, and never wider than the room Radix measures
+ * to the edge of the screen. The width has to be max-content: positioned
+ * content with only a max-width shrinks to its narrowest line. Lines fill the
+ * width (pretty, not balance: balanced lines left a wide tooltip at ~300px).
+ * It takes no pointer events: it only describes its trigger, opens on hover
+ * and on keyboard focus, and holds nothing to click. */
+.middag-root [data-slot="tooltip-content"][data-slot] {
+  width: max-content !important;
+  max-width: min(
+    var(--tooltip-width, 240px),
+    var(--radix-tooltip-content-available-width, 100vw)
+  ) !important;
+  text-wrap: pretty !important;
+  pointer-events: none !important;
+}
+.middag-root [data-slot="tooltip-content"][data-width="wide"] {
+  max-width: min(
+    var(--tooltip-width-wide, 420px),
+    var(--radix-tooltip-content-available-width, 100vw)
+  ) !important;
+}
+
+/* ── Checkbox and radio: 24px touch area ─────────────────────────────────────
+ * The control stays 16px; an invisible layer around it makes the area that
+ * takes the click 24px, without moving anything in the layout. A percentage
+ * inset is read against the control itself, so the layer is centered at any
+ * control size. */
+.middag-root [data-slot="checkbox"][data-slot],
+.middag-root [data-slot="radio-group-item"][data-slot] {
+  /* Not !important, on purpose: a control the caller positions (an absolute
+   * utility or an inline style) keeps its position and is still a containing
+   * block for the layer. */
+  position: relative;
+}
+.middag-root [data-slot="checkbox"][data-slot]::before,
+.middag-root [data-slot="radio-group-item"][data-slot]::before {
+  content: "" !important;
+  position: absolute !important;
+  inset: calc((100% - var(--target-size-min, 24px)) / 2) !important;
+}
+
+/* ── Checkbox and radio: state change motion ─────────────────────────────────
+ * The fill and the border change color with a short transition; the check
+ * comes in with a small scale and a fade, and the radio dot grows from the
+ * center. Popup curve, fast duration. Reduced motion: none of it. */
+@keyframes middag-check-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes middag-dot-in {
+  from {
+    transform: scale(0);
+  }
+}
+.middag-root [data-slot="checkbox"][data-slot],
+.middag-root [data-slot="radio-group-item"][data-slot] {
+  transition-property: background-color, border-color, color, box-shadow !important;
+  transition-duration: var(--duration-fast, 100ms) !important;
+  transition-timing-function: var(--ease-popup, ease-out) !important;
+}
+.middag-root [data-slot="checkbox-indicator"][data-state="checked"] {
+  animation: middag-check-in var(--duration-normal, 150ms) var(--ease-popup, ease-out) !important;
+}
+.middag-root [data-slot="radio-group-indicator"][data-state="checked"] {
+  animation: middag-dot-in var(--duration-normal, 150ms) var(--ease-popup, ease-out) !important;
+}
+
+/* ── Switch: check and X on the thumb (opt-in) ───────────────────────────────
+ * With data-icons on the switch, the thumb carries a check when on and an X
+ * when off, so the state reads without color. The icon is a mask on the
+ * thumb, so it slides with it. Colors read on the thumb in light and dark
+ * mode: on, the primary over the thumb's light fill (the primary's foreground
+ * in dark mode); off, the muted text over the background (the background over
+ * the light thumb in dark mode). Dark mode sets the thumb fill here too, so it
+ * holds when the page is dark through data-theme alone. */
+.middag-root [data-slot="switch"][data-icons] [data-slot="switch-thumb"] {
+  /* Not !important: see the checkbox above. */
+  position: relative;
+}
+.middag-root [data-slot="switch"][data-icons] [data-slot="switch-thumb"]::before {
+  content: "" !important;
+  position: absolute !important;
+  inset: 20% !important;
+  mask: var(--switch-icon) center / contain no-repeat !important;
+  background-color: var(--switch-icon-color) !important;
+  --switch-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
+  --switch-icon-color: var(--muted-foreground);
+}
+.middag-root
+  [data-slot="switch"][data-icons]
+  [data-slot="switch-thumb"][data-state="checked"]::before {
+  --switch-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12.75l5 5 10-11'/%3E%3C/svg%3E");
+  --switch-icon-color: var(--primary);
+}
+.dark .middag-root [data-slot="switch"][data-icons] [data-slot="switch-thumb"],
+[data-theme="dark"] .middag-root [data-slot="switch"][data-icons] [data-slot="switch-thumb"] {
+  background-color: var(--foreground) !important;
+}
+.dark
+  .middag-root
+  [data-slot="switch"][data-icons]
+  [data-slot="switch-thumb"][data-state="checked"],
+[data-theme="dark"]
+  .middag-root
+  [data-slot="switch"][data-icons]
+  [data-slot="switch-thumb"][data-state="checked"] {
+  background-color: var(--primary-foreground) !important;
+}
+.dark .middag-root [data-slot="switch"][data-icons] [data-slot="switch-thumb"]::before,
+[data-theme="dark"]
+  .middag-root
+  [data-slot="switch"][data-icons]
+  [data-slot="switch-thumb"]::before {
+  --switch-icon-color: var(--background);
+}
+.dark
+  .middag-root
+  [data-slot="switch"][data-icons]
+  [data-slot="switch-thumb"][data-state="checked"]::before,
+[data-theme="dark"]
+  .middag-root
+  [data-slot="switch"][data-icons]
+  [data-slot="switch-thumb"][data-state="checked"]::before {
+  --switch-icon-color: var(--primary);
+}
+
 /* ── Dialog body ──────────────────────────────────────────────────────────────
  * DialogBody (base/partials/DialogBody): the only part of a dialog that scrolls.
  * It bleeds through the dialog padding with the same token and shows a line on
@@ -474,6 +675,17 @@
     transition: none !important;
   }
   .middag-root [data-slot="timeline"] > [data-slot="timeline-item"] {
+    animation: none !important;
+  }
+  .middag-root [data-slot="button"][data-loading] [data-slot="loading-button-progress"] svg {
+    animation: none !important;
+  }
+  .middag-root [data-slot="checkbox"][data-slot],
+  .middag-root [data-slot="radio-group-item"][data-slot] {
+    transition: none !important;
+  }
+  .middag-root [data-slot="checkbox-indicator"][data-state="checked"],
+  .middag-root [data-slot="radio-group-indicator"][data-state="checked"] {
     animation: none !important;
   }
   .middag-root [data-slot="sheet-content"][data-state="open"] {

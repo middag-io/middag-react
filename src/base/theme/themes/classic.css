@@ -111,6 +111,13 @@
   --size-input: 36px;
 }
 
+/* Icon button without background (ghost): hover in the neutral muted fill
+   (decided per theme, middag-react#207). */
+.theme-classic {
+  --icon-button-hover: var(--muted);
+  --icon-button-hover-foreground: var(--foreground);
+}
+
 /* ---------------------------------------------------------------------------
  * DARK MODE
  * ------------------------------------------------------------------------- */

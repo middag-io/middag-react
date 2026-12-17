@@ -445,3 +445,13 @@
   --drawer-width-full: 100vw;
   --dialog-padding: var(--space-6, 24px);
 }
+
+/* ── Tooltip widths and touch target ──────────────────────────────────────────
+ * A tooltip grows with its text up to one of two widths, then wraps. The touch
+ * target is the smallest area a small control (checkbox, radio) takes clicks
+ * in, whatever its visible size (WCAG 2.5.8). */
+:root {
+  --tooltip-width: 240px;
+  --tooltip-width-wide: 420px;
+  --target-size-min: 24px;
+}
