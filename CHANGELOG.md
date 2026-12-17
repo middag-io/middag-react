@@ -20,7 +20,6 @@
 
 ### Bug Fixes
 
-* **contracts:** name the released tag as the source, not the pull request ([c1669f9](https://github.com/middag-io/middag-react/commit/c1669f9bb525ef212a0fea392a1fa0ed81750d97))
 * **contracts:** name the released tag as the source, not the pull request ([84a7dd8](https://github.com/middag-io/middag-react/commit/84a7dd8163d5033635310fd52a1106888fbc0f99))
 * **theme:** keep the plugin's rules about the host page global ([4f3682d](https://github.com/middag-io/middag-react/commit/4f3682dd94685c2554d16205b7a5919de976798e)), closes [#252](https://github.com/middag-io/middag-react/issues/252)
 
