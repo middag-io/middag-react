@@ -1,5 +1,34 @@
 # Changelog
 
+## [2.0.0-rc.4](https://github.com/middag-io/middag-react/compare/v2.0.0-rc.3...v2.0.0-rc.4) (2026-12-17)
+
+
+### ⚠ BREAKING CHANGES
+
+* **package:** the removed subpaths no longer resolve; import from the barrel instead.
+* **theme:** cssIsolate() requires `{ scope }`, and the mount element carries `data-middag-scope`. Tokens live on the scoped root: a host override uses `html .middag-root[data-middag-scope="<scope>"]`.
+* **contracts:** NotificationLevel no longer lists `error`; use `danger`.
+
+### Features
+
+* **contracts:** read the danger notification level of middag-php-ui v2.0.0-rc.12 ([8bb82af](https://github.com/middag-io/middag-react/commit/8bb82af6a3254e34d0bab2096a4aeeea736a5254)), closes [#229](https://github.com/middag-io/middag-react/issues/229)
+* **package:** settle the wildcard subpaths for 2.0.0 ([a01512c](https://github.com/middag-io/middag-react/commit/a01512c9c8f4abfe4b1edaa3128b7e5293ad7d64)), closes [#222](https://github.com/middag-io/middag-react/issues/222)
+* **theme:** apply the button, tooltip and control decisions ([d2a1459](https://github.com/middag-io/middag-react/commit/d2a1459094193996ccc6394daed4bc5ba10247c4))
+* **theme:** apply the button, tooltip and control decisions ([10d11eb](https://github.com/middag-io/middag-react/commit/10d11eb64839ce477a04672322265c809a192cdb)), closes [#207](https://github.com/middag-io/middag-react/issues/207)
+* **theme:** scope the library CSS, the tokens and the portals per plugin ([49826f5](https://github.com/middag-io/middag-react/commit/49826f56568765d4e6680a1d0062b5a4fe8c45ce)), closes [#252](https://github.com/middag-io/middag-react/issues/252)
+
+
+### Bug Fixes
+
+* **contracts:** name the released tag as the source, not the pull request ([c1669f9](https://github.com/middag-io/middag-react/commit/c1669f9bb525ef212a0fea392a1fa0ed81750d97))
+* **contracts:** name the released tag as the source, not the pull request ([84a7dd8](https://github.com/middag-io/middag-react/commit/84a7dd8163d5033635310fd52a1106888fbc0f99))
+* **theme:** keep the plugin's rules about the host page global ([4f3682d](https://github.com/middag-io/middag-react/commit/4f3682dd94685c2554d16205b7a5919de976798e)), closes [#252](https://github.com/middag-io/middag-react/issues/252)
+
+
+### Documentation
+
+* **demo:** show a URL the host resolved, on each surface an action is drawn ([715d662](https://github.com/middag-io/middag-react/commit/715d6628780c2f693477c0283e50e75d3975f7f0))
+
 ## [2.0.0-rc.3](https://github.com/middag-io/middag-react/compare/v2.0.0-rc.2...v2.0.0-rc.3) (2026-12-16)
 
 
