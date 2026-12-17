@@ -241,6 +241,7 @@ export { useHostString } from "@/i18n/useHostString";
 export { setHostStringResolver, type HostStringResolver } from "@/i18n/host-resolver";
 export { setHostPendingTracker, trackedFetch, type HostPendingTracker } from "@/lib/host-pending";
 export { getPortalContainer } from "@/lib/portal-container";
+export { registerMountElement } from "@/lib/scope";
 export { renderLabel, isTranslatableLabel } from "@/i18n/render-label";
 export { resolveFieldError } from "@/i18n/resolve-field-error";
 export { i18n, i18nReady, normalizeLocale } from "@/i18n/instance";
@@ -307,6 +308,7 @@ export { ImmersiveShell, type ImmersiveShellProps } from "@/base/shell/Immersive
 // ── Shell partials (Community building blocks for custom shells) ────────────
 
 export { NavErrorBoundary } from "@/base/shell/partials/NavErrorBoundary";
+export { PageActionButton } from "@/base/shell/partials/PageActionButton";
 export {
   useInspector,
   InspectorContext,
@@ -418,3 +420,10 @@ export { FormField, type FormFieldProps, type HeadingLevel } from "@/base/form/F
 // @middag-io/react-pro, not here. registerDefaults() registers the standard Community
 // blocks; call registerProDefaults() from @middag-io/react-pro/runtime to add
 // the Pro blocks (and the rich ProductShell).
+
+// Former wildcard-subpath imports kept reachable from the barrel (middag-react#222).
+export {
+  resolveActionTarget,
+  type ResolvableAction,
+  type ResolvedActionTarget,
+} from "@/lib/actions/resolve-action-target";

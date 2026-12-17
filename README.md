@@ -65,13 +65,17 @@ The defence ships with the library, as a Vite plugin:
 import { cssIsolate } from '@middag-io/react/vite/css-isolate';
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), cssIsolate()],
+  // scope: the plugin's component name; the mount element carries the same value
+  plugins: [react(), tailwindcss(), cssIsolate({ scope: 'local_middag' })],
 });
 ```
 
 It lifts `utilities` and `base` out of `@layer`, scopes every selector to
-`.middag-root` (the class the app root already carries) and marks the utilities
-`!important`. Measured in Chromium, Firefox and WebKit: the library wins inside
+`.middag-root[data-middag-scope="<scope>"]` (the mount element carries the stable
+class and the plugin's scope) and marks the utilities `!important`. The tokens
+move into that scope too, so two plugins on one page keep their own CSS, theme and
+portal container; see the root contract in [API-STABILITY.md](API-STABILITY.md).
+`scope` is required. Measured in Chromium, Firefox and WebKit: the library wins inside
 the app root and changes nothing outside it.
 
 Apply it **once, over the finished bundle**. It is a bundle step, not a package

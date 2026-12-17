@@ -53,8 +53,10 @@ Public and supported:
 | Entry | What it is |
 |---|---|
 | `@middag-io/react` | the barrel: contracts types, `ContractPage`, the registries, the providers, the hooks and the theme helpers |
-| `@middag-io/react/vite/css-isolate` | the Vite plugin that scopes the library's CSS to `.middag-root` |
+| `@middag-io/react/vite/css-isolate` | the Vite plugin that scopes the library's CSS to the plugin's root, `cssIsolate({ scope })` |
 | `@middag-io/react/style.css` | the built stylesheet a host loads |
+| `@middag-io/react/reui/*` | the vendored ReUI primitives, one module per file (see [Subpaths that resolve file by file](#subpaths-that-resolve-file-by-file)) |
+| `@middag-io/react/utils/{storage,icons,icon-registry,table-query}`, `@middag-io/react/theme/{host-layout-detector,appearance,theme-context}` | host integration helpers |
 | `@middag-io/react/theme.css`, `@middag-io/react/themes/*.css` | the theme token sheets |
 
 The supported TypeScript surface is the set of exports of those entries, with
@@ -63,9 +65,50 @@ change to it is a change to the promise: additive in a MINOR, breaking only in
 a MAJOR of the family.
 
 The CSS entries are a contract too, at the level of the documented token names
-and the `.middag-root` scope: a token documented on the docs site is removed
+and the root contract below: a token documented on the docs site is removed
 only in a MAJOR. The internal class names a component renders are not a
 contract.
+
+### The root contract
+
+Several plugins, from one vendor or several, may run on one host page with
+different versions of this package. Each one ships its own copy of the CSS,
+scoped to its own root (decided in #212, built in #252):
+
+- **The root.** The mount element carries the stable class `middag-root` and
+  `data-middag-scope="<scope>"`, where `<scope>` is the plugin's component name
+  (lowercase letters, digits, `_`, `-`). The host adapter writes both. Host
+  rules on `.middag-root` keep matching every plugin.
+- **The build.** `cssIsolate({ scope })` scopes every rule of the bundle to
+  `.middag-root[data-middag-scope="<scope>"]`: the unwrapped utilities and
+  reset, the library's own rules on `.middag-root`, the token blocks declared
+  on `:root` and on the theme classes, and Tailwind's `@layer theme`. `scope`
+  is required; without it the build fails and names the option.
+- **Host page rules.** CSS in the plugin's bundle that targets the host page
+  stays global: a selector that starts at the document with a qualifier or a
+  combinator (`body.middag-active #app`, `html.x …`, `body > …`). Any other rule
+  stays as written when `/*! middag-isolate: global */` precedes it (the `!`
+  form survives minification).
+- **Specificity.** The scoped root is **(0,2,0)**. The reset `S *` is (0,2,0),
+  a token block (0,2,0) and a dark token block (0,3,0) (theme classes are
+  matched through `:where()`), the utilities (0,3,0) and `!important`, the
+  component decisions (0,4,0) or more.
+- **Scoped and global.** Every token (`--primary`, `--space-*`, `--color-*`,
+  `--elevation-*`…) lives on the scoped root, so a token override in one
+  plugin does not reach another. The appearance switch stays global on
+  purpose: `html.dark` (or `.dark` on any ancestor) and `data-theme="dark"`
+  (on an ancestor or on the root itself), read by each scope.
+- **Host overrides.** A host overrides a token of one plugin with
+  `html .middag-root[data-middag-scope="<scope>"] { --primary: … }` (0,2,1),
+  and in dark mode with `html.dark .middag-root[data-middag-scope="<scope>"]`
+  (0,3,1); both win over the library's blocks whatever the load order.
+- **Portals.** One container per scope, `#middag-portals-<scope>`, with
+  `middag-root`, `data-middag-portals`, `data-middag-scope` and the theme of
+  the root of the same scope, never of the first root on the page.
+- **Runtime.** `mountContract` reads the scope from its target. A host that
+  calls `createRoot` itself calls `registerMountElement(el)` with the mount
+  element. Without it, the only scoped root on the page is used; with several,
+  the first one, and a warning in development names the fix.
 
 ### `@middag-io/ui-contracts`
 
@@ -86,16 +129,20 @@ in the same commit.
 
 ## Subpaths that resolve file by file
 
-`./reui/*`, `./blocks/*`, `./form/*`, `./partials/*`, `./shell/*`, `./utils/*`,
-`./theme/*`, `./lib/*`, `./i18n/*` and `./schemas/*.json` resolve to one module
-per file — several hundred modules, some of them straight from `src/`.
+Decided in #222 before the `2.0.0` cut, one verdict per subpath:
 
-**They are not supported surface.** They are reachable, and the snapshot lists
-what each one resolves to today so that a file appearing or disappearing is
-visible in review, but no promise covers them: a module under a wildcard
-subpath may change or go away in any release, including a PATCH. Which of them
-join the supported surface, and in what shape, is decided before the `2.0.0`
-cut.
+| Subpath | Status |
+|---|---|
+| `./reui/*` | **Supported**, the whole directory (subfolders included). Only the form without an extension: `@middag-io/react/reui/button`. Each module is an entry of `api-surface.json` with its signatures. The `./reui/*.tsx` form is removed. |
+| `./utils/storage`, `./utils/icons`, `./utils/icon-registry`, `./utils/table-query` | **Supported**, as explicit subpaths. The rest of `./utils/*` no longer resolves. |
+| `./theme/host-layout-detector`, `./theme/appearance`, `./theme/theme-context` | **Supported**, as explicit subpaths. The rest of `./theme/*` no longer resolves; `./theme/*.css` and `./theme/*.txt` stay. |
+| `./lib/*`, `./i18n/*`, `./shell/*`, `./blocks/*`, `./partials/*`, `./form/*` | **Internal.** They no longer resolve; what a host needs is on the barrel (`cn`, `renderLabel`, `NavErrorBoundary`, `PageActionButton`, `resolveActionTarget`, the blocks and partials it registers). `./i18n/locales/*.json` stays (data, not API). |
+| `./schemas/*.json` | The JSON Schema files of the mirrored `ui` release, listed in the snapshot without signatures. |
+
+Nothing public resolves from `src/` any more except the CSS sheets (`./theme.css`,
+`./themes/*.css` and the token files they import), so the package no longer
+ships `src/base` beyond `src/base/theme/*.css`, and the `MANIFEST.md` files of
+`src/i18n` and `src/primitives/reui` are left out.
 
 ## What is not public
 

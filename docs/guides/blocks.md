@@ -173,10 +173,11 @@ The standard Community blocks (registered by registerDefaults()) are exported fr
 import { DenseTableBlock, MetricCardBlock, EmptyStateBlock } from '@middag-io/react';
 ```
 
-Heavy blocks (condition_tree, sentence_builder, flow_editor, form_builder, form_panel, chart_panel, kanban_board) are available via deep import:
+Heavy blocks (condition_tree, sentence_builder, flow_editor, form_builder, chart_panel, kanban_board) ship in `@middag-io/react-pro` and are imported from it; the blocks of this package are on the barrel:
 
 ```tsx
-import { FlowEditorBlock } from '@middag-io/react/blocks/FlowEditorBlock.tsx';
+import { FlowEditorBlock } from '@middag-io/react-pro';
+import { DenseTableBlock } from '@middag-io/react';
 ```
 
 ## ReUI Primitives {#reui-primitives}
