@@ -55,6 +55,8 @@ Public and supported:
 | `@middag-io/react` | the barrel: contracts types, `ContractPage`, the registries, the providers, the hooks and the theme helpers |
 | `@middag-io/react/vite/css-isolate` | the Vite plugin that scopes the library's CSS to the plugin's root, `cssIsolate({ scope })` |
 | `@middag-io/react/style.css` | the built stylesheet a host loads |
+| `@middag-io/react/reui/*` | the vendored ReUI primitives, one module per file (see [Subpaths that resolve file by file](#subpaths-that-resolve-file-by-file)) |
+| `@middag-io/react/utils/{storage,icons,icon-registry,table-query}`, `@middag-io/react/theme/{host-layout-detector,appearance,theme-context}` | host integration helpers |
 | `@middag-io/react/theme.css`, `@middag-io/react/themes/*.css` | the theme token sheets |
 
 The supported TypeScript surface is the set of exports of those entries, with
@@ -122,16 +124,20 @@ in the same commit.
 
 ## Subpaths that resolve file by file
 
-`./reui/*`, `./blocks/*`, `./form/*`, `./partials/*`, `./shell/*`, `./utils/*`,
-`./theme/*`, `./lib/*`, `./i18n/*` and `./schemas/*.json` resolve to one module
-per file — several hundred modules, some of them straight from `src/`.
+Decided in #222 before the `2.0.0` cut, one verdict per subpath:
 
-**They are not supported surface.** They are reachable, and the snapshot lists
-what each one resolves to today so that a file appearing or disappearing is
-visible in review, but no promise covers them: a module under a wildcard
-subpath may change or go away in any release, including a PATCH. Which of them
-join the supported surface, and in what shape, is decided before the `2.0.0`
-cut.
+| Subpath | Status |
+|---|---|
+| `./reui/*` | **Supported**, the whole directory (subfolders included). Only the form without an extension: `@middag-io/react/reui/button`. Each module is an entry of `api-surface.json` with its signatures. The `./reui/*.tsx` form is removed. |
+| `./utils/storage`, `./utils/icons`, `./utils/icon-registry`, `./utils/table-query` | **Supported**, as explicit subpaths. The rest of `./utils/*` no longer resolves. |
+| `./theme/host-layout-detector`, `./theme/appearance`, `./theme/theme-context` | **Supported**, as explicit subpaths. The rest of `./theme/*` no longer resolves; `./theme/*.css` and `./theme/*.txt` stay. |
+| `./lib/*`, `./i18n/*`, `./shell/*`, `./blocks/*`, `./partials/*`, `./form/*` | **Internal.** They no longer resolve; what a host needs is on the barrel (`cn`, `renderLabel`, `NavErrorBoundary`, `PageActionButton`, `resolveActionTarget`, the blocks and partials it registers). `./i18n/locales/*.json` stays (data, not API). |
+| `./schemas/*.json` | The JSON Schema files of the mirrored `ui` release, listed in the snapshot without signatures. |
+
+Nothing public resolves from `src/` any more except the CSS sheets (`./theme.css`,
+`./themes/*.css` and the token files they import), so the package no longer
+ships `src/base` beyond `src/base/theme/*.css`, and the `MANIFEST.md` files of
+`src/i18n` and `src/primitives/reui` are left out.
 
 ## What is not public
 

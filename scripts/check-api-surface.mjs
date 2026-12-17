@@ -26,10 +26,26 @@ const SNAPSHOT = join(ROOT, "api-surface.json");
 /**
  * The entry points of each package of the version family, mapped from the
  * "exports" of its package.json to the source each one is built from.
- * `wildcards` are subpaths that resolve file by file: the snapshot lists what
- * they resolve to today, without a signature — they are not supported surface
- * yet (API-STABILITY.md, "Subpaths that resolve file by file").
+ * `wildcards` are subpaths that resolve file by file and are not supported
+ * surface: the snapshot lists what they resolve to, without a signature
+ * (API-STABILITY.md, "Subpaths that resolve file by file"). `./reui/*` is
+ * supported, so each of its modules is an entry with signatures.
  */
+/**
+ * `<subpath>/<module>` → source, for every .ts/.tsx module of a directory and
+ * its subdirectories (a subpath pattern's `*` matches across `/`).
+ */
+function moduleEntries(subpath, dir, prefix = "") {
+  const out = [];
+  for (const e of readdirSync(join(ROOT, dir, prefix), { withFileTypes: true })) {
+    const rel = prefix ? `${prefix}/${e.name}` : e.name;
+    if (e.isDirectory()) out.push(...Object.entries(moduleEntries(subpath, dir, rel)));
+    else if (/\.tsx?$/.test(e.name) && !e.name.endsWith(".d.ts"))
+      out.push([`${subpath}/${rel.replace(/\.tsx?$/, "")}`, `${dir}/${rel}`]);
+  }
+  return Object.fromEntries(out.sort(([a], [b]) => a.localeCompare(b)));
+}
+
 const PACKAGES = [
   {
     name: "@middag-io/react",
@@ -38,17 +54,18 @@ const PACKAGES = [
     entries: {
       ".": "src/index.ts",
       "./vite/css-isolate": "src/build/vite-plugin-css-isolate.ts",
+      "./utils/storage": "src/base/utils/storage.ts",
+      "./utils/icons": "src/base/utils/icons.ts",
+      "./utils/icon-registry": "src/base/utils/icon-registry.ts",
+      "./utils/table-query": "src/base/utils/table-query.ts",
+      "./theme/host-layout-detector": "src/base/theme/host-layout-detector.ts",
+      "./theme/appearance": "src/base/theme/appearance.ts",
+      "./theme/theme-context": "src/base/theme/theme-context.tsx",
+      // `./reui/*` is supported surface (middag-react#222): every module of
+      // the directory is an entry with its signatures.
+      ...moduleEntries("./reui", "src/primitives/reui"),
     },
     wildcards: {
-      "./reui/*": "src/primitives/reui",
-      "./i18n/*": "src/i18n",
-      "./blocks/*": "src/base/blocks",
-      "./form/*": "src/base/form",
-      "./partials/*": "src/base/partials",
-      "./lib/*": "src/lib",
-      "./shell/*": "src/base/shell",
-      "./utils/*": "src/base/utils",
-      "./theme/*": "src/base/theme",
       "./schemas/*.json": "docs/public/schemas",
     },
   },

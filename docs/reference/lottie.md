@@ -6,7 +6,7 @@ Built-in Lottie animations organized by theme, for loading states, feedback, emp
 
 ```tsx
 import { DotLottieReact } from '@lottiefiles/dotlottie-react';
-import { lottie } from '@middag-io/react/lottie';
+import { lottie } from '@middag-io/react';
 
 // Play a loading animation
 <DotLottieReact src={lottie.loading[0]} loop autoplay />
@@ -54,7 +54,7 @@ Each theme provides 2-3 animation variants. Access by index: `lottie.{theme}[0]`
 ## TypeScript
 
 ```ts
-import { lottie, type LottieTheme } from '@middag-io/react/lottie';
+import { lottie, type LottieTheme } from '@middag-io/react';
 
 // LottieTheme is a union of all theme keys
 const theme: LottieTheme = 'loading';

@@ -36,39 +36,41 @@
       "import": "./dist-lib/primitives/reui/*.js",
       "default": "./dist-lib/primitives/reui/*.js"
     },
-    "./reui/*.tsx": {
-      "types": "./dist-lib/primitives/reui/*.d.ts",
-      "import": "./dist-lib/primitives/reui/*.js",
-      "default": "./dist-lib/primitives/reui/*.js"
-    },
-    "./i18n/*": {
-      "types": "./dist-lib/i18n/*.d.ts",
-      "import": "./dist-lib/i18n/*.js",
-      "default": "./dist-lib/i18n/*.js"
-    },
     "./i18n/locales/*.json": "./dist-lib/i18n/locales/*.json",
-    "./blocks/*": "./src/base/blocks/*",
-    "./form/*": "./src/base/form/*",
-    "./partials/*": "./src/base/partials/*",
-    "./lib/*": {
-      "types": "./dist-lib/lib/*.d.ts",
-      "import": "./dist-lib/lib/*.js",
-      "default": "./dist-lib/lib/*.js"
+    "./utils/storage": {
+      "types": "./dist-lib/base/utils/storage.d.ts",
+      "import": "./dist-lib/base/utils/storage.js",
+      "default": "./dist-lib/base/utils/storage.js"
     },
-    "./shell/*": {
-      "types": "./dist-lib/base/shell/*.d.ts",
-      "import": "./dist-lib/base/shell/*.js",
-      "default": "./dist-lib/base/shell/*.js"
+    "./utils/icons": {
+      "types": "./dist-lib/base/utils/icons.d.ts",
+      "import": "./dist-lib/base/utils/icons.js",
+      "default": "./dist-lib/base/utils/icons.js"
     },
-    "./utils/*": {
-      "types": "./dist-lib/base/utils/*.d.ts",
-      "import": "./dist-lib/base/utils/*.js",
-      "default": "./dist-lib/base/utils/*.js"
+    "./utils/icon-registry": {
+      "types": "./dist-lib/base/utils/icon-registry.d.ts",
+      "import": "./dist-lib/base/utils/icon-registry.js",
+      "default": "./dist-lib/base/utils/icon-registry.js"
     },
-    "./theme/*": {
-      "types": "./dist-lib/base/theme/*.d.ts",
-      "import": "./dist-lib/base/theme/*.js",
-      "default": "./dist-lib/base/theme/*.js"
+    "./utils/table-query": {
+      "types": "./dist-lib/base/utils/table-query.d.ts",
+      "import": "./dist-lib/base/utils/table-query.js",
+      "default": "./dist-lib/base/utils/table-query.js"
+    },
+    "./theme/host-layout-detector": {
+      "types": "./dist-lib/base/theme/host-layout-detector.d.ts",
+      "import": "./dist-lib/base/theme/host-layout-detector.js",
+      "default": "./dist-lib/base/theme/host-layout-detector.js"
+    },
+    "./theme/appearance": {
+      "types": "./dist-lib/base/theme/appearance.d.ts",
+      "import": "./dist-lib/base/theme/appearance.js",
+      "default": "./dist-lib/base/theme/appearance.js"
+    },
+    "./theme/theme-context": {
+      "types": "./dist-lib/base/theme/theme-context.d.ts",
+      "import": "./dist-lib/base/theme/theme-context.js",
+      "default": "./dist-lib/base/theme/theme-context.js"
     },
     "./theme/*.css": "./dist-lib/base/theme/*.css",
     "./theme/*.txt": "./dist-lib/base/theme/*.txt",
@@ -80,14 +82,17 @@
     "dist-lib",
     "bin",
     "src/theme.css",
-    "src/base",
+    "src/base/theme/*.css",
+    "src/base/theme/themes/*.css",
     "src/engine",
     "src/contracts",
     "src/primitives/reui",
     "src/lib",
     "src/i18n",
     "src/assets",
-    "docs/public/schemas"
+    "docs/public/schemas",
+    "!src/i18n/MANIFEST.md",
+    "!src/primitives/reui/MANIFEST.md"
   ],
   "scripts": {
     "build": "vite build && npm run build:subpaths && node scripts/patch-esm.mjs && tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json",
