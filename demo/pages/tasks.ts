@@ -118,6 +118,36 @@ export const tasksContract: PageContract = {
           data: { label: "Tasks", value: 3, icon: "list-check" },
         },
         {
+          key: "shortcuts",
+          type: "action_grid",
+          title: "Shortcuts",
+          // The third surface an action is drawn on, after the page header and
+          // a table row. Every href here was resolved by the host while it
+          // built the page: the wire carries a URL, never a route name.
+          data: {
+            items: [
+              {
+                id: "new_task",
+                label: "New task",
+                title: "New task",
+                description: "Open the blank task form.",
+                intent: "primary",
+                icon: "plus",
+                target: { kind: "link", href: "/tasks/new" },
+              },
+              {
+                id: "first_task",
+                label: "Open the first task",
+                title: "Open the first task",
+                description: "Go to the task the host resolved a URL for.",
+                intent: "secondary",
+                icon: "arrow-right",
+                target: { kind: "link", href: "/tasks/1" },
+              },
+            ],
+          },
+        },
+        {
           key: "tasks",
           type: "dense_table",
           title: "All tasks",
@@ -138,6 +168,7 @@ export const tasksContract: PageContract = {
             rows: [
               {
                 id: 1,
+                edit_url: "/tasks/1/edit",
                 due: "2024-06-14",
                 estimate: 1200,
                 title: "Write onboarding docs",
@@ -147,6 +178,7 @@ export const tasksContract: PageContract = {
               },
               {
                 id: 2,
+                edit_url: "/tasks/2/edit",
                 due: "2024-06-07",
                 estimate: 350.5,
                 title: "Review pull request",
@@ -155,6 +187,8 @@ export const tasksContract: PageContract = {
                 created: "2024-05-29",
               },
               {
+                // No edit_url on purpose: the row has nowhere to send the
+                // reader, so the edit action draws disabled.
                 id: 3,
                 due: "2024-06-01",
                 estimate: 0,
@@ -177,7 +211,10 @@ export const tasksContract: PageContract = {
                 label: "Edit",
                 intent: "secondary",
                 icon: "pencil",
-                target: { kind: "link", href: "/tasks/{id}/edit" },
+                // The host resolved the route per row and put the URL on the
+                // row; the action points at that field. A row without it
+                // draws the action disabled.
+                target: { kind: "link", href: "{edit_url}" },
               },
               {
                 id: "quick_edit",
