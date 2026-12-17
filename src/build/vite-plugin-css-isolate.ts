@@ -75,6 +75,12 @@
  * appearance switch stays global on purpose (`html.dark`, `[data-theme]`):
  * each scoped token block reads it from an ancestor.
  *
+ * Rules about the host PAGE stay global: a selector that starts at the
+ * document with a qualifier or a combinator (`body.middag-active #app`,
+ * `html.x …`, `body > …`). Any other rule is kept as written when the
+ * comment `/*! middag-isolate: global *\/` precedes it (the `!` form
+ * survives minification).
+ *
  * Resulting order: tokens and the theme bridge at (0,2,0); a dark block at
  * (0,3,0); the reset `S *` at (0,2,0); utilities at (0,3,0)-important; the
  * component decisions at (0,4,0)+. Theme classes are matched through
@@ -183,7 +189,18 @@ function replaceRoot(sel: string, scope: string): string {
 }
 
 const ROOTISH = new Set([":root", "html", "body", ":host"]);
-const MODE = /^(:root\.dark|html\.dark|\.dark|\[data-theme="?dark"?\])(?:\s+(.+))?$/;
+const MODE = /^(\.dark|\[data-theme="?dark"?\])(?:\s+(.+))?$/;
+/**
+ * A selector that starts at the host document with a qualifier or a
+ * combinator (`html.x …`, `html[…] …`, `body.x …`, `body#x …`,
+ * `body > …`, `:root.x …`) is a rule about the host PAGE — the plugin's own
+ * layout CSS (full-bleed app, hiding the host header) — and stays global.
+ * The exact `:root`, `html`, `body`, `:host` are token blocks and go to the
+ * scoped root instead.
+ */
+const DOCUMENT_RULE = /^(?:html|body|:root)(?:[.#[:]|\s*[>+~]|\s)/;
+/** The opt-out comment, as in the design-token lint: `/*! middag-isolate: global *\/`. */
+const GLOBAL_COMMENT = /^!?\s*middag-isolate:\s*global\b/;
 const THEME = /^(\.theme-[\w-]+|\[class\*="?theme-"?\])(.*)$/;
 
 /**
@@ -215,11 +232,12 @@ function scopeOuterSelector(selector: string, scope: string): string[] {
 
   if (ROOTISH.has(sel)) return [scope];
 
+  if (DOCUMENT_RULE.test(sel)) return [sel];
+
   const mode = MODE.exec(sel);
   if (mode) {
-    const prefix = mode[1].replace(/^:root|^html/, "html");
-    const ancestor = prefix === "html.dark" ? "html.dark" : prefix;
-    const selfAttr = /data-theme/.test(prefix) ? '[data-theme="dark"]' : "";
+    const ancestor = mode[1];
+    const selfAttr = /data-theme/.test(ancestor) ? '[data-theme="dark"]' : "";
     const rest = mode[2];
     if (!rest) {
       return selfAttr ? [`${ancestor} ${scope}`, `${scope}${selfAttr}`] : [`${ancestor} ${scope}`];
@@ -262,6 +280,12 @@ function ancestorsOf(rule: Rule): AtRule[] {
   return out;
 }
 
+/** A rule preceded by the opt-out comment stays as written. */
+function optedOut(rule: Rule): boolean {
+  const prev = rule.prev();
+  return prev?.type === "comment" && GLOBAL_COMMENT.test(prev.text.trim());
+}
+
 function insideKeyframes(rule: Rule): boolean {
   return ancestorsOf(rule).some((a) => /keyframes$/.test(a.name));
 }
@@ -290,7 +314,7 @@ export function isolateCss(
   // the token blocks and Tailwind's @layer theme. @layer properties (Tailwind's
   // registered defaults) and keyframe steps stay as they are.
   root.walkRules((rule) => {
-    if (insideKeyframes(rule)) return;
+    if (insideKeyframes(rule) || optedOut(rule)) return;
     const layer = layerOf(rule);
     if (layer === "utilities" || layer === "base" || layer === "properties") return;
     const next = [...new Set(rule.selectors.flatMap((s) => scopeOuterSelector(s, SCOPE)))];
@@ -347,7 +371,8 @@ export function isolateCss(
         return;
       }
 
-      node.selectors = node.selectors.flatMap((sel) => scopeSelector(sel, SCOPE));
+      if (!optedOut(node))
+        node.selectors = node.selectors.flatMap((sel) => scopeSelector(sel, SCOPE));
 
       // Bootstrap ships its OWN utility API under names Tailwind also
       // uses — `.bg-primary`, `.border`, `.rounded`, `.shadow`,

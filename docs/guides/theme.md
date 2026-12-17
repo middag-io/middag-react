@@ -555,6 +555,7 @@ cssIsolate({ scope: "local_middag" }); // the plugin's component name
 ```
 
 - Every rule, the token blocks and Tailwind's `@layer theme` land on `.middag-root[data-middag-scope="local_middag"]` (specificity (0,2,0)). The stable class stays, so a host rule on `.middag-root` still matches every plugin.
+- Rules about the host page stay global: a selector that starts at the document with a qualifier or a combinator (`body.middag-active #middag-app`, `html.x …`, `body > …`) is not scoped. To keep any other rule global, precede it with `/*! middag-isolate: global */`.
 - The appearance switch is global: `html.dark` (or `.dark` on an ancestor) and `data-theme="dark"`. Each plugin's tokens read it inside their scope.
 - Portals mount into `#middag-portals-<scope>`, which carries the scope and the theme of the same plugin's root.
 - A host overrides one plugin's tokens with `html .middag-root[data-middag-scope="local_middag"] { … }`, and its dark values with `html.dark .middag-root[data-middag-scope="local_middag"] { … }`. Both win whatever the load order.

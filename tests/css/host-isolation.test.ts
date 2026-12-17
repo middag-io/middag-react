@@ -755,6 +755,51 @@ describe("isolateCss scopes every rule to the plugin (middag-react#252)", () => 
     expect(run(once)).toBe(once);
   });
 
+  it("keeps the plugin's rules about the host page global", () => {
+    for (const rule of [
+      "body.middag-active{overflow:hidden}",
+      "body.middag-active #middag-app{position:fixed}",
+      "body.middag-active #page-header{display:none}",
+      "body.middag-active [data-radix-popper-content-wrapper]{z-index:1100}",
+      "html.dark body.x #y{color:red}",
+      "body > .foo{margin:0}",
+      "html[dir=rtl] .x{left:0}",
+      ":root.someclass .x{color:red}",
+    ]) {
+      expect(run(rule)).toBe(rule);
+    }
+    // …but a page rule that targets the root still gets the scoped root.
+    expect(sel("body.middag-active .middag-root:not(#middag-app){position:static}")).toEqual([
+      `body.middag-active ${S}:not(#middag-app)`,
+    ]);
+  });
+
+  it("keeps a rule preceded by the opt-out comment as written", () => {
+    for (const marker of ["/*! middag-isolate: global */", "/* middag-isolate: global */"]) {
+      const css = `${marker}\n.host-chrome .x{color:red}\n.y{color:blue}`;
+      const out = run(css);
+      expect(out).toContain(".host-chrome .x{color:red}");
+      expect(out).toContain(`${S} .y{color:blue}`);
+    }
+  });
+
+  it("scopes a consumer bundle: host page rules stay global, component rules go to the scope", () => {
+    const hostSheet = [
+      "body.middag-active{overflow:hidden}",
+      "body.middag-active #page-header,body.middag-active #page-footer{display:none}",
+      ".middag-root .my-card{padding:1rem}",
+      ".my-widget{color:red}",
+    ].join("\n");
+    const out = run(`@layer utilities{.p-4{padding:1rem}}\n${hostSheet}`);
+    expect(out).toContain("body.middag-active{overflow:hidden}");
+    expect(out).toContain(
+      "body.middag-active #page-header,body.middag-active #page-footer{display:none}",
+    );
+    expect(out).toContain(`${S} .my-card{padding:1rem}`);
+    expect(out).toContain(`${S} .my-widget{color:red}`);
+    expect(out).toContain(`${S} .p-4`);
+  });
+
   it("leaves keyframe steps alone", () => {
     expect(run("@keyframes k{from{opacity:0}to{opacity:1}}")).toContain("from{opacity:0}");
   });

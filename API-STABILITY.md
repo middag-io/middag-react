@@ -84,6 +84,11 @@ scoped to its own root (decided in #212, built in #252):
   reset, the library's own rules on `.middag-root`, the token blocks declared
   on `:root` and on the theme classes, and Tailwind's `@layer theme`. `scope`
   is required; without it the build fails and names the option.
+- **Host page rules.** CSS in the plugin's bundle that targets the host page
+  stays global: a selector that starts at the document with a qualifier or a
+  combinator (`body.middag-active #app`, `html.x …`, `body > …`). Any other rule
+  stays as written when `/*! middag-isolate: global */` precedes it (the `!`
+  form survives minification).
 - **Specificity.** The scoped root is **(0,2,0)**. The reset `S *` is (0,2,0),
   a token block (0,2,0) and a dark token block (0,3,0) (theme classes are
   matched through `:where()`), the utilities (0,3,0) and `!important`, the
