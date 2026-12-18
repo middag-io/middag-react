@@ -231,11 +231,14 @@
   background-color: color-mix(in oklab, var(--color-destructive), black 10%) !important;
 }
 /* Dark mode: the ReUI rests the destructive fill at 60% under its dark:
- * variant, &:is(.dark *); the hover darkens that, under the same condition,
- * so the pair never splits (a host that marks dark mode only with data-theme
- * keeps the full fill at rest and on hover). */
+ * variant (.dark or [data-theme="dark"] on the root or an ancestor, see
+ * tailwind-theme.css); the hover darkens that, under the same condition, so
+ * the rest fill and the hover fill never split. */
 .middag-root
-  [data-slot="button"][data-slot][data-slot][data-variant="destructive"]:is(.dark *):hover {
+  [data-slot="button"][data-slot][data-slot][data-variant="destructive"]:is(
+    .dark *,
+    [data-theme="dark"] *
+  ):hover {
   background-color: color-mix(
     in oklab,
     color-mix(in oklab, var(--color-destructive) 60%, transparent),

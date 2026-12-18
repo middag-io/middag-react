@@ -80,7 +80,8 @@
     border-top: 1px solid var(--border);
   }
 
-  .dark .product-shell__content {
+  .dark .product-shell__content,
+  [data-theme="dark"] .product-shell__content {
     border-top: 1px solid oklch(0.3 0.005 286.32);
   }
 
@@ -140,7 +141,8 @@
     scrollbar-color: oklch(0 0 0 / 0.08) transparent;
   }
 
-  .dark .sidebar-scroll {
+  .dark .sidebar-scroll,
+  [data-theme="dark"] .sidebar-scroll {
     scrollbar-color: oklch(1 0 0 / 0.08) transparent;
   }
 
@@ -161,11 +163,13 @@
     background: oklch(0 0 0 / 0.15);
   }
 
-  .dark .sidebar-scroll::-webkit-scrollbar-thumb {
+  .dark .sidebar-scroll::-webkit-scrollbar-thumb,
+  [data-theme="dark"] .sidebar-scroll::-webkit-scrollbar-thumb {
     background: oklch(1 0 0 / 0.08);
   }
 
-  .dark .sidebar-scroll::-webkit-scrollbar-thumb:hover {
+  .dark .sidebar-scroll::-webkit-scrollbar-thumb:hover,
+  [data-theme="dark"] .sidebar-scroll::-webkit-scrollbar-thumb:hover {
     background: oklch(1 0 0 / 0.15);
   }
 }
@@ -212,7 +216,8 @@
   --invert-foreground: var(--color-zinc-50);
 }
 
-.dark {
+.dark,
+[data-theme="dark"] {
   --destructive-foreground: var(--color-red-600);
   --success: var(--color-emerald-500);
   --success-foreground: var(--color-emerald-600);
