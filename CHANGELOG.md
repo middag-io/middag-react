@@ -7,17 +7,13 @@
 
 * **a11y:** a second cue beyond color for status, navigation tone, sort and chart series ([8a3d37a](https://github.com/middag-io/middag-react/commit/8a3d37af97d95bc7d1cdd12039d0fffb78d958c3))
 * **a11y:** a second cue beyond color for status, navigation tone, sort and chart series ([98225ba](https://github.com/middag-io/middag-react/commit/98225baf138214ad66bbc2c2e5deea337ccd8d00)), closes [#206](https://github.com/middag-io/middag-react/issues/206)
-* **a11y:** keyboard, names, disabled opacity and truncated text from the [#206](https://github.com/middag-io/middag-react/issues/206) audit ([b1cb8c8](https://github.com/middag-io/middag-react/commit/b1cb8c8f2089cd3ec2905c21cd04deb1b03e6c1d))
 * **a11y:** keyboard, names, disabled opacity and truncated text from the [#206](https://github.com/middag-io/middag-react/issues/206) audit ([c60613c](https://github.com/middag-io/middag-react/commit/c60613c15fa147914cace34516c7780624225a7a))
-* exige Node 22 ou mais novo ([d5fcdc4](https://github.com/middag-io/middag-react/commit/d5fcdc4e0352820960ebe685e09824235c4c9c0e))
 * exige Node 22 ou mais novo ([7359515](https://github.com/middag-io/middag-react/commit/735951562361d27707861fd4ef727f952ef6b8ae))
 
 
 ### Bug Fixes
 
-* **theme:** keep the MIDDAG dark status colors in the isolated build ([5792019](https://github.com/middag-io/middag-react/commit/5792019af0efe0117a56598cbb79ce86926b0bd5))
 * **theme:** keep the MIDDAG dark status colors in the isolated build ([279e0fb](https://github.com/middag-io/middag-react/commit/279e0fbff8920cea2b43d97d41912b1cdf090257))
-* **theme:** one dark-mode condition for the theme tokens and the dark: variant ([8702a0d](https://github.com/middag-io/middag-react/commit/8702a0dcb2ceeac444323e2e6feafbb88b16d9e1))
 * **theme:** one dark-mode condition for the theme tokens and the dark: variant ([1e69890](https://github.com/middag-io/middag-react/commit/1e6989012032a21ab192094e28da8bae84ffb213))
 
 ## [2.0.0-rc.4](https://github.com/middag-io/middag-react/compare/v2.0.0-rc.3...v2.0.0-rc.4) (2026-12-17)
