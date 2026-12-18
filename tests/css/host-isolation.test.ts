@@ -567,6 +567,76 @@ describe.each(ENGINES)(
       expect(await style("#x", "background-color")).toBe("rgb(9, 9, 9)");
     });
 
+    it("turns the theme tokens and the dark: variant on under the same condition, and keeps the destructive fill readable", async (ctx) => {
+      if (!browser) return ctx.skip();
+      // Dark mode is a .dark or a [data-theme="dark"] on the root or on an
+      // ancestor (a .dark on the root alone is not supported). The tokens and
+      // the ReUI dark: styles must agree in every supported placement; before,
+      // a host that marked dark mode only with data-theme got dark tokens
+      // under the light ReUI styles (Classic destructive at 3.93:1).
+      const classicCss = themeCss("classic");
+      const middagCss = themeCss("middag");
+      const markers: Array<[string, boolean, (root: string) => string, string?]> = [
+        ["light", false, (root) => root],
+        ["ancestor .dark", true, (root) => `<div class="dark">${root}</div>`],
+        ["ancestor data-theme", true, (root) => `<div data-theme="dark">${root}</div>`],
+        ["root data-theme", true, (root) => root.replace("<div ", '<div data-theme="dark" ')],
+        [
+          "html.dark and root data-theme",
+          true,
+          (root) => root.replace("<div ", '<div data-theme="dark" '),
+          "dark",
+        ],
+      ];
+      for (const theme of ["", "theme-classic", "theme-middag"]) {
+        for (const [name, dark, place, htmlClass] of markers) {
+          await render(
+            [libraryCss, classicCss, middagCss],
+            place(
+              `<div data-middag-scope="test" class="middag-root ${theme} bg-background" id="root"><button data-slot="button" data-variant="destructive" id="b" class="bg-destructive text-white dark:bg-destructive/60">x</button></div>`,
+            ),
+          );
+          if (htmlClass) {
+            await page.evaluate((c) => document.documentElement.classList.add(c), htmlClass);
+          }
+          const out = await page.evaluate(() => {
+            const canvas = document.createElement("canvas");
+            canvas.width = canvas.height = 1;
+            const ctx2d = canvas.getContext("2d", { willReadFrequently: true })!;
+            const rgb = (color: string, base: number[]) => {
+              ctx2d.fillStyle = `rgb(${base.join(",")})`;
+              ctx2d.fillRect(0, 0, 1, 1);
+              ctx2d.fillStyle = color;
+              ctx2d.fillRect(0, 0, 1, 1);
+              return Array.from(ctx2d.getImageData(0, 0, 1, 1).data).slice(0, 3);
+            };
+            const lum = ([r, g, b]: number[]) => {
+              const f = (v: number) =>
+                (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+              return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+            };
+            const page = rgb(
+              getComputedStyle(document.getElementById("root")!).backgroundColor,
+              [255, 255, 255],
+            );
+            const button = getComputedStyle(document.getElementById("b")!);
+            const fill = rgb(button.backgroundColor, page);
+            const [a, b] = [lum(fill), lum(rgb(button.color, fill))];
+            return {
+              darkTokens: lum(page) < 0.2,
+              darkVariant: /\/ 0\.6\)|, 0\.6\)/.test(button.backgroundColor),
+              ratio: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05),
+            };
+          });
+          const where = `${theme || "no theme"} ${name}`;
+          expect(out.darkTokens, where).toBe(dark);
+          expect(out.darkVariant, where).toBe(dark);
+          expect(out.ratio, where).toBeGreaterThanOrEqual(4.5);
+          await page.evaluate(() => document.documentElement.removeAttribute("class"));
+        }
+      }
+    });
+
     it("component-decisions.css applies inside .middag-root", async (ctx) => {
       if (!browser) return ctx.skip();
       await render(

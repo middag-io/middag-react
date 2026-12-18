@@ -21,7 +21,11 @@
  * variants. The engine stylesheet is the one that ships the tokens.
  */
 
-@custom-variant dark (&:is(.dark *));
+/* Dark mode is a .dark or a [data-theme="dark"] on the root or on any
+ * ancestor: the same condition the theme tokens follow, so a host that marks
+ * dark mode only with data-theme gets the ReUI dark: styles too. A .dark on
+ * the root alone is not supported (the tokens read it from an ancestor). */
+@custom-variant dark (&:is(.dark *, [data-theme="dark"] *));
 
 @theme {
   --color-background: var(--background);
