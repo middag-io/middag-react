@@ -220,6 +220,7 @@ const EXPECTED_EXPORTS = [
   "TooltipProvider",
   "TooltipTrigger",
   "TreeView",
+  "TruncatedText",
   "WizardLayout",
   "applyTheme",
   "badgeVariants",

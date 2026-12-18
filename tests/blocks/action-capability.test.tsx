@@ -238,8 +238,8 @@ describe("a card grid row action gated by a capability", () => {
   }
 
   // A card row action renders as an icon-only ghost button, so its accessible
-  // name is on `title`, not in the text.
-  const wipeCards = () => screen.queryAllByTitle("Wipe Card");
+  // name is its aria-label, not its text.
+  const wipeCards = () => screen.queryAllByRole("button", { name: "Wipe Card" });
 
   it("is hidden when the user does not have the capability", async () => {
     await renderCards();
@@ -257,7 +257,7 @@ describe("a card grid row action gated by a capability", () => {
   it("leaves a card action with no capability alone", async () => {
     await renderCards();
 
-    expect(screen.queryAllByTitle("Open Card").length).toBeGreaterThan(0);
+    expect(screen.queryAllByRole("button", { name: "Open Card" }).length).toBeGreaterThan(0);
   });
 });
 

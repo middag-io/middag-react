@@ -31,7 +31,7 @@ async function renderAction(icon?: string) {
       <CardGridBlock block={block("card_grid", "c", data)} />
     </I18nProvider>,
   );
-  return screen.getAllByTitle("Close")[0];
+  return screen.getAllByRole("button", { name: "Close" })[0];
 }
 
 describe("a card row action without an icon", () => {

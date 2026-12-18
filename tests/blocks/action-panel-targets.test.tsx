@@ -80,7 +80,7 @@ describe("a card row action with a panel target", () => {
         </EditablePanelContext.Provider>
       </I18nProvider>,
     );
-    fireEvent.click(screen.getAllByTitle("Edit")[0]);
+    fireEvent.click(screen.getAllByRole("button", { name: "Edit" })[0]);
   }
 
   it("opens the panel for the card's own row", async () => {

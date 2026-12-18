@@ -9,7 +9,10 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from "react";
+import { Combobox as ComboboxPrimitive } from "@base-ui/react";
+import { XIcon } from "lucide-react";
 
+import { TruncatedText } from "@/base/partials/TruncatedText";
 import { useTranslation } from "@/i18n/useTranslation";
 import { beginPending, trackedFetch } from "@/lib/host-pending";
 import { Avatar, AvatarFallback, AvatarImage } from "@/primitives/reui/avatar";
@@ -20,7 +23,9 @@ import {
   ComboboxInput,
   ComboboxItem,
   ComboboxList,
+  ComboboxTrigger,
 } from "@/primitives/reui/combobox";
+import { InputGroupAddon, InputGroupButton } from "@/primitives/reui/input-group";
 
 export interface EntityOption {
   value: string;
@@ -207,11 +212,36 @@ export function EntityPickerField({
         aria-invalid={error ? true : undefined}
         aria-required={required || undefined}
         aria-describedby={describedBy}
-        showClear={!!value}
-        showTrigger
+        // The primitive's own clear and trigger buttons carry no accessible
+        // name (middag-react#206); named ones are rendered below, as in
+        // AutocompleteField.
+        showClear={false}
+        showTrigger={false}
         value={searchQuery}
         onChange={(e) => setSearchQuery(e.target.value)}
-      />
+      >
+        <InputGroupAddon align="inline-end">
+          {!!value && (
+            <ComboboxPrimitive.Clear
+              data-slot="combobox-clear"
+              aria-label={t("middag.ui.form.autocomplete_clear")}
+              disabled={disabled}
+              render={<InputGroupButton variant="ghost" size="icon-xs" />}
+            >
+              <XIcon className="pointer-events-none" />
+            </ComboboxPrimitive.Clear>
+          )}
+          <InputGroupButton
+            size="icon-xs"
+            variant="ghost"
+            asChild
+            className="group-has-data-[slot=combobox-clear]/input-group:hidden data-pressed:bg-transparent"
+            disabled={disabled}
+          >
+            <ComboboxTrigger aria-label={t("middag.ui.form.autocomplete_options")} />
+          </InputGroupButton>
+        </InputGroupAddon>
+      </ComboboxInput>
       <ComboboxContent>
         <ComboboxEmpty className="type-body px-4 py-3">{emptyMessage}</ComboboxEmpty>
         <ComboboxList>
@@ -230,11 +260,13 @@ export function EntityPickerField({
                 </Avatar>
               )}
               <div className="min-w-0 flex-1">
-                <div className="type-body truncate">{option.label}</div>
+                <TruncatedText as="div" className="type-body">
+                  {option.label}
+                </TruncatedText>
                 {option.subtitle && (
-                  <div className="text-muted-foreground type-body-sm truncate">
+                  <TruncatedText as="div" className="text-muted-foreground type-body-sm">
                     {option.subtitle}
-                  </div>
+                  </TruncatedText>
                 )}
               </div>
             </ComboboxItem>

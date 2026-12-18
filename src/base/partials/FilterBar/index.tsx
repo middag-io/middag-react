@@ -4,10 +4,11 @@
  * Desktop (>=1024px): Popover. Tablet/Mobile: Sheet from bottom.
  */
 
-import { Fragment, useState, type ReactElement } from "react";
+import { Fragment, useId, useState, type ReactElement } from "react";
 import { FilterIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 
+import { TruncatedText } from "@/base/partials/TruncatedText";
 import { useTranslation } from "@/i18n/useTranslation";
 import { Badge } from "@/primitives/reui/badge";
 import { Button } from "@/primitives/reui/button";
@@ -64,6 +65,9 @@ export function FilterBar({
 }: FilterBarProps): ReactElement {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  // Ties each field's visible label to its select trigger: without it the
+  // trigger was announced by its value alone ("combobox: Open").
+  const fieldIdPrefix = useId();
   const appliedCount = Object.keys(applied).length;
 
   return (
@@ -117,7 +121,11 @@ export function FilterBar({
           <p className="type-body font-medium">{t("middag.ui.filter.title")}</p>
           {filters.filter(isRenderableFilter).map((filter) => (
             <div key={filter.key} className="space-y-1.5">
-              <label className="text-muted-foreground type-body-sm font-medium">
+              <label
+                id={`${fieldIdPrefix}-${filter.key}-label`}
+                htmlFor={filter.type === "select" ? `${fieldIdPrefix}-${filter.key}` : undefined}
+                className="text-muted-foreground type-body-sm font-medium"
+              >
                 {filter.label}
               </label>
               {filter.type === "select" && filter.options && (
@@ -125,7 +133,11 @@ export function FilterBar({
                   value={(applied[filter.key] as string) ?? ""}
                   onValueChange={(val) => onApply(filter.key, val)}
                 >
-                  <SelectTrigger className="type-body-sm h-8">
+                  <SelectTrigger
+                    id={`${fieldIdPrefix}-${filter.key}`}
+                    aria-labelledby={`${fieldIdPrefix}-${filter.key}-label ${fieldIdPrefix}-${filter.key}`}
+                    className="type-body-sm h-8"
+                  >
                     <SelectValue placeholder={t("middag.ui.filter.placeholder")} />
                   </SelectTrigger>
                   <SelectContent>
@@ -151,7 +163,11 @@ export function FilterBar({
                 empty table where the user meant to stop filtering.
               */}
               {filter.type === "multiselect" && filter.options && (
-                <div className="space-y-1.5">
+                <div
+                  role="group"
+                  aria-labelledby={`${fieldIdPrefix}-${filter.key}-label`}
+                  className="space-y-1.5"
+                >
                   {filter.options.map((opt) => {
                     const current = applied[filter.key];
                     const values = Array.isArray(current) ? current : current ? [current] : [];
@@ -171,7 +187,7 @@ export function FilterBar({
                             else onApply(filter.key, next);
                           }}
                         />
-                        <span className="min-w-0 flex-1 truncate">{opt.label}</span>
+                        <TruncatedText className="min-w-0 flex-1">{opt.label}</TruncatedText>
                       </label>
                     );
                   })}
@@ -250,7 +266,7 @@ export function FilterBar({
                 <button
                   onClick={() => onRemove(key)}
                   className="hover:bg-muted-foreground/20 rounded-small ml-1 p-0.5"
-                  aria-label={`${t("middag.ui.filter.remove")} ${filter?.label ?? key}`}
+                  aria-label={t("middag.ui.filter.remove", { label: filter?.label ?? key })}
                 >
                   &times;
                 </button>

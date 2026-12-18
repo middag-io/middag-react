@@ -10,6 +10,7 @@ import { ArrowUpRight01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { Link } from "@inertiajs/react";
 
+import { TruncatedText } from "@/base/partials/TruncatedText";
 import { getIcon } from "@/base/utils/icons";
 import type { LinkListBlockData } from "@/contracts/block-data";
 import type { BlockProps } from "@/engine/registries";
@@ -67,9 +68,9 @@ export function LinkListBlock({ block }: BlockProps<LinkListBlockData>): ReactEl
               />
             )}
             <div className="min-w-0 flex-1">
-              <span className={cn("type-body block truncate", !dense && "font-medium")}>
+              <TruncatedText className={cn("type-body block", !dense && "font-medium")}>
                 {item.label}
-              </span>
+              </TruncatedText>
               {item.description && (
                 <p className="text-muted-foreground type-body-sm">{item.description}</p>
               )}

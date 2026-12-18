@@ -185,8 +185,8 @@
 /* ── Buttons in role colors ───────────────────────────────────────────────────
  * The action intents success, warning and info render the solid button shape
  * (variant default) with data-intent; the color comes from the role tokens of
- * the active theme, so every theme paints its own. Hover dims the fill like
- * the other solid variants. */
+ * the active theme, so every theme paints its own. Hover: see "Solid buttons:
+ * hover" below. */
 .middag-root [data-slot="button"][data-intent="success"] {
   --button-role: var(--success);
   --button-role-foreground: var(--success-foreground);
@@ -205,10 +205,130 @@
   background-color: var(--button-role) !important;
   color: var(--button-role-foreground) !important;
 }
-.middag-root [data-slot="button"][data-intent="success"]:hover,
-.middag-root [data-slot="button"][data-intent="warning"]:hover,
-.middag-root [data-slot="button"][data-intent="info"]:hover {
-  background-color: color-mix(in oklab, var(--button-role) 90%, transparent) !important;
+
+/* ── Solid buttons: hover ─────────────────────────────────────────────────────
+ * The hover of a solid button (primary, destructive and the role intents)
+ * moves the fill 10% AWAY from its text color, so the text keeps its contrast:
+ * toward black when the text is light, toward white when it is dark. The ReUI
+ * hover lightened the fill to 90% opacity, which took six text pairs under
+ * 4.5:1 (middag-react#206). The fill at rest does not change. The direction
+ * is a token per fill (--button-hover-mix-*), black by default; a theme sets
+ * white where that fill carries dark text (only in the theme files, like
+ * --icon-button-hover; the warning fill always has dark text).
+ * Specificity: after the isolate pass the ReUI hover utilities
+ * (hover:bg-primary/90, hover:bg-destructive/90) and the dark:bg-destructive/60
+ * fill read (0,6,0) and !important, so these rules repeat [data-slot] to read
+ * (0,7,0) there and (0,8,0) for the dark one. */
+.middag-root
+  [data-slot="button"][data-slot][data-slot][data-variant="default"]:not([data-intent]):hover {
+  background-color: color-mix(
+    in oklab,
+    var(--color-primary),
+    var(--button-hover-mix-primary, black) 10%
+  ) !important;
+}
+.middag-root [data-slot="button"][data-slot][data-slot][data-variant="destructive"]:hover {
+  background-color: color-mix(in oklab, var(--color-destructive), black 10%) !important;
+}
+/* Dark mode: the ReUI rests the destructive fill at 60% under its dark:
+ * variant, &:is(.dark *); the hover darkens that, under the same condition,
+ * so the pair never splits (a host that marks dark mode only with data-theme
+ * keeps the full fill at rest and on hover). */
+.middag-root
+  [data-slot="button"][data-slot][data-slot][data-variant="destructive"]:is(.dark *):hover {
+  background-color: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--color-destructive) 60%, transparent),
+    black 10%
+  ) !important;
+}
+.middag-root [data-slot="button"][data-slot][data-slot][data-intent="success"]:hover {
+  background-color: color-mix(
+    in oklab,
+    var(--button-role),
+    var(--button-hover-mix-success, black) 10%
+  ) !important;
+}
+.middag-root [data-slot="button"][data-slot][data-slot][data-intent="warning"]:hover {
+  background-color: color-mix(
+    in oklab,
+    var(--button-role),
+    var(--button-hover-mix-warning, white) 10%
+  ) !important;
+}
+.middag-root [data-slot="button"][data-slot][data-slot][data-intent="info"]:hover {
+  background-color: color-mix(
+    in oklab,
+    var(--button-role),
+    var(--button-hover-mix-info, black) 10%
+  ) !important;
+}
+
+/* ── Disabled: one opacity token ──────────────────────────────────────────────
+ * The ReUI primitives dim a disabled control with a literal opacity-50; the
+ * library's own components use the --opacity-disabled token. These rules give
+ * the primitives the token too, on exactly the elements and states where the
+ * ReUI puts its opacity-50 (never on a parent as well, so nothing is dimmed
+ * twice), so a theme or a host that changes the token changes every disabled
+ * control (middag-react#206). The value today is the same 0.5: nothing changes
+ * on screen. A LoadingButton while loading (data-loading) is not disabled and
+ * keeps its full color (#207). Specificity: after the isolate pass a variant
+ * utility such as disabled:opacity-50 reads (0,6,0) and !important, so each
+ * selector repeats an attribute (or a class) until it reads (0,7,0) there,
+ * (0,6,0) as written. */
+.middag-root [data-slot="button"][data-slot][data-slot][data-slot]:disabled:not([data-loading]),
+.middag-root [data-slot="badge"][data-slot][data-slot][data-slot]:disabled,
+.middag-root [data-slot="toggle"][data-slot][data-slot][data-slot]:disabled,
+.middag-root [data-slot="checkbox"][data-slot][data-slot][data-slot]:disabled,
+.middag-root [data-slot="radio-group-item"][data-slot][data-slot][data-slot]:disabled,
+.middag-root [data-slot="switch"][data-slot][data-slot][data-slot]:disabled,
+.middag-root [data-slot="input"][data-slot][data-slot][data-slot]:disabled,
+.middag-root [data-slot="textarea"][data-slot][data-slot][data-slot]:disabled,
+.middag-root [data-slot="select-trigger"][data-slot][data-slot][data-slot]:disabled,
+.middag-root [data-slot="tabs-trigger"][data-slot][data-slot][data-slot]:disabled,
+.middag-root [data-slot="accordion-trigger"][data-slot][data-slot][data-slot]:disabled,
+.middag-root [data-slot="command-input"][data-slot][data-slot][data-slot]:disabled,
+.middag-root [data-slot="autocomplete-input"][data-slot][data-slot][data-slot]:disabled,
+.middag-root [data-slot="navigation-menu-trigger"][data-slot][data-slot][data-slot]:disabled,
+.middag-root [data-slot="slider-thumb"][data-slot][data-slot][data-slot]:disabled,
+.middag-root [data-slot="sidebar-menu-button"][data-slot][data-slot][data-slot]:disabled,
+.middag-root
+  [data-slot="sidebar-menu-button"][data-slot][data-slot][data-slot][aria-disabled="true"],
+.middag-root [data-slot="sidebar-menu-sub-button"][data-slot][data-slot][data-slot]:disabled,
+.middag-root
+  [data-slot="sidebar-menu-sub-button"][data-slot][data-slot][data-slot][aria-disabled="true"],
+.middag-root [data-slot="slider"][data-slot][data-slot][data-slot][data-disabled],
+.middag-root [data-slot="number-field-group"][data-slot][data-slot][data-slot][data-disabled],
+.middag-root [data-slot="autocomplete-item"][data-slot][data-slot][data-slot][data-disabled],
+.middag-root [data-slot="combobox-item"][data-slot][data-slot][data-slot][data-disabled],
+.middag-root [data-slot="combobox-chip"][data-slot][data-slot][data-slot]:has(:disabled),
+.middag-root [data-slot="command-item"][data-slot][data-slot][data-slot][data-disabled="true"],
+.middag-root [data-slot="dropdown-menu-item"][data-slot][data-slot][data-slot][data-disabled],
+.middag-root
+  [data-slot="dropdown-menu-checkbox-item"][data-slot][data-slot][data-slot][data-disabled],
+.middag-root [data-slot="dropdown-menu-radio-item"][data-slot][data-slot][data-slot][data-disabled],
+.middag-root [data-slot="context-menu-item"][data-slot][data-slot][data-slot][data-disabled],
+.middag-root
+  [data-slot="context-menu-checkbox-item"][data-slot][data-slot][data-slot][data-disabled],
+.middag-root [data-slot="context-menu-radio-item"][data-slot][data-slot][data-slot][data-disabled],
+.middag-root [data-slot="menubar-item"][data-slot][data-slot][data-slot][data-disabled],
+.middag-root [data-slot="menubar-checkbox-item"][data-slot][data-slot][data-slot][data-disabled],
+.middag-root [data-slot="menubar-radio-item"][data-slot][data-slot][data-slot][data-disabled],
+.middag-root [data-slot="select-item"][data-slot][data-slot][data-slot][data-disabled],
+.middag-root [data-slot="tree-item"][data-slot][data-slot][data-slot][data-disabled],
+.middag-root
+  [data-slot="native-select-wrapper"][data-slot][data-slot][data-slot]:has(select:disabled),
+.middag-root [data-slot="calendar"] .rdp-disabled.rdp-disabled.rdp-disabled,
+.middag-root
+  [data-slot="calendar"]
+  [aria-disabled="true"][aria-disabled][aria-disabled]:is(.rdp-button_previous, .rdp-button_next),
+.middag-root .group\/field[data-disabled="true"] [data-slot="field-label"][data-slot][data-slot],
+.middag-root
+  .group\/input-group[data-disabled="true"]
+  [data-slot="input-group-addon"][data-slot][data-slot],
+.middag-root .group[data-disabled="true"] [data-slot="label"][data-slot][data-slot],
+.middag-root .peer:disabled ~ [data-slot="label"][data-slot][data-slot] {
+  opacity: var(--opacity-disabled) !important;
 }
 
 /* ── Button: loading state ────────────────────────────────────────────────────

@@ -12,6 +12,7 @@
 
 import { type ReactElement } from "react";
 
+import { useReturnFocus } from "@/base/hooks/useReturnFocus";
 import { DialogBody } from "@/base/partials/DialogBody";
 import { LoadingButton } from "@/base/partials/LoadingButton";
 import { buttonPropsForIntent } from "@/base/utils/action-intent";
@@ -78,6 +79,7 @@ export function ConfirmationDialog({
 }: ConfirmationDialogProps): ReactElement {
   const { t } = useTranslation();
   const confirmProps = buttonPropsForIntent(intent, "default");
+  const returnFocus = useReturnFocus(open);
 
   return (
     <Dialog
@@ -86,7 +88,11 @@ export function ConfirmationDialog({
         if (!isOpen && !waiting) onClose();
       }}
     >
-      <DialogContent data-testid={TEST_IDS.confirmDialog} className="flex max-h-[85vh] flex-col">
+      <DialogContent
+        data-testid={TEST_IDS.confirmDialog}
+        className="flex max-h-[85vh] flex-col"
+        onCloseAutoFocus={returnFocus}
+      >
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           {/*

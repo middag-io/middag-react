@@ -28,3 +28,4 @@ export * from "./TableOfContents";
 export * from "./TimelineList";
 export * from "./ToggleGroupControl";
 export * from "./TreeView";
+export * from "./TruncatedText";

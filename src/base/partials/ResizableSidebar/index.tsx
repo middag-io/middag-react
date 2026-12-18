@@ -10,6 +10,7 @@
 
 import { type ReactElement, type ReactNode } from "react";
 
+import { useTranslation } from "@/i18n/useTranslation";
 import { cn } from "@/lib/utils";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/primitives/reui/resizable";
 
@@ -38,6 +39,10 @@ export function ResizableSidebar({
   maxAsideSize = 50,
   className,
 }: ResizableSidebarProps): ReactElement {
+  const { t } = useTranslation();
+  // The handle is a focusable separator moved with the arrow keys; without a
+  // name it was announced as a bare "separator" (middag-react#206).
+  const handle = <ResizableHandle withHandle aria-label={t("middag.ui.resizable.handle")} />;
   const mainPanel = (
     <ResizablePanel defaultSize={100 - defaultAsideSize} minSize={100 - maxAsideSize}>
       {children}
@@ -55,13 +60,13 @@ export function ResizableSidebar({
       {asideSide === "left" ? (
         <>
           {asidePanel}
-          <ResizableHandle withHandle />
+          {handle}
           {mainPanel}
         </>
       ) : (
         <>
           {mainPanel}
-          <ResizableHandle withHandle />
+          {handle}
           {asidePanel}
         </>
       )}

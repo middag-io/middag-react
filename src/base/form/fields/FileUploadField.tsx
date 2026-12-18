@@ -8,6 +8,7 @@ import { useState, type ReactElement } from "react";
 import { Cancel01Icon, FileEmpty02Icon, Upload01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 
+import { TruncatedText } from "@/base/partials/TruncatedText";
 import type { FileValue } from "@/contracts/generated";
 import { useTranslation } from "@/i18n/useTranslation";
 import {
@@ -209,7 +210,9 @@ export function FileUploadField({
                   </div>
                 )}
                 <div className="min-w-0 flex-1">
-                  <p className="type-body truncate font-medium">{fileItem.file.name}</p>
+                  <TruncatedText as="p" className="type-body font-medium">
+                    {fileItem.file.name}
+                  </TruncatedText>
                   <p className="text-muted-foreground type-body-sm">
                     {formatBytes(fileItem.file.size)}
                   </p>
@@ -220,6 +223,7 @@ export function FileUploadField({
                   size="icon-xs"
                   onClick={() => removeFile(fileItem.id)}
                   disabled={disabled}
+                  aria-label={t("middag.ui.form.file_remove", { name: fileItem.file.name })}
                 >
                   <HugeiconsIcon icon={Cancel01Icon} className="size-3.5" />
                 </Button>

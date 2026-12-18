@@ -788,6 +788,131 @@ describe.each(ENGINES)(
       expect(await hit(30, 30)).not.toBe("cb");
     });
 
+    it("dims the ReUI disabled controls by the opacity token, once (middag-react#206)", async (ctx) => {
+      if (!browser) return ctx.skip();
+      await render(
+        [libraryCss],
+        `<div data-middag-scope="test" class="middag-root" style="--opacity-disabled: 0.3">
+         <button data-slot="button" id="button" class="disabled:opacity-50" disabled>x</button>
+         <button data-slot="button" id="loading" class="disabled:opacity-50" data-loading aria-busy="true">x</button>
+         <button data-slot="checkbox" id="checkbox" class="disabled:opacity-50" disabled></button>
+         <input data-slot="input" id="input" class="disabled:opacity-50" disabled />
+         <div data-slot="dropdown-menu-item" id="item" class="data-[disabled]:opacity-50" data-disabled>x</div>
+         <div data-slot="field" class="group/field" data-disabled="true" id="field">
+           <label data-slot="field-label" id="field-label" class="group-data-[disabled=true]/field:opacity-50">Name</label>
+         </div>
+         <button data-slot="button" id="enabled">x</button>
+       </div>`,
+      );
+      for (const id of ["button", "checkbox", "input", "item", "field-label"]) {
+        expect(await style(`#${id}`, "opacity"), id).toBe("0.3");
+      }
+      // Loading is not disabled; the field around a dimmed label is not dimmed
+      // too (that would compound to 0.09); an enabled control is untouched.
+      expect(await style("#loading", "opacity")).toBe("1");
+      expect(await style("#field", "opacity")).toBe("1");
+      expect(await style("#enabled", "opacity")).toBe("1");
+    });
+
+    it("applies the solid button hover over the ReUI utilities, paired with the rest fill, at 4.5:1 (middag-react#206)", async (ctx) => {
+      // Real cascade, not a rule rebuilt by hand: the hover is forced on every
+      // button through the DevTools protocol, which only Chromium speaks.
+      if (!browser || name !== "chromium") return ctx.skip();
+      const classicCss = themeCss("classic");
+      const middagCss = themeCss("middag");
+      const solid = "bg-primary text-primary-foreground hover:bg-primary/90";
+      const destructive =
+        "bg-destructive text-white hover:bg-destructive/90 dark:bg-destructive/60";
+      const buttons = [
+        ["primary", 'data-variant="default"', solid],
+        ["destructive", 'data-variant="destructive"', destructive],
+        ["success", 'data-variant="default" data-intent="success"', solid],
+        ["warning", 'data-variant="default" data-intent="warning"', solid],
+        ["info", 'data-variant="default" data-intent="info"', solid],
+      ]
+        .map(
+          ([id, attrs, cls]) =>
+            `<button data-slot="button" ${attrs} id="${id}" class="${cls}">x</button>`,
+        )
+        .join("");
+      // Light; dark by class above the root (what the appearance switch sets,
+      // with data-theme on the root); dark by data-theme only, where the ReUI
+      // dark: variant does not apply and the destructive fill stays full.
+      const modes: Array<[string, (root: string) => string]> = [
+        ["light", (root) => root],
+        [
+          "dark class",
+          (root) =>
+            `<div class="dark">${root.replace('class="', 'data-theme="dark" class="')}</div>`,
+        ],
+        ["dark data-theme", (root) => `<div data-theme="dark">${root}</div>`],
+      ];
+      const ratios = async () =>
+        page.evaluate(() => {
+          const canvas = document.createElement("canvas");
+          canvas.width = canvas.height = 1;
+          const ctx2d = canvas.getContext("2d", { willReadFrequently: true })!;
+          const rgb = (color: string, base: number[]) => {
+            ctx2d.fillStyle = `rgb(${base.join(",")})`;
+            ctx2d.fillRect(0, 0, 1, 1);
+            ctx2d.fillStyle = color;
+            ctx2d.fillRect(0, 0, 1, 1);
+            return Array.from(ctx2d.getImageData(0, 0, 1, 1).data).slice(0, 3);
+          };
+          const lum = ([r, g, b]: number[]) => {
+            const f = (v: number) =>
+              (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+            return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+          };
+          const pageBg = rgb(
+            getComputedStyle(document.getElementById("root")!).backgroundColor,
+            [255, 255, 255],
+          );
+          const out: Record<string, { fill: string; ratio: number }> = {};
+          for (const button of Array.from(document.querySelectorAll("button"))) {
+            const style = getComputedStyle(button);
+            const bg = rgb(style.backgroundColor, pageBg);
+            const [a, b] = [lum(bg), lum(rgb(style.color, bg))];
+            out[button.id] = {
+              fill: style.backgroundColor,
+              ratio: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05),
+            };
+          }
+          return out;
+        });
+      for (const theme of ["theme-classic", "theme-middag"]) {
+        for (const [mode, wrap] of modes) {
+          await render(
+            [libraryCss, classicCss, middagCss],
+            `<div style="padding: 200px">${wrap(`<div data-middag-scope="test" class="middag-root ${theme} bg-background" id="root">${buttons}</div>`)}</div>`,
+          );
+          await page.mouse.move(5, 5);
+          const rest = await ratios();
+          const cdp = await page.context().newCDPSession(page);
+          await cdp.send("DOM.enable");
+          await cdp.send("CSS.enable");
+          const { root } = await cdp.send("DOM.getDocument");
+          const { nodeIds } = await cdp.send("DOM.querySelectorAll", {
+            nodeId: root.nodeId,
+            selector: "button",
+          });
+          for (const nodeId of nodeIds) {
+            await cdp.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses: ["hover"] });
+          }
+          const hover = await ratios();
+          await cdp.detach();
+          for (const id of Object.keys(rest)) {
+            const where = `${theme} ${mode} ${id}`;
+            // The hover applies (it did not in the isolated build while the
+            // ReUI hover utilities out-ranked it) and moves away from the text.
+            expect(hover[id].fill, where).not.toBe(rest[id].fill);
+            expect(hover[id].ratio, where).toBeGreaterThan(rest[id].ratio);
+            expect(hover[id].ratio, where).toBeGreaterThanOrEqual(4.5);
+          }
+        }
+      }
+    });
+
     it("draws the switch icon on the thumb only with data-icons, light and dark (middag-react#207)", async (ctx) => {
       if (!browser) return ctx.skip();
       const markup = (wrap: string) =>
