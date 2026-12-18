@@ -1,5 +1,5 @@
 {
-  ".": "2.0.0-rc.3",
+  ".": "2.0.0-rc.4",
   "packages/contracts": "2.0.0-rc.2",
   "packages/contracts-codegen": "0.6.0"
 }
