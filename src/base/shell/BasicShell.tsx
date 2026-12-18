@@ -14,6 +14,7 @@
  */
 
 import { type ReactElement } from "react";
+import { HugeiconsIcon } from "@hugeicons/react";
 import { router } from "@inertiajs/core";
 import { Link, usePage } from "@inertiajs/react";
 
@@ -25,7 +26,13 @@ import { InlineEditablePanel } from "@/base/shell/partials/InlineEditablePanel";
 import { PageActionButton } from "@/base/shell/partials/PageActionButton";
 import { setAppearance } from "@/base/theme/appearance";
 import { useDeclaredAppearance } from "@/base/theme/useDeclaredAppearance";
-import { resolveEmphasis, resolveTone, toneBadgeClass, toneStyle } from "@/base/utils/tone";
+import {
+  resolveEmphasis,
+  resolveTone,
+  toneBadgeClass,
+  toneIcon,
+  toneStyle,
+} from "@/base/utils/tone";
 import type { NavigationNode, NavigationTree } from "@/contracts/navigation";
 import type { PageMeta } from "@/contracts/page-contract";
 import type { SharedAuth, SharedProps } from "@/contracts/shared-props";
@@ -69,7 +76,7 @@ function isExternalHref(href: string): boolean {
 
 /**
  * A single navigation leaf — a link (or label-only node) inside the menu. The
- * node `tone` draws a status dot before the label; `badge` renders beside the
+ * node `tone` draws a status icon before the label; `badge` renders beside the
  * link, coloured by the tone and weighted by `badgeEmphasis`.
  */
 function NavLeaf({ node, activeKey }: { node: NavigationNode; activeKey: string }): ReactElement {
@@ -79,10 +86,13 @@ function NavLeaf({ node, activeKey }: { node: NavigationNode; activeKey: string 
   const content = (
     <>
       {node.tone != null && (
-        <span
+        // An icon per tone, not a dot: its shape says the state where the
+        // dot said it by colour alone (middag-react#206).
+        <HugeiconsIcon
+          icon={toneIcon(node.tone)}
           data-testid="nav-tone-dot"
           data-tone={resolveTone(node.tone)}
-          className={cn("rounded-round size-2 shrink-0", toneStyle(node.tone).solid)}
+          className={cn("size-3.5 shrink-0", toneStyle(node.tone).text)}
           aria-hidden="true"
         />
       )}

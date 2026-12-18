@@ -78,11 +78,19 @@ describe("BasicShell navigation links", () => {
 describe("BasicShell navigation tone and badge", () => {
   afterEach(cleanup);
 
-  it("draws a status dot from the node tone", () => {
-    const { container } = renderNav([{ key: "q", label: "Queue", href: "/q", tone: "warning" }]);
-    const dot = container.querySelector("[data-testid='nav-tone-dot']");
-    expect(dot?.getAttribute("data-tone")).toBe("warning");
-    expect(dot?.className).toContain("bg-warning");
+  it("draws a status icon from the node tone, its shape not only its colour (#206)", () => {
+    const { container } = renderNav([
+      { key: "q", label: "Queue", href: "/q", tone: "warning" },
+      { key: "r", label: "Runs", href: "/r", tone: "success" },
+    ]);
+    const [warning, success] = Array.from(
+      container.querySelectorAll("[data-testid='nav-tone-dot']"),
+    );
+    expect(warning.tagName.toLowerCase()).toBe("svg");
+    expect(warning.getAttribute("data-tone")).toBe("warning");
+    expect(warning.getAttribute("class")).toContain("text-warning-text");
+    // Two tones, two shapes: the drawings differ, not just the colour.
+    expect(warning.innerHTML).not.toBe(success.innerHTML);
   });
 
   it("draws an unknown tone as neutral", () => {

@@ -3,11 +3,21 @@
  * middag-php-ui `chart` wire shape: { chartType, categoryKey, series, data }.
  * The premium `chart_panel` (pie, playground, richer config) lives in
  * @middag-io/react-pro.
+ *
+ * Series beyond the 8 chart colours are told apart by a texture (bars) or a
+ * dash (lines and areas), and the legend shows the same swatch: see
+ * chart-series-style.ts (middag-react#206).
  */
 
-import type { ReactElement } from "react";
+import { useId, type ReactElement } from "react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, XAxis } from "recharts";
 
+import {
+  DASH_ARRAY,
+  seriesStyle,
+  type BarTexture,
+  type SeriesStyle,
+} from "@/base/blocks/chart-series-style";
 import type { ChartBlockData } from "@/contracts/block-data";
 import type { BlockProps } from "@/engine/registries";
 import {
@@ -19,13 +29,82 @@ import {
   type ChartConfig,
 } from "@/primitives/reui/chart";
 
+/** The lines drawn over a texture tile, in the page background colour. */
+function TextureMarks({ texture }: { texture: BarTexture }): ReactElement | null {
+  const ink = "var(--background)";
+  if (texture === "diagonal" || texture === "horizontal") {
+    return <line x1="0" y1="3" x2="6" y2="3" stroke={ink} strokeWidth="1.5" />;
+  }
+  if (texture === "dots") return <circle cx="3" cy="3" r="1.2" fill={ink} />;
+  return null;
+}
+
+/** One texture tile per textured series, coloured by the series colour. */
+function TexturePatterns({
+  ids,
+  series,
+}: {
+  ids: (key: string) => string;
+  series: Array<{ key: string; style: SeriesStyle }>;
+}): ReactElement {
+  return (
+    <defs>
+      {series
+        .filter((s) => s.style.texture !== "plain")
+        .map((s) => (
+          <pattern
+            key={s.key}
+            id={ids(s.key)}
+            width="6"
+            height="6"
+            patternUnits="userSpaceOnUse"
+            patternTransform={s.style.texture === "diagonal" ? "rotate(45)" : undefined}
+          >
+            <rect width="6" height="6" fill={`var(--color-${s.key})`} />
+            <TextureMarks texture={s.style.texture} />
+          </pattern>
+        ))}
+    </defs>
+  );
+}
+
 export function ChartBlock({ block }: BlockProps<ChartBlockData>): ReactElement {
   const { chartType, categoryKey, series, data, options } = block.data;
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  const patternId = (key: string) => `chart-${uid}-${key}`;
+
+  const styled = series.map((s, i) => ({ ...s, style: seriesStyle(i) }));
+  const paint = (s: (typeof styled)[number]) =>
+    chartType === "bar" && s.style.texture !== "plain"
+      ? `url(#${patternId(s.key)})`
+      : `var(--color-${s.key})`;
 
   const config: ChartConfig = Object.fromEntries(
-    series.map((s, i) => [
+    styled.map((s) => [
       s.key,
-      { label: s.label, color: s.color ?? `var(--chart-${(i % 8) + 1})` },
+      {
+        label: s.label,
+        color: s.color ?? `var(--chart-${s.style.color})`,
+        // The legend swatch repeats the series texture or dash.
+        icon: () =>
+          chartType === "bar" ? (
+            <svg viewBox="0 0 12 12" aria-hidden="true">
+              <rect width="12" height="12" rx="2" fill={paint(s)} />
+            </svg>
+          ) : (
+            <svg viewBox="0 0 12 12" aria-hidden="true">
+              <line
+                x1="0"
+                y1="6"
+                x2="12"
+                y2="6"
+                stroke={`var(--color-${s.key})`}
+                strokeWidth="2"
+                strokeDasharray={DASH_ARRAY[s.style.dash]}
+              />
+            </svg>
+          ),
+      },
     ]),
   );
 
@@ -35,18 +114,28 @@ export function ChartBlock({ block }: BlockProps<ChartBlockData>): ReactElement 
   const grid = showGrid ? <CartesianGrid vertical={false} /> : null;
   const axis = <XAxis dataKey={categoryKey} tickLine={false} axisLine={false} tickMargin={8} />;
   const tooltip = <ChartTooltip content={<ChartTooltipContent />} />;
-  const legend = showLegend ? <ChartLegend content={<ChartLegendContent />} /> : null;
+  // The legend follows the series order: recharts sorts it by data key,
+  // which put series 10 right after series 1.
+  const order = new Map(series.map((s, i) => [s.key, i]));
+  const legend = showLegend ? (
+    <ChartLegend
+      // Wraps instead of running past the chart with many series.
+      content={<ChartLegendContent className="flex-wrap gap-x-4 gap-y-1" />}
+      itemSorter={(item) => order.get(String(item.dataKey)) ?? series.length}
+    />
+  ) : null;
 
   return (
     <ChartContainer config={config}>
       {chartType === "bar" ? (
         <BarChart data={data}>
+          <TexturePatterns ids={patternId} series={styled} />
           {grid}
           {axis}
           {tooltip}
           {legend}
-          {series.map((s) => (
-            <Bar key={s.key} dataKey={s.key} fill={`var(--color-${s.key})`} radius={4} />
+          {styled.map((s) => (
+            <Bar key={s.key} dataKey={s.key} fill={paint(s)} radius={4} />
           ))}
         </BarChart>
       ) : chartType === "area" ? (
@@ -55,11 +144,12 @@ export function ChartBlock({ block }: BlockProps<ChartBlockData>): ReactElement 
           {axis}
           {tooltip}
           {legend}
-          {series.map((s) => (
+          {styled.map((s) => (
             <Area
               key={s.key}
               dataKey={s.key}
               stroke={`var(--color-${s.key})`}
+              strokeDasharray={DASH_ARRAY[s.style.dash]}
               fill={`var(--color-${s.key})`}
               fillOpacity={0.2}
             />
@@ -71,8 +161,14 @@ export function ChartBlock({ block }: BlockProps<ChartBlockData>): ReactElement 
           {axis}
           {tooltip}
           {legend}
-          {series.map((s) => (
-            <Line key={s.key} dataKey={s.key} stroke={`var(--color-${s.key})`} dot={false} />
+          {styled.map((s) => (
+            <Line
+              key={s.key}
+              dataKey={s.key}
+              stroke={`var(--color-${s.key})`}
+              strokeDasharray={DASH_ARRAY[s.style.dash]}
+              dot={false}
+            />
           ))}
         </LineChart>
       )}
