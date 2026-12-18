@@ -22,7 +22,7 @@
  */
 
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -47,7 +47,42 @@ function themeCss(name: string): string {
 }
 
 function compileLibraryCss(): string {
-  return isolateCss(compileRawCss(), { scope: "test" }).css;
+  return isolateCss(rawLibraryCss(), { scope: "test" }).css;
+}
+
+let rawCssCache = "";
+/** compileRawCss(), compiled once per run. */
+function rawLibraryCss(): string {
+  return (rawCssCache ||= compileRawCss());
+}
+
+/** A theme file as the demo and the sandbox load it: plain, not isolated. */
+function rawThemeCss(name: string): string {
+  return readFileSync(path.join(ROOT, `src/base/theme/themes/${name}.css`), "utf8");
+}
+
+/**
+ * Every color token the library declares: the custom properties in the token,
+ * theme and entry stylesheets whose name is a color role.
+ */
+function colorTokens(): string[] {
+  const dir = path.join(ROOT, "src/base/theme");
+  const files = [
+    path.join(ROOT, "src/tailwind.css"),
+    ...readdirSync(dir)
+      .filter((f) => f.endsWith(".css"))
+      .map((f) => path.join(dir, f)),
+    ...readdirSync(path.join(dir, "themes")).map((f) => path.join(dir, "themes", f)),
+  ];
+  const role =
+    /(^|-)(background|foreground|card|popover|primary|secondary|muted|accent|destructive|border|input|ring|success|info|warning|invert|highlight-\d+|chart-\d+|sidebar)(-|$)/;
+  const names = new Set<string>();
+  for (const file of files) {
+    for (const m of readFileSync(file, "utf8").matchAll(/(--[a-z0-9-]+)\s*:/g)) {
+      if (role.test(m[1].slice(2))) names.add(m[1]);
+    }
+  }
+  return [...names].sort();
 }
 
 /** The CLI output before the build's isolate pass (what a consumer bundles). */
@@ -776,6 +811,131 @@ describe.each(ENGINES)(
         expect(await style("#on", "background-color")).toBe("rgb(13, 14, 15)");
         expect(await style("#on", "background-color", "::before")).toBe("rgb(1, 2, 3)");
       }
+    });
+
+    it("resolves every color token the same with and without the isolate pass", async (ctx) => {
+      if (!browser) return ctx.skip();
+      // The demo and the sandbox load the stylesheets as they are; a consumer
+      // bundle loads them through the isolate pass, which ranks the engine's
+      // dark token blocks (0,3,0) above the light theme blocks (0,2,0). A token
+      // a theme leaves out of its dark block then showed the engine's dark value
+      // in the bundle only (the MIDDAG status fills, 1.2-1.5:1).
+      const tokens = colorTokens();
+      const plain = [rawLibraryCss(), rawThemeCss("classic"), rawThemeCss("middag")];
+      const isolated = [libraryCss, themeCss("classic"), themeCss("middag")];
+      const markup = (theme: string, onRoot: boolean, dataTheme: boolean, scoped: boolean) => {
+        const attr = scoped ? ' data-middag-scope="test"' : "";
+        const cls = onRoot && theme ? `middag-root ${theme}` : "middag-root";
+        let html = `<div class="${cls}"${attr}><i id="x"></i></div>`;
+        if (!onRoot && theme) html = `<div class="${theme}">${html}</div>`;
+        return dataTheme ? `<div data-theme="dark">${html}</div>` : html;
+      };
+      /** Each token as the rgba a canvas paints it, read inside the root. */
+      const read = () =>
+        page.evaluate((names) => {
+          const canvas = document.createElement("canvas");
+          canvas.width = canvas.height = 1;
+          const ctx2d = canvas.getContext("2d", { willReadFrequently: true })!;
+          const cs = getComputedStyle(document.getElementById("x")!);
+          return Object.fromEntries(
+            names.map((n) => {
+              const v = cs.getPropertyValue(n).trim();
+              if (!v || !CSS.supports("color", v)) return [n, v];
+              ctx2d.clearRect(0, 0, 1, 1);
+              ctx2d.fillStyle = "#000";
+              ctx2d.fillStyle = v;
+              ctx2d.fillRect(0, 0, 1, 1);
+              return [n, Array.from(ctx2d.getImageData(0, 0, 1, 1).data).join(",")];
+            }),
+          );
+        }, tokens);
+      const differences: string[] = [];
+      for (const theme of ["theme-classic", "theme-middag", ""]) {
+        for (const mode of ["light", "dark class", "dark data-theme"]) {
+          for (const onRoot of theme ? [true, false] : [true]) {
+            const values = [];
+            for (const scoped of [false, true]) {
+              await render(
+                scoped ? isolated : plain,
+                markup(theme, onRoot, mode === "dark data-theme", scoped),
+              );
+              if (mode === "dark class") {
+                await page.evaluate(() => document.documentElement.classList.add("dark"));
+              }
+              values.push(await read());
+            }
+            for (const t of tokens) {
+              if (values[0][t] !== values[1][t]) {
+                differences.push(
+                  `${theme || "no theme"} ${mode} ${onRoot ? "on root" : "on ancestor"} ${t}: ${values[0][t]} / ${values[1][t]}`,
+                );
+              }
+            }
+          }
+        }
+      }
+      expect(tokens.length).toBeGreaterThan(100);
+      expect(differences).toEqual([]);
+    });
+
+    it("keeps status, invert and primary fills readable in the isolated CSS, light and dark", async (ctx) => {
+      if (!browser) return ctx.skip();
+      const pairs = [
+        ["success", "success-foreground"],
+        ["info", "info-foreground"],
+        ["warning", "warning-foreground"],
+        ["destructive", "destructive-foreground"],
+        ["invert", "invert-foreground"],
+        ["primary", "primary-foreground"],
+      ];
+      const sheets = [libraryCss, themeCss("classic"), themeCss("middag")];
+      const failing: string[] = [];
+      for (const theme of ["theme-classic", "theme-middag"]) {
+        for (const wrap of ["", '<div class="dark">', '<div data-theme="dark">']) {
+          await render(
+            sheets,
+            `${wrap}<div data-middag-scope="test" class="middag-root ${theme}">${pairs
+              .map(
+                ([fill, text], i) =>
+                  `<b id="p${i}" style="background-color: var(--${fill}); color: var(--${text})">x</b>`,
+              )
+              .join("")}</div>${wrap ? "</div>" : ""}`,
+          );
+          const ratios = await page.evaluate((count) => {
+            const canvas = document.createElement("canvas");
+            canvas.width = canvas.height = 1;
+            const ctx2d = canvas.getContext("2d", { willReadFrequently: true })!;
+            const rgb = (c: string) => {
+              ctx2d.fillStyle = "#fff";
+              ctx2d.fillRect(0, 0, 1, 1);
+              ctx2d.fillStyle = c;
+              ctx2d.fillRect(0, 0, 1, 1);
+              return Array.from(ctx2d.getImageData(0, 0, 1, 1).data).slice(0, 3);
+            };
+            const lum = ([r, g, b]: number[]) => {
+              const f = (v: number) => {
+                const s = v / 255;
+                return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+              };
+              return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+            };
+            return Array.from({ length: count }, (_, i) => {
+              const cs = getComputedStyle(document.getElementById(`p${i}`)!);
+              const a = lum(rgb(cs.backgroundColor));
+              const b = lum(rgb(cs.color));
+              return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+            });
+          }, pairs.length);
+          ratios.forEach((ratio, i) => {
+            if (ratio < 4.5) {
+              failing.push(
+                `${theme} ${wrap || "light"} ${pairs[i].join("/")}: ${ratio.toFixed(2)}`,
+              );
+            }
+          });
+        }
+      }
+      expect(failing).toEqual([]);
     });
 
     it("animates the check and the radio dot, and stops under reduced motion (middag-react#207)", async (ctx) => {

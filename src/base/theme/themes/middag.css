@@ -272,6 +272,23 @@
   --destructive-muted: var(--middag-coral-300);
   --info-subtle: oklch(0.26 0.07 276);
   --info-muted: var(--middag-indigo-300);
+  /* The status fills, their text and the *-text tokens keep the light values,
+     as the theme always rendered them in dark. Declared here, not inherited
+     from the light block: the build's isolate pass ranks the engine's dark
+     token blocks above the light theme block, so a token missing here took
+     the engine's dark value (unreadable fills) in a consumer bundle only. */
+  --success: var(--middag-green-700);
+  --success-foreground: oklch(0.99 0 0);
+  --warning: var(--middag-yellow);
+  --warning-foreground: var(--middag-yellow-950);
+  --destructive: var(--middag-coral-600);
+  --destructive-foreground: oklch(0.99 0 0);
+  --info: var(--middag-indigo);
+  --info-foreground: oklch(0.99 0 0);
+  --success-text: var(--success-muted);
+  --info-text: var(--info-muted);
+  --warning-text: var(--warning-muted);
+  --destructive-text: var(--destructive-muted);
   --background: oklch(0.155 0.022 276);
   --foreground: oklch(0.95 0.008 276);
   --card: oklch(0.195 0.025 276);
