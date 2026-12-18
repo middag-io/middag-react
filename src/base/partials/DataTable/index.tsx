@@ -14,7 +14,13 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
-import { MoreHorizontalIcon, SlidersHorizontalIcon } from "@hugeicons/core-free-icons";
+import {
+  ArrowDown02Icon,
+  ArrowUp02Icon,
+  ArrowUpDownIcon,
+  MoreHorizontalIcon,
+  SlidersHorizontalIcon,
+} from "@hugeicons/core-free-icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import {
   flexRender,
@@ -498,11 +504,25 @@ function MinimalColumnHeader<TData, TValue>({
         className="text-muted-foreground hover:text-secondary-foreground type-body-sm flex h-full cursor-pointer items-center font-medium whitespace-nowrap select-none"
       >
         {title}
-        <span
-          className={cn("type-body-sm ml-1", isSorted ? "text-primary opacity-100" : "opacity-30")}
-        >
-          {isSorted === "desc" ? "\u25BC" : "\u25B2"}
-        </span>
+        {/* Library arrows, not a ▲ that only changed colour (middag-react#206):
+            a double arrow when the column is not sorted, one arrow up or down
+            in the primary colour when it is. aria-sort on the <th> says it to
+            screen readers. */}
+        <HugeiconsIcon
+          icon={
+            isSorted === "asc"
+              ? ArrowUp02Icon
+              : isSorted === "desc"
+                ? ArrowDown02Icon
+                : ArrowUpDownIcon
+          }
+          data-sort={isSorted || "none"}
+          className={cn(
+            "ml-1 size-3.5 shrink-0",
+            isSorted ? "text-primary" : "text-muted-foreground",
+          )}
+          aria-hidden="true"
+        />
       </button>
     );
   }

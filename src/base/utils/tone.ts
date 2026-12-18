@@ -8,6 +8,15 @@
  * same in a table pill, a progress bar and a status strip.
  */
 
+import {
+  Alert02Icon,
+  CancelCircleIcon,
+  CheckmarkCircle02Icon,
+  InformationCircleIcon,
+  MinusSignCircleIcon,
+} from "@hugeicons/core-free-icons";
+import type { IconSvgElement } from "@hugeicons/react";
+
 import type { Emphasis, Tone } from "@/contracts/generated";
 
 import { knownValue } from "./php-wire";
@@ -77,6 +86,23 @@ export function resolveTone(tone: Tone | null | undefined): KnownTone {
 /** The styling of a tone; an unknown or missing tone gets the neutral styling. */
 export function toneStyle(tone: Tone | null | undefined): ToneStyle {
   return TONE_STYLES[resolveTone(tone)];
+}
+
+const TONE_ICONS: Record<KnownTone, IconSvgElement> = {
+  neutral: MinusSignCircleIcon as unknown as IconSvgElement,
+  info: InformationCircleIcon as unknown as IconSvgElement,
+  success: CheckmarkCircle02Icon as unknown as IconSvgElement,
+  warning: Alert02Icon as unknown as IconSvgElement,
+  danger: CancelCircleIcon as unknown as IconSvgElement,
+};
+
+/**
+ * The icon of a tone, for a state drawn with no text beside it (a status
+ * indicator, a navigation dot): its shape says the state where the colour
+ * alone would not (middag-react#206). An unknown tone gets the neutral icon.
+ */
+export function toneIcon(tone: Tone | null | undefined): IconSvgElement {
+  return TONE_ICONS[resolveTone(tone)];
 }
 
 /** The emphasis levels this renderer draws. */
