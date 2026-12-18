@@ -12,7 +12,7 @@
     "url": "https://github.com/middag-io/middag-react.git"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=22"
   },
   "bin": {
     "middag-react": "./bin/middag-react.js"
