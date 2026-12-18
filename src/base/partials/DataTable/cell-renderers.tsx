@@ -29,6 +29,7 @@ import { Button } from "@/primitives/reui/button";
 
 import type { CellRendererProps } from "./cell-registry";
 import { sanitizeHtmlToReact } from "./sanitize-html";
+import { titleWhenCut } from "./title-when-cut";
 
 // ---------------------------------------------------------------------------
 // Status-to-tone mapping
@@ -284,7 +285,10 @@ export function AnnotatedCell({ value }: CellRendererProps): ReactElement {
           {data.text}
         </span>
         {data.sublabel && (
-          <span className="text-muted-foreground type-code-block block truncate">
+          <span
+            className="text-muted-foreground type-code-block block truncate"
+            onMouseEnter={titleWhenCut}
+          >
             {data.sublabel}
           </span>
         )}

@@ -19,6 +19,7 @@ import { Link } from "@inertiajs/react";
 
 import { ConfirmationDialog } from "@/base/partials/ConfirmationDialog";
 import { ContentDialog } from "@/base/partials/ContentDialog";
+import { TruncatedText } from "@/base/partials/TruncatedText";
 import { useEditablePanel } from "@/base/shell/partials/EditablePanelContext";
 import { useInspector } from "@/base/shell/partials/InspectorContext";
 import { isDangerIntent } from "@/base/utils/action-intent";
@@ -43,6 +44,12 @@ import { resolveActionTarget } from "@/lib/actions/resolve-action-target";
 import { warnUnsupportedActionTarget } from "@/lib/actions/unsupported-target";
 import { cn } from "@/lib/utils";
 import { Button } from "@/primitives/reui/button";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/primitives/reui/tooltip";
 
 /** The modal variant of the action target: the only one that carries a body. */
 type ModalActionTarget = Extract<ActionTarget, { kind: "modal" }>;
@@ -179,8 +186,12 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
         return (
           <div
             key={key}
-            role="button"
-            tabIndex={0}
+            // Only a card that opens the inspector is a button (middag-react#206):
+            // without an inspector on the page it used to be a focusable
+            // "button" that Enter, Space and click all ignored.
+            role={canSelect ? "button" : undefined}
+            tabIndex={canSelect ? 0 : undefined}
+            aria-pressed={canSelect ? isSelected : undefined}
             onClick={() => canSelect && select(id as string | number)}
             onKeyDown={(e) => {
               if (canSelect && (e.key === "Enter" || e.key === " ")) {
@@ -190,8 +201,7 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
             }}
             className={cn(
               "bg-card text-card-foreground rounded-medium relative border p-5 text-left transition-all",
-              "cursor-pointer",
-              "hover:border-primary/50 hover:shadow-raised",
+              canSelect && "hover:border-primary/50 hover:shadow-raised cursor-pointer",
               isSelected && "border-selected",
             )}
           >
@@ -205,45 +215,67 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
                 onClick={(e) => e.stopPropagation()}
                 onKeyDown={(e) => e.stopPropagation()}
               >
-                {editHref && (
-                  <Button
-                    variant="ghost"
-                    size="icon-xs"
-                    asChild
-                    aria-label={t("middag.ui.card.edit")}
-                  >
-                    <Link href={editHref}>
-                      <HugeiconsIcon
-                        icon={getIcon("edit") as unknown as IconSvgElement}
-                        className="size-3.5"
-                      />
-                    </Link>
-                  </Button>
-                )}
-                {visibleRowActions.map((action) => (
-                  <Button
-                    key={action.id}
-                    variant="ghost"
-                    // An action with no icon has nothing to draw, so it falls
-                    // back to its label and is sized for text. Without this it
-                    // renders as an empty, invisible button (#224).
-                    size={action.icon ? "icon-xs" : "xs"}
-                    className={cn(
-                      isDangerIntent(action.intent) && "text-destructive hover:text-destructive",
-                    )}
-                    title={renderLabel(action.label, t)}
-                    onClick={() => runRowAction(action, row)}
-                  >
-                    {action.icon ? (
-                      <HugeiconsIcon
-                        icon={getIcon(action.icon) as unknown as IconSvgElement}
-                        className="size-3.5"
-                      />
-                    ) : (
-                      <span className="type-body-sm">{renderLabel(action.label, t)}</span>
-                    )}
-                  </Button>
-                ))}
+                <TooltipProvider>
+                  {editHref && (
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="icon-xs"
+                          asChild
+                          aria-label={t("middag.ui.card.edit")}
+                          aria-describedby={undefined}
+                        >
+                          <Link href={editHref}>
+                            <HugeiconsIcon
+                              icon={getIcon("edit") as unknown as IconSvgElement}
+                              className="size-3.5"
+                            />
+                          </Link>
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>{t("middag.ui.card.edit")}</TooltipContent>
+                    </Tooltip>
+                  )}
+                  {visibleRowActions.map((action) => {
+                    const label = renderLabel(action.label, t);
+                    const button = (
+                      <Button
+                        key={action.id}
+                        variant="ghost"
+                        // An action with no icon has nothing to draw, so it falls
+                        // back to its label and is sized for text. Without this it
+                        // renders as an empty, invisible button (#224).
+                        size={action.icon ? "icon-xs" : "xs"}
+                        className={cn(
+                          isDangerIntent(action.intent) &&
+                            "text-destructive hover:text-destructive",
+                        )}
+                        // Icon-only: named by aria-label, shown by a tooltip that
+                        // the screen reader does not read a second time (#206).
+                        aria-label={action.icon ? label : undefined}
+                        {...(action.icon ? { "aria-describedby": undefined } : {})}
+                        onClick={() => runRowAction(action, row)}
+                      >
+                        {action.icon ? (
+                          <HugeiconsIcon
+                            icon={getIcon(action.icon) as unknown as IconSvgElement}
+                            className="size-3.5"
+                          />
+                        ) : (
+                          <span className="type-body-sm">{label}</span>
+                        )}
+                      </Button>
+                    );
+                    if (!action.icon) return button;
+                    return (
+                      <Tooltip key={action.id}>
+                        <TooltipTrigger asChild>{button}</TooltipTrigger>
+                        <TooltipContent>{label}</TooltipContent>
+                      </Tooltip>
+                    );
+                  })}
+                </TooltipProvider>
               </div>
             )}
             <CardContent row={row} columns={data.columns} variant={variant} />
@@ -359,7 +391,9 @@ function StoreCard({ row }: { row: Record<string, unknown> }): ReactElement {
           {initial}
         </div>
         <div className="min-w-0 flex-1">
-          <div className="truncate font-bold">{String(row.fullname ?? "")}</div>
+          <TruncatedText as="div" className="font-bold">
+            {String(row.fullname ?? "")}
+          </TruncatedText>
           <div className="text-muted-foreground type-body-sm">{provider}</div>
         </div>
       </div>
@@ -418,7 +452,9 @@ function ConnectorCard({ row }: { row: Record<string, unknown> }): ReactElement 
           {initial}
         </div>
         <div className="min-w-0 flex-1">
-          <div className="truncate font-bold">{String(row.fullname ?? "")}</div>
+          <TruncatedText as="div" className="font-bold">
+            {String(row.fullname ?? "")}
+          </TruncatedText>
           <div className="text-muted-foreground type-body-sm">
             {type} · {extension}
           </div>

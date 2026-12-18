@@ -15,6 +15,7 @@
 import { useCallback, type ReactElement } from "react";
 import { router, usePage } from "@inertiajs/react";
 
+import { TruncatedText } from "@/base/partials/TruncatedText";
 import { useDeclaredAppearance } from "@/base/theme/useDeclaredAppearance";
 import type { PageMeta } from "@/contracts/page-contract";
 import type { SharedProps } from "@/contracts/shared-props";
@@ -88,9 +89,9 @@ export function ImmersiveShell({ children, skipLink = true }: ImmersiveShellProp
             (tailwind.css resets host h1 styles on [data-slot="page-title"]). */}
         {page.title && (
           <div className="text-foreground type-body min-w-0 font-medium">
-            <h1 data-slot="page-title" className="truncate">
+            <TruncatedText as="h1" data-slot="page-title">
               {renderLabel(page.title, t)}
-            </h1>
+            </TruncatedText>
           </div>
         )}
       </header>

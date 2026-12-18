@@ -87,7 +87,7 @@ describe("a card grid row action with a modal target", () => {
       </I18nProvider>,
     );
 
-    fireEvent.click(screen.getAllByTitle("Terms")[0]);
+    fireEvent.click(screen.getAllByRole("button", { name: "Terms" })[0]);
 
     expect(await screen.findByRole("dialog")).toBeDefined();
     expect(screen.getByText("Terms of use")).toBeDefined();

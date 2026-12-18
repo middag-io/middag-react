@@ -50,8 +50,15 @@ import {
   DropdownMenuTrigger,
 } from "@/primitives/reui/dropdown-menu";
 import { Skeleton } from "@/primitives/reui/skeleton";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/primitives/reui/tooltip";
 
 import { resolveCellRenderer } from "./cell-registry";
+import { titleWhenCut } from "./title-when-cut";
 import type {
   DataTableColumn,
   DataTableParamChange,
@@ -94,110 +101,129 @@ function RowActionButtons<TData>({
   const overflow = visible.slice(2);
 
   return (
-    <div className="flex items-center justify-end gap-1">
-      {inline.map((action) => {
-        const isDisabled = action.disabled?.(row) ?? false;
-        const isLoading = action.loading?.(row) ?? false;
-        const reason = action.disabledReason?.(row);
-        const isButton = action.variant === "button";
-        // An icon-variant action with no icon has nothing to draw, so it falls
-        // back to its label and is sized for text instead of as a square icon
-        // button. Without this it renders as an empty, invisible button.
-        const showsLabel = isButton || !action.icon;
+    <TooltipProvider>
+      <div className="flex items-center justify-end gap-1">
+        {inline.map((action) => {
+          const isDisabled = action.disabled?.(row) ?? false;
+          const isLoading = action.loading?.(row) ?? false;
+          const reason = action.disabledReason?.(row);
+          const isButton = action.variant === "button";
+          // An icon-variant action with no icon has nothing to draw, so it falls
+          // back to its label and is sized for text instead of as a square icon
+          // button. Without this it renders as an empty, invisible button.
+          const showsLabel = isButton || !action.icon;
 
-        return (
-          <Button
-            key={action.id}
-            data-testid={rowActionTestId(action.id)}
-            {...(isButton
-              ? buttonPropsForIntent(actionIntent(action.intent), "outline")
-              : { variant: "ghost" as const })}
-            size={showsLabel ? "xs" : "icon-xs"}
-            onClick={(e) => {
-              e.stopPropagation();
-              if (!isDisabled && !isLoading) action.onAction(row);
-            }}
-            title={isDisabled && reason ? reason : action.label}
-            disabled={isDisabled || isLoading}
-            className={cn(
-              !isButton &&
-                isDangerIntent(actionIntent(action.intent)) &&
-                "text-destructive hover:text-destructive",
-            )}
-          >
-            {isLoading ? (
-              <svg
-                className="size-3.5 animate-spin"
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-              >
-                <circle
-                  className="opacity-25"
-                  cx="12"
-                  cy="12"
-                  r="10"
-                  stroke="currentColor"
-                  strokeWidth="4"
-                />
-                <path
-                  className="opacity-75"
-                  fill="currentColor"
-                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-                />
-              </svg>
-            ) : action.icon ? (
-              <HugeiconsIcon
-                icon={getIcon(action.icon) as unknown as IconSvgElement}
-                className="size-3.5"
-              />
-            ) : null}
-            {showsLabel && <span className="type-body-sm">{action.label}</span>}
-          </Button>
-        );
-      })}
-      {overflow.length > 0 && (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
+          const iconOnly = !showsLabel;
+          const button = (
             <Button
-              variant="ghost"
-              size="icon-xs"
-              data-testid={TEST_IDS.rowActionsMenu}
-              aria-label={t("middag.ui.table.row_actions")}
-              onClick={(e) => e.stopPropagation()}
+              key={action.id}
+              data-testid={rowActionTestId(action.id)}
+              {...(isButton
+                ? buttonPropsForIntent(actionIntent(action.intent), "outline")
+                : { variant: "ghost" as const })}
+              size={showsLabel ? "xs" : "icon-xs"}
+              onClick={(e) => {
+                e.stopPropagation();
+                if (!isDisabled && !isLoading) action.onAction(row);
+              }}
+              // An icon-only action is named by aria-label (middag-react#206): a
+              // title alone is never shown to keyboard or touch users. Its
+              // tooltip repeats the name, so the button drops the tooltip's
+              // aria-describedby and a screen reader hears the name once. A
+              // disabled button cannot show a tooltip; its reason stays a title.
+              aria-label={iconOnly ? action.label : undefined}
+              {...(iconOnly ? { "aria-describedby": undefined } : {})}
+              title={isDisabled && reason ? reason : iconOnly ? undefined : action.label}
+              disabled={isDisabled || isLoading}
+              className={cn(
+                !isButton &&
+                  isDangerIntent(actionIntent(action.intent)) &&
+                  "text-destructive hover:text-destructive",
+              )}
             >
-              <HugeiconsIcon icon={MoreHorizontalIcon} className="size-3.5" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            {overflow.map((action) => {
-              const isDisabled = action.disabled?.(row) ?? false;
-              const isLoading = action.loading?.(row) ?? false;
-
-              return (
-                <DropdownMenuItem
-                  key={action.id}
-                  data-testid={rowActionTestId(action.id)}
-                  onClick={() => {
-                    if (!isDisabled && !isLoading) action.onAction(row);
-                  }}
-                  disabled={isDisabled || isLoading}
-                  className={cn(isDangerIntent(actionIntent(action.intent)) && "text-destructive")}
+              {isLoading ? (
+                <svg
+                  className="size-3.5 animate-spin"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
                 >
-                  {action.icon && (
-                    <HugeiconsIcon
-                      icon={getIcon(action.icon) as unknown as IconSvgElement}
-                      className="mr-2 size-3.5"
-                    />
-                  )}
-                  {action.label}
-                </DropdownMenuItem>
-              );
-            })}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      )}
-    </div>
+                  <circle
+                    className="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    strokeWidth="4"
+                  />
+                  <path
+                    className="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                  />
+                </svg>
+              ) : action.icon ? (
+                <HugeiconsIcon
+                  icon={getIcon(action.icon) as unknown as IconSvgElement}
+                  className="size-3.5"
+                />
+              ) : null}
+              {showsLabel && <span className="type-body-sm">{action.label}</span>}
+            </Button>
+          );
+          if (!iconOnly || isDisabled) return button;
+          return (
+            <Tooltip key={action.id}>
+              <TooltipTrigger asChild>{button}</TooltipTrigger>
+              <TooltipContent>{action.label}</TooltipContent>
+            </Tooltip>
+          );
+        })}
+        {overflow.length > 0 && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon-xs"
+                data-testid={TEST_IDS.rowActionsMenu}
+                aria-label={t("middag.ui.table.row_actions")}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <HugeiconsIcon icon={MoreHorizontalIcon} className="size-3.5" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {overflow.map((action) => {
+                const isDisabled = action.disabled?.(row) ?? false;
+                const isLoading = action.loading?.(row) ?? false;
+
+                return (
+                  <DropdownMenuItem
+                    key={action.id}
+                    data-testid={rowActionTestId(action.id)}
+                    onClick={() => {
+                      if (!isDisabled && !isLoading) action.onAction(row);
+                    }}
+                    disabled={isDisabled || isLoading}
+                    className={cn(
+                      isDangerIntent(actionIntent(action.intent)) && "text-destructive",
+                    )}
+                  >
+                    {action.icon && (
+                      <HugeiconsIcon
+                        icon={getIcon(action.icon) as unknown as IconSvgElement}
+                        className="mr-2 size-3.5"
+                      />
+                    )}
+                    {action.label}
+                  </DropdownMenuItem>
+                );
+              })}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+      </div>
+    </TooltipProvider>
   );
 }
 
@@ -1260,6 +1286,7 @@ export function DataTable<TData extends object>({
                         <td
                           key={cell.id}
                           className="border-border/50 type-body truncate overflow-hidden border-b px-4 align-middle whitespace-nowrap"
+                          onMouseEnter={titleWhenCut}
                           style={{
                             height: DENSITY_HEIGHTS[density],
                             // The cap belongs to the column, not to the text. Held on

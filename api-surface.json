@@ -1880,6 +1880,14 @@
               "kind": "interface",
               "signature": "ariaLabel?: string | undefined; className?: string | undefined; expandedItems?: Array<string> | undefined; indent?: number | undefined; items: Record<string, TreeViewNode>; rootItemId: string"
             },
+            "TruncatedText": {
+              "kind": "function",
+              "signature": "({ as: Element, asChild, tooltip, className, children, ...props }: TruncatedTextProps): ReactElement"
+            },
+            "TruncatedTextProps": {
+              "kind": "interface",
+              "signature": "extends HTMLAttributes<HTMLElement>; as?: ElementType | undefined; asChild?: boolean | undefined; children: ReactNode; tooltip?: ReactNode"
+            },
             "useAuth": {
               "kind": "function",
               "signature": "(): AuthContextValue"

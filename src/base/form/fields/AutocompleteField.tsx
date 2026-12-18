@@ -14,6 +14,7 @@ import { useCallback, useMemo, useState, type ReactElement } from "react";
 import { Combobox as ComboboxPrimitive } from "@base-ui/react";
 import { XIcon } from "lucide-react";
 
+import { TruncatedText } from "@/base/partials/TruncatedText";
 import { useTranslation } from "@/i18n/useTranslation";
 import {
   Combobox,
@@ -157,7 +158,7 @@ export function AutocompleteField({
         <ComboboxList>
           {filteredValues.map((itemValue) => (
             <ComboboxItem key={itemValue} value={itemValue} className="px-3 py-2">
-              <span className="type-body truncate">{labelOf(itemValue)}</span>
+              <TruncatedText className="type-body">{labelOf(itemValue)}</TruncatedText>
             </ComboboxItem>
           ))}
         </ComboboxList>

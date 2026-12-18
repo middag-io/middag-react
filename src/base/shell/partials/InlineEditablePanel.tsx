@@ -1,11 +1,20 @@
 "use client";
 
-import { useMemo, useRef, useState, type ReactElement, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import type { TFunction } from "i18next";
 
 import { buildFormSchema } from "@/base/form/form-schema-builder";
 import { isFieldVisible } from "@/base/form/form-utils";
 import { FormField, type HeadingLevel } from "@/base/form/FormField";
+import { TruncatedText } from "@/base/partials/TruncatedText";
 import { drawerWidth, drawerWidthStyle } from "@/base/utils/size";
 import type { FormFieldNode, FormSchemaNode } from "@/contracts/block-data";
 import { renderLabel } from "@/i18n/render-label";
@@ -176,6 +185,32 @@ export function InlineEditablePanel({
     [],
   );
 
+  // Keyboard (middag-react#206): the panel takes the focus when it opens, Esc
+  // closes it (not while saving, and not when Esc is meant for a menu or a
+  // select open inside it), and the focus goes back to whatever opened it.
+  const titleId = useId();
+  const closeRef = useRef(close);
+  const savingRef = useRef(saving);
+  useEffect(() => {
+    closeRef.current = close;
+    savingRef.current = saving;
+  });
+  useEffect(() => {
+    if (!enabled || !isOpen) return;
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    panelRef.current?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented || savingRef.current) return;
+      if (document.querySelector("[data-radix-popper-content-wrapper]")) return;
+      closeRef.current();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      if (opener?.isConnected) opener.focus();
+    };
+  }, [enabled, isOpen]);
+
   if (!enabled || !isOpen) return null;
 
   const onResizeDown = (e: React.PointerEvent) => {
@@ -231,6 +266,8 @@ export function InlineEditablePanel({
       <div
         role="dialog"
         aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
         className="bg-background z-modal shadow-overlay fixed top-0 right-0 bottom-0 flex flex-col overflow-hidden border-l"
         ref={panelRef}
         style={{ width: styleWidth }}
@@ -249,9 +286,13 @@ export function InlineEditablePanel({
                 {descriptor.subtitle}
               </div>
             )}
-            <h3 className="text-foreground type-heading-sm truncate leading-snug">
+            <TruncatedText
+              as="h3"
+              id={titleId}
+              className="text-foreground type-heading-sm leading-snug"
+            >
               {descriptor?.title ?? t("middag.ui.loading")}
-            </h3>
+            </TruncatedText>
           </div>
           <button
             type="button"

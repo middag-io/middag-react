@@ -189,3 +189,12 @@
   --chart-7: #f472b6;
   --chart-8: #4ade80;
 }
+
+/* Solid button hover (middag-react#206): in dark mode the primary, success and
+   info fills carry dark text, so their hover moves toward white. */
+.dark .theme-classic,
+[data-theme="dark"] .theme-classic {
+  --button-hover-mix-primary: white;
+  --button-hover-mix-success: white;
+  --button-hover-mix-info: white;
+}

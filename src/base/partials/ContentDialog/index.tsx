@@ -17,6 +17,7 @@
 
 import { type ReactElement } from "react";
 
+import { useReturnFocus } from "@/base/hooks/useReturnFocus";
 import { DialogBody } from "@/base/partials/DialogBody";
 import { NavErrorBoundary } from "@/base/shell/partials/NavErrorBoundary";
 import { dialogSizeClass } from "@/base/utils/size";
@@ -85,6 +86,7 @@ export function ContentDialog({
   size,
 }: ContentDialogProps): ReactElement {
   const { t } = useTranslation();
+  const returnFocus = useReturnFocus(open);
 
   return (
     <Dialog
@@ -93,7 +95,10 @@ export function ContentDialog({
         if (!isOpen) onClose();
       }}
     >
-      <DialogContent className={cn(dialogSizeClass(size), "flex max-h-[85vh] flex-col")}>
+      <DialogContent
+        className={cn(dialogSizeClass(size), "flex max-h-[85vh] flex-col")}
+        onCloseAutoFocus={returnFocus}
+      >
         <DialogHeader>
           <DialogTitle>{title ?? t("middag.ui.content_dialog.title")}</DialogTitle>
         </DialogHeader>

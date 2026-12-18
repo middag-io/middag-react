@@ -124,6 +124,8 @@ describe("CardGridBlock", () => {
     // `selectedId === id` matches string ids, not a coerced NaN.
     const selected = buttons.find((b) => b.className.includes("border-selected"));
     expect(selected?.textContent).toContain("Item Two");
+    expect(selected?.getAttribute("aria-pressed")).toBe("true");
+    expect(buttons[0].getAttribute("aria-pressed")).toBe("false");
 
     // Clicking the first card selects with the verbatim string id, not
     // Number("uuid-1") === NaN (the string-id coercion regression).
@@ -148,7 +150,10 @@ describe("CardGridBlock", () => {
       </I18nProvider>,
     );
 
-    fireEvent.click(screen.getAllByRole("button")[0]);
+    // A card that cannot be selected is not a button at all (#206): it used
+    // to be a focusable role=button that every key and click ignored.
+    expect(screen.queryAllByRole("button")).toHaveLength(0);
+    fireEvent.click(screen.getAllByText("No Id Item")[0]);
     expect(mockSelect).not.toHaveBeenCalled();
   });
 

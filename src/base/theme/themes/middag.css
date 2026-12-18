@@ -345,3 +345,10 @@
 [data-theme="dark"] .theme-middag {
   --icon-button-hover: color-mix(in oklab, var(--accent) 50%, transparent);
 }
+
+/* Solid button hover (middag-react#206): in dark mode the primary fill (light
+   cyan) carries dark text, so its hover moves toward white. */
+.dark .theme-middag,
+[data-theme="dark"] .theme-middag {
+  --button-hover-mix-primary: white;
+}

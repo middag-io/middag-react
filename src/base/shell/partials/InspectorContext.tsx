@@ -2,6 +2,7 @@
 
 import { createContext, useContext } from "react";
 
+import { TruncatedText } from "@/base/partials/TruncatedText";
 import { resolveEmphasis, resolveTone, toneBadgeClass } from "@/base/utils/tone";
 import type { Emphasis, Tone } from "@/contracts/generated";
 import { cn } from "@/lib/utils";
@@ -165,14 +166,16 @@ export function InspectorFieldValue({ field }: { field: InspectorField }) {
 
   if (field.kind === "link" && typeof field.value === "string") {
     return (
-      <a
-        href={field.value}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="text-primary truncate hover:underline"
-      >
-        {field.value.replace(/^https?:\/\//, "")}
-      </a>
+      <TruncatedText asChild>
+        <a
+          href={field.value}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-primary hover:underline"
+        >
+          {field.value.replace(/^https?:\/\//, "")}
+        </a>
+      </TruncatedText>
     );
   }
 

@@ -18,6 +18,7 @@ import { router } from "@inertiajs/core";
 import { Link, usePage } from "@inertiajs/react";
 
 import { useIsDark } from "@/base/hooks/useIsDark";
+import { TruncatedText } from "@/base/partials/TruncatedText";
 import type { EditablePanelConfig } from "@/base/shell/partials/EditablePanelContext";
 import { EditablePanelProvider } from "@/base/shell/partials/EditablePanelProvider";
 import { InlineEditablePanel } from "@/base/shell/partials/InlineEditablePanel";
@@ -85,7 +86,7 @@ function NavLeaf({ node, activeKey }: { node: NavigationNode; activeKey: string 
           aria-hidden="true"
         />
       )}
-      <span className="truncate">{label}</span>
+      <TruncatedText>{label}</TruncatedText>
       {/* The dot is colour only: name the state for screen readers too. */}
       {node.tone != null && (
         <span className="sr-only" data-testid="nav-tone-label">
@@ -173,11 +174,11 @@ function HeaderUserMenu({
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuLabel>
           <div className="flex min-w-0 flex-col">
-            <span className="type-body truncate font-medium">{auth.name}</span>
+            <TruncatedText className="type-body font-medium">{auth.name}</TruncatedText>
             {auth.email ? (
-              <span className="text-muted-foreground type-body-sm truncate font-normal">
+              <TruncatedText className="text-muted-foreground type-body-sm font-normal">
                 {auth.email}
-              </span>
+              </TruncatedText>
             ) : null}
           </div>
         </DropdownMenuLabel>
@@ -341,11 +342,13 @@ export function BasicShell({
                   <span key={`${crumb.label}-${i}`} className="flex items-center gap-1">
                     {i > 0 && <span aria-hidden="true">/</span>}
                     {crumb.href ? (
-                      <Link href={crumb.href} className="hover:text-foreground truncate">
-                        {renderLabel(crumb.label, t)}
-                      </Link>
+                      <TruncatedText asChild>
+                        <Link href={crumb.href} className="hover:text-foreground">
+                          {renderLabel(crumb.label, t)}
+                        </Link>
+                      </TruncatedText>
                     ) : (
-                      <span className="truncate">{renderLabel(crumb.label, t)}</span>
+                      <TruncatedText>{renderLabel(crumb.label, t)}</TruncatedText>
                     )}
                   </span>
                 ))}
@@ -357,9 +360,9 @@ export function BasicShell({
                 such as Moodle's on [data-slot="page-title"]). */}
             {page.title && (
               <div className="text-foreground type-body min-w-0 font-medium">
-                <TitleTag data-slot="page-title" className="truncate">
+                <TruncatedText as={TitleTag} data-slot="page-title">
                   {renderLabel(page.title, t)}
-                </TitleTag>
+                </TruncatedText>
               </div>
             )}
           </div>
