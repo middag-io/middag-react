@@ -11,7 +11,7 @@ host-provided strings resolve lazily via `useHostString`.
 | `i18next`                          | ^26.3.1 | Core translation engine (native CLDR plurals)         |
 | `react-i18next`                    | ^17.0.8 | React bindings (`useTranslation`, store re-render)    |
 | `i18next-browser-languagedetector` | ^8.2.1  | Locale detection (localStorage → navigator → htmlTag) |
-| `i18next-parser`                   | ^9.4.0  | Dev-only key extraction (`npm run i18n:extract`)      |
+| `i18next-parser`                   | 9.4.0   | Key extraction, run through npx (not installed)       |
 
 > `i18next-icu` is intentionally **not** installed — see D1.
 
@@ -75,7 +75,7 @@ to BCP-47 (`pt-BR`) by `normalizeLocale`.
 ## Extraction workflow
 
 ```bash
-npm run i18n:extract   # i18next --config i18next-parser.config.js
+npm run i18n:extract   # npx --yes i18next-parser@9.4.0 --config i18next-parser.config.js
 ```
 
 This scaffolds catalog entries for newly-added literal `t('key')` calls.
@@ -90,8 +90,10 @@ This scaffolds catalog entries for newly-added literal `t('key')` calls.
 > strings, not a source of truth — review and translate the empty pt-BR
 > scaffolds it produces before committing.
 
-Note: the binary shipped by `i18next-parser` is named `i18next` (not
-`i18next-parser`); the npm script uses the correct name.
+Note: `i18next-parser` is not a dependency. The npm script runs the pinned
+version through `npx`, so its dependency tree (cheerio and its HTML parsers) stays
+out of `package-lock.json` and out of the dependency audit. Its single binary is
+named `i18next`; `npx` runs it.
 
 ### Authoring strings
 
