@@ -101,7 +101,8 @@
   --success-foreground: oklch(0.99 0 0);
   --success-subtle: var(--middag-green-50);
   --success-muted: var(--middag-green-800);
-  --warning: var(--middag-yellow);
+  /* Brand yellow, darker so a warning mark reaches 3:1 on the light page. */
+  --warning: oklch(0.655 0.156 89.47);
   --warning-foreground: var(--middag-yellow-950);
   --warning-subtle: var(--middag-yellow-50);
   --warning-muted: var(--middag-yellow-800);
