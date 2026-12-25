@@ -70,7 +70,7 @@ The token sheets define every token on `:root`. In a host build, `cssIsolate({ s
 | `--info-text`       | `oklch(0.47 0.15 250)` | `oklch(0.76 0.12 250)` | Info-colored text (AA)      |
 
 ::: info Status text tokens
-`--success`, `--warning`, `--info` and `--destructive` are fill colors. For text in a status color use the matching `--*-text` token (`text-success-text`, `text-warning-text`, `text-info-text`, `text-destructive-text`): it keeps WCAG AA (4.5:1) on the canvas, the card, the `*-subtle` surface and the badge tints, in light and dark mode. `npm run theme:contrast` checks every text pair the components render.
+`--success`, `--warning`, `--info` and `--destructive` are fill colors. For text in a status color use the matching `--*-text` token (`text-success-text`, `text-warning-text`, `text-info-text`, `text-destructive-text`): it keeps WCAG AA (4.5:1) on the canvas, the card, the `*-subtle` surface and the badge tints, in light and dark mode. `npm run theme:contrast` checks every text pair the components render, in light and dark mode, for the default tokens and every bundled theme; a known failure is listed, with its reason, in `KNOWN_EXCEPTIONS` (`scripts/check-contrast.mjs`).
 :::
 
 ### Neutral (Surface & Structure)
