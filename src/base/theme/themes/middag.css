@@ -128,7 +128,7 @@
   --muted-foreground: oklch(0.52 0.02 276);
   --border: oklch(0.92 0.008 276);
   --input: oklch(0.87 0.012 276);
-  --ring: var(--middag-cyan-400);
+  --ring: var(--middag-cyan-600);
   --invert: oklch(0.21 0.025 276);
   --invert-foreground: oklch(0.985 0 0);
   --sidebar: oklch(0.98 0.005 276);
@@ -282,8 +282,8 @@
   --success-foreground: oklch(0.99 0 0);
   --warning: var(--middag-yellow);
   --warning-foreground: var(--middag-yellow-950);
-  --destructive: var(--middag-coral-600);
-  --destructive-foreground: oklch(0.99 0 0);
+  --destructive: var(--middag-coral-500);
+  --destructive-foreground: var(--middag-coral-950);
   --info: var(--middag-indigo);
   --info-foreground: oklch(0.99 0 0);
   --success-text: var(--success-muted);
@@ -325,13 +325,6 @@
   --shadow-lg: 0 14px 28px oklch(0 0 0 / 0.45);
   --shadow-xl: 0 24px 40px oklch(0 0 0 / 0.5);
   --shadow-2xl: 0 32px 64px oklch(0 0 0 / 0.6);
-}
-
-/* Dark: the coral destructive fill is light, so white text fails contrast;
-   use the token's dark foreground instead. */
-.dark .theme-middag .bg-destructive.text-white,
-[data-theme="dark"] .theme-middag .bg-destructive.text-white {
-  color: var(--destructive-foreground);
 }
 
 /* Icon button without background (ghost): the hover it always had, in the
