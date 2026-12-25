@@ -40,9 +40,10 @@ jobs:
       - name: Static checks
         run: npm run check
 
-      # WCAG contrast of the theme tokens (text 4.5:1, focus ring 3:1) in
-      # light and dark mode. The same check runs in the vitest suite; this
-      # step prints the measured table in the job log.
+      # WCAG contrast of the theme tokens (text 4.5:1, focus ring and input
+      # border 3:1) in light and dark mode, for the default tokens and every
+      # bundled theme. Known failures are named in KNOWN_EXCEPTIONS. The same
+      # check runs in the vitest suite; this step prints the table in the log.
       - name: Theme contrast gate
         run: npm run theme:contrast
 
