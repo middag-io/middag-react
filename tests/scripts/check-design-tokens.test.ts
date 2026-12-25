@@ -43,6 +43,14 @@ describe("check-design-tokens scanner", () => {
     ]);
   });
 
+  it("flags a bare duration inside animate-[…], not a token or a plain animation", () => {
+    expect(
+      rules(
+        `"animate-[slideIn_250ms_ease-out] animate-[fade_0.2s] animate-[slideIn_var(--duration-slow)_ease-out] animate-spin z-command"`,
+      ),
+    ).toEqual(["motion:animate-[slideIn_250ms_ease-out]", "motion:animate-[fade_0.2s]"]);
+  });
+
   it("does not read semantic tokens as palette colors", () => {
     expect(
       rules(`"bg-primary text-destructive-text border-input ring-ring bg-(--highlight-1-subtle)"`),

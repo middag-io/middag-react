@@ -88,9 +88,9 @@
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.66 0.16 84.429); /* darker than the original yellow: 3:1 on the card */
   --chart-5: oklch(0.62 0.17 70.08); /* darker than the original amber: 3:1 on the card */
-  --chart-6: #7c3aed;
-  --chart-7: #db2777;
-  --chart-8: #16a34a;
+  --chart-6: oklch(0.5413 0.2466 293.01); /* #7c3aed */
+  --chart-7: oklch(0.5916 0.218 0.58); /* #db2777 */
+  --chart-8: oklch(0.6271 0.1699 149.21); /* #16a34a */
 
   /* ── Typography ── */
   --font-sans:
@@ -132,9 +132,9 @@
   --space-20: 80px;
 
   /* ── Typography Scale ──
-     Public override points: no engine component reads --text-* today (the
-     components use Tailwind text utilities). Hosts may set or read them, so
-     they stay; do not remove them as unused. */
+     Deprecated: no engine component reads --text-* (the components use the
+     type-* styles of design-tokens.css). They stay in 2.x so a host that sets
+     or reads them keeps working, and go in the next major. */
   --text-display: clamp(1.75rem, 4vw, 2rem); /* 32px — hero, page title destaque */
   --text-h1: 1.5rem; /* 24px — page title (1 per page) */
   --text-h2: 1.25rem; /* 20px — section title */
@@ -163,13 +163,14 @@
 
   /* ── Layout Dimensions ── */
   --content-max-width: 1296px;
-  --content-narrow: 720px;
   --content-wide: 1440px;
   --sidebar-width: 260px;
-  --sidebar-width-collapsed: 60px;
+  --sidebar-width-collapsed: 60px; /* deprecated: unread; goes in the next major */
   --sidebar-width-mobile: 300px;
 
   /* ── Breakpoints ── */
+  /* Deprecated: no component reads --breakpoint-* (the layouts use the Tailwind
+     breakpoints); they stay in 2.x and go in the next major. */
   --breakpoint-sm: 640px;
   --breakpoint-md: 768px;
   --breakpoint-lg: 1024px;
@@ -177,9 +178,9 @@
   --breakpoint-2xl: 1536px;
 
   /* ── Component Sizing (touch targets) ──
-     Public override points: no engine component reads --size-* today
-     (tailwind-theme.css maps some of them, but no utility uses the mapping).
-     Hosts may set or read them, so they stay; do not remove them as unused. */
+     Deprecated: no engine component reads --size-* (tailwind-theme.css maps
+     some of them, but no utility uses the mapping). They stay in 2.x so a host
+     that sets or reads them keeps working, and go in the next major. */
   --size-button-sm: 32px;
   --size-button-md: 36px;
   --size-button-lg: 44px;
@@ -297,9 +298,9 @@
   --chart-3: oklch(0.5 0.07 227.392);
   --chart-4: oklch(0.85 0.17 84.429);
   --chart-5: oklch(0.8 0.17 70.08);
-  --chart-6: #a78bfa;
-  --chart-7: #f472b6;
-  --chart-8: #4ade80;
+  --chart-6: oklch(0.709 0.1592 293.54); /* #a78bfa */
+  --chart-7: oklch(0.7253 0.1752 349.76); /* #f472b6 */
+  --chart-8: oklch(0.8003 0.1821 151.71); /* #4ade80 */
 
   /* ── Shadows (higher opacity for dark surfaces) ── */
   --shadow-xs: 0 1px 2px oklch(0 0 0 / 0.2);

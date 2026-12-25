@@ -285,6 +285,10 @@
 @utility z-toast {
   z-index: var(--z-toast, 60);
 }
+/* Above toasts: the command palette and the skip link. */
+@utility z-command {
+  z-index: var(--z-command, 100);
+}
 
 /* ── Radius scale ────────────────────────────────────────────────────────────
  * Four steps derived from each theme's base radius (--radius), so every theme keeps
@@ -319,15 +323,15 @@
  * the semantic roles, never these. */
 :root,
 .theme-classic {
-  --highlight-1: #2563eb;
-  --highlight-2: #0d9488;
-  --highlight-3: #16a34a;
-  --highlight-4: #d97706;
-  --highlight-5: #ea580c;
-  --highlight-6: #dc2626;
-  --highlight-7: #7c3aed;
-  --highlight-8: #db2777;
-  --highlight-9: #6b7280;
+  --highlight-1: oklch(0.5461 0.2152 262.88); /* #2563eb */
+  --highlight-2: oklch(0.6002 0.1038 184.7); /* #0d9488 */
+  --highlight-3: oklch(0.6271 0.1699 149.21); /* #16a34a */
+  --highlight-4: oklch(0.6658 0.1574 58.32); /* #d97706 */
+  --highlight-5: oklch(0.6461 0.1943 41.12); /* #ea580c */
+  --highlight-6: oklch(0.5771 0.2152 27.33); /* #dc2626 */
+  --highlight-7: oklch(0.5413 0.2466 293.01); /* #7c3aed */
+  --highlight-8: oklch(0.5916 0.218 0.58); /* #db2777 */
+  --highlight-9: oklch(0.551 0.0234 264.36); /* #6b7280 */
 }
 
 /* Levels of each color, mixed over the theme background: subtle (tag fill), border

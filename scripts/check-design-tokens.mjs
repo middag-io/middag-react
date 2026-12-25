@@ -133,12 +133,20 @@ const RULES = [
   {
     id: "layer",
     re: new RegExp(START + VARIANT + String.raw`-?z-(?:\d+|\[[^\]]+\])` + END, "g"),
-    why: "bare z-index; use z-sticky, z-dropdown, z-overlay, z-popover, z-modal or z-toast",
+    why: "bare z-index; use z-sticky, z-dropdown, z-overlay, z-popover, z-modal, z-toast or z-command",
   },
   {
     id: "motion",
     re: new RegExp(START + VARIANT + String.raw`duration-(?:\d+|\[[^\]]+\])` + END, "g"),
     why: "bare duration; use duration-fast, duration-normal, duration-moderate or duration-slow",
+  },
+  {
+    id: "motion",
+    re: new RegExp(
+      START + VARIANT + String.raw`animate-\[[^\]\s]*?_\d+(?:\.\d+)?m?s(?:_[^\]\s]*)?\]` + END,
+      "g",
+    ),
+    why: "bare duration inside animate-[…]; use a duration token (var(--duration-*))",
   },
 ];
 

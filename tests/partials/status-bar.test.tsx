@@ -36,23 +36,24 @@ describe("StatusBar", () => {
 describe("StatusIndicator", () => {
   afterEach(() => cleanup());
 
-  it("builds a localized aria-label with the label text", () => {
+  it("shows the label as visible text, with no aria-label on a generic span", () => {
     render(
       <I18nProvider>
         <StatusIndicator status="active" label="Active" />
       </I18nProvider>,
     );
 
-    expect(screen.getByLabelText("Status: Active")).toBeDefined();
+    expect(screen.getByText("Active")).toBeDefined();
+    expect(document.querySelector("[aria-label]")).toBeNull();
   });
 
-  it("falls back to the status value when no label is given", () => {
+  it("names the status for screen readers (visually hidden) when no label is given", () => {
     render(
       <I18nProvider>
         <StatusIndicator status="connected" />
       </I18nProvider>,
     );
 
-    expect(screen.getByLabelText("Status: connected")).toBeDefined();
+    expect(screen.getByText("Status: connected").className).toContain("sr-only");
   });
 });
