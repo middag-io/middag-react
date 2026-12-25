@@ -1,5 +1,24 @@
 # Changelog
 
+## [2.0.0-rc.3](https://github.com/middag-io/middag-react/compare/ui-contracts-v2.0.0-rc.2...ui-contracts-v2.0.0-rc.3) (2026-12-25)
+
+
+### ⚠ BREAKING CHANGES
+
+* **contracts:** NotificationLevel no longer lists `error`; use `danger`.
+
+### Features
+
+* **actions:** open a panel action on the record it names, or as a fixed resource (UI-006) ([c462727](https://github.com/middag-io/middag-react/commit/c462727ab6dbee462ee6082ac540298b048f5af4))
+* **contracts:** mirror the panel target keys of UI-006 ([76b5fe0](https://github.com/middag-io/middag-react/commit/76b5fe077166f39996d10ef7741fd00aa408a2b4))
+* **contracts:** read the danger notification level of middag-php-ui v2.0.0-rc.12 ([8bb82af](https://github.com/middag-io/middag-react/commit/8bb82af6a3254e34d0bab2096a4aeeea736a5254)), closes [#229](https://github.com/middag-io/middag-react/issues/229)
+
+
+### Bug Fixes
+
+* **contracts:** name the released tag as the source, not the pull request ([c1669f9](https://github.com/middag-io/middag-react/commit/c1669f9bb525ef212a0fea392a1fa0ed81750d97))
+* **contracts:** name the released tag as the source, not the pull request ([84a7dd8](https://github.com/middag-io/middag-react/commit/84a7dd8163d5033635310fd52a1106888fbc0f99))
+
 ## [2.0.0-rc.2](https://github.com/middag-io/middag-react/compare/ui-contracts-v2.0.0-rc.1...ui-contracts-v2.0.0-rc.2) (2026-12-16)
 
 
