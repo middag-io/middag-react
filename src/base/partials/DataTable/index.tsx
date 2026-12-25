@@ -149,7 +149,7 @@ function RowActionButtons<TData>({
             >
               {isLoading ? (
                 <svg
-                  className="size-3.5 animate-spin"
+                  className="icon-sm animate-spin"
                   xmlns="http://www.w3.org/2000/svg"
                   fill="none"
                   viewBox="0 0 24 24"
@@ -171,7 +171,7 @@ function RowActionButtons<TData>({
               ) : action.icon ? (
                 <HugeiconsIcon
                   icon={getIcon(action.icon) as unknown as IconSvgElement}
-                  className="size-3.5"
+                  className="icon-sm"
                 />
               ) : null}
               {showsLabel && <span className="type-body-sm">{action.label}</span>}
@@ -195,7 +195,7 @@ function RowActionButtons<TData>({
                 aria-label={t("middag.ui.table.row_actions")}
                 onClick={(e) => e.stopPropagation()}
               >
-                <HugeiconsIcon icon={MoreHorizontalIcon} className="size-3.5" />
+                <HugeiconsIcon icon={MoreHorizontalIcon} className="icon-sm" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
@@ -218,7 +218,7 @@ function RowActionButtons<TData>({
                     {action.icon && (
                       <HugeiconsIcon
                         icon={getIcon(action.icon) as unknown as IconSvgElement}
-                        className="mr-2 size-3.5"
+                        className="icon-sm mr-2"
                       />
                     )}
                     {action.label}
@@ -395,13 +395,7 @@ const DENSITY_HEIGHTS: Record<DensityLevel, string> = {
 /** Density icon SVGs — distinct line spacing per level */
 const DENSITY_ICONS: Record<DensityLevel, ReactElement> = {
   compact: (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      className="h-3.5 w-3.5"
-    >
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="icon-sm">
       <line x1="4" y1="7" x2="20" y2="7" />
       <line x1="4" y1="11" x2="20" y2="11" />
       <line x1="4" y1="15" x2="20" y2="15" />
@@ -409,26 +403,14 @@ const DENSITY_ICONS: Record<DensityLevel, ReactElement> = {
     </svg>
   ),
   comfortable: (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      className="h-3.5 w-3.5"
-    >
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="icon-sm">
       <line x1="4" y1="7" x2="20" y2="7" />
       <line x1="4" y1="12" x2="20" y2="12" />
       <line x1="4" y1="17" x2="20" y2="17" />
     </svg>
   ),
   spacious: (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      className="h-3.5 w-3.5"
-    >
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="icon-sm">
       <line x1="4" y1="8" x2="20" y2="8" />
       <line x1="4" y1="16" x2="20" y2="16" />
     </svg>
@@ -518,7 +500,7 @@ function MinimalColumnHeader<TData, TValue>({
           }
           data-sort={isSorted || "none"}
           className={cn(
-            "ml-1 size-3.5 shrink-0",
+            "icon-sm ml-1 shrink-0",
             isSorted ? "text-primary" : "text-muted-foreground",
           )}
           aria-hidden="true"
@@ -1046,7 +1028,7 @@ export function DataTable<TData extends object>({
         {searchable && (
           <div className="relative w-[220px]">
             <svg
-              className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2"
+              className="text-muted-foreground icon-sm pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -1125,11 +1107,7 @@ export function DataTable<TData extends object>({
                   title={t("middag.ui.table.columns")}
                   aria-label={t("middag.ui.table.columns")}
                 >
-                  <HugeiconsIcon
-                    icon={SlidersHorizontalIcon}
-                    strokeWidth={2}
-                    className="h-3.5 w-3.5"
-                  />
+                  <HugeiconsIcon icon={SlidersHorizontalIcon} strokeWidth={2} className="icon-sm" />
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48">
@@ -1179,7 +1157,7 @@ export function DataTable<TData extends object>({
               fill={savedView ? "currentColor" : "none"}
               stroke="currentColor"
               strokeWidth={2}
-              className="h-3.5 w-3.5"
+              className="icon-sm"
             >
               <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
             </svg>

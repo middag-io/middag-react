@@ -103,7 +103,7 @@ export function ActivityTimelineBlock({
                     toneStyle(entry.tone).onSolid,
                   )}
                 >
-                  <HugeiconsIcon icon={getIcon(entry.icon)} size={14} />
+                  <HugeiconsIcon icon={getIcon(entry.icon)} className="icon-sm" />
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline justify-between gap-2">

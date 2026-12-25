@@ -118,7 +118,7 @@ export function EntityItem({
                 {action.icon && (
                   <HugeiconsIcon
                     icon={getIcon(action.icon)}
-                    className="size-4"
+                    className="icon-md"
                     aria-hidden="true"
                   />
                 )}

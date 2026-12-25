@@ -48,6 +48,8 @@ export interface EmptyPlaceholderProps {
   ctaSecondary?: { label: string; href: string };
 }
 
+// design-tokens-ignore: the empty-state icon (32–56px) is an illustration, not an icon, so it
+// stays above the icon scale (icon-xs … icon-xl); decision of 25/12/2026.
 const VARIANT_CONFIG: Record<
   EmptyPlaceholderVariant,
   { iconSize: number; padding: string; maxDescWidth: string }

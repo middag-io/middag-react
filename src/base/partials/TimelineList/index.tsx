@@ -86,7 +86,7 @@ function EntryDetail({ detail, entryId }: { detail: string; entryId: string }): 
       >
         <HugeiconsIcon
           icon={expanded ? ArrowDown01Icon : ArrowRight01Icon}
-          size={10}
+          className="icon-xs"
           aria-hidden="true"
         />
         <span>
@@ -136,7 +136,7 @@ function TimelineEntryRow({
         )}
         aria-hidden="true"
       >
-        <HugeiconsIcon icon={iconData} size={12} />
+        <HugeiconsIcon icon={iconData} className="icon-xs" />
       </div>
 
       {/* Content */}

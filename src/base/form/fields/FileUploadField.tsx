@@ -169,6 +169,7 @@ export function FileUploadField({
         {files.length === 0 ? (
           /* Empty state */
           <div className="flex flex-col items-center gap-2 py-4">
+            {/* design-tokens-ignore: the drop-zone icon (32px) is an illustration, not an icon, so it stays above the icon scale; decision of 25/12/2026. */}
             <HugeiconsIcon
               icon={Upload01Icon}
               className={cn("size-8", isDragging ? "text-primary" : "text-muted-foreground")}
@@ -205,7 +206,7 @@ export function FileUploadField({
                   <div className="bg-muted rounded-small flex size-10 shrink-0 items-center justify-center border">
                     <HugeiconsIcon
                       icon={FileEmpty02Icon}
-                      className="text-muted-foreground size-5"
+                      className="text-muted-foreground icon-lg"
                     />
                   </div>
                 )}
@@ -225,7 +226,7 @@ export function FileUploadField({
                   disabled={disabled}
                   aria-label={t("middag.ui.form.file_remove", { name: fileItem.file.name })}
                 >
-                  <HugeiconsIcon icon={Cancel01Icon} className="size-3.5" />
+                  <HugeiconsIcon icon={Cancel01Icon} className="icon-sm" />
                 </Button>
               </div>
             ))}

@@ -275,6 +275,20 @@ Public override point: only `--z-toast` is read by the engine (the page progress
 | `--z-toast`    | `60`  | Toast notifications             |
 | `--z-command`  | `100` | Command palette (always on top) |
 
+### Icon Sizes
+
+The size of an icon itself, not of the box around it (a 32px icon button is a box; its icon is `icon-md`). Use the utility on the icon: `<HugeiconsIcon icon={…} className="icon-sm" />`. `lint:design` flags an icon sized by a number (`size={14}`).
+
+An illustration is not an icon: the large icon of an empty state (32–56px) and of the file drop zone (32px) stays above the scale, with a `design-tokens-ignore` comment.
+
+| Token            | Value  | Utility   | Use                                   |
+| ---------------- | ------ | --------- | ------------------------------------- |
+| `--icon-size-xs` | `12px` | `icon-xs` | Inside badges, next to small text     |
+| `--icon-size-sm` | `14px` | `icon-sm` | Compact menus, tags, small buttons    |
+| `--icon-size-md` | `16px` | `icon-md` | Default: buttons, fields, sidebar     |
+| `--icon-size-lg` | `20px` | `icon-lg` | Alerts, section titles, large buttons |
+| `--icon-size-xl` | `24px` | `icon-xl` | Empty states, highlights, headers     |
+
 ---
 
 ## Built-in Themes {#built-in-themes}

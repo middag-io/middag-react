@@ -51,7 +51,7 @@ export function StatusIndicator({
 }: StatusIndicatorProps): ReactElement {
   const { t } = useTranslation();
   const tone = getStatusTone(status);
-  const iconSize = size === "sm" ? "size-3.5" : "size-4";
+  const iconSize = size === "sm" ? "icon-sm" : "icon-md";
 
   return (
     <span className="inline-flex items-center gap-2">

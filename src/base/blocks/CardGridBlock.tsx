@@ -229,7 +229,7 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
                           <Link href={editHref}>
                             <HugeiconsIcon
                               icon={getIcon("edit") as unknown as IconSvgElement}
-                              className="size-3.5"
+                              className="icon-sm"
                             />
                           </Link>
                         </Button>
@@ -260,7 +260,7 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
                         {action.icon ? (
                           <HugeiconsIcon
                             icon={getIcon(action.icon) as unknown as IconSvgElement}
-                            className="size-3.5"
+                            className="icon-sm"
                           />
                         ) : (
                           <span className="type-body-sm">{label}</span>

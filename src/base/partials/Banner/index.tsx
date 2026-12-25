@@ -62,7 +62,7 @@ export function Banner({
         className,
       )}
     >
-      <Icon aria-hidden className="size-4 shrink-0" />
+      <Icon aria-hidden className="icon-md shrink-0" />
       <span className="sr-only">{t(v.label)}:</span>
       <span>{children}</span>
       {action && <span className="[&_a]:underline [&_a]:underline-offset-2">{action}</span>}

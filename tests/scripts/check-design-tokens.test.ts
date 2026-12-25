@@ -51,6 +51,25 @@ describe("check-design-tokens scanner", () => {
     ).toEqual(["motion:animate-[slideIn_250ms_ease-out]", "motion:animate-[fade_0.2s]"]);
   });
 
+  it("flags an icon sized by a number, on one line or several, not the icon scale", () => {
+    const findings = scanSource(
+      [
+        `<HugeiconsIcon icon={A} size={14} />`,
+        `<HugeiconsIcon`,
+        `  icon={B}`,
+        `  size={18}`,
+        `/>`,
+        `<HugeiconsIcon icon={C} className="icon-sm" />`,
+        `<HugeiconsIcon icon={D} size={config.iconSize} />`,
+      ].join("\n"),
+    );
+
+    expect(findings.map((f) => `${f.rule}:${f.line}:${f.match}`)).toEqual([
+      "icon:1:size={14}",
+      "icon:2:size={18}",
+    ]);
+  });
+
   it("does not read semantic tokens as palette colors", () => {
     expect(
       rules(`"bg-primary text-destructive-text border-input ring-ring bg-(--highlight-1-subtle)"`),
