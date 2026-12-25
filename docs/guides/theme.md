@@ -138,7 +138,7 @@ The token sheets define every token on `:root`. In a host build, `cssIsolate({ s
 
 ### Typography Scale
 
-Public override point: no engine component reads these tokens today. They are kept for hosts to set or read and will not be removed as unused.
+**Deprecated:** no engine component reads these tokens. They stay in 2.x, so a host that sets or reads them keeps working, and will be removed in the next major. Use the `type-*` styles instead.
 
 | Token             | Default                     | Purpose                                      |
 | ----------------- | --------------------------- | -------------------------------------------- |
@@ -223,16 +223,18 @@ When `prefers-reduced-motion: reduce` is active, all animation and transition du
 
 ### Layout Dimensions
 
-| Token                       | Value    | Purpose                             |
-| --------------------------- | -------- | ----------------------------------- |
-| `--content-max-width`       | `1280px` | Default content container max-width |
-| `--content-narrow`          | `720px`  | Narrow content (forms, articles)    |
-| `--content-wide`            | `1440px` | Wide content (dashboards)           |
-| `--sidebar-width`           | `260px`  | Sidebar expanded width              |
-| `--sidebar-width-collapsed` | `60px`   | Sidebar collapsed width             |
-| `--sidebar-width-mobile`    | `300px`  | Sidebar width on mobile (overlay)   |
+| Token                       | Value    | Purpose                                        |
+| --------------------------- | -------- | ---------------------------------------------- |
+| `--content-max-width`       | `1280px` | Default content container max-width            |
+| `--content-narrow`          | `864px`  | Narrow content (forms, articles)               |
+| `--content-wide`            | `1440px` | Wide content (dashboards)                      |
+| `--sidebar-width`           | `260px`  | Sidebar expanded width                         |
+| `--sidebar-width-collapsed` | `60px`   | Deprecated (unread; removed in the next major) |
+| `--sidebar-width-mobile`    | `300px`  | Sidebar width on mobile (overlay)              |
 
 ### Breakpoints
+
+**Deprecated:** no engine component reads these tokens. They stay in 2.x, so a host that sets or reads them keeps working, and will be removed in the next major. The layouts use the Tailwind breakpoints (`sm:`, `md:`, `lg:`).
 
 | Token              | Value    | Purpose        |
 | ------------------ | -------- | -------------- |
@@ -244,7 +246,7 @@ When `prefers-reduced-motion: reduce` is active, all animation and transition du
 
 ### Component Sizing
 
-Public override point: no engine component reads these tokens today. They are kept for hosts to set or read and will not be removed as unused.
+**Deprecated:** no engine component reads these tokens. They stay in 2.x, so a host that sets or reads them keeps working, and will be removed in the next major.
 
 | Token                 | Value  | Purpose                            |
 | --------------------- | ------ | ---------------------------------- |
@@ -446,8 +448,6 @@ Create named theme variants by nesting token overrides under a class:
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 8px;
-  --size-table-row: 44px;
-  --size-button-md: 34px;
 
   /* Sidebar */
   --sidebar: oklch(0.15 0.03 230);
@@ -766,7 +766,7 @@ with `theme.css` get the utilities on demand:
 | Radius scale      | `--radius-small`, `--radius-medium`, `--radius-large`, `--radius-round` (from the theme's `--radius`)           | `rounded-small`, `rounded-medium`, `rounded-large`, `rounded-round`                                                                                               |
 | Highlight colors  | `--highlight-1` … `--highlight-9`, each with `-subtle`, `-border`, `-text`                                      | `tag-highlight-1` … `tag-highlight-9`                                                                                                                             |
 | State and layout  | `--opacity-disabled`, `--border-width`, `--border-width-selected`, `--border-width-focused`, `--content-narrow` | `opacity-disabled`, `max-w-content`, `max-w-content-narrow`                                                                                                       |
-| Motion and layers | the existing `--duration-*` and `--z-*`                                                                         | `duration-fast/normal/moderate/slow`, `z-sticky` … `z-toast`                                                                                                      |
+| Motion and layers | the existing `--duration-*` and `--z-*`                                                                         | `duration-fast/normal/moderate/slow`, `z-sticky` … `z-command`                                                                                                    |
 | Dialog widths     | `--dialog-width-sm/md/lg/xl` (400, 600, 800, 968px), `--dialog-padding`                                         | used by `dialogSizeClass`                                                                                                                                         |
 
 Highlight colors have no meaning: use them to tell apart things of the same

@@ -90,9 +90,9 @@
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.66 0.16 84.429); /* darker than the original yellow: 3:1 on the card */
   --chart-5: oklch(0.62 0.17 70.08); /* darker than the original amber: 3:1 on the card */
-  --chart-6: #7c3aed;
-  --chart-7: #db2777;
-  --chart-8: #16a34a;
+  --chart-6: oklch(0.5413 0.2466 293.01); /* #7c3aed */
+  --chart-7: oklch(0.5916 0.218 0.58); /* #db2777 */
+  --chart-8: oklch(0.6271 0.1699 149.21); /* #16a34a */
 
   /* --- Radii (Maia — generous) ------------------------------------------- */
   --radius: 0.625rem;
@@ -185,9 +185,9 @@
   --chart-3: oklch(0.5 0.07 227.392);
   --chart-4: oklch(0.85 0.17 84.429);
   --chart-5: oklch(0.8 0.17 70.08);
-  --chart-6: #a78bfa;
-  --chart-7: #f472b6;
-  --chart-8: #4ade80;
+  --chart-6: oklch(0.709 0.1592 293.54); /* #a78bfa */
+  --chart-7: oklch(0.7253 0.1752 349.76); /* #f472b6 */
+  --chart-8: oklch(0.8003 0.1821 151.71); /* #4ade80 */
 }
 
 /* Solid button hover (middag-react#206): in dark mode the primary, success and

@@ -158,7 +158,7 @@
     "sidebarWidthCollapsed": "60px",
     "sidebarWidthMobile": "300px",
     "contentMaxWidth": "1280px",
-    "contentNarrow": "720px",
+    "contentNarrow": "864px",
     "contentWide": "1440px"
   },
   "componentSizing": {

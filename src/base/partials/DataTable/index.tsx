@@ -1187,6 +1187,12 @@ export function DataTable<TData extends object>({
         )}
       </div>
 
+      {/* Load announcement: the skeleton is visual only, so a status region (in
+          the page from the start, so screen readers watch it) says when rows load. */}
+      <span role="status" className="sr-only">
+        {isLoading ? t("middag.ui.loading") : ""}
+      </span>
+
       {/* Table or Empty State */}
       {isEmpty ? (
         <EmptyPlaceholder
@@ -1219,6 +1225,7 @@ export function DataTable<TData extends object>({
           role="region"
           aria-label={t("middag.ui.table.scroll_region")}
           tabIndex={0}
+          aria-busy={isLoading || undefined}
         >
           <table className="w-full border-collapse">
             <thead>

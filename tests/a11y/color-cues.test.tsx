@@ -38,6 +38,20 @@ describe("StatusIndicator", () => {
     expect(icons.every((icon) => icon.getAttribute("aria-hidden") === "true")).toBe(true);
   });
 
+  it("names a state with no label for screen readers, not with an aria-label on a span", () => {
+    const { container } = render(
+      <I18nProvider>
+        <StatusIndicator status="failed" />
+        <StatusIndicator status="active" label="Online" />
+      </I18nProvider>,
+    );
+
+    expect(container.querySelector("[aria-label]")).toBeNull();
+    expect(screen.getByText("Status: failed").className).toContain("sr-only");
+    expect(screen.queryByText("Status: active")).toBeNull();
+    expect(screen.getByText("Online")).toBeDefined();
+  });
+
   it("draws an unknown status with the neutral icon and keeps its name", () => {
     const { container } = render(
       <I18nProvider>
@@ -46,7 +60,7 @@ describe("StatusIndicator", () => {
     );
 
     expect(container.querySelector("svg")?.getAttribute("data-tone")).toBe("neutral");
-    expect(screen.getByLabelText("Status: plasma")).toBeDefined();
+    expect(screen.getByText("Status: plasma").className).toContain("sr-only");
   });
 });
 
