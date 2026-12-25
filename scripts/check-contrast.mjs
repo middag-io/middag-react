@@ -134,22 +134,6 @@ export const KNOWN_EXCEPTIONS = [
     reason:
       "MIDDAG keeps its pale --input form border: decision of the design system owner on 21/12/2026 (borders, option A), reconfirmed on 25/12/2026.",
   })),
-  {
-    file: "src/base/theme/themes/middag.css",
-    mode: "light",
-    fg: "ring",
-    bg: "background",
-    kind: "temporary",
-    reason: "MIDDAG light focus ring (cyan) below 3:1; to fix in the next pull request.",
-  },
-  ...["background", "card"].map((bg) => ({
-    file: "src/base/theme/themes/middag.css",
-    mode: "dark",
-    fg: "destructive",
-    bg,
-    kind: "temporary",
-    reason: "MIDDAG dark destructive as text below 4.5:1; to fix in the next pull request.",
-  })),
 ];
 
 const exceptionKey = (e) => [e.file, e.mode, e.fg, e.bg].join("|");
