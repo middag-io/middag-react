@@ -1,5 +1,42 @@
 # Changelog
 
+## [2.0.0-rc.5](https://github.com/middag-io/middag-react/compare/v2.0.0-rc.4...v2.0.0-rc.5) (2026-12-25)
+
+
+### Features
+
+* **a11y:** a second cue beyond color for status, navigation tone, sort and chart series ([8a3d37a](https://github.com/middag-io/middag-react/commit/8a3d37af97d95bc7d1cdd12039d0fffb78d958c3))
+* **a11y:** a second cue beyond color for status, navigation tone, sort and chart series ([98225ba](https://github.com/middag-io/middag-react/commit/98225baf138214ad66bbc2c2e5deea337ccd8d00)), closes [#206](https://github.com/middag-io/middag-react/issues/206)
+* **a11y:** keyboard, names, disabled opacity and truncated text from the [#206](https://github.com/middag-io/middag-react/issues/206) audit ([b1cb8c8](https://github.com/middag-io/middag-react/commit/b1cb8c8f2089cd3ec2905c21cd04deb1b03e6c1d))
+* **a11y:** keyboard, names, disabled opacity and truncated text from the [#206](https://github.com/middag-io/middag-react/issues/206) audit ([c60613c](https://github.com/middag-io/middag-react/commit/c60613c15fa147914cace34516c7780624225a7a))
+* exige Node 22 ou mais novo ([d5fcdc4](https://github.com/middag-io/middag-react/commit/d5fcdc4e0352820960ebe685e09824235c4c9c0e))
+* exige Node 22 ou mais novo ([7359515](https://github.com/middag-io/middag-react/commit/735951562361d27707861fd4ef727f952ef6b8ae))
+* **theme:** add an icon size scale and apply it to the engine's icons ([e398891](https://github.com/middag-io/middag-react/commit/e398891f28cbe0cc11505d2151cc87d90a17b86d))
+* **theme:** add an icon size scale and apply it to the engine's icons ([88a2bea](https://github.com/middag-io/middag-react/commit/88a2beac00e51188df412f975ce6afd70c64dab3))
+
+
+### Bug Fixes
+
+* **a11y:** name status icons and announce table loading; tidy theme tokens ([7e7033e](https://github.com/middag-io/middag-react/commit/7e7033e9b0c86b743ca8cb6d4895af86528ac389))
+* **a11y:** name status icons and announce table loading; tidy theme tokens ([af6d5d6](https://github.com/middag-io/middag-react/commit/af6d5d6e8890a56e9e1825015fa5a9880419ea87))
+* **deps:** bump es-toolkit to 1.54.0 for GHSA-mc5p-3gj7-h877 ([1915825](https://github.com/middag-io/middag-react/commit/1915825f2bf536cbae197ef967d693f4ad03d348))
+* **deps:** clear the high audit advisories (es-toolkit, domutils) ([96c6295](https://github.com/middag-io/middag-react/commit/96c62958f0e39db550d882b33ed5151a3c0cc7b2))
+* **deps:** move parse5 to 8.1.1 for GHSA-wp8c-jm64-5g84 ([59bded6](https://github.com/middag-io/middag-react/commit/59bded6ad6fa3c85d40cf4ffaaffec8374775168))
+* **deps:** move parse5 to 8.1.1 for GHSA-wp8c-jm64-5g84 ([2b077f7](https://github.com/middag-io/middag-react/commit/2b077f7740ccb0c385c224427c14a2fb5343fa54))
+* **deps:** run i18next-parser through npx to drop domutils 3 (GHSA-42h4-gpjh-8xhf) ([9b9fbc1](https://github.com/middag-io/middag-react/commit/9b9fbc1a3ccfab25dadceb1504fa0d3dd4ffea1d))
+* **theme:** darken the light-mode warning color of classic and middag ([7ef6047](https://github.com/middag-io/middag-react/commit/7ef60479b3f84ff3166b98e95539a25357215a1c))
+* **theme:** darken the light-mode warning color of classic and middag to 3:1 ([6d2b7f5](https://github.com/middag-io/middag-react/commit/6d2b7f5e95e6ff62bdb6e23def1c2f645d415c90))
+* **theme:** keep the MIDDAG dark status colors in the isolated build ([5792019](https://github.com/middag-io/middag-react/commit/5792019af0efe0117a56598cbb79ce86926b0bd5))
+* **theme:** keep the MIDDAG dark status colors in the isolated build ([279e0fb](https://github.com/middag-io/middag-react/commit/279e0fbff8920cea2b43d97d41912b1cdf090257))
+* **theme:** measure dark mode and every bundled theme in the contrast gate ([294e325](https://github.com/middag-io/middag-react/commit/294e3252d1db544f445f871f386195af7ebe7440))
+* **theme:** measure dark mode and every bundled theme in the contrast gate ([f13a8df](https://github.com/middag-io/middag-react/commit/f13a8df23de00366cbbcfebd10d74795060bdca8))
+* **theme:** one dark-mode condition for the theme tokens and the dark: variant ([8702a0d](https://github.com/middag-io/middag-react/commit/8702a0dcb2ceeac444323e2e6feafbb88b16d9e1))
+* **theme:** one dark-mode condition for the theme tokens and the dark: variant ([1e69890](https://github.com/middag-io/middag-react/commit/1e6989012032a21ab192094e28da8bae84ffb213))
+* **theme:** raise the classic border contrast to the middag level ([5a1d169](https://github.com/middag-io/middag-react/commit/5a1d16974fc76ebf9f82c68f894da300b89a8142))
+* **theme:** raise the classic border contrast to the middag level ([6949eb7](https://github.com/middag-io/middag-react/commit/6949eb75c0c17e0caaf5944518ef2f26f5df69ec))
+* **theme:** raise the MIDDAG focus ring and dark destructive contrast ([caccba7](https://github.com/middag-io/middag-react/commit/caccba729a0f2c2c9a319c28dcb4d36840d6028f))
+* **theme:** raise the MIDDAG focus ring and dark destructive contrast ([cec3054](https://github.com/middag-io/middag-react/commit/cec30549d464576a80ce0e0d19cce243af7676bc))
+
 ## [2.0.0-rc.4](https://github.com/middag-io/middag-react/compare/v2.0.0-rc.3...v2.0.0-rc.4) (2026-12-17)
 
 
