@@ -169,6 +169,9 @@ function files(dir) {
   return out;
 }
 
+const ICON_SIZE_PROP = /<HugeiconsIcon\b[^>]*?\bsize=\{\s*\d+\s*\}/g;
+const ICON_WHY = "icon sized by a number; use icon-xs, icon-sm, icon-md, icon-lg or icon-xl";
+
 export function scanSource(source, file = "<input>") {
   const findings = [];
   const lines = source.split("\n");
@@ -186,6 +189,15 @@ export function scanSource(source, file = "<input>") {
       }
     }
   });
+  // An icon sized by a number (`<HugeiconsIcon size={14}>`, on one line or
+  // several) instead of the icon scale (icon-xs … icon-xl).
+  for (const m of source.matchAll(ICON_SIZE_PROP)) {
+    const line = source.slice(0, m.index).split("\n").length;
+    const ignore = /design-tokens-ignore:\s*\S/;
+    if (ignore.test(lines[line - 1]) || (line > 1 && ignore.test(lines[line - 2]))) continue;
+    const size = /size=\{\s*\d+\s*\}/.exec(m[0])[0];
+    findings.push({ file, line, rule: "icon", match: size, why: ICON_WHY });
+  }
   return findings;
 }
 

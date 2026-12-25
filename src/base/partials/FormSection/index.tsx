@@ -54,7 +54,10 @@ export function FormSection({
               className="-ml-2 flex items-center gap-2 px-2"
               disabled={hasErrors}
             >
-              <HugeiconsIcon icon={expanded ? ArrowDown01Icon : ArrowRight01Icon} size={14} />
+              <HugeiconsIcon
+                icon={expanded ? ArrowDown01Icon : ArrowRight01Icon}
+                className="icon-sm"
+              />
               <span className="text-foreground type-heading-md">{title}</span>
             </Button>
           ) : (

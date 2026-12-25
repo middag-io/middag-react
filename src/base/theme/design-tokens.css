@@ -71,6 +71,13 @@
   /* ── Layout ────────────────────────────────────────────────────────────── */
   --content-narrow: 864px;
 
+  /* ── Icon sizes: five steps (an icon, not the box around it) ────────────── */
+  --icon-size-xs: 12px; /* inside badges, next to small text */
+  --icon-size-sm: 14px; /* compact menus, tags, small buttons */
+  --icon-size-md: 16px; /* default: buttons, fields, sidebar */
+  --icon-size-lg: 20px; /* alerts, section titles, large buttons */
+  --icon-size-xl: 24px; /* empty states, highlights, headers */
+
   /* ── Motion: one curve per use ─────────────────────────────────────────── */
   --ease-panel-enter: cubic-bezier(0.2, 0, 0, 1); /* sheet, drawer, side panel coming in */
   --ease-modal: cubic-bezier(0.32, 0.72, 0, 1); /* dialog opening: fast start, soft landing */
@@ -203,6 +210,28 @@
 }
 
 /* ── State and layout utilities ───────────────────────────────────────────── */
+/* ── Icon size utilities: width and height of the icon itself ───────────── */
+@utility icon-xs {
+  width: var(--icon-size-xs);
+  height: var(--icon-size-xs);
+}
+@utility icon-sm {
+  width: var(--icon-size-sm);
+  height: var(--icon-size-sm);
+}
+@utility icon-md {
+  width: var(--icon-size-md);
+  height: var(--icon-size-md);
+}
+@utility icon-lg {
+  width: var(--icon-size-lg);
+  height: var(--icon-size-lg);
+}
+@utility icon-xl {
+  width: var(--icon-size-xl);
+  height: var(--icon-size-xl);
+}
+
 @utility opacity-disabled {
   opacity: var(--opacity-disabled);
 }

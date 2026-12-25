@@ -37,7 +37,7 @@ export function StepIndicator({ steps }: { steps: StepItem[] }): ReactElement {
         completed: (
           <HugeiconsIcon
             icon={CheckmarkCircle02Icon as unknown as IconSvgElement}
-            className="size-4"
+            className="icon-md"
           />
         ),
       }}

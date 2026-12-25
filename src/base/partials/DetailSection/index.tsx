@@ -109,8 +109,8 @@ function CopyButton({ text }: { text: string }): ReactElement {
     >
       <HugeiconsIcon
         icon={copied ? CheckmarkSquare01Icon : Copy01Icon}
-        size={14}
         className={cn(
+          "icon-sm",
           "transition-colors",
           copied ? "text-success-text" : "text-muted-foreground hover:text-foreground",
         )}
@@ -156,8 +156,7 @@ function FieldValue({ field }: { field: DetailField }): ReactElement {
       return (
         <HugeiconsIcon
           icon={value ? CheckmarkCircle01Icon : Cancel01Icon}
-          size={16}
-          className={value ? "text-success-text" : "text-muted-foreground"}
+          className={cn("icon-md", value ? "text-success-text" : "text-muted-foreground")}
           aria-label={value ? t("middag.ui.common.yes") : t("middag.ui.common.no")}
         />
       );
@@ -171,7 +170,7 @@ function FieldValue({ field }: { field: DetailField }): ReactElement {
           className="text-primary type-body inline-flex items-center gap-1 hover:underline"
         >
           {String(value)}
-          <HugeiconsIcon icon={Globe02Icon} size={12} aria-hidden="true" />
+          <HugeiconsIcon icon={Globe02Icon} className="icon-xs" aria-hidden="true" />
         </a>
       );
 
@@ -217,7 +216,7 @@ function Section({ section }: { section: DetailSectionSection }): ReactElement {
           >
             <HugeiconsIcon
               icon={expanded ? ArrowDown01Icon : ArrowRight01Icon}
-              size={14}
+              className="icon-sm"
               aria-hidden="true"
             />
             <FrameTitle className="type-body-lg">{section.title}</FrameTitle>

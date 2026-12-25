@@ -64,7 +64,7 @@ export function LinkListBlock({ block }: BlockProps<LinkListBlockData>): ReactEl
             {item.icon && (
               <HugeiconsIcon
                 icon={getIcon(item.icon) as unknown as IconSvgElement}
-                className="text-muted-foreground mt-0.5 size-4"
+                className="text-muted-foreground icon-md mt-0.5"
               />
             )}
             <div className="min-w-0 flex-1">
@@ -84,7 +84,7 @@ export function LinkListBlock({ block }: BlockProps<LinkListBlockData>): ReactEl
             {item.external && (
               <HugeiconsIcon
                 icon={ArrowUpRight01Icon as unknown as IconSvgElement}
-                className="text-muted-foreground mt-0.5 size-3"
+                className="text-muted-foreground icon-xs mt-0.5"
               />
             )}
           </Anchor>

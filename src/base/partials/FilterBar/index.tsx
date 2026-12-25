@@ -84,7 +84,7 @@ export function FilterBar({
                 fill="none"
                 stroke="currentColor"
                 strokeWidth={2.5}
-                className="h-2.5 w-2.5"
+                className="icon-xs"
               >
                 <line x1="12" y1="5" x2="12" y2="19" />
                 <line x1="5" y1="12" x2="19" y2="12" />
@@ -93,7 +93,7 @@ export function FilterBar({
             </button>
           ) : (
             <Button variant="outline" size="sm" aria-expanded={open} className="gap-2">
-              <HugeiconsIcon icon={FilterIcon} size={14} />
+              <HugeiconsIcon icon={FilterIcon} className="icon-sm" />
               {t("middag.ui.filter.button")}
               {appliedCount > 0 && (
                 <Badge variant="secondary" className="type-body-sm ml-1 h-5 px-1.5">

@@ -62,7 +62,11 @@ export function PasswordField({
         tabIndex={-1}
         aria-label={visible ? "Hide password" : "Show password"}
       >
-        <HugeiconsIcon icon={visible ? ViewOffIcon : ViewIcon} size={16} strokeWidth={2} />
+        <HugeiconsIcon
+          icon={visible ? ViewOffIcon : ViewIcon}
+          className="icon-md"
+          strokeWidth={2}
+        />
       </Button>
     </div>
   );

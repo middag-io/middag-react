@@ -164,7 +164,7 @@ function SectionActionButton({ action }: { action: ExecutableAction }): ReactEle
         onClick={handleClick}
         disabled={action.disabled}
       >
-        {Icon && <HugeiconsIcon icon={Icon} size={14} className="mr-1.5" />}
+        {Icon && <HugeiconsIcon icon={Icon} className="icon-sm mr-1.5" />}
         {renderLabel(action.label, t)}
       </Button>
       {action.target?.kind === "modal" && (
@@ -235,7 +235,7 @@ function CopyReportButton({ text }: { text: string }): ReactElement {
   return (
     <div className="flex justify-end">
       <Button variant="outline" size="sm" onClick={handleCopy}>
-        <HugeiconsIcon icon={copied ? CheckmarkCircle01Icon : Copy01Icon} size={14} />
+        <HugeiconsIcon icon={copied ? CheckmarkCircle01Icon : Copy01Icon} className="icon-sm" />
         {copied ? t("middag.ui.detail_panel.copied") : t("middag.ui.detail_panel.copy_report")}
       </Button>
     </div>

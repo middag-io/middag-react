@@ -83,7 +83,7 @@ export function LogViewerToolbar({
             aria-label={t("middag.ui.log.copy")}
             aria-describedby={undefined}
           >
-            <HugeiconsIcon icon={Copy01Icon as unknown as IconSvgElement} className="size-3.5" />
+            <HugeiconsIcon icon={Copy01Icon as unknown as IconSvgElement} className="icon-sm" />
           </Button>
         </IconAction>
         <IconAction label={t("middag.ui.log.download")}>
@@ -97,7 +97,7 @@ export function LogViewerToolbar({
             <a href={downloadUrl} target="_blank" rel="noopener noreferrer">
               <HugeiconsIcon
                 icon={Download01Icon as unknown as IconSvgElement}
-                className="size-3.5"
+                className="icon-sm"
               />
             </a>
           </Button>
@@ -111,10 +111,7 @@ export function LogViewerToolbar({
               aria-label={t("middag.ui.close")}
               aria-describedby={undefined}
             >
-              <HugeiconsIcon
-                icon={Cancel01Icon as unknown as IconSvgElement}
-                className="size-3.5"
-              />
+              <HugeiconsIcon icon={Cancel01Icon as unknown as IconSvgElement} className="icon-sm" />
             </Button>
           </IconAction>
         )}

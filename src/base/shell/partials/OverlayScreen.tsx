@@ -58,7 +58,7 @@ export function OverlayScreen({ children, onClose }: OverlayScreenProps) {
         aria-label={t("middag.ui.overlay.close")}
         type="button"
       >
-        <X className="h-5 w-5" />
+        <X className="icon-lg" />
       </button>
 
       <div className="min-h-screen p-6">{children}</div>

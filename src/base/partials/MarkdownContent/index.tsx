@@ -98,8 +98,8 @@ function CodeBlockCopyButton({ code }: { code: string }): ReactElement {
     >
       <HugeiconsIcon
         icon={copied ? CheckmarkSquare01Icon : Copy01Icon}
-        size={14}
         className={cn(
+          "icon-sm",
           "transition-colors",
           copied ? "text-success-text" : "text-muted-foreground hover:text-foreground",
         )}

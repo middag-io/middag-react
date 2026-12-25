@@ -51,7 +51,7 @@ export function ActionGridBlock({ block }: BlockProps<ActionGridBlockData>): Rea
         <Alert variant={data.flash.success ? "success" : "destructive"}>
           <HugeiconsIcon
             icon={data.flash.success ? CheckmarkCircle01Icon : AlertCircleIcon}
-            size={16}
+            className="icon-md"
           />
           <AlertTitle>
             {data.flash.success
@@ -125,7 +125,7 @@ function ActionCard({ item }: { item: ActionGridBlockData["items"][number] }): R
       <CardHeader>
         <div className="flex items-start gap-3">
           <Badge variant="secondary" size="xl" radius="full" className="shrink-0">
-            <HugeiconsIcon icon={Icon} size={16} />
+            <HugeiconsIcon icon={Icon} className="icon-md" />
           </Badge>
           <div className="min-w-0">
             <CardTitle className="type-body">{item.title}</CardTitle>

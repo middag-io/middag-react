@@ -127,9 +127,9 @@ export function StatusCell({ value, column }: CellRendererProps): ReactElement {
 export function BooleanCell({ value }: CellRendererProps): ReactElement {
   if (value == null) return <span className="text-muted-foreground">&mdash;</span>;
   return value ? (
-    <HugeiconsIcon icon={Tick02Icon} className="text-success-text size-4" />
+    <HugeiconsIcon icon={Tick02Icon} className="text-success-text icon-md" />
   ) : (
-    <HugeiconsIcon icon={Cancel01Icon} className="text-muted-foreground size-4" />
+    <HugeiconsIcon icon={Cancel01Icon} className="text-muted-foreground icon-md" />
   );
 }
 
@@ -244,7 +244,7 @@ export function LinkGroupCell({ value }: CellRendererProps): ReactElement {
           >
             <HugeiconsIcon
               icon={getIcon(item.icon) as unknown as IconSvgElement}
-              className="size-3.5"
+              className="icon-sm"
             />
           </a>
         </Button>

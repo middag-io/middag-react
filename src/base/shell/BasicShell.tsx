@@ -92,7 +92,7 @@ function NavLeaf({ node, activeKey }: { node: NavigationNode; activeKey: string 
           icon={toneIcon(node.tone)}
           data-testid="nav-tone-dot"
           data-tone={resolveTone(node.tone)}
-          className={cn("size-3.5 shrink-0", toneStyle(node.tone).text)}
+          className={cn("icon-sm shrink-0", toneStyle(node.tone).text)}
           aria-hidden="true"
         />
       )}
@@ -324,7 +324,7 @@ export function BasicShell({
               fill="none"
               stroke="currentColor"
               strokeWidth={2}
-              className="h-4 w-4"
+              className="icon-md"
             >
               {isDark ? (
                 <circle cx="12" cy="12" r="5" />

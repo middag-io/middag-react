@@ -150,10 +150,7 @@ export function PageActionButton({ action }: { action: PageAction }): ReactEleme
    */
   const icon =
     action.icon && hasIcon(action.icon) ? (
-      <HugeiconsIcon
-        icon={getIcon(action.icon) as unknown as IconSvgElement}
-        className="size-3.5"
-      />
+      <HugeiconsIcon icon={getIcon(action.icon) as unknown as IconSvgElement} className="icon-sm" />
     ) : null;
 
   // Simple navigation link (GET, no confirmation). A disabled action never renders
@@ -184,7 +181,7 @@ export function PageActionButton({ action }: { action: PageAction }): ReactEleme
         {!effectiveLoading && icon}
         {effectiveLoading && (
           <svg
-            className="mr-2 size-3.5 animate-spin"
+            className="icon-sm mr-2 animate-spin"
             xmlns="http://www.w3.org/2000/svg"
             fill="none"
             viewBox="0 0 24 24"

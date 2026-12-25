@@ -74,7 +74,7 @@ export function LoadingButton({
         <span data-slot="loading-button-content">
           <span data-slot="loading-button-label">{children}</span>
           <span data-slot="loading-button-progress">
-            <HugeiconsIcon icon={Loading03Icon} className="size-4" aria-hidden="true" />
+            <HugeiconsIcon icon={Loading03Icon} className="icon-md" aria-hidden="true" />
             {loadingText ?? children}
           </span>
         </span>

@@ -85,7 +85,7 @@ export function MetricCardBlock({ block }: BlockProps<MetricCardBlockData>): Rea
     >
       <CardHeader className="pb-0">
         {data.icon && (
-          <HugeiconsIcon icon={getIcon(data.icon)} size={18} className="text-muted-foreground" />
+          <HugeiconsIcon icon={getIcon(data.icon)} className="icon-lg text-muted-foreground" />
         )}
       </CardHeader>
       <CardContent>
@@ -93,8 +93,10 @@ export function MetricCardBlock({ block }: BlockProps<MetricCardBlockData>): Rea
         <p className="text-foreground type-metric-md">{formattedValue}</p>
         {data.delta && (
           <p className={cn("type-body-sm mt-1 flex items-center gap-1", DELTA_STYLES[direction])}>
-            {direction === "positive" && <HugeiconsIcon icon={ArrowUp01Icon} size={12} />}
-            {direction === "negative" && <HugeiconsIcon icon={ArrowDown01Icon} size={12} />}
+            {direction === "positive" && <HugeiconsIcon icon={ArrowUp01Icon} className="icon-xs" />}
+            {direction === "negative" && (
+              <HugeiconsIcon icon={ArrowDown01Icon} className="icon-xs" />
+            )}
             {data.delta}
           </p>
         )}
