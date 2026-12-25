@@ -16,7 +16,6 @@
 
 ### Bug Fixes
 
-* **contracts:** name the released tag as the source, not the pull request ([c1669f9](https://github.com/middag-io/middag-react/commit/c1669f9bb525ef212a0fea392a1fa0ed81750d97))
 * **contracts:** name the released tag as the source, not the pull request ([84a7dd8](https://github.com/middag-io/middag-react/commit/84a7dd8163d5033635310fd52a1106888fbc0f99))
 
 ## [2.0.0-rc.2](https://github.com/middag-io/middag-react/compare/ui-contracts-v2.0.0-rc.1...ui-contracts-v2.0.0-rc.2) (2026-12-16)
