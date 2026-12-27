@@ -10,6 +10,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { Link } from "@inertiajs/react";
 
 import { Spot, type SpotProps } from "@/base/partials/Spot";
+import { useHeadingLevel, type HeadingLevel } from "@/base/utils/heading-level";
 import { getIcon } from "@/base/utils/icons";
 import { usePrefersReducedMotion } from "@/lib/hooks/use-prefers-reduced-motion";
 import { cn } from "@/lib/utils";
@@ -46,6 +47,8 @@ export interface EmptyPlaceholderProps {
   description?: string;
   cta?: EmptyPlaceholderCTA;
   ctaSecondary?: { label: string; href: string };
+  /** Level of the title. By default it is computed from the position on the page. */
+  headingLevel?: HeadingLevel;
 }
 
 // design-tokens-ignore: the empty-state icon (32–56px) is an illustration, not an icon, so it
@@ -104,7 +107,9 @@ export function EmptyPlaceholder({
   description,
   cta,
   ctaSecondary,
+  headingLevel,
 }: EmptyPlaceholderProps): ReactElement {
+  const Heading = `h${useHeadingLevel(headingLevel)}` as const;
   const config = VARIANT_CONFIG[variant];
   const iconData = resolveIcon(variant, icon);
   const iconColor = resolveIconColor(variant);
@@ -143,7 +148,7 @@ export function EmptyPlaceholder({
         <Spot {...SPOT[variant]} className="mb-4" />
       )}
 
-      <h3 className="text-foreground type-heading-sm">{title}</h3>
+      <Heading className="text-foreground type-heading-sm">{title}</Heading>
 
       {description && (
         <p className={cn("text-secondary-foreground type-body mt-1.5", config.maxDescWidth)}>

@@ -494,7 +494,7 @@
             },
             "DataTable": {
               "kind": "function",
-              "signature": "<TData extends object>({ columns, rows, rowKey: rowKeyProp, pagination, sort, filters, appliedFilters, rowActions, actionsAlwaysVisible, bulkActions, isLoading, searchPlaceholder: _searchPlaceholder, searchable, searchValue: controlledSearch, emptyStateIcon, emptyStateTitle: _emptyStateTitle, emptyStateDescription, emptyStateCTA, onParamChange, onBulkAction, onSaveView, savedView, saveViewLabel, onRowClick, selectedRowKey, remember, rememberKey, clientSide, }: DataTableProps<TData> & { clientSide?: boolean; }): ReactElement"
+              "signature": "<TData extends object>({ columns, rows, rowKey: rowKeyProp, pagination, sort, filters, appliedFilters, rowActions, actionsAlwaysVisible, bulkActions, isLoading, searchPlaceholder: _searchPlaceholder, searchable, searchValue: controlledSearch, emptyStateIcon, emptyStateTitle: _emptyStateTitle, emptyStateDescription, emptyStateCTA, onParamChange, onBulkAction, onSaveView, savedView, saveViewLabel, onRowClick, rowHref, selectedRowKey, remember, rememberKey, clientSide, }: DataTableProps<TData> & { clientSide?: boolean; }): ReactElement"
             },
             "DataTableAppliedFilters": {
               "kind": "type",
@@ -530,7 +530,7 @@
             },
             "DataTableProps": {
               "kind": "interface",
-              "signature": "actionsAlwaysVisible?: boolean | undefined; appliedFilters?: AppliedFilters | undefined; bulkActions?: Array<import(\"src/contracts/block-data/actions\").Action> | undefined; columns: Array<DataTableColumn<TData>>; emptyStateCTA?: EmptyPlaceholderCTA | undefined; emptyStateDescription?: string | undefined; emptyStateIcon?: string | undefined; emptyStateTitle?: string | undefined; filters?: Array<FilterDef> | undefined; isLoading?: boolean | undefined; onBulkAction?: ((actionId: string, selectedKeys: string[]) => void) | undefined; onParamChange?: ((params: DataTableParamChange) => void) | undefined; onRowClick?: ((row: TData) => void) | undefined; onSaveView?: (() => void) | undefined; pagination?: DataTablePagination | undefined; remember?: boolean | undefined; rememberKey?: string | undefined; rowActions?: Array<DataTableRowAction<TData>> | undefined; rowKey: keyof TData | ((row: TData) => string); rows: Array<TData>; saveViewLabel?: string | undefined; savedView?: boolean | undefined; searchPlaceholder?: string | undefined; searchValue?: string | undefined; searchable?: boolean | undefined; selectedRowKey?: string | undefined; sort?: DataTableSort | undefined"
+              "signature": "actionsAlwaysVisible?: boolean | undefined; appliedFilters?: AppliedFilters | undefined; bulkActions?: Array<import(\"src/contracts/block-data/actions\").Action> | undefined; columns: Array<DataTableColumn<TData>>; emptyStateCTA?: EmptyPlaceholderCTA | undefined; emptyStateDescription?: string | undefined; emptyStateIcon?: string | undefined; emptyStateTitle?: string | undefined; filters?: Array<FilterDef> | undefined; isLoading?: boolean | undefined; onBulkAction?: ((actionId: string, selectedKeys: string[]) => void) | undefined; onParamChange?: ((params: DataTableParamChange) => void) | undefined; onRowClick?: ((row: TData) => void) | undefined; onSaveView?: (() => void) | undefined; pagination?: DataTablePagination | undefined; remember?: boolean | undefined; rememberKey?: string | undefined; rowActions?: Array<DataTableRowAction<TData>> | undefined; rowHref?: ((row: TData) => string | undefined) | undefined; rowKey: keyof TData | ((row: TData) => string); rows: Array<TData>; saveViewLabel?: string | undefined; savedView?: boolean | undefined; searchPlaceholder?: string | undefined; searchValue?: string | undefined; searchable?: boolean | undefined; selectedRowKey?: string | undefined; sort?: DataTableSort | undefined"
             },
             "DataTableRowAction": {
               "kind": "interface",
@@ -547,6 +547,10 @@
             "DateRangeFormField": {
               "kind": "type",
               "signature": "{ kind: \"field\"; key: string; component: \"date_range\"; props: import(\"src/index\").FieldPropsBase & { operator?: string; }; }"
+            },
+            "deeperHeadingLevel": {
+              "kind": "function",
+              "signature": "(level: HeadingLevel): HeadingLevel"
             },
             "DenseTableBlock": {
               "kind": "function",
@@ -774,7 +778,7 @@
             },
             "EmptyPlaceholder": {
               "kind": "function",
-              "signature": "({ variant, icon, lottieUrl, title, description, cta, ctaSecondary, }: EmptyPlaceholderProps): ReactElement"
+              "signature": "({ variant, icon, lottieUrl, title, description, cta, ctaSecondary, headingLevel, }: EmptyPlaceholderProps): ReactElement"
             },
             "EmptyPlaceholderCTA": {
               "kind": "interface",
@@ -782,7 +786,7 @@
             },
             "EmptyPlaceholderProps": {
               "kind": "interface",
-              "signature": "cta?: EmptyPlaceholderCTA | undefined; ctaSecondary?: { label: string; href: string; } | undefined; description?: string | undefined; icon?: string | undefined; lottieUrl?: string | undefined; title: string; variant?: EmptyPlaceholderVariant | undefined"
+              "signature": "cta?: EmptyPlaceholderCTA | undefined; ctaSecondary?: { label: string; href: string; } | undefined; description?: string | undefined; headingLevel?: HeadingLevel | undefined; icon?: string | undefined; lottieUrl?: string | undefined; title: string; variant?: EmptyPlaceholderVariant | undefined"
             },
             "EmptyPlaceholderVariant": {
               "kind": "type",
@@ -966,7 +970,7 @@
             },
             "FormSection": {
               "kind": "function",
-              "signature": "({ id, title, description, children, defaultCollapsed, hasErrors, errorCount, }: FormSectionProps): ReactElement"
+              "signature": "({ id, title, description, children, defaultCollapsed, hasErrors, errorCount, headingLevel, }: FormSectionProps): ReactElement"
             },
             "FormSectionNode": {
               "kind": "interface",
@@ -974,7 +978,7 @@
             },
             "FormSectionProps": {
               "kind": "interface",
-              "signature": "children: ReactNode; defaultCollapsed?: boolean | undefined; description?: string | undefined; errorCount?: number | undefined; hasErrors?: boolean | undefined; id: string; title?: string | undefined"
+              "signature": "children: ReactNode; defaultCollapsed?: boolean | undefined; description?: string | undefined; errorCount?: number | undefined; hasErrors?: boolean | undefined; headingLevel?: HeadingLevel | undefined; id: string; title?: string | undefined"
             },
             "FormValidationMode": {
               "kind": "type",
@@ -1007,6 +1011,14 @@
             "HeadingLevel": {
               "kind": "type",
               "signature": "2 | 4 | 6 | 3 | 5"
+            },
+            "HeadingLevelProvider": {
+              "kind": "function",
+              "signature": "({ level, children }: HeadingLevelProviderProps): ReactElement"
+            },
+            "HeadingLevelProviderProps": {
+              "kind": "interface",
+              "signature": "children: ReactNode; level: HeadingLevel"
             },
             "HiddenFormField": {
               "kind": "type",
@@ -1190,11 +1202,11 @@
             },
             "MarkdownContent": {
               "kind": "function",
-              "signature": "({ content, maxHeight, isLoading, }: MarkdownContentProps): ReactElement"
+              "signature": "({ content, maxHeight, isLoading, headingLevel, }: MarkdownContentProps): ReactElement"
             },
             "MarkdownContentProps": {
               "kind": "interface",
-              "signature": "content: string; isLoading?: boolean | undefined; maxHeight?: number | undefined"
+              "signature": "content: string; headingLevel?: HeadingLevel | undefined; isLoading?: boolean | undefined; maxHeight?: number | undefined"
             },
             "MarkdownPanelBlock": {
               "kind": "function",
@@ -1911,6 +1923,10 @@
             "useErrorReporter": {
               "kind": "function",
               "signature": "(): ErrorReporter"
+            },
+            "useHeadingLevel": {
+              "kind": "function",
+              "signature": "(override?: HeadingLevel): HeadingLevel"
             },
             "useHostString": {
               "kind": "function",

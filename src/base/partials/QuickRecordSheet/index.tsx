@@ -8,6 +8,7 @@
 
 import { type ReactElement, type ReactNode } from "react";
 
+import { HeadingLevelProvider } from "@/base/utils/heading-level";
 import {
   Sheet,
   SheetContent,
@@ -51,7 +52,10 @@ export function QuickRecordSheet({
           <SheetTitle>{title}</SheetTitle>
           {description && <SheetDescription>{description}</SheetDescription>}
         </SheetHeader>
-        <div className="flex-1 overflow-y-auto px-4">{children}</div>
+        <div className="flex-1 overflow-y-auto px-4">
+          {/* The sheet title is an h2, wherever the sheet was opened from. */}
+          <HeadingLevelProvider level={3}>{children}</HeadingLevelProvider>
+        </div>
         {footer && <SheetFooter>{footer}</SheetFooter>}
       </SheetContent>
     </Sheet>

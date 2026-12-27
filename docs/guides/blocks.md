@@ -165,6 +165,34 @@ A server-mode `dense_table` (any `dense_table` whose `meta.clientSide` is not `t
 
 The server reads the state with `$request->query->all('tickets')`. The key rules (pattern, reserved names, one key per table on a page) are part of the `middag-io/ui` contract.
 
+## Heading Levels {#heading-levels}
+
+The level of each heading is computed from its position on the page, so a page has one `h1` and skips no level, whatever the blocks it is made of:
+
+- The page title is the `h1`. The first headings under it are `h2` (`h3` when the shell renders the title with `titleAs="h2"`).
+- What is inside something with a title goes one level deeper: a dashboard card, a section of a form, a markdown card.
+- The title of a dialog or of a side panel is an `h2`, and what is inside it starts at `h3`, wherever it was opened from.
+- Level 6 is the last one.
+
+The computed level is the default. To choose another one, pass `headingLevel` to the component that has it (`FormPanelBlock`, `FormField`, `FormSection`, `InlineEditablePanel`, `EmptyPlaceholder`, `MarkdownContent`). In `FormPanelBlock` and `FormSection` it is the level of the first headings, and what is inside a section still goes one deeper.
+
+A block or a screen of your own uses the same computation:
+
+```tsx
+import { deeperHeadingLevel, HeadingLevelProvider, useHeadingLevel } from "@middag-io/react";
+
+function Panel({ title, children }) {
+  const level = useHeadingLevel();
+  const Heading = `h${level}`;
+  return (
+    <section>
+      <Heading>{title}</Heading>
+      <HeadingLevelProvider level={deeperHeadingLevel(level)}>{children}</HeadingLevelProvider>
+    </section>
+  );
+}
+```
+
 ## Exported Components {#exported-components}
 
 The standard Community blocks (registered by registerDefaults()) are exported from the barrel for selective registration:

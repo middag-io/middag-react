@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 
+import { HeadingLevelProvider } from "@/base/utils/heading-level";
 import {
   Sheet,
   SheetContent,
@@ -58,7 +59,10 @@ export function InspectorPanel({
             {description && <SheetDescription>{description}</SheetDescription>}
           </SheetHeader>
         )}
-        <div className="flex-1 overflow-y-auto">{children}</div>
+        <div className="flex-1 overflow-y-auto">
+          {/* The panel title is an h2, wherever the panel was opened from. */}
+          <HeadingLevelProvider level={title ? 3 : 2}>{children}</HeadingLevelProvider>
+        </div>
       </SheetContent>
     </Sheet>
   );

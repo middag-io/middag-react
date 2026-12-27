@@ -413,7 +413,17 @@ export type { FormPanelBlockProps } from "@/base/blocks/FormPanelBlock";
 // FormField — the per-field router used by form_panel. Exported so consumers
 // (and @middag-io/react-pro) can render individual schema fields outside a full
 // form, reusing every registered field component.
-export { FormField, type FormFieldProps, type HeadingLevel } from "@/base/form/FormField";
+export { FormField, type FormFieldProps } from "@/base/form/FormField";
+
+// Heading levels computed from the position on the page. A block of another
+// package uses the same hook, so its headings do not skip a level.
+export {
+  deeperHeadingLevel,
+  HeadingLevelProvider,
+  useHeadingLevel,
+  type HeadingLevel,
+  type HeadingLevelProviderProps,
+} from "@/base/utils/heading-level";
 
 // The Pro/interactive block components (chart_panel, flow_editor,
 // condition_tree, sentence_builder, form_builder, kanban_board) ship in

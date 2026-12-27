@@ -211,4 +211,23 @@ describe("check-contrast", () => {
 
     expect(stale).toEqual([expect.objectContaining({ file: DEFAULT_TOKENS, fg: "foreground" })]);
   });
+
+  it("measures the color that each alert variant gives its icon", () => {
+    const source = read("src/primitives/reui/alert.tsx");
+    const icons = [...source.matchAll(/^\s+(\w+):\s*"([^"]*\[&>svg\]:text-[^"]*)"/gm)].map(
+      ([, variant, classes]) => [variant, /\[&>svg\]:text-([\w-]+)/.exec(classes)?.[1]],
+    );
+    const measured = UI_PAIRS.map(([fg, bg]) => `${fg} on ${bg}`);
+
+    expect(icons.map(([variant]) => variant)).toEqual([
+      "destructive",
+      "info",
+      "success",
+      "warning",
+    ]);
+    for (const [variant, color] of icons) {
+      expect(measured).toContain(`${color} on ${variant}/4@background`);
+      expect(measured).toContain(`${color} on ${variant}/4@card`);
+    }
+  });
 });

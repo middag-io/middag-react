@@ -7,6 +7,7 @@
 
 import { lazy, Suspense, type ReactElement } from "react";
 
+import { deeperHeadingLevel, useHeadingLevel } from "@/base/utils/heading-level";
 import type { MarkdownPanelBlockData } from "@/contracts/block-data";
 import type { BlockProps } from "@/engine/registries";
 import { renderLabel } from "@/i18n/render-label";
@@ -36,12 +37,15 @@ export function MarkdownPanelBlock({ block }: BlockProps<MarkdownPanelBlockData>
   const { t } = useTranslation();
   const { data, title, meta } = block;
   const isLoading = meta?.loading === true;
+  const level = useHeadingLevel();
 
   return (
     <Card>
       {title && (
         <CardHeader>
-          <CardTitle className="type-heading-md">{renderLabel(title, t)}</CardTitle>
+          <CardTitle role="heading" aria-level={level} className="type-heading-md">
+            {renderLabel(title, t)}
+          </CardTitle>
         </CardHeader>
       )}
       <CardContent className="p-6">
@@ -49,7 +53,11 @@ export function MarkdownPanelBlock({ block }: BlockProps<MarkdownPanelBlockData>
           <MarkdownSkeleton />
         ) : (
           <Suspense fallback={<MarkdownSkeleton />}>
-            <MarkdownContent content={data.content} maxHeight={data.maxHeight} />
+            <MarkdownContent
+              content={data.content}
+              maxHeight={data.maxHeight}
+              headingLevel={title ? deeperHeadingLevel(level) : level}
+            />
           </Suspense>
         )}
       </CardContent>

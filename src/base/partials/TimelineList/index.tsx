@@ -11,6 +11,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { Link } from "@inertiajs/react";
 
 import { EmptyPlaceholder } from "@/base/partials/EmptyPlaceholder";
+import { useHeadingLevel } from "@/base/utils/heading-level";
 import { getIcon } from "@/base/utils/icons";
 import { formatISO, formatRelativeTime } from "@/base/utils/time";
 import { useTranslation } from "@/i18n/useTranslation";
@@ -212,6 +213,7 @@ export function TimelineList({
   onLoadMore,
 }: TimelineListProps): ReactElement {
   const { t } = useTranslation();
+  const Heading = `h${useHeadingLevel()}` as const;
 
   if (isLoading) {
     return <TimelineListSkeleton />;
@@ -234,7 +236,7 @@ export function TimelineList({
       {groups.map((group) => (
         <section key={group.label} aria-label={group.label}>
           {/* Date group header */}
-          <h4 className="text-muted-foreground type-heading-2xs mb-4">{group.label}</h4>
+          <Heading className="text-muted-foreground type-heading-2xs mb-4">{group.label}</Heading>
 
           {/* Entries */}
           <ol className="space-y-0">

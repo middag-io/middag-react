@@ -276,6 +276,7 @@
   "middag.ui.table.density_spacious": "Spacious",
   "middag.ui.table.empty_title": "No records found",
   "middag.ui.table.next_page": "Next page",
+  "middag.ui.table.open_row": "Open",
   "middag.ui.table.pagination_of": "of",
   "middag.ui.table.pagination_per_page": "/ page",
   "middag.ui.table.pagination_rows_per_page": "Rows per page",
