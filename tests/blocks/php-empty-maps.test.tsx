@@ -5,7 +5,7 @@ import "../setup";
 
 import { block, cardGridData, denseTableData } from "../helpers";
 
-vi.mock("@/base/shell/partials/InspectorContext", () => ({
+vi.mock("@/base/context/InspectorContext", () => ({
   useInspector: () => ({ select: vi.fn(), selectedId: null, enabled: false }),
 }));
 

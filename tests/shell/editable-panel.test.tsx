@@ -15,7 +15,7 @@ import "../setup";
 import type {
   EditablePanelContextValue,
   EditablePanelDescriptor,
-} from "@/base/shell/partials/EditablePanelContext";
+} from "@/base/context/EditablePanelContext";
 import type { FormSchemaNode } from "@/contracts/block-data";
 
 const schema: FormSchemaNode[] = [
@@ -51,7 +51,7 @@ async function renderPanel(
   overrides: Partial<EditablePanelContextValue>,
   headingLevel?: 2 | 3 | 4 | 5 | 6,
 ) {
-  const { EditablePanelContext } = await import("@/base/shell/partials/EditablePanelContext");
+  const { EditablePanelContext } = await import("@/base/context/EditablePanelContext");
   const { InlineEditablePanel } = await import("@/base/shell/partials/InlineEditablePanel");
   const { I18nProvider } = await import("@/i18n/I18nProvider");
 
@@ -169,7 +169,7 @@ describe("EditablePanelProvider size", () => {
 
   it("carries the size given on open to the rendered drawer", async () => {
     const { EditablePanelProvider } = await import("@/base/shell/partials/EditablePanelProvider");
-    const { useEditablePanel } = await import("@/base/shell/partials/EditablePanelContext");
+    const { useEditablePanel } = await import("@/base/context/EditablePanelContext");
     const { InlineEditablePanel } = await import("@/base/shell/partials/InlineEditablePanel");
     const { I18nProvider } = await import("@/i18n/I18nProvider");
 
@@ -203,7 +203,7 @@ describe("InlineEditablePanel manual resize", () => {
 
   async function renderWithOpeners() {
     const { EditablePanelProvider } = await import("@/base/shell/partials/EditablePanelProvider");
-    const { useEditablePanel } = await import("@/base/shell/partials/EditablePanelContext");
+    const { useEditablePanel } = await import("@/base/context/EditablePanelContext");
     const { InlineEditablePanel } = await import("@/base/shell/partials/InlineEditablePanel");
     const { I18nProvider } = await import("@/i18n/I18nProvider");
 

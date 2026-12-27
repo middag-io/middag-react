@@ -22,11 +22,12 @@
 
 import { detectHostTheme, type DetectedTheme } from "@/base/theme/host-theme-detector";
 import { getStorageItem, setStorageItem } from "@/base/utils/storage";
+import type { EffectiveTheme } from "@/lib/applied-theme";
 import { getMountScope, rootsSelector } from "@/lib/scope";
 
-export type Appearance = "system" | "light" | "dark";
+export { getAppliedTheme, type EffectiveTheme } from "@/lib/applied-theme";
 
-export type EffectiveTheme = "light" | "dark";
+export type Appearance = "system" | "light" | "dark";
 
 /**
  * Resolve the effective theme from a preference.
@@ -105,17 +106,6 @@ export function initDeclaredAppearance(declared: unknown): void {
  * widgets in the OS/UA light scheme — light foreground text on a light native
  * background reads as invisible inside forms.
  */
-/**
- * The theme currently applied to the document, as applyTheme left it.
- *
- * Single source of the rule, so code that creates a .middag-root after boot
- * (the portal container) can carry the same value without re-deriving it from
- * preference or media query.
- */
-export function getAppliedTheme(): EffectiveTheme {
-  return document.documentElement.classList.contains("dark") ? "dark" : "light";
-}
-
 export function applyTheme(theme: EffectiveTheme): void {
   document.documentElement.classList.toggle("dark", theme === "dark");
   document.documentElement.style.colorScheme = theme;

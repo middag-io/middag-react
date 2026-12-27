@@ -19,7 +19,7 @@ import { type ReactElement } from "react";
 
 import { useReturnFocus } from "@/base/hooks/useReturnFocus";
 import { DialogBody } from "@/base/partials/DialogBody";
-import { NavErrorBoundary } from "@/base/shell/partials/NavErrorBoundary";
+import { NavErrorBoundary } from "@/base/partials/NavErrorBoundary";
 import { dialogSizeClass } from "@/base/utils/size";
 import type { Size } from "@/contracts/generated";
 import type { BlockDescriptor } from "@/contracts/page-contract";

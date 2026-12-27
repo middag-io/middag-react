@@ -10,8 +10,8 @@
 
 import type { ReactElement } from "react";
 
+import { NavErrorBoundary } from "@/base/partials/NavErrorBoundary";
 import { SlidingTabsList } from "@/base/partials/SlidingTabsList";
-import { NavErrorBoundary } from "@/base/shell/partials/NavErrorBoundary";
 import type { TabsBlockData } from "@/contracts/block-data";
 import type { BlockDescriptor } from "@/contracts/page-contract";
 import { isLazyBlock, LazyBlock } from "@/engine/LazyBlock";

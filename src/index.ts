@@ -307,16 +307,18 @@ export { ImmersiveShell, type ImmersiveShellProps } from "@/base/shell/Immersive
 
 // ── Shell partials (Community building blocks for custom shells) ────────────
 
-export { NavErrorBoundary } from "@/base/shell/partials/NavErrorBoundary";
-export { PageActionButton } from "@/base/shell/partials/PageActionButton";
+export { NavErrorBoundary } from "@/base/partials/NavErrorBoundary";
+export { PageActionButton } from "@/base/partials/PageActionButton";
 export {
   useInspector,
   InspectorContext,
-  InspectorSectionContent,
-  InspectorStatusBadge,
   type InspectorResponse,
   type InspectorContextValue,
-} from "@/base/shell/partials/InspectorContext";
+} from "@/base/context/InspectorContext";
+export {
+  InspectorSectionContent,
+  InspectorStatusBadge,
+} from "@/base/shell/partials/InspectorContent";
 // Editable panel — free contract-driven side drawer (context + provider + renderer).
 export {
   useEditablePanel,
@@ -324,7 +326,7 @@ export {
   type EditablePanelContextValue,
   type EditablePanelDescriptor,
   type EditablePanelOpenOptions,
-} from "@/base/shell/partials/EditablePanelContext";
+} from "@/base/context/EditablePanelContext";
 // The record a panel opens and the URLs one opening may carry: both are named
 // by `EditablePanelContextValue.open` and by `EditablePanelOpenOptions`, so a
 // host that calls the panel or mounts it in its own shell can name them too.

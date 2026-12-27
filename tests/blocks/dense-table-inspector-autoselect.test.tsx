@@ -15,7 +15,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import "../setup";
 
-import { InspectorContext } from "@/base/shell/partials/InspectorContext";
+import { InspectorContext } from "@/base/context/InspectorContext";
 
 import { block, denseTableData } from "../helpers";
 

@@ -20,7 +20,7 @@ import "../setup";
 import {
   EditablePanelContext,
   type EditablePanelContextValue,
-} from "@/base/shell/partials/EditablePanelContext";
+} from "@/base/context/EditablePanelContext";
 import type { CardGridBlockData } from "@/contracts/block-data";
 
 import { block, cardGridData, detailPanelData } from "../helpers";
@@ -115,7 +115,7 @@ describe("a page action with a panel target", () => {
   afterEach(() => cleanup());
 
   async function renderPageAction(action: typeof PANEL_ACTION, open: ReturnType<typeof vi.fn>) {
-    const { PageActionButton } = await import("@/base/shell/partials/PageActionButton");
+    const { PageActionButton } = await import("@/base/partials/PageActionButton");
     const { I18nProvider } = await import("@/i18n/I18nProvider");
 
     render(
@@ -222,7 +222,7 @@ describe("a panel target with no panel mounted", () => {
 
   it("says so instead of going quiet", async () => {
     const open = vi.fn();
-    const { PageActionButton } = await import("@/base/shell/partials/PageActionButton");
+    const { PageActionButton } = await import("@/base/partials/PageActionButton");
     const { I18nProvider } = await import("@/i18n/I18nProvider");
 
     render(

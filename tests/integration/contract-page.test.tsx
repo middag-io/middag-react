@@ -21,7 +21,7 @@ import { mockUsePage } from "../setup";
 // ── Mocks for block dependencies ──────────────────────────────────────────────
 
 // DenseTableBlock reads inspector state
-vi.mock("@/base/shell/partials/InspectorContext", () => ({
+vi.mock("@/base/context/InspectorContext", () => ({
   useInspector: () => ({ inspect: vi.fn(), select: vi.fn(), selectedId: null, enabled: false }),
   InspectorProvider: ({ children }: { children: React.ReactNode }) => children,
 }));

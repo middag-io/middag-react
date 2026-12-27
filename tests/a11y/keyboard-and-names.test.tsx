@@ -13,6 +13,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import "../setup";
 
+import { useEditablePanel } from "@/base/context/EditablePanelContext";
 import { EntityPickerField } from "@/base/form/fields/EntityPickerField";
 import { FileUploadField } from "@/base/form/fields/FileUploadField";
 import { ConfirmationDialog } from "@/base/partials/ConfirmationDialog";
@@ -20,7 +21,6 @@ import { ContentDialog } from "@/base/partials/ContentDialog";
 import { FilterBar } from "@/base/partials/FilterBar";
 import { LogViewer } from "@/base/partials/LogViewer";
 import { ResizableSidebar } from "@/base/partials/ResizableSidebar";
-import { useEditablePanel } from "@/base/shell/partials/EditablePanelContext";
 import { EditablePanelProvider } from "@/base/shell/partials/EditablePanelProvider";
 import { InlineEditablePanel } from "@/base/shell/partials/InlineEditablePanel";
 import { I18nProvider } from "@/i18n/I18nProvider";

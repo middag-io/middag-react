@@ -17,11 +17,11 @@ import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { router } from "@inertiajs/core";
 import { Link } from "@inertiajs/react";
 
+import { useEditablePanel } from "@/base/context/EditablePanelContext";
+import { useInspector } from "@/base/context/InspectorContext";
 import { ConfirmationDialog } from "@/base/partials/ConfirmationDialog";
 import { ContentDialog } from "@/base/partials/ContentDialog";
 import { TruncatedText } from "@/base/partials/TruncatedText";
-import { useEditablePanel } from "@/base/shell/partials/EditablePanelContext";
-import { useInspector } from "@/base/shell/partials/InspectorContext";
 import { isDangerIntent } from "@/base/utils/action-intent";
 import { getIcon } from "@/base/utils/icons";
 import { interpolate } from "@/base/utils/interpolate";

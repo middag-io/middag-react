@@ -12,7 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import "../setup";
 
-import { PageActionButton } from "@/base/shell/partials/PageActionButton";
+import { PageActionButton } from "@/base/partials/PageActionButton";
 import type { PageAction } from "@/contracts/page-contract";
 import { I18nProvider } from "@/i18n/I18nProvider";
 
