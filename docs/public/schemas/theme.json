@@ -218,7 +218,6 @@
       "type": "object",
       "properties": {
         "sidebarWidth": { "$ref": "#/$defs/CssValue", "default": "260px" },
-        "sidebarWidthCollapsed": { "$ref": "#/$defs/CssValue", "default": "60px" },
         "sidebarWidthMobile": { "$ref": "#/$defs/CssValue", "default": "300px" },
         "contentMaxWidth": { "$ref": "#/$defs/CssValue" },
         "contentNarrow": { "$ref": "#/$defs/CssValue" },

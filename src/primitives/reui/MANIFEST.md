@@ -44,7 +44,7 @@ Installed via `npx shadcn@latest add {name}`.
 | select.tsx        | shadcn/select        | No                           |
 | separator.tsx     | shadcn/separator     | No                           |
 | sheet.tsx         | shadcn/sheet         | No                           |
-| sidebar.tsx       | shadcn/sidebar       | No                           |
+| sidebar.tsx       | shadcn/sidebar       | Yes — phone width token, saved state cookie |
 | skeleton.tsx      | shadcn/skeleton      | No                           |
 | sonner.tsx        | shadcn/sonner        | Yes — appearance import path |
 | spinner.tsx       | shadcn/spinner       | No                           |

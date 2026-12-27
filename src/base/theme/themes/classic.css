@@ -100,15 +100,7 @@
 
   /* --- Layout ------------------------------------------------------------- */
   --sidebar-width: 260px;
-  --sidebar-width-collapsed: 60px;
   --sidebar-width-mobile: 300px;
-
-  /* --- Component sizing -------------------------------------------------- */
-  --size-table-row: 48px;
-  --size-sidebar-item: 40px;
-  --size-button-md: 36px;
-  --size-button-sm: 32px;
-  --size-input: 36px;
 }
 
 /* Icon button without background (ghost): hover in the neutral muted fill
