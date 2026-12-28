@@ -22,7 +22,10 @@ const RELATIVE_UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
 ];
 
 function toDate(value: Date | number | string): Date {
-  return value instanceof Date ? value : readDate(value);
+  if (value instanceof Date) return value;
+  const date = readDate(value);
+  // An invalid Date makes Intl throw: a day that does not exist is read as before.
+  return Number.isNaN(date.getTime()) ? new Date(value) : date;
 }
 
 export interface UseTranslationResult {

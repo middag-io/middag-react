@@ -31,6 +31,8 @@ describe("a day with no hour", () => {
     const { result } = renderHook(() => useTranslation(), { wrapper });
     expect(result.current.formatDate(DAY)).toBe("Jun 14, 2024");
     expect(result.current.formatDateTime(DAY)).toContain("Jun 14, 2024");
+    // A day that does not exist does not take the page down.
+    expect(() => result.current.formatDate("2024-02-31")).not.toThrow();
   });
 
   it("falls back to plain text when the day does not exist", () => {
