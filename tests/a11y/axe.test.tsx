@@ -15,6 +15,7 @@ import "../setup";
 import { FormField, type FieldDescriptor } from "@/base/form/FormField";
 import { DataTable } from "@/base/partials/DataTable";
 import type { DataTableColumn, DataTableRowAction } from "@/base/partials/DataTable/types";
+import { EmptyPlaceholder } from "@/base/partials/EmptyPlaceholder";
 import { LoadingButton } from "@/base/partials/LoadingButton";
 import { BasicShell, type BasicShellProps } from "@/base/shell/BasicShell";
 import { ImmersiveShell } from "@/base/shell/ImmersiveShell";
@@ -75,6 +76,7 @@ describe("BasicShell", () => {
       <I18nProvider>
         <BasicShell {...shellProps}>
           <p>Page body</p>
+          <EmptyPlaceholder title="Nothing yet" />
         </BasicShell>
       </I18nProvider>,
     );
@@ -108,12 +110,16 @@ describe("BasicShell", () => {
 
     const title = await screen.findByRole("heading", { level: 1, name: "Courses" });
     expect(title.tagName).toBe("H1");
+    // The headings of the content start one level below it.
+    expect(screen.getByRole("heading", { level: 2, name: "Nothing yet" })).toBeDefined();
   });
+
   it("renders the title as an h2 or a plain div when titleAs says so", async () => {
     renderShell({ titleAs: "h2" });
     const h2 = await screen.findByRole("heading", { level: 2, name: "Courses" });
     expect(h2.tagName).toBe("H2");
     expect(screen.queryByRole("heading", { level: 1 })).toBeNull();
+    expect(screen.getByRole("heading", { level: 3, name: "Nothing yet" })).toBeDefined();
     cleanup();
 
     renderShell({ titleAs: "div" });
@@ -366,9 +372,9 @@ describe("FormField", () => {
     },
   );
 
-  it("renders the header at the requested level (default 4)", () => {
+  it("renders the header at the level of its position, or at the requested one", () => {
     renderForm();
-    expect(screen.getByRole("heading", { level: 4, name: "Profile" })).toBeDefined();
+    expect(screen.getByRole("heading", { level: 2, name: "Profile" })).toBeDefined();
     cleanup();
 
     renderForm({}, 3);

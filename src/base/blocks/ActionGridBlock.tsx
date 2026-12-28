@@ -16,6 +16,7 @@ import { router } from "@inertiajs/core";
 import { useEditablePanel } from "@/base/context/EditablePanelContext";
 import { ConfirmationDialog } from "@/base/partials/ConfirmationDialog";
 import { ContentDialog } from "@/base/partials/ContentDialog";
+import { useHeadingLevel } from "@/base/utils/heading-level";
 import { getIcon } from "@/base/utils/icons";
 import type { ActionGridBlockData } from "@/contracts/block-data";
 import type { BlockDescriptor } from "@/contracts/page-contract";
@@ -78,6 +79,7 @@ export function ActionGridBlock({ block }: BlockProps<ActionGridBlockData>): Rea
 
 function ActionCard({ item }: { item: ActionGridBlockData["items"][number] }): ReactElement {
   const { t } = useTranslation();
+  const headingLevel = useHeadingLevel();
   const Icon = getIcon(item.icon ?? "");
   const [showConfirm, setShowConfirm] = useState(false);
   const [showContent, setShowContent] = useState(false);
@@ -128,7 +130,9 @@ function ActionCard({ item }: { item: ActionGridBlockData["items"][number] }): R
             <HugeiconsIcon icon={Icon} className="icon-md" />
           </Badge>
           <div className="min-w-0">
-            <CardTitle className="type-body">{item.title}</CardTitle>
+            <CardTitle role="heading" aria-level={headingLevel} className="type-body">
+              {item.title}
+            </CardTitle>
             <CardDescription className="mt-1">{item.description}</CardDescription>
           </div>
         </div>

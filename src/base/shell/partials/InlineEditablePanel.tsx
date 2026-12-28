@@ -14,8 +14,9 @@ import type { TFunction } from "i18next";
 import { useEditablePanel } from "@/base/context/EditablePanelContext";
 import { buildFormSchema } from "@/base/form/form-schema-builder";
 import { isFieldVisible } from "@/base/form/form-utils";
-import { FormField, type HeadingLevel } from "@/base/form/FormField";
+import { FormField } from "@/base/form/FormField";
 import { TruncatedText } from "@/base/partials/TruncatedText";
+import { deeperHeadingLevel, type HeadingLevel } from "@/base/utils/heading-level";
 import { drawerWidth, drawerWidthStyle } from "@/base/utils/size";
 import type { FormFieldNode, FormSchemaNode } from "@/contracts/block-data";
 import { renderLabel } from "@/i18n/render-label";
@@ -87,9 +88,18 @@ function renderNodes(
         return (
           <section key={node.id} className="space-y-3">
             {sectionLabel && (
-              <div className="text-muted-foreground type-body-sm font-medium">{sectionLabel}</div>
+              <Heading className="text-muted-foreground type-body-sm font-medium">
+                {sectionLabel}
+              </Heading>
             )}
-            {renderNodes(node.children, values, errors, setValue, t, headingLevel)}
+            {renderNodes(
+              node.children,
+              values,
+              errors,
+              setValue,
+              t,
+              sectionLabel ? deeperHeadingLevel(headingLevel) : headingLevel,
+            )}
           </section>
         );
       }
@@ -124,14 +134,15 @@ const MAX_RESIZE_WIDTH = 720;
  */
 export interface InlineEditablePanelProps {
   /**
-   * Level of the headings the schema's header nodes render (default 4; the
-   * panel title is an h3). Set it to fit the page outline.
+   * Level of the first headings of the form: its sections, and the header
+   * nodes outside a section (default 3). The panel is a dialog, and its title
+   * is an h2, like the title of every other dialog.
    */
   headingLevel?: HeadingLevel;
 }
 
 export function InlineEditablePanel({
-  headingLevel = 4,
+  headingLevel = 3,
 }: InlineEditablePanelProps = {}): ReactElement | null {
   const { t } = useTranslation();
   const { enabled, isOpen, selectedId, descriptor, loading, saving, submit, close, width, size } =
@@ -286,7 +297,7 @@ export function InlineEditablePanel({
               </div>
             )}
             <TruncatedText
-              as="h3"
+              as="h2"
               id={titleId}
               className="text-foreground type-heading-sm leading-snug"
             >

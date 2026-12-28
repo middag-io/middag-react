@@ -111,6 +111,16 @@ export const UI_PAIRS = [
   ["ring", "background"],
   ["input", "background"],
   ["input", "card"],
+  // Icon of each `Alert` variant on its own tinted fill.
+  ...[
+    ["destructive", "destructive"],
+    ["info", "info"],
+    ["success", "success"],
+    ["warning-text", "warning"],
+  ].flatMap(([icon, status]) => [
+    [icon, `${status}/4@background`],
+    [icon, `${status}/4@card`],
+  ]),
 ];
 
 /**

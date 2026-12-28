@@ -8,10 +8,11 @@
  */
 
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { scanCss, scanSource } from "../../scripts/check-design-tokens.mjs";
+import { scanCss, scanEntryCss, scanSource } from "../../scripts/check-design-tokens.mjs";
 
 const rules = (src: string) => scanSource(src).map((f) => `${f.rule}:${f.match}`);
 
@@ -117,6 +118,22 @@ describe("check-design-tokens CSS scanner", () => {
       css(`/* padding: 12px */\n.a { z-index: 1; /* design-tokens-ignore: local stacking */ }`),
     ).toEqual([]);
     expect(css(`.a {\n  /* design-tokens-ignore: local stacking */\n  z-index: 1;\n}`)).toEqual([]);
+  });
+});
+
+describe("src/tailwind.css", () => {
+  it("is checked for fixed colors, and for nothing else", () => {
+    expect(
+      scanEntryCss(`.a { padding: 13px; border-color: oklch(0.3 0 0); }`).map((f) => f.rule),
+    ).toEqual(["color"]);
+  });
+
+  it("is part of what the script reads", () => {
+    const script = readFileSync(
+      path.resolve(__dirname, "../../scripts/check-design-tokens.mjs"),
+      "utf8",
+    );
+    expect(script).toContain("...scanEntryCss(readFileSync(ENTRY_CSS");
   });
 });
 

@@ -22,10 +22,15 @@ import { router } from "@inertiajs/core";
 
 import { buildFormSchema } from "@/base/form/form-schema-builder";
 import { extractFields, isFieldRequired, isFieldVisible } from "@/base/form/form-utils";
-import { FormField, type HeadingLevel } from "@/base/form/FormField";
+import { FormField } from "@/base/form/FormField";
 import { EmptyPlaceholder } from "@/base/partials/EmptyPlaceholder";
 import { FormSection } from "@/base/partials/FormSection";
 import { LoadingButton } from "@/base/partials/LoadingButton";
+import {
+  HeadingLevelProvider,
+  useHeadingLevel,
+  type HeadingLevel,
+} from "@/base/utils/heading-level";
 import type { FormErrors, FormPanelBlockData, FormSchemaNode } from "@/contracts/block-data";
 import type { BlockProps } from "@/engine/registries";
 import { renderLabel } from "@/i18n/render-label";
@@ -89,16 +94,14 @@ function SchemaRenderer({
   errors,
   onChange,
   sourceValues,
-  headingLevel,
 }: {
   nodes: FormSchemaNode[];
   values: Record<string, unknown>;
   errors: Record<string, string>;
   onChange: (key: string, value: unknown) => void;
   sourceValues: Record<string, unknown>;
-  headingLevel: HeadingLevel;
 }): ReactElement {
-  const Heading = `h${headingLevel}` as const;
+  const Heading = `h${useHeadingLevel()}` as const;
   const { t } = useTranslation();
   return (
     <>
@@ -114,7 +117,6 @@ function SchemaRenderer({
                 onChange={(val) => onChange(node.key, val)}
                 error={errors[node.key]}
                 sourceValues={sourceValues}
-                headingLevel={headingLevel}
               />
             );
           }
@@ -136,7 +138,6 @@ function SchemaRenderer({
                   errors={errors}
                   onChange={onChange}
                   sourceValues={sourceValues}
-                  headingLevel={headingLevel}
                 />
               </FormSection>
             );
@@ -152,7 +153,6 @@ function SchemaRenderer({
                   errors={errors}
                   onChange={onChange}
                   sourceValues={sourceValues}
-                  headingLevel={headingLevel}
                 />
               </div>
             );
@@ -175,8 +175,10 @@ function SchemaRenderer({
 
 export interface FormPanelBlockProps extends BlockProps<FormPanelBlockData> {
   /**
-   * Level of the headings the schema's header nodes render (default 4). Set it
-   * to fit the page outline the form sits in, so headings do not skip levels.
+   * Level of the first headings of the form: its sections, and the header
+   * nodes outside a section. What is inside a section goes one level deeper.
+   * By default it is computed from the position of the form on the page (2
+   * right under the page title). Set it to choose another level.
    */
   headingLevel?: HeadingLevel;
 }
@@ -189,7 +191,8 @@ function formatPercent(value: number): string {
   return `${String(Math.round(value)).padStart(3, "\u2007")}%`;
 }
 
-export function FormPanelBlock({ block, headingLevel = 4 }: FormPanelBlockProps): ReactElement {
+export function FormPanelBlock({ block, headingLevel }: FormPanelBlockProps): ReactElement {
+  const firstHeadingLevel = useHeadingLevel(headingLevel);
   const { t } = useTranslation();
   const { data } = block;
   const allFields = useMemo(() => extractFields(data.schema), [data.schema]);
@@ -434,7 +437,13 @@ export function FormPanelBlock({ block, headingLevel = 4 }: FormPanelBlockProps)
   // No visible fields
   const visibleFields = allFields.filter((f) => isFieldVisible(f, currentValues));
   if (visibleFields.length === 0 && data.schema.length === 0) {
-    return <EmptyPlaceholder variant="inline" title={t("middag.ui.form.no_fields")} />;
+    return (
+      <EmptyPlaceholder
+        variant="inline"
+        title={t("middag.ui.form.no_fields")}
+        headingLevel={firstHeadingLevel}
+      />
+    );
   }
 
   return (
@@ -459,14 +468,15 @@ export function FormPanelBlock({ block, headingLevel = 4 }: FormPanelBlockProps)
           </Alert>
         )}
 
-        <SchemaRenderer
-          nodes={data.schema}
-          values={currentValues}
-          errors={displayErrors}
-          onChange={handleFieldChange}
-          sourceValues={currentValues}
-          headingLevel={headingLevel}
-        />
+        <HeadingLevelProvider level={firstHeadingLevel}>
+          <SchemaRenderer
+            nodes={data.schema}
+            values={currentValues}
+            errors={displayErrors}
+            onChange={handleFieldChange}
+            sourceValues={currentValues}
+          />
+        </HeadingLevelProvider>
 
         {/* Actions */}
         <div className="flex gap-3 pt-4">

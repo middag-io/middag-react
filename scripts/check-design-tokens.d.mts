@@ -14,3 +14,6 @@ export function scanSource(source: string, file?: string): Finding[];
 
 /** Same rules over the declaration values of a CSS source. */
 export function scanCss(source: string, file?: string): Finding[];
+
+/** The entry of the compiled styles (src/tailwind.css): colors only. */
+export function scanEntryCss(source: string, file?: string): Finding[];

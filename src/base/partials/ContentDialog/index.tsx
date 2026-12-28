@@ -20,6 +20,7 @@ import { type ReactElement } from "react";
 import { useReturnFocus } from "@/base/hooks/useReturnFocus";
 import { DialogBody } from "@/base/partials/DialogBody";
 import { NavErrorBoundary } from "@/base/partials/NavErrorBoundary";
+import { HeadingLevelProvider } from "@/base/utils/heading-level";
 import { dialogSizeClass } from "@/base/utils/size";
 import type { Size } from "@/contracts/generated";
 import type { BlockDescriptor } from "@/contracts/page-contract";
@@ -105,7 +106,10 @@ export function ContentDialog({
 
         {/* The body scrolls, not the dialog: a reference guide is long, and a
             dialog that grows past the viewport takes its own header with it. */}
-        <DialogBody className="space-y-6">{blocks.map(renderBlock)}</DialogBody>
+        <DialogBody className="space-y-6">
+          {/* The dialog title is an h2, wherever the dialog was opened from. */}
+          <HeadingLevelProvider level={3}>{blocks.map(renderBlock)}</HeadingLevelProvider>
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );

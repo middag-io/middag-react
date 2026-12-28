@@ -26,6 +26,8 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import {
   chromium,
   firefox,
@@ -34,9 +36,16 @@ import {
   type BrowserType,
   type Page,
 } from "playwright-core";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
+import { DataTable } from "../../src/base/partials/DataTable";
 import { isolateCss } from "../../src/build/vite-plugin-css-isolate";
+import { I18nProvider } from "../../src/i18n/I18nProvider";
+
+vi.mock("@inertiajs/react", async (original) => ({
+  ...(await original<typeof import("@inertiajs/react")>()),
+  usePage: () => ({ props: {} }),
+}));
 
 const ROOT = path.resolve(__dirname, "../..");
 
@@ -285,6 +294,55 @@ describe.each(ENGINES)("host CSS isolation in %s", (name, browserType) => {
     expect(await style("#skip", "position")).toBe("absolute");
     expect(await style("#skip", "width")).toBe("1px");
     expect(await style("#title", "margin-bottom")).toBe("0px");
+  });
+
+  it("shows the control of a table row beside the text of its cell, and moves nothing", async (ctx) => {
+    if (!browser) return ctx.skip();
+    const table = renderToStaticMarkup(
+      createElement(
+        I18nProvider,
+        null,
+        createElement(DataTable<{ records: string; name: string }>, {
+          // A column of numbers, at the right: the worst place for the control.
+          // The long name beside it leaves it only the width of its content.
+          columns: [
+            { key: "records", label: "#" },
+            { key: "name", label: "Name" },
+          ],
+          rows: [{ records: "1234", name: "A long name ".repeat(8) }],
+          rowKey: (row) => row.records,
+          onRowClick: () => {},
+        }),
+      ),
+    );
+    // The narrowest table: the column has the width of its content.
+    await render(
+      [REBOOT, libraryCss],
+      `<div data-middag-scope="test" class="middag-root" style="width: min-content">${table}</div>`,
+    );
+    const measure = () =>
+      page.evaluate(() => {
+        const control = document.querySelector<HTMLElement>("td [data-slot=row-open]")!;
+        const cell = control.closest("td")!;
+        const text = document.createRange();
+        text.selectNodeContents(control.previousElementSibling!);
+        return {
+          control: control.getBoundingClientRect().toJSON(),
+          cell: cell.getBoundingClientRect().toJSON(),
+          text: text.getBoundingClientRect().toJSON(),
+          cut: cell.scrollWidth > cell.clientWidth,
+        };
+      });
+    const before = await measure();
+    await page.focus("td [data-slot=row-open]");
+    const after = await measure();
+
+    expect(after.cell.width).toBeLessThan(100);
+    expect(after.control.width).toBe(24);
+    expect(after.text.right).toBeLessThanOrEqual(after.control.left);
+    expect(after.text).toEqual(before.text);
+    expect(after.cell).toEqual(before.cell);
+    expect(after.cut).toBe(false);
   });
 
   it.each([

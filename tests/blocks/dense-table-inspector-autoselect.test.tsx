@@ -68,4 +68,23 @@ describe("DenseTableBlock — inspector auto-select vs. manual close", () => {
     // Must stay closed — the auto-select effect must not immediately re-fire.
     expect(aliceRow).not.toHaveAttribute("data-state", "selected");
   });
+
+  it("opens a row in the inspector by a button, even when the rows have an address", async () => {
+    const { DenseTableBlock } = await import("@/base/blocks/DenseTableBlock");
+    const { I18nProvider } = await import("@/i18n/I18nProvider");
+    const descriptor = block("dense_table", "test-table-inspector-href", {
+      ...denseTableData(),
+      rowHref: "/users/{id}",
+    });
+
+    render(
+      <I18nProvider>
+        <TestInspectorProvider>
+          <DenseTableBlock block={descriptor} />
+        </TestInspectorProvider>
+      </I18nProvider>,
+    );
+    expect(screen.getByRole("button", { name: "Open Alice" })).toBeDefined();
+    expect(screen.queryByRole("link", { name: "Open Alice" })).toBeNull();
+  });
 });

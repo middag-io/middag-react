@@ -16,7 +16,6 @@ import {
   StepperIndicator,
   StepperItem,
   StepperSeparator,
-  StepperTitle,
 } from "@/primitives/reui/stepper";
 
 export interface StepItem {
@@ -53,7 +52,10 @@ export function StepIndicator({ steps }: { steps: StepItem[] }): ReactElement {
         >
           <div className="flex flex-col items-center gap-1.5">
             <StepperIndicator />
-            <StepperTitle className="type-body-sm whitespace-nowrap">{step.label}</StepperTitle>
+            {/* A label, not StepperTitle: that is a fixed h3, and a step titles no section. */}
+            <span data-slot="stepper-title" className="type-body-sm font-medium whitespace-nowrap">
+              {step.label}
+            </span>
           </div>
           {index < steps.length - 1 && <StepperSeparator className="mx-3" />}
         </StepperItem>

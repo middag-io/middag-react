@@ -8,6 +8,7 @@
 import {
   useCallback,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -16,12 +17,14 @@ import {
 } from "react";
 import {
   ArrowDown02Icon,
+  ArrowRight01Icon,
   ArrowUp02Icon,
   ArrowUpDownIcon,
   MoreHorizontalIcon,
   SlidersHorizontalIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
+import { Link } from "@inertiajs/react";
 import {
   flexRender,
   getCoreRowModel,
@@ -234,6 +237,82 @@ function RowActionButtons<TData>({
 }
 
 // ---------------------------------------------------------------------------
+// Row open control
+// ---------------------------------------------------------------------------
+
+/**
+ * The control that opens a clickable row. A click anywhere on the row is a
+ * shortcut for the mouse; this link or button is what the keyboard reaches and
+ * what a screen reader announces, as "Open" and the text of the first cell. It
+ * appears only while it has the focus (rule in tailwind.css: a host's own
+ * unlayered .sr-only would keep it clipped).
+ *
+ * The name puts two labels side by side, and is not a sentence made of pieces:
+ * the word of the action, and the cell as the person sees it. A sentence with
+ * a place for the value would need the value as text, and a cell may draw a
+ * badge or a date. This is the technique ARIA9 of the W3C:
+ * https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA9
+ */
+function RowOpenControl<TData>({
+  row,
+  href,
+  nameId,
+  onOpen,
+  inCell = false,
+}: {
+  row: TData;
+  href?: string;
+  /** Id of the element whose text names the row. */
+  nameId: string;
+  onOpen: (row: TData) => void;
+  /** In a table cell it is an arrow at the end, so that it does not cover the text. */
+  inCell?: boolean;
+}): ReactElement {
+  const { t } = useTranslation();
+  const id = useId();
+  const shared = {
+    id,
+    "data-slot": "row-open",
+    "aria-label": t("middag.ui.table.open_row"),
+    "aria-labelledby": `${id} ${nameId}`,
+  };
+  const content = inCell ? (
+    <HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2} aria-hidden="true" />
+  ) : (
+    t("middag.ui.table.open_row")
+  );
+
+  return (
+    <Button
+      variant="outline"
+      size={inCell ? "icon-xs" : "xs"}
+      asChild
+      className={cn(
+        "bg-background dark:bg-background",
+        inCell ? "absolute top-1/2 right-1 -translate-y-1/2" : "h-6 px-2",
+      )}
+    >
+      {href ? (
+        <Link {...shared} href={href} onClick={(e) => e.stopPropagation()}>
+          {content}
+        </Link>
+      ) : (
+        <button
+          {...shared}
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onOpen(row);
+          }}
+        >
+          {content}
+        </button>
+      )}
+    </Button>
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Skeleton width classes for column meta
 // ---------------------------------------------------------------------------
 
@@ -252,6 +331,7 @@ function MobileCardView<TData>({
   onToggleRow,
   hasBulkActions,
   onRowClick,
+  rowHref,
   t,
 }: {
   rows: TData[];
@@ -262,37 +342,33 @@ function MobileCardView<TData>({
   onToggleRow: (key: string) => void;
   hasBulkActions: boolean;
   onRowClick?: (row: TData) => void;
+  rowHref?: (row: TData) => string | undefined;
   t: (key: string) => string;
 }): ReactElement {
+  const baseId = useId();
   return (
     <div className="flex flex-col gap-3 p-3">
-      {rows.map((row) => {
+      {rows.map((row, index) => {
         const key = rowKey(row);
         const isSelected = !!rowSelection[key];
-        const clickable = !!onRowClick;
+        const href = rowHref?.(row);
+        const open = rowOpener(onRowClick, rowHref, href);
+        const nameId = `${baseId}-name-${index}`;
 
         return (
+          // The click is for the mouse and for touch. The card is not a button,
+          // because it holds other controls: the keyboard uses its "Open" control.
+          // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
           <div
             key={key}
             data-testid={rowTestId(key)}
             className={cn(
               "rounded-medium space-y-2 border p-4 transition-colors",
-              clickable && "hover:border-primary/50 cursor-pointer",
+              open &&
+                "hover:border-primary/50 has-[[data-slot=row-open]:focus-visible]:outline-ring cursor-pointer has-[[data-slot=row-open]:focus-visible]:outline-2",
               isSelected && "bg-muted/50 border-selected",
             )}
-            role={clickable ? "button" : undefined}
-            tabIndex={clickable ? 0 : undefined}
-            onClick={clickable ? () => onRowClick(row) : undefined}
-            onKeyDown={
-              clickable
-                ? (e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      onRowClick(row);
-                    }
-                  }
-                : undefined
-            }
+            onClick={open ? () => open(row) : undefined}
           >
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -304,9 +380,10 @@ function MobileCardView<TData>({
                     aria-label={t("middag.ui.table.select_row")}
                   />
                 )}
-                <span className="type-body font-medium">
+                <span id={nameId} className="type-body font-medium">
                   {columns[0] && renderCellValue(columns[0], row)}
                 </span>
+                {open && <RowOpenControl row={row} href={href} nameId={nameId} onOpen={open} />}
               </div>
               {rowActions && rowActions.length > 0 && (
                 <RowActionButtons row={row} actions={rowActions} />
@@ -330,6 +407,19 @@ function MobileCardView<TData>({
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
+
+/**
+ * What opens this row, or nothing. With `rowHref`, a row that has no address
+ * opens nothing: neither the mouse nor the keyboard finds a way in, and it does
+ * not look clickable.
+ */
+function rowOpener<TData>(
+  onRowClick: DataTableProps<TData>["onRowClick"],
+  rowHref: DataTableProps<TData>["rowHref"],
+  href: string | undefined,
+): DataTableProps<TData>["onRowClick"] {
+  return !rowHref || href ? onRowClick : undefined;
+}
 
 function getRowValue<TData>(row: TData, key: string): unknown {
   return (row as Record<string, unknown>)[key];
@@ -545,6 +635,7 @@ export function DataTable<TData extends object>({
   savedView = false,
   saveViewLabel,
   onRowClick,
+  rowHref,
   selectedRowKey,
   remember = false,
   rememberKey,
@@ -553,6 +644,7 @@ export function DataTable<TData extends object>({
   const { t } = useTranslation();
   const emptyStateTitle = _emptyStateTitle ?? t("middag.ui.table.empty_title");
   const getKey = useMemo(() => makeRowKey(rowKeyProp), [rowKeyProp]);
+  const tableId = useId();
 
   // -----------------------------------------------------------------------
   // Local state
@@ -884,6 +976,11 @@ export function DataTable<TData extends object>({
       : {}),
     getRowId,
   });
+  // The first data column on screen names the row, and holds its "Open" control.
+  const visibleDataColumns = table
+    .getVisibleLeafColumns()
+    .filter((column) => column.id !== "_select" && column.id !== "_actions");
+  const openColumnId = visibleDataColumns[0]?.id;
 
   // -----------------------------------------------------------------------
   // Selected keys for bulk actions
@@ -1117,6 +1214,11 @@ export function DataTable<TData extends object>({
                   <DropdownMenuCheckboxItem
                     key={c.id}
                     checked={c.getIsVisible()}
+                    // In a clickable table the last data column stays: it holds the
+                    // control that opens the row.
+                    disabled={
+                      !!onRowClick && c.id === openColumnId && visibleDataColumns.length === 1
+                    }
                     onSelect={(e) => e.preventDefault()}
                     onCheckedChange={(value) => c.toggleVisibility(!!value)}
                   >
@@ -1195,6 +1297,7 @@ export function DataTable<TData extends object>({
           }}
           hasBulkActions={!!hasBulkActions}
           onRowClick={onRowClick}
+          rowHref={rowHref}
           t={t}
         />
       ) : (
@@ -1258,55 +1361,75 @@ export function DataTable<TData extends object>({
                       ))}
                     </tr>
                   ))
-                : table.getRowModel().rows.map((row) => (
-                    <tr
-                      key={row.id}
-                      data-testid={rowTestId(row.id)}
-                      className={cn(
-                        "group/row duration-fast transition-[background]",
-                        "hover:bg-sidebar-hover",
-                        onRowClick &&
-                          "focus-visible:outline-ring cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2",
-                        row.getIsSelected() && "bg-info-subtle",
-                      )}
-                      data-state={row.getIsSelected() ? "selected" : undefined}
-                      // A clickable row is reachable by keyboard, like the mobile
-                      // card. The row keeps its table role; Enter or Space on the
-                      // row itself (not on a control inside it) opens it.
-                      tabIndex={onRowClick ? 0 : undefined}
-                      onClick={onRowClick ? () => onRowClick(row.original) : undefined}
-                      onKeyDown={
-                        onRowClick
-                          ? (e) => {
-                              if (e.target !== e.currentTarget) return;
-                              if (e.key === "Enter" || e.key === " ") {
-                                e.preventDefault();
-                                onRowClick(row.original);
-                              }
+                : table.getRowModel().rows.map((row) => {
+                    const href = rowHref?.(row.original);
+                    const open = rowOpener(onRowClick, rowHref, href);
+                    return (
+                      <tr
+                        key={row.id}
+                        data-testid={rowTestId(row.id)}
+                        className={cn(
+                          "group/row duration-fast transition-[background]",
+                          "hover:bg-sidebar-hover",
+                          open &&
+                            "has-[[data-slot=row-open]:focus-visible]:outline-ring cursor-pointer has-[[data-slot=row-open]:focus-visible]:outline-2 has-[[data-slot=row-open]:focus-visible]:-outline-offset-2",
+                          row.getIsSelected() && "bg-info-subtle",
+                        )}
+                        data-state={row.getIsSelected() ? "selected" : undefined}
+                        // The click is for the mouse. The row takes no focus: the
+                        // keyboard opens it by the control in its first cell.
+                        onClick={open ? () => open(row.original) : undefined}
+                      >
+                        {row.getVisibleCells().map((cell) => (
+                          <td
+                            key={cell.id}
+                            className={cn(
+                              "border-border/50 type-body relative truncate overflow-hidden border-b px-4 align-middle whitespace-nowrap",
+                              // Room for the control that opens the row, always there:
+                              // nothing moves or is cut when it takes the focus.
+                              onRowClick && cell.column.id === openColumnId && "pr-8",
+                            )}
+                            onMouseEnter={
+                              onRowClick && cell.column.id === openColumnId
+                                ? undefined
+                                : titleWhenCut
                             }
-                          : undefined
-                      }
-                    >
-                      {row.getVisibleCells().map((cell) => (
-                        <td
-                          key={cell.id}
-                          className="border-border/50 type-body truncate overflow-hidden border-b px-4 align-middle whitespace-nowrap"
-                          onMouseEnter={titleWhenCut}
-                          style={{
-                            height: DENSITY_HEIGHTS[density],
-                            // The cap belongs to the column, not to the text. Held on
-                            // the cell, it bounds how wide the column can grow; held on
-                            // the text, the column still took its share of any surplus
-                            // width and the clipped value sat short of the next column
-                            // — 170px of dead space at 1920.
-                            maxWidth: columnMaxWidth(cell.column.id),
-                          }}
-                        >
-                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
+                            style={{
+                              height: DENSITY_HEIGHTS[density],
+                              // The cap belongs to the column, not to the text. Held on
+                              // the cell, it bounds how wide the column can grow; held on
+                              // the text, the column still took its share of any surplus
+                              // width and the clipped value sat short of the next column
+                              // — 170px of dead space at 1920.
+                              maxWidth: columnMaxWidth(cell.column.id),
+                            }}
+                          >
+                            {onRowClick && cell.column.id === openColumnId ? (
+                              <>
+                                <div
+                                  id={`${tableId}-name-${row.index}`}
+                                  onMouseEnter={titleWhenCut}
+                                >
+                                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                                </div>
+                                {open && (
+                                  <RowOpenControl
+                                    row={row.original}
+                                    href={href}
+                                    nameId={`${tableId}-name-${row.index}`}
+                                    onOpen={open}
+                                    inCell
+                                  />
+                                )}
+                              </>
+                            ) : (
+                              flexRender(cell.column.columnDef.cell, cell.getContext())
+                            )}
+                          </td>
+                        ))}
+                      </tr>
+                    );
+                  })}
             </tbody>
           </table>
         </div>

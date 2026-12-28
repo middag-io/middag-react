@@ -8,6 +8,12 @@ import { useState, type ReactElement, type ReactNode } from "react";
 import { ArrowDown01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 
+import {
+  deeperHeadingLevel,
+  HeadingLevelProvider,
+  useHeadingLevel,
+  type HeadingLevel,
+} from "@/base/utils/heading-level";
 import { useTranslation } from "@/i18n/useTranslation";
 import { cn } from "@/lib/utils";
 import { Button } from "@/primitives/reui/button";
@@ -20,6 +26,11 @@ export interface FormSectionProps {
   defaultCollapsed?: boolean;
   hasErrors?: boolean;
   errorCount?: number;
+  /**
+   * Level of the title, a heading that holds the button. By default it is
+   * computed from the position on the page. What is inside goes one level deeper.
+   */
+  headingLevel?: HeadingLevel;
 }
 
 export function FormSection({
@@ -30,11 +41,13 @@ export function FormSection({
   defaultCollapsed = false,
   hasErrors = false,
   errorCount,
+  headingLevel,
 }: FormSectionProps): ReactElement {
   const { t } = useTranslation();
   const [collapsed, setCollapsed] = useState(defaultCollapsed && !hasErrors);
   const contentId = `${id}-content`;
-  const isCollapsible = !!title;
+  const level = useHeadingLevel(headingLevel);
+  const Heading = `h${level}` as const;
   const expanded = !collapsed || hasErrors;
 
   return (
@@ -43,7 +56,7 @@ export function FormSection({
 
       {title && (
         <div className="-mt-2 flex items-center justify-between">
-          {isCollapsible ? (
+          <Heading className="flex">
             <Button
               type="button"
               variant="ghost"
@@ -60,9 +73,7 @@ export function FormSection({
               />
               <span className="text-foreground type-heading-md">{title}</span>
             </Button>
-          ) : (
-            <h3 className="text-foreground type-heading-md">{title}</h3>
-          )}
+          </Heading>
 
           {hasErrors && errorCount !== undefined && errorCount > 0 && (
             <span className="text-destructive type-body-sm">
@@ -83,7 +94,9 @@ export function FormSection({
           expanded ? "opacity-100" : "hidden opacity-0",
         )}
       >
-        {children}
+        <HeadingLevelProvider level={title ? deeperHeadingLevel(level) : level}>
+          {children}
+        </HeadingLevelProvider>
       </div>
     </fieldset>
   );

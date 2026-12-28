@@ -72,8 +72,9 @@ describe("MarkdownContent type scale", () => {
     const content =
       "# Title\n\n## Section\n\nSome **bold** and `code`.\n\n```ts\nconst a = 1;\n```";
     const { container } = render(<MarkdownContent content={content} />);
-    expect(container.querySelector("h1")?.className).toContain("type-heading-lg");
-    expect(container.querySelector("h2")?.className).toContain("type-heading-md");
+    // The look follows the depth written in the text, not the level rendered.
+    expect(container.querySelector("h2")?.className).toContain("type-heading-lg");
+    expect(container.querySelector("h3")?.className).toContain("type-heading-md");
     expect(container.querySelector("strong")?.className).toContain("font-bold");
     expect(container.querySelector("p code")?.className).toContain("type-code-inline");
     expect(container.querySelector("pre code")?.className).toContain("type-code-block");

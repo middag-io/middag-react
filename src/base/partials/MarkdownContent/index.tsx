@@ -22,6 +22,7 @@ import rehypeHighlight from "rehype-highlight";
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 
 import { copyToClipboard } from "@/base/utils/clipboard";
+import { useHeadingLevel, type HeadingLevel } from "@/base/utils/heading-level";
 import { useTranslation } from "@/i18n/useTranslation";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/primitives/reui/skeleton";
@@ -57,6 +58,11 @@ export interface MarkdownContentProps {
   content: string;
   maxHeight?: number;
   isLoading?: boolean;
+  /**
+   * Level of the first headings of the text. By default it is computed from the
+   * position on the page (2 right under the page title).
+   */
+  headingLevel?: HeadingLevel;
 }
 
 /* ------------------------------------------------------------------ */
@@ -135,27 +141,69 @@ function extractTextContent(children: React.ReactNode): string {
   return String(children ?? "");
 }
 
+/** Look of each depth written in the text (`#`, `##`…), whatever level it renders. */
+const HEADING_STYLE: Record<number, string> = {
+  1: "type-heading-lg mt-6 mb-4",
+  2: "type-heading-md mt-5 mb-3",
+  3: "type-heading-md mt-4 mb-2",
+  4: "type-heading-sm mt-3 mb-2",
+};
+
+/** Minimal shape of the HTML tree the heading plugin walks. */
+interface HtmlNode {
+  type: string;
+  tagName?: string;
+  properties?: Record<string, unknown>;
+  children?: HtmlNode[];
+}
+
+/**
+ * Fits the headings of the text into the page: the first ones take `firstLevel`
+ * and each deeper one goes one level down, so a text that starts at `#` adds no
+ * second h1 and one that jumps from `#` to `###` skips no level. The depth
+ * written in the text stays in `data-depth`, for the look.
+ */
+function rehypeHeadingLevels({ firstLevel }: { firstLevel: HeadingLevel }) {
+  return (tree: HtmlNode): void => {
+    const open: number[] = [];
+    const visit = (node: HtmlNode): void => {
+      const depth = /^h([1-6])$/.exec(node.tagName ?? "")?.[1];
+      if (depth) {
+        const written = Number(depth);
+        while (open.length > 0 && open[open.length - 1] >= written) open.pop();
+        node.tagName = `h${Math.min(6, firstLevel + open.length)}`;
+        node.properties = { ...node.properties, dataDepth: written };
+        open.push(written);
+      }
+      node.children?.forEach(visit);
+    };
+    visit(tree);
+  };
+}
+
+function MarkdownHeading({
+  node,
+  children,
+  ...props
+}: ComponentPropsWithoutRef<"h2"> & { node?: HtmlNode }): ReactElement {
+  const Heading = (node?.tagName ?? "h2") as "h2";
+  const depth = Number(node?.properties?.dataDepth ?? 2);
+  return (
+    <Heading
+      {...props}
+      className={cn("text-foreground first:mt-0", HEADING_STYLE[depth] ?? HEADING_STYLE[4])}
+    >
+      {children}
+    </Heading>
+  );
+}
+
 const markdownComponents = {
-  h1: ({ children, ...props }: ComponentPropsWithoutRef<"h1">) => (
-    <h1 className="text-foreground type-heading-lg mt-6 mb-4 first:mt-0" {...props}>
-      {children}
-    </h1>
-  ),
-  h2: ({ children, ...props }: ComponentPropsWithoutRef<"h2">) => (
-    <h2 className="text-foreground type-heading-md mt-5 mb-3 first:mt-0" {...props}>
-      {children}
-    </h2>
-  ),
-  h3: ({ children, ...props }: ComponentPropsWithoutRef<"h3">) => (
-    <h3 className="text-foreground type-heading-md mt-4 mb-2 first:mt-0" {...props}>
-      {children}
-    </h3>
-  ),
-  h4: ({ children, ...props }: ComponentPropsWithoutRef<"h4">) => (
-    <h4 className="text-foreground type-heading-sm mt-3 mb-2 first:mt-0" {...props}>
-      {children}
-    </h4>
-  ),
+  h2: MarkdownHeading,
+  h3: MarkdownHeading,
+  h4: MarkdownHeading,
+  h5: MarkdownHeading,
+  h6: MarkdownHeading,
   p: ({ children, ...props }: ComponentPropsWithoutRef<"p">) => (
     <p className="text-foreground type-body-lg mb-4 leading-relaxed last:mb-0" {...props}>
       {children}
@@ -292,8 +340,10 @@ export function MarkdownContent({
   content,
   maxHeight,
   isLoading,
+  headingLevel,
 }: MarkdownContentProps): ReactElement {
   const { t } = useTranslation();
+  const firstLevel = useHeadingLevel(headingLevel);
 
   if (isLoading) {
     return <MarkdownContentSkeleton />;
@@ -316,7 +366,11 @@ export function MarkdownContent({
       style={maxHeight ? { maxHeight: `${maxHeight}px` } : undefined}
     >
       <ReactMarkdown
-        rehypePlugins={[rehypeHighlight, [rehypeSanitize, sanitizeSchema]]}
+        rehypePlugins={[
+          rehypeHighlight,
+          [rehypeSanitize, sanitizeSchema],
+          [rehypeHeadingLevels, { firstLevel }],
+        ]}
         // eslint-disable-next-line @typescript-eslint/no-explicit-any -- react-markdown components typing
         components={markdownComponents as any}
       >

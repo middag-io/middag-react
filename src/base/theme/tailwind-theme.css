@@ -119,13 +119,6 @@
   --spacing-16: var(--space-16);
   --spacing-20: var(--space-20);
 
-  /* ── Component sizing ── */
-  --size-button-sm: var(--size-button-sm);
-  --size-button-md: var(--size-button-md);
-  --size-button-lg: var(--size-button-lg);
-  --size-sidebar-item: var(--size-sidebar-item);
-  --size-table-row: var(--size-table-row);
-
   /* ── Shadow tokens ── */
   --shadow-xs: var(--shadow-xs);
   --shadow-sm: var(--shadow-sm);

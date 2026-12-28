@@ -56,7 +56,7 @@ The `component` field on each `FormFieldNode` determines which input component r
 | `date_range`    | object         | Range selector with operators and presets; `startDate`/`endDate` as `YYYY-MM-DD`.                                           |
 | `hidden`        | string         | Hidden field, not rendered visually.                                                                                        |
 | `static`        | string         | Read-only display value (not editable).                                                                                     |
-| `header`        | n/a            | Section header label inside a group.                                                                                        |
+| `header`        | n/a            | Section header label inside a group. Its level is [computed from the position](./blocks.md#heading-levels).                 |
 
 ### Value formats {#value-formats}
 

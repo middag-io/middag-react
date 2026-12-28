@@ -72,6 +72,29 @@ describe("DenseTableBlock", () => {
     ).toBeNull();
   });
 
+  it("links each row to the address of rowHref, except a row that lacks the field", async () => {
+    const { DenseTableBlock } = await import("@/base/blocks/DenseTableBlock");
+    const { I18nProvider } = await import("@/i18n/I18nProvider");
+    const descriptor = block("dense_table", "test-table-row-href", {
+      ...denseTableData(),
+      columns: [{ key: "name", label: "Name" }],
+      rows: [
+        { id: 1, name: "Alice", url: "/users/1" },
+        { id: 2, name: "Bob" },
+      ],
+      rowHref: "{url}",
+    } as never);
+
+    render(
+      <I18nProvider>
+        <DenseTableBlock block={descriptor} />
+      </I18nProvider>,
+    );
+
+    expect(screen.getByRole("link", { name: "Open Alice" }).getAttribute("href")).toBe("/users/1");
+    expect(screen.queryByRole("link", { name: "Open Bob" })).toBeNull();
+  });
+
   it("renders sortable headers as keyboard-operable buttons", async () => {
     const { DenseTableBlock } = await import("@/base/blocks/DenseTableBlock");
     const { I18nProvider } = await import("@/i18n/I18nProvider");

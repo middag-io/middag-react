@@ -26,6 +26,7 @@ import { EditablePanelProvider } from "@/base/shell/partials/EditablePanelProvid
 import { InlineEditablePanel } from "@/base/shell/partials/InlineEditablePanel";
 import { setAppearance } from "@/base/theme/appearance";
 import { useDeclaredAppearance } from "@/base/theme/useDeclaredAppearance";
+import { HeadingLevelProvider } from "@/base/utils/heading-level";
 import {
   resolveEmphasis,
   resolveTone,
@@ -214,7 +215,8 @@ export type BasicShellTitleTag = "h1" | "h2" | "div";
 export interface BasicShellProps extends ShellProps {
   /**
    * Element for the page title (default "h1"). Embedded hosts whose page
-   * already has an h1 pass "h2" or "div".
+   * already has an h1 pass "h2" or "div". With "h2", the first headings of the
+   * content are h3; otherwise they are h2.
    */
   titleAs?: BasicShellTitleTag;
   /** Render the skip-to-content link (default true). Hosts that already render one pass false. */
@@ -397,7 +399,7 @@ export function BasicShell({
           aria-live="polite"
           aria-busy="false"
         >
-          {children}
+          <HeadingLevelProvider level={TitleTag === "h2" ? 3 : 2}>{children}</HeadingLevelProvider>
         </main>
       </div>
 

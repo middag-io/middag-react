@@ -87,18 +87,19 @@ describe("InlineEditablePanel", () => {
     vi.clearAllMocks();
   });
 
-  it("renders schema headers at the requested level (default 4)", async () => {
+  it("renders schema headers under the h2 of the panel, or at the requested level", async () => {
     const withHeader = (values: Record<string, unknown>): EditablePanelDescriptor => ({
       ...descriptor(values),
       schema: [{ kind: "header", label: "Details" }, ...schema],
     });
     await renderPanel({ descriptor: withHeader({}) });
-    expect(screen.getByRole("heading", { level: 4, name: "Details" })).toBeDefined();
+    expect(screen.getByRole("dialog")).toContainElement(screen.getByRole("heading", { level: 2 }));
+    expect(screen.getByRole("heading", { level: 3, name: "Details" })).toBeDefined();
     cleanup();
 
-    await renderPanel({ descriptor: withHeader({}) }, 3);
-    expect(screen.getByRole("heading", { level: 3, name: "Details" })).toBeDefined();
-    expect(screen.queryByRole("heading", { level: 4, name: "Details" })).toBeNull();
+    await renderPanel({ descriptor: withHeader({}) }, 4);
+    expect(screen.getByRole("heading", { level: 4, name: "Details" })).toBeDefined();
+    expect(screen.queryByRole("heading", { level: 3, name: "Details" })).toBeNull();
   });
 
   it("renders nothing when the context is disabled", async () => {
