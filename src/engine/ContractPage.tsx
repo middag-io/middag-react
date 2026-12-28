@@ -17,7 +17,7 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useState, type ReactElement } from "react";
 
-import { NavErrorBoundary } from "@/base/shell/partials/NavErrorBoundary";
+import { NavErrorBoundary } from "@/base/partials/NavErrorBoundary";
 import { OverlayScreen } from "@/base/shell/partials/OverlayScreen";
 import type { BlockDescriptor, ContractPageProps } from "@/contracts/page-contract";
 import { validatePageContract } from "@/contracts/page-contract-schema";

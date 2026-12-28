@@ -5,12 +5,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import "../setup";
 
 import { FormPanelBlock } from "@/base/blocks/FormPanelBlock";
-import { normalizeDurationUnits, splitDuration } from "@/base/form/fields/duration-units";
-import { FormField, type FieldDescriptor } from "@/base/form/FormField";
 import {
   EditablePanelContext,
   type EditablePanelContextValue,
-} from "@/base/shell/partials/EditablePanelContext";
+} from "@/base/context/EditablePanelContext";
+import { normalizeDurationUnits, splitDuration } from "@/base/form/fields/duration-units";
+import { FormField, type FieldDescriptor } from "@/base/form/FormField";
 import { InlineEditablePanel } from "@/base/shell/partials/InlineEditablePanel";
 import type { FormPanelBlockData, FormSchemaNode } from "@/contracts/block-data";
 import { I18nProvider } from "@/i18n/I18nProvider";

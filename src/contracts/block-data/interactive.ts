@@ -6,11 +6,11 @@
  * generated types in their own package.
  */
 
+import type { ActionTargetInput } from "@/contracts/action-target";
 import type {
   ActionGridBlockData as WireActionGridBlockData,
   ActionGridItem as WireActionGridItem,
 } from "@/contracts/generated";
-import type { ActionTargetInput } from "@/lib/actions/resolve-action-target";
 
 import type { ActionConfirmation } from "./actions";
 

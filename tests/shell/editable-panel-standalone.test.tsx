@@ -16,7 +16,7 @@ import {
   useEditablePanel,
   type EditablePanelConfig,
   type EditablePanelDescriptor,
-} from "@/base/shell/partials/EditablePanelContext";
+} from "@/base/context/EditablePanelContext";
 import { EditablePanelProvider } from "@/base/shell/partials/EditablePanelProvider";
 import { InlineEditablePanel } from "@/base/shell/partials/InlineEditablePanel";
 import { I18nProvider } from "@/i18n/I18nProvider";

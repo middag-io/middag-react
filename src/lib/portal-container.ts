@@ -11,7 +11,7 @@
  * the host forgot. There is deliberately no document.body fallback — falling
  * back to body is the bug, not the safety net.
  */
-import { getAppliedTheme } from "@/base/theme/appearance";
+import { getAppliedTheme } from "@/lib/applied-theme";
 import { getMountScope, rootsSelector } from "@/lib/scope";
 
 const CONTAINER_ID = "middag-portals";

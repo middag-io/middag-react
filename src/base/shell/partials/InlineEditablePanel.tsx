@@ -11,6 +11,7 @@ import {
 } from "react";
 import type { TFunction } from "i18next";
 
+import { useEditablePanel } from "@/base/context/EditablePanelContext";
 import { buildFormSchema } from "@/base/form/form-schema-builder";
 import { isFieldVisible } from "@/base/form/form-utils";
 import { FormField } from "@/base/form/FormField";
@@ -22,8 +23,6 @@ import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
 import { cn } from "@/lib/utils";
 import { Button } from "@/primitives/reui/button";
-
-import { useEditablePanel } from "./EditablePanelContext";
 
 type Values = Record<string, unknown>;
 

@@ -3,18 +3,17 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { router } from "@inertiajs/core";
 
-import type { Size } from "@/contracts/generated";
-import type { PanelRecord } from "@/lib/actions/panel-record";
-import type { PanelSource } from "@/lib/actions/resolve-action-target";
-import { trackedFetch } from "@/lib/host-pending";
-
 import {
   EditablePanelContext,
   type EditablePanelConfig,
   type EditablePanelContextValue,
   type EditablePanelDescriptor,
   type EditablePanelOpenOptions,
-} from "./EditablePanelContext";
+} from "@/base/context/EditablePanelContext";
+import type { Size } from "@/contracts/generated";
+import type { PanelRecord } from "@/lib/actions/panel-record";
+import type { PanelSource } from "@/lib/actions/resolve-action-target";
+import { trackedFetch } from "@/lib/host-pending";
 
 interface EditablePanelProviderProps {
   config: EditablePanelConfig;

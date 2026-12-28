@@ -7,8 +7,8 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { InspectorStatusBadge } from "@/base/shell/partials/InspectorContext";
-import type { InspectorResponse } from "@/base/shell/partials/InspectorContext";
+import type { InspectorResponse } from "@/base/context/InspectorContext";
+import { InspectorStatusBadge } from "@/base/shell/partials/InspectorContent";
 import { toneBadgeClass } from "@/base/utils/tone";
 
 afterEach(cleanup);

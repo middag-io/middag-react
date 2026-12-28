@@ -15,8 +15,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import "../setup";
 
+import { useEditablePanel } from "@/base/context/EditablePanelContext";
 import { BasicShell } from "@/base/shell/BasicShell";
-import { useEditablePanel } from "@/base/shell/partials/EditablePanelContext";
 import { I18nProvider } from "@/i18n/I18nProvider";
 import type { PanelSource } from "@/lib/actions/resolve-action-target";
 

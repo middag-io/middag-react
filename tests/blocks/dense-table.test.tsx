@@ -5,7 +5,7 @@ import "../setup";
 
 import { block, denseTableData } from "../helpers";
 
-vi.mock("@/base/shell/partials/InspectorContext", () => ({
+vi.mock("@/base/context/InspectorContext", () => ({
   useInspector: () => ({ select: vi.fn(), selectedId: null, enabled: false }),
 }));
 
@@ -640,7 +640,7 @@ describe("DenseTableBlock — panel row action", () => {
 
   it("opens the editable panel for the row with the size of the action target", async () => {
     const { DenseTableBlock } = await import("@/base/blocks/DenseTableBlock");
-    const { EditablePanelContext } = await import("@/base/shell/partials/EditablePanelContext");
+    const { EditablePanelContext } = await import("@/base/context/EditablePanelContext");
     const { I18nProvider } = await import("@/i18n/I18nProvider");
     const open = vi.fn();
     const data = {
@@ -689,7 +689,7 @@ describe("DenseTableBlock — panel row action", () => {
    */
   it("opens the record the target names, from every row, not the row's own", async () => {
     const { DenseTableBlock } = await import("@/base/blocks/DenseTableBlock");
-    const { EditablePanelContext } = await import("@/base/shell/partials/EditablePanelContext");
+    const { EditablePanelContext } = await import("@/base/context/EditablePanelContext");
     const { I18nProvider } = await import("@/i18n/I18nProvider");
     const open = vi.fn();
     const data = {
@@ -750,7 +750,7 @@ describe("DenseTableBlock — panel row action", () => {
    */
   it("fills {field} of the target's URLs from the row and leaves {id} alone", async () => {
     const { DenseTableBlock } = await import("@/base/blocks/DenseTableBlock");
-    const { EditablePanelContext } = await import("@/base/shell/partials/EditablePanelContext");
+    const { EditablePanelContext } = await import("@/base/context/EditablePanelContext");
     const { I18nProvider } = await import("@/i18n/I18nProvider");
     const open = vi.fn();
     const data = {

@@ -19,7 +19,7 @@ const mockInspector: {
   enabled: false,
 };
 
-vi.mock("@/base/shell/partials/InspectorContext", () => ({
+vi.mock("@/base/context/InspectorContext", () => ({
   useInspector: () => mockInspector,
 }));
 

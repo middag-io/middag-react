@@ -18,12 +18,12 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { router } from "@inertiajs/core";
 import { Link, usePage } from "@inertiajs/react";
 
+import type { EditablePanelConfig } from "@/base/context/EditablePanelContext";
 import { useIsDark } from "@/base/hooks/useIsDark";
+import { PageActionButton } from "@/base/partials/PageActionButton";
 import { TruncatedText } from "@/base/partials/TruncatedText";
-import type { EditablePanelConfig } from "@/base/shell/partials/EditablePanelContext";
 import { EditablePanelProvider } from "@/base/shell/partials/EditablePanelProvider";
 import { InlineEditablePanel } from "@/base/shell/partials/InlineEditablePanel";
-import { PageActionButton } from "@/base/shell/partials/PageActionButton";
 import { setAppearance } from "@/base/theme/appearance";
 import { useDeclaredAppearance } from "@/base/theme/useDeclaredAppearance";
 import { HeadingLevelProvider } from "@/base/utils/heading-level";

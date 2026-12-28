@@ -9,8 +9,8 @@
 
 import type { ReactElement } from "react";
 
+import { PageActionButton } from "@/base/partials/PageActionButton";
 import { StepIndicator, type StepItem } from "@/base/partials/StepIndicator";
-import { PageActionButton } from "@/base/shell/partials/PageActionButton";
 import type { PageAction } from "@/contracts/page-contract";
 import type { LayoutProps } from "@/engine/registries";
 

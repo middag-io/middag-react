@@ -19,9 +19,9 @@ import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { router } from "@inertiajs/core";
 import { Link } from "@inertiajs/react";
 
+import { useEditablePanel } from "@/base/context/EditablePanelContext";
 import { ConfirmationDialog } from "@/base/partials/ConfirmationDialog";
 import { ContentDialog } from "@/base/partials/ContentDialog";
-import { useEditablePanel } from "@/base/shell/partials/EditablePanelContext";
 import { buttonPropsForIntent } from "@/base/utils/action-intent";
 import { getIcon, hasIcon } from "@/base/utils/icons";
 import type { BlockDescriptor, PageAction } from "@/contracts/page-contract";

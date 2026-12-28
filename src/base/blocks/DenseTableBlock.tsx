@@ -16,13 +16,13 @@ import {
 } from "react";
 import { router } from "@inertiajs/core";
 
+import { useEditablePanel } from "@/base/context/EditablePanelContext";
+import { useInspector } from "@/base/context/InspectorContext";
 import { usePolling } from "@/base/hooks/usePolling";
 import { ConfirmationDialog } from "@/base/partials/ConfirmationDialog";
 import { ContentDialog } from "@/base/partials/ContentDialog";
 import { DataTable } from "@/base/partials/DataTable";
 import type { DataTableParamChange } from "@/base/partials/DataTable/types";
-import { useEditablePanel } from "@/base/shell/partials/EditablePanelContext";
-import { useInspector } from "@/base/shell/partials/InspectorContext";
 import { formatColumnValue, isColumnFormat } from "@/base/utils/column-format";
 import { evaluateCondition } from "@/base/utils/conditions";
 import { interpolate } from "@/base/utils/interpolate";
