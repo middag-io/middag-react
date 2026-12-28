@@ -113,7 +113,7 @@ export function ActivityTimelineBlock({
                       {entry.actorHref ? (
                         <a
                           href={entry.actorHref}
-                          className="text-primary font-medium hover:underline"
+                          className="text-primary font-medium underline underline-offset-2"
                         >
                           {entry.actor || t("middag.ui.activity.system_actor")}
                         </a>

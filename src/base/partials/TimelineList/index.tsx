@@ -147,7 +147,7 @@ function TimelineEntryRow({
           {entry.actorHref ? (
             <Link
               href={entry.actorHref}
-              className="text-foreground type-body font-medium hover:underline"
+              className="text-foreground type-body font-medium underline underline-offset-2"
             >
               {entry.actor}
             </Link>
