@@ -131,21 +131,6 @@
   --space-16: 64px;
   --space-20: 80px;
 
-  /* ── Typography Scale ──
-     Deprecated: no engine component reads --text-* (the components use the
-     type-* styles of design-tokens.css). They stay in 2.x so a host that sets
-     or reads them keeps working, and go in the next major. */
-  --text-display: clamp(1.75rem, 4vw, 2rem); /* 32px — hero, page title destaque */
-  --text-h1: 1.5rem; /* 24px — page title (1 per page) */
-  --text-h2: 1.25rem; /* 20px — section title */
-  --text-h3: 1.125rem; /* 18px — card title, panel header */
-  --text-h4: 1rem; /* 16px — sub-section, field group */
-  --text-body-l: 1rem; /* 16px — long reading, descriptions */
-  --text-body-m: 0.875rem; /* 14px — body default, table cells, labels */
-  --text-body-s: 0.75rem; /* 12px — captions, help text, timestamps */
-  --text-mono: 0.8125rem; /* 13px — code, IDs, technical values */
-  --text-overline: 0.6875rem; /* 11px — small section labels */
-
   /* ── Motion Duration Scale ── */
   --duration-instant: 0ms;
   --duration-fast: 100ms;
@@ -165,31 +150,7 @@
   --content-max-width: 1296px;
   --content-wide: 1440px;
   --sidebar-width: 260px;
-  --sidebar-width-collapsed: 60px; /* deprecated: unread; goes in the next major */
   --sidebar-width-mobile: 300px;
-
-  /* ── Breakpoints ── */
-  /* Deprecated: no component reads --breakpoint-* (the layouts use the Tailwind
-     breakpoints); they stay in 2.x and go in the next major. */
-  --breakpoint-sm: 640px;
-  --breakpoint-md: 768px;
-  --breakpoint-lg: 1024px;
-  --breakpoint-xl: 1280px;
-  --breakpoint-2xl: 1536px;
-
-  /* ── Component Sizing (touch targets) ──
-     Deprecated: no engine component reads --size-* (tailwind-theme.css maps
-     some of them, but no utility uses the mapping). They stay in 2.x so a host
-     that sets or reads them keeps working, and go in the next major. */
-  --size-button-sm: 32px;
-  --size-button-md: 36px;
-  --size-button-lg: 44px;
-  --size-input: 36px;
-  --size-table-row: 48px;
-  --size-sidebar-item: 40px;
-  --size-avatar-sm: 24px;
-  --size-avatar-md: 32px;
-  --size-avatar-lg: 40px;
 
   /* ── Z-Index Scale ──
      Public override points: only --z-toast is read by the engine (tailwind.css,

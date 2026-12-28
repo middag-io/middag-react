@@ -136,23 +136,6 @@ The token sheets define every token on `:root`. In a host build, `cssIsolate({ s
 | `--font-sans` | `"Figtree Variable", "Figtree", ui-sans-serif, system-ui, ...` | Primary UI font stack |
 | `--font-mono` | `"JetBrains Mono", "Fira Code", ui-monospace, ...`             | Monospace font stack  |
 
-### Typography Scale
-
-**Deprecated:** no engine component reads these tokens. They stay in 2.x, so a host that sets or reads them keeps working, and will be removed in the next major. Use the `type-*` styles instead.
-
-| Token             | Default                     | Purpose                                      |
-| ----------------- | --------------------------- | -------------------------------------------- |
-| `--text-display`  | `clamp(1.75rem, 4vw, 2rem)` | Hero headings, page title emphasis (28-32px) |
-| `--text-h1`       | `1.5rem` (24px)             | Page title (one per page)                    |
-| `--text-h2`       | `1.25rem` (20px)            | Section title                                |
-| `--text-h3`       | `1.125rem` (18px)           | Card title, panel header                     |
-| `--text-h4`       | `1rem` (16px)               | Sub-section, field group                     |
-| `--text-body-l`   | `1rem` (16px)               | Long reading, descriptions                   |
-| `--text-body-m`   | `0.875rem` (14px)           | Body default, table cells, labels            |
-| `--text-body-s`   | `0.75rem` (12px)            | Captions, help text, timestamps              |
-| `--text-mono`     | `0.8125rem` (13px)          | Code, IDs, technical values                  |
-| `--text-overline` | `0.6875rem` (11px)          | Section labels (uppercase)                   |
-
 ### Border Radius
 
 | Token           | Default           | Purpose                                         |
@@ -223,42 +206,13 @@ When `prefers-reduced-motion: reduce` is active, all animation and transition du
 
 ### Layout Dimensions
 
-| Token                       | Value    | Purpose                                        |
-| --------------------------- | -------- | ---------------------------------------------- |
-| `--content-max-width`       | `1280px` | Default content container max-width            |
-| `--content-narrow`          | `864px`  | Narrow content (forms, articles)               |
-| `--content-wide`            | `1440px` | Wide content (dashboards)                      |
-| `--sidebar-width`           | `260px`  | Sidebar expanded width                         |
-| `--sidebar-width-collapsed` | `60px`   | Deprecated (unread; removed in the next major) |
-| `--sidebar-width-mobile`    | `300px`  | Sidebar width on mobile (overlay)              |
-
-### Breakpoints
-
-**Deprecated:** no engine component reads these tokens. They stay in 2.x, so a host that sets or reads them keeps working, and will be removed in the next major. The layouts use the Tailwind breakpoints (`sm:`, `md:`, `lg:`).
-
-| Token              | Value    | Purpose        |
-| ------------------ | -------- | -------------- |
-| `--breakpoint-sm`  | `640px`  | Small screens  |
-| `--breakpoint-md`  | `768px`  | Tablets        |
-| `--breakpoint-lg`  | `1024px` | Laptops        |
-| `--breakpoint-xl`  | `1280px` | Desktops       |
-| `--breakpoint-2xl` | `1536px` | Large desktops |
-
-### Component Sizing
-
-**Deprecated:** no engine component reads these tokens. They stay in 2.x, so a host that sets or reads them keeps working, and will be removed in the next major.
-
-| Token                 | Value  | Purpose                            |
-| --------------------- | ------ | ---------------------------------- |
-| `--size-button-sm`    | `32px` | Small button height                |
-| `--size-button-md`    | `36px` | Default button height              |
-| `--size-button-lg`    | `44px` | Large button height (touch target) |
-| `--size-input`        | `36px` | Input field height                 |
-| `--size-table-row`    | `48px` | Default table row height           |
-| `--size-sidebar-item` | `40px` | Sidebar navigation item height     |
-| `--size-avatar-sm`    | `24px` | Small avatar                       |
-| `--size-avatar-md`    | `32px` | Default avatar                     |
-| `--size-avatar-lg`    | `40px` | Large avatar                       |
+| Token                    | Value    | Purpose                             |
+| ------------------------ | -------- | ----------------------------------- |
+| `--content-max-width`    | `1296px` | Default content container max-width |
+| `--content-narrow`       | `864px`  | Narrow content (forms, articles)    |
+| `--content-wide`         | `1440px` | Wide content (dashboards)           |
+| `--sidebar-width`        | `260px`  | Sidebar expanded width              |
+| `--sidebar-width-mobile` | `300px`  | Sidebar width on mobile (overlay)   |
 
 ### Z-Index Scale
 
@@ -658,12 +612,6 @@ The DataTable component supports three density levels that control row height:
 | `spacious`    | `48px`     | Touch-friendly, accessibility, relaxed scanning     |
 
 The density toggle is built into the DataTable toolbar and cycles through these levels. The default is `comfortable`.
-
-These heights align with the component sizing tokens:
-
-- `compact` (32px) matches `--size-button-sm`
-- `comfortable` (40px) matches `--size-sidebar-item`
-- `spacious` (48px) matches `--size-table-row`
 
 ---
 

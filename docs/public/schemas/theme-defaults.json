@@ -155,22 +155,10 @@
   },
   "layout": {
     "sidebarWidth": "260px",
-    "sidebarWidthCollapsed": "60px",
     "sidebarWidthMobile": "300px",
-    "contentMaxWidth": "1280px",
+    "contentMaxWidth": "1296px",
     "contentNarrow": "864px",
     "contentWide": "1440px"
-  },
-  "componentSizing": {
-    "buttonSm": "32px",
-    "buttonMd": "36px",
-    "buttonLg": "44px",
-    "input": "36px",
-    "tableRow": "48px",
-    "sidebarItem": "40px",
-    "avatarSm": "24px",
-    "avatarMd": "32px",
-    "avatarLg": "40px"
   },
   "zIndex": {
     "base": 0,
@@ -195,8 +183,7 @@
         "sidebar": "oklch(0.97 0.005 250)"
       },
       "radius": { "base": "0.375rem", "sm": "4px", "md": "5px", "lg": "6px", "xl": "8px", "xxl": "12px" },
-      "layout": { "sidebarWidth": "248px", "sidebarWidthCollapsed": "56px" },
-      "componentSizing": { "tableRow": "40px", "sidebarItem": "34px", "buttonMd": "32px", "buttonSm": "28px", "input": "32px" },
+      "layout": { "sidebarWidth": "248px" },
       "componentOverrides": {
         "badge": { "variant": "outline", "rounded": false },
         "button": { "size": "sm" },
@@ -217,8 +204,7 @@
         "sidebar": "oklch(0.975 0.005 70)"
       },
       "radius": { "base": "0.75rem", "sm": "6px", "md": "8px", "lg": "12px", "xl": "16px", "xxl": "20px" },
-      "layout": { "sidebarWidth": "272px", "sidebarWidthCollapsed": "64px" },
-      "componentSizing": { "tableRow": "52px", "sidebarItem": "44px", "buttonMd": "40px", "buttonSm": "34px", "input": "40px" },
+      "layout": { "sidebarWidth": "272px" },
       "componentOverrides": {
         "badge": { "variant": "soft", "rounded": true },
         "button": { "size": "default" },
@@ -239,8 +225,7 @@
         "sidebar": "oklch(0.14 0.015 240)"
       },
       "radius": { "base": "0.375rem", "sm": "3px", "md": "5px", "lg": "6px", "xl": "8px", "xxl": "10px" },
-      "layout": { "sidebarWidth": "240px", "sidebarWidthCollapsed": "52px" },
-      "componentSizing": { "tableRow": "36px", "sidebarItem": "32px", "buttonMd": "30px", "buttonSm": "26px", "input": "30px" },
+      "layout": { "sidebarWidth": "240px" },
       "componentOverrides": {
         "badge": { "variant": "outline", "rounded": false },
         "button": { "size": "sm" },

@@ -23,6 +23,7 @@
  * mappings). The ReUI primitives (src/primitives/reui) are synced from
  * upstream, and the token definition files (tokens.css, design-tokens.css,
  * themes/*.css) are where the token values live, so none of them is checked.
+ * Of src/tailwind.css, the entry of the compiled styles, only the colors are.
  *
  * In CSS the same rules read declaration values: no color literal, no length
  * literal in spacing, inset, radius, font size or box-shadow, no font-weight
@@ -43,6 +44,8 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SCAN = [path.join(ROOT, "src/base")];
+/** Compiled entry of the styles: only its colors are checked. */
+const ENTRY_CSS = path.join(ROOT, "src/tailwind.css");
 const SKIP_DIRS = new Set(["theme"]);
 const EXT = /\.(ts|tsx)$/;
 /** Token definition files: literals there ARE the token values. */
@@ -323,6 +326,11 @@ export function scanCss(source, file = "<input>") {
   return findings;
 }
 
+/** The colors only: the entry holds host rules, whose lengths are not on the scale. */
+export function scanEntryCss(source, file = "<input>") {
+  return scanCss(source, file).filter((f) => f.rule === "color");
+}
+
 function main() {
   const json = process.argv.includes("--json");
   const findings = [
@@ -332,6 +340,7 @@ function main() {
     ...SCAN.flatMap(cssFiles).flatMap((f) =>
       scanCss(readFileSync(f, "utf8"), path.relative(ROOT, f)),
     ),
+    ...scanEntryCss(readFileSync(ENTRY_CSS, "utf8"), path.relative(ROOT, ENTRY_CSS)),
   ];
   if (json) {
     process.stdout.write(JSON.stringify(findings, null, 2) + "\n");
@@ -341,7 +350,7 @@ function main() {
     console.error(`\n✗ design tokens: ${findings.length} finding(s).`);
   } else {
     console.log(
-      "✓ design tokens: no fixed color, off-scale space, bare type, radius, layer or duration in src/base (.ts, .tsx and .css).",
+      "✓ design tokens: no fixed color, off-scale space, bare type, radius, layer or duration in src/base (.ts, .tsx and .css), and no fixed color in src/tailwind.css.",
     );
   }
   process.exit(findings.length ? 1 : 0);
