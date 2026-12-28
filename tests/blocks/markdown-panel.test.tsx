@@ -1,4 +1,4 @@
-import { cleanup, render } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import "../setup";
@@ -66,6 +66,15 @@ describe("MarkdownContent type scale", () => {
   });
 
   afterEach(() => cleanup());
+
+  it("underlines a link in the text, without waiting for the mouse", async () => {
+    const { MarkdownContent } = await import("@/base/partials/MarkdownContent");
+    render(
+      <MarkdownContent content={"See [the guide](/guide) and [the site](https://example.org)."} />,
+    );
+    for (const link of screen.getAllByRole("link")) expect(link).toHaveClass("underline");
+    expect(screen.getAllByRole("link")).toHaveLength(2);
+  });
 
   it("draws headings, bold and code on the scale", async () => {
     const { MarkdownContent } = await import("@/base/partials/MarkdownContent");
