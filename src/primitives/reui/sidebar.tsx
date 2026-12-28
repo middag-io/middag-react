@@ -5,6 +5,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { PanelLeftIcon } from "lucide-react";
 import { Slot } from "radix-ui";
 
+import { useReturnFocus } from "@/base/hooks/useReturnFocus";
 import { useIsMobile } from "@/lib/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 import { Button } from "@/primitives/reui/button";
@@ -190,6 +191,8 @@ function Sidebar({
   collapsible?: "offcanvas" | "icon" | "none";
 }) {
   const { isMobile, state, openMobile, setOpenMobile } = useSidebar();
+  // The menu of a phone opens by state, with no trigger of its own to go back to.
+  const returnFocus = useReturnFocus(isMobile && openMobile);
 
   if (collapsible === "none") {
     return (
@@ -220,6 +223,7 @@ function Sidebar({
             } as React.CSSProperties
           }
           side={side}
+          onCloseAutoFocus={returnFocus}
         >
           <SheetHeader className="sr-only">
             <SheetTitle>Sidebar</SheetTitle>

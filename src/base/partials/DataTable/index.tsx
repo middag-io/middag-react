@@ -26,7 +26,6 @@ import {
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { Link } from "@inertiajs/react";
 import {
-  flexRender,
   getCoreRowModel,
   getFilteredRowModel,
   getPaginationRowModel,
@@ -407,6 +406,23 @@ function MobileCardView<TData>({
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
+
+/**
+ * What a column draws in a cell or in its header. The column gives a function,
+ * and a new one each time the columns are built again. Used as a component, as
+ * `flexRender` does, each new function mounts the cell again: a button in it
+ * that has the focus is replaced, and the focus goes to the top of the page.
+ * Here the component is always this one, and the function is only called.
+ */
+function CellContent<TContext extends object>({
+  draw,
+  context,
+}: {
+  draw: ReactNode | ((context: TContext) => ReactNode);
+  context: TContext;
+}): ReactNode {
+  return typeof draw === "function" ? draw(context) : draw;
+}
 
 /**
  * What opens this row, or nothing. With `rowHref`, a row that has no address
@@ -1331,9 +1347,12 @@ export function DataTable<TData extends object>({
                           : undefined
                       }
                     >
-                      {header.isPlaceholder
-                        ? null
-                        : flexRender(header.column.columnDef.header, header.getContext())}
+                      {header.isPlaceholder ? null : (
+                        <CellContent
+                          draw={header.column.columnDef.header}
+                          context={header.getContext()}
+                        />
+                      )}
                     </th>
                   ))}
                 </tr>
@@ -1410,7 +1429,10 @@ export function DataTable<TData extends object>({
                                   id={`${tableId}-name-${row.index}`}
                                   onMouseEnter={titleWhenCut}
                                 >
-                                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                                  <CellContent
+                                    draw={cell.column.columnDef.cell}
+                                    context={cell.getContext()}
+                                  />
                                 </div>
                                 {open && (
                                   <RowOpenControl
@@ -1423,7 +1445,10 @@ export function DataTable<TData extends object>({
                                 )}
                               </>
                             ) : (
-                              flexRender(cell.column.columnDef.cell, cell.getContext())
+                              <CellContent
+                                draw={cell.column.columnDef.cell}
+                                context={cell.getContext()}
+                              />
                             )}
                           </td>
                         ))}
