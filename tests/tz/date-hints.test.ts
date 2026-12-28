@@ -4,11 +4,11 @@ import {
   clampTime,
   isDayDisabled,
   keepsSeconds,
-  localDay,
   resolveDateHints,
   secondsOfDay,
   timeInputStep,
 } from "@/base/form/fields/date-hints";
+import { localDay } from "@/base/utils/local-day";
 
 // This file runs in UTC and again in America/Sao_Paulo and America/New_York
 // (vitest projects). West of Greenwich, new Date("2026-03-10") is the evening

@@ -9,6 +9,8 @@ import { useCallback, useMemo } from "react";
 import { useTranslation as useReactI18next } from "react-i18next";
 import { type TFunction } from "i18next";
 
+import { readDate } from "@/base/utils/local-day";
+
 const RELATIVE_UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
   ["year", 31536000],
   ["month", 2592000],
@@ -20,7 +22,7 @@ const RELATIVE_UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
 ];
 
 function toDate(value: Date | number | string): Date {
-  return value instanceof Date ? value : new Date(value);
+  return value instanceof Date ? value : readDate(value);
 }
 
 export interface UseTranslationResult {
