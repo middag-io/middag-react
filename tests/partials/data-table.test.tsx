@@ -72,6 +72,29 @@ describe("DataTable mobile card view", () => {
     expect(onRowClick).toHaveBeenCalledWith(rows[0]);
   });
 
+  it("closes a card with no address to the finger too, and does not style it as clickable", () => {
+    const onRowClick = vi.fn();
+    render(
+      <I18nProvider>
+        <DataTable
+          columns={columns}
+          rows={rows}
+          rowKey={(r) => r.id}
+          onRowClick={onRowClick}
+          rowHref={(r) => (r.id === rows[0].id ? "/users/1" : undefined)}
+        />
+      </I18nProvider>,
+    );
+
+    const [withAddress, without] = rows.map((r) => screen.getByTestId(`row-${r.id}`));
+    expect(without.className).not.toContain("cursor-pointer");
+    fireEvent.click(without);
+    expect(onRowClick).not.toHaveBeenCalled();
+    expect(withAddress.className).toContain("cursor-pointer");
+    fireEvent.click(withAddress);
+    expect(onRowClick).toHaveBeenCalledTimes(1);
+  });
+
   it("hides the selection checkbox when there are no bulk actions", () => {
     render(
       <I18nProvider>
@@ -419,6 +442,15 @@ describe("DataTable desktop row click", () => {
     // The click of the link is the visit: the row does not open it again.
     fireEvent.click(screen.getByRole("link", { name: "Open Alice" }));
     expect(onRowClick).not.toHaveBeenCalled();
+
+    // A row with no address is closed to the mouse too, and does not look open.
+    const [withAddress, without] = rows.map((r) => screen.getByTestId(`row-${r.id}`));
+    expect(without.className).not.toContain("cursor-pointer");
+    fireEvent.click(without);
+    expect(onRowClick).not.toHaveBeenCalled();
+    expect(withAddress.className).toContain("cursor-pointer");
+    fireEvent.click(withAddress);
+    expect(onRowClick).toHaveBeenCalledTimes(1);
   });
 
   it("keeps the last data column of a clickable table, and only of that one", async () => {

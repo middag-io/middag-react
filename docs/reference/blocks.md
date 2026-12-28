@@ -32,7 +32,7 @@ Sortable, filterable data table with row actions.
 
 #### Rows that open something
 
-With `rowHref`, or with an inspector on the page, a click anywhere on a row opens it. That click is a shortcut for the mouse. The keyboard and the screen reader use a control in the first cell, which appears while it has the focus and is named after the text of that cell ("Open Alice"): a link when the row has an address, a button when it opens the inspector. The row itself takes no focus, and a row whose `rowHref` has no value has no control.
+With `rowHref`, or with an inspector on the page, a click anywhere on a row opens it. That click is a shortcut for the mouse. The keyboard and the screen reader use a control in the first cell, which appears while it has the focus and is named after the text of that cell ("Open Alice"): a link when the row has an address, a button when it opens the inspector. The row itself takes no focus, and a row whose `rowHref` has no value opens nothing: it has no control, and does not look or act as clickable.
 
 #### Column formatting
 

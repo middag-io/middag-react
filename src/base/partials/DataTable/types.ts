@@ -230,8 +230,9 @@ export interface DataTableProps<TData> {
 
   /**
    * Address that a click on the row opens, when there is one. The "Open"
-   * control is then a link to it instead of a button, and a row with no address
-   * has no control. Used together with `onRowClick`.
+   * control is then a link to it instead of a button. A row with no address opens
+   * nothing: it has no control, does not look clickable, and a click on it does
+   * not call `onRowClick`. Used together with `onRowClick`.
    */
   rowHref?: (row: TData) => string | undefined;
   /** Key of the currently selected row (for visual highlight). */
