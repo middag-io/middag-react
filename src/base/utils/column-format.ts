@@ -13,8 +13,11 @@
  *
  * Anything else falls back to the raw value as plain text: an unknown format,
  * an unknown key, an invalid option value, or a value the format cannot read.
+ * A day with no hour (`YYYY-MM-DD`) is that day in every zone.
  * A column's `variant` and `timestampFormat` take precedence over `format`.
  */
+
+import { readDate } from "@/base/utils/local-day";
 
 /** The formats this renderer applies. */
 export const COLUMN_FORMATS = ["number", "currency", "date", "datetime", "time"] as const;
@@ -88,7 +91,7 @@ function toNumber(value: unknown): number | null {
 function toDate(value: unknown): Date | null {
   if (typeof value !== "string" && typeof value !== "number") return null;
   if (typeof value === "string" && value.trim() === "") return null;
-  const date = new Date(value);
+  const date = readDate(value);
   return Number.isNaN(date.getTime()) ? null : date;
 }
 

@@ -342,9 +342,10 @@ export function BasicShell({
       {/* Same box as SidebarInset, but a div: SidebarInset renders a <main>, and
           the content area below is the page's only main landmark. */}
       <div data-slot="sidebar-inset" className="bg-background relative flex w-full flex-1 flex-col">
-        <header className="border-border flex h-14 shrink-0 items-center gap-3 border-b px-4">
+        {/* The title keeps 10rem. Actions that do not fit beside it go to a line of their own. */}
+        <header className="border-border flex min-h-14 shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b px-4 py-2">
           <SidebarTrigger className="text-muted-foreground hover:text-foreground" />
-          <div className="flex min-w-0 flex-col">
+          <div className="flex min-w-0 flex-1 basis-40 flex-col">
             {page.breadcrumbs && page.breadcrumbs.length > 0 && (
               <nav
                 aria-label="Breadcrumb"
@@ -381,7 +382,7 @@ export function BasicShell({
 
           {/* Contract-declared page actions (Edit, back, …) + account menu. */}
           {(actions.length > 0 || auth?.name) && (
-            <div className="ml-auto flex shrink-0 items-center gap-2">
+            <div className="ml-auto flex max-w-full flex-wrap items-center justify-end gap-2">
               {actions.map((action, i) => (
                 <PageActionButton key={action.id ?? i} action={action} />
               ))}

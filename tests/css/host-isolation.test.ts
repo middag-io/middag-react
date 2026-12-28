@@ -39,13 +39,20 @@ import {
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { DataTable } from "../../src/base/partials/DataTable";
+import { BasicShell } from "../../src/base/shell/BasicShell";
 import { isolateCss } from "../../src/build/vite-plugin-css-isolate";
 import { I18nProvider } from "../../src/i18n/I18nProvider";
 
+/** The props of the page that the rendered component sees. */
+const pageProps = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
+
 vi.mock("@inertiajs/react", async (original) => ({
   ...(await original<typeof import("@inertiajs/react")>()),
-  usePage: () => ({ props: {} }),
+  usePage: () => ({ props: pageProps.value }),
 }));
+
+// It asks the system for its theme, and there is no window here.
+vi.mock("../../src/primitives/reui/sonner", () => ({ Toaster: () => null }));
 
 const ROOT = path.resolve(__dirname, "../..");
 
@@ -343,6 +350,57 @@ describe.each(ENGINES)("host CSS isolation in %s", (name, browserType) => {
     expect(after.text).toEqual(before.text);
     expect(after.cell).toEqual(before.cell);
     expect(after.cut).toBe(false);
+  });
+
+  it("keeps the title of the page and the width of a phone, however many actions there are", async (ctx) => {
+    if (!browser) return ctx.skip();
+    const shell = (labels: string[]) => {
+      pageProps.value = {
+        auth: { name: "Dev User" },
+        contract: {
+          page: {
+            key: "tasks",
+            title: "Tasks of the whole school",
+            breadcrumbs: [],
+            actions: labels.map((label) => ({
+              id: label,
+              label,
+              target: { kind: "link", href: "/x" },
+            })),
+          },
+        },
+      };
+      return renderToStaticMarkup(createElement(I18nProvider, null, createElement(BasicShell)));
+    };
+    const measure = async (labels: string[]) => {
+      await render(
+        [REBOOT, "body { margin: 0; }", libraryCss],
+        `<div data-middag-scope="test" class="middag-root">${shell(labels)}</div>`,
+      );
+      return page.evaluate(() => {
+        const header = document.querySelector("header")!;
+        return {
+          page: document.documentElement.scrollWidth,
+          title: document.querySelector("[data-slot=page-title]")!.getBoundingClientRect().width,
+          header: header.getBoundingClientRect().height,
+        };
+      });
+    };
+    const size = page.viewportSize()!;
+    try {
+      await page.setViewportSize({ width: 390, height: 844 });
+      const many = await measure(["New task", "Quick add", "About this list"]);
+      expect(many.page).toBe(390);
+      expect(many.title).toBeGreaterThanOrEqual(160);
+      // One short action still fits beside the title, in one line.
+      expect((await measure(["New"])).header).toBe(56);
+      // On a wide screen nothing moves, with a long title or with many actions.
+      await page.setViewportSize({ width: 1280, height: 844 });
+      expect((await measure(["New task", "Quick add", "About this list"])).header).toBe(56);
+    } finally {
+      await page.setViewportSize(size);
+      pageProps.value = {};
+    }
   });
 
   it.each([

@@ -9,10 +9,10 @@
  * disable days; the time is a native `<input type="time">`, which carries the
  * attributes. The server still validates the submission.
  *
- * Dates are built from their local components (`new Date(y, m - 1, d)`), never
- * with `new Date("YYYY-MM-DD")`, which reads the string as UTC and gives the
- * previous day west of Greenwich.
+ * A day is built by `localDay`, never with `new Date("YYYY-MM-DD")`.
  */
+
+import { localDay } from "@/base/utils/local-day";
 
 export interface DateHints {
   min?: unknown;
@@ -38,17 +38,6 @@ const DATETIME = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2}(?::\d{2})?)$/;
 
 const DAY_MS = 86_400_000;
 const DAY_SECONDS = 86_400;
-
-/** A local-midnight Date for Y-M-D, or undefined when the date does not exist. */
-export function localDay(y: number, m: number, d: number): Date | undefined {
-  if (y < 1) return undefined;
-  const date = new Date(y, m - 1, d);
-  // Years below 100 are mapped to 19xx by the constructor; set it back.
-  date.setFullYear(y);
-  return date.getFullYear() === y && date.getMonth() === m - 1 && date.getDate() === d
-    ? date
-    : undefined;
-}
 
 function bound(
   value: unknown,

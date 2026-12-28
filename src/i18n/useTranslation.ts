@@ -9,6 +9,8 @@ import { useCallback, useMemo } from "react";
 import { useTranslation as useReactI18next } from "react-i18next";
 import { type TFunction } from "i18next";
 
+import { readDate } from "@/base/utils/local-day";
+
 const RELATIVE_UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
   ["year", 31536000],
   ["month", 2592000],
@@ -20,7 +22,10 @@ const RELATIVE_UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
 ];
 
 function toDate(value: Date | number | string): Date {
-  return value instanceof Date ? value : new Date(value);
+  if (value instanceof Date) return value;
+  const date = readDate(value);
+  // An invalid Date makes Intl throw: a day that does not exist is read as before.
+  return Number.isNaN(date.getTime()) ? new Date(value) : date;
 }
 
 export interface UseTranslationResult {

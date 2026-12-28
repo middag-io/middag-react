@@ -244,7 +244,7 @@ const markdownComponents = {
           href={href}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-primary underline-offset-2 hover:underline"
+          className="text-primary underline underline-offset-2"
           {...props}
         >
           {children}
@@ -260,7 +260,7 @@ const markdownComponents = {
           e.preventDefault();
           router.visit(href);
         }}
-        className="text-primary underline-offset-2 hover:underline"
+        className="text-primary underline underline-offset-2"
         {...props}
       >
         {children}
