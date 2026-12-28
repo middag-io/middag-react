@@ -57,6 +57,44 @@ describe("DataTable mobile card view", () => {
     expect(onRowClick).toHaveBeenCalledWith(rows[0]);
   });
 
+  it("opens a card by a button named by its first value, and the card is not a button", () => {
+    const onRowClick = vi.fn();
+    render(
+      <I18nProvider>
+        <DataTable columns={columns} rows={rows} rowKey={(r) => r.id} onRowClick={onRowClick} />
+      </I18nProvider>,
+    );
+
+    // One button for each card, and none of them holds another control.
+    expect(screen.getByTestId("row-u1").getAttribute("role")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Open Alice" }));
+    expect(onRowClick).toHaveBeenCalledTimes(1);
+    expect(onRowClick).toHaveBeenCalledWith(rows[0]);
+  });
+
+  it("closes a card with no address to the finger too, and does not style it as clickable", () => {
+    const onRowClick = vi.fn();
+    render(
+      <I18nProvider>
+        <DataTable
+          columns={columns}
+          rows={rows}
+          rowKey={(r) => r.id}
+          onRowClick={onRowClick}
+          rowHref={(r) => (r.id === rows[0].id ? "/users/1" : undefined)}
+        />
+      </I18nProvider>,
+    );
+
+    const [withAddress, without] = rows.map((r) => screen.getByTestId(`row-${r.id}`));
+    expect(without.className).not.toContain("cursor-pointer");
+    fireEvent.click(without);
+    expect(onRowClick).not.toHaveBeenCalled();
+    expect(withAddress.className).toContain("cursor-pointer");
+    fireEvent.click(withAddress);
+    expect(onRowClick).toHaveBeenCalledTimes(1);
+  });
+
   it("hides the selection checkbox when there are no bulk actions", () => {
     render(
       <I18nProvider>
@@ -365,32 +403,93 @@ describe("DataTable desktop row click", () => {
     return screen.getByText("Alice").closest("tr") as HTMLTableRowElement;
   }
 
-  it("reaches a clickable row by keyboard and opens it with Enter or Space", () => {
+  it("opens a row by a button named by its first cell, and by a click anywhere", () => {
     const onRowClick = vi.fn();
     const row = renderDesktop(onRowClick);
 
-    expect(row.getAttribute("tabindex")).toBe("0");
-    expect(row.className).toContain("cursor-pointer");
-    // The row keeps its table semantics.
+    // The row keeps its table semantics and takes no focus of its own.
     expect(row.getAttribute("role")).toBeNull();
+    expect(row.hasAttribute("tabindex")).toBe(false);
+    expect(row.className).toContain("cursor-pointer");
 
-    fireEvent.keyDown(row, { key: "Enter" });
-    fireEvent.keyDown(row, { key: " " });
-    fireEvent.keyDown(row, { key: "a" });
-    expect(onRowClick).toHaveBeenCalledTimes(2);
+    const open = screen.getByRole("button", { name: "Open Alice" });
+    expect(row).toContainElement(open);
+    fireEvent.click(open);
+    // Once: the click of the button does not reach the row.
+    expect(onRowClick).toHaveBeenCalledTimes(1);
     expect(onRowClick).toHaveBeenCalledWith(rows[0]);
 
     fireEvent.click(row);
-    expect(onRowClick).toHaveBeenCalledTimes(3);
+    expect(onRowClick).toHaveBeenCalledTimes(2);
   });
 
-  it("ignores Enter pressed on a control inside the row", () => {
+  it("opens a row that has an address by a link, and a row with none by nothing", () => {
     const onRowClick = vi.fn();
-    const row = renderDesktop(onRowClick);
-    const cell = row.querySelector("td") as HTMLTableCellElement;
+    render(
+      <I18nProvider>
+        <DataTable
+          columns={columns}
+          rows={rows}
+          rowKey={(r) => r.id}
+          onRowClick={onRowClick}
+          rowHref={(r) => (r.id === rows[0].id ? "/users/1" : undefined)}
+        />
+      </I18nProvider>,
+    );
+    expect(screen.getByRole("link", { name: "Open Alice" }).getAttribute("href")).toBe("/users/1");
+    expect(document.querySelectorAll('[data-slot="row-open"]')).toHaveLength(1);
 
-    fireEvent.keyDown(cell, { key: "Enter" });
+    // The click of the link is the visit: the row does not open it again.
+    fireEvent.click(screen.getByRole("link", { name: "Open Alice" }));
     expect(onRowClick).not.toHaveBeenCalled();
+
+    // A row with no address is closed to the mouse too, and does not look open.
+    const [withAddress, without] = rows.map((r) => screen.getByTestId(`row-${r.id}`));
+    expect(without.className).not.toContain("cursor-pointer");
+    fireEvent.click(without);
+    expect(onRowClick).not.toHaveBeenCalled();
+    expect(withAddress.className).toContain("cursor-pointer");
+    fireEvent.click(withAddress);
+    expect(onRowClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the last data column of a clickable table, and only of that one", async () => {
+    const oneLeft = columns.map((c, i) => ({ ...c, visible: i === 0 }));
+    const lastColumn = async (onRowClick?: () => void) => {
+      render(
+        <I18nProvider>
+          <DataTable columns={oneLeft} rows={rows} rowKey={(r) => r.id} onRowClick={onRowClick} />
+        </I18nProvider>,
+      );
+      fireEvent.keyDown(screen.getByRole("button", { name: "Columns" }), { key: "Enter" });
+      return screen.findByRole("menuitemcheckbox", { name: "Name" });
+    };
+
+    expect((await lastColumn(vi.fn())).getAttribute("aria-disabled")).toBe("true");
+    cleanup();
+    expect((await lastColumn()).getAttribute("aria-disabled")).toBeNull();
+  });
+
+  it("puts the control in the first data cell, after the selection box", () => {
+    render(
+      <I18nProvider>
+        <DataTable
+          columns={columns}
+          rows={rows}
+          rowKey={(r) => r.id}
+          onRowClick={vi.fn()}
+          bulkActions={[{ id: "delete", label: "Delete" }] as unknown as DataTableBulkAction[]}
+        />
+      </I18nProvider>,
+    );
+    const control = screen.getByRole("button", { name: "Open Alice" });
+    // An arrow, with the word only in its name: the text of the cell stays in sight.
+    expect(control.textContent).toBe("");
+    expect(control.previousElementSibling).toHaveTextContent("Alice");
+    const cell = control.closest("td");
+    expect(cell?.previousElementSibling).toContainElement(
+      screen.getAllByRole("checkbox", { name: "Select row" })[0],
+    );
   });
 
   it("is neither focusable nor styled as clickable without onRowClick", () => {
@@ -398,6 +497,7 @@ describe("DataTable desktop row click", () => {
 
     expect(row.hasAttribute("tabindex")).toBe(false);
     expect(row.className).not.toContain("cursor-pointer");
+    expect(row.querySelector('[data-slot="row-open"]')).toBeNull();
   });
 });
 

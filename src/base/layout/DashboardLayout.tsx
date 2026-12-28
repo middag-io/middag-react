@@ -10,6 +10,11 @@
 import type { ReactElement } from "react";
 
 import { StatRow } from "@/base/partials/StatRow";
+import {
+  deeperHeadingLevel,
+  HeadingLevelProvider,
+  useHeadingLevel,
+} from "@/base/utils/heading-level";
 import type { BlockDescriptor } from "@/contracts/page-contract";
 import type { LayoutProps } from "@/engine/registries";
 import { renderLabel } from "@/i18n/render-label";
@@ -25,14 +30,21 @@ function BlockCard({
   renderBlock: (b: BlockDescriptor) => ReactElement | null;
 }): ReactElement {
   const { t } = useTranslation();
+  const level = useHeadingLevel();
   return (
     <Card data-testid={blockTestId(block.key)}>
       {block.title && (
         <CardHeader>
-          <CardTitle className="type-body">{renderLabel(block.title, t)}</CardTitle>
+          <CardTitle role="heading" aria-level={level} className="type-body">
+            {renderLabel(block.title, t)}
+          </CardTitle>
         </CardHeader>
       )}
-      <CardContent>{renderBlock(block)}</CardContent>
+      <CardContent>
+        <HeadingLevelProvider level={block.title ? deeperHeadingLevel(level) : level}>
+          {renderBlock(block)}
+        </HeadingLevelProvider>
+      </CardContent>
     </Card>
   );
 }

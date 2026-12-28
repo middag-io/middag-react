@@ -11,6 +11,7 @@ import { router } from "@inertiajs/core";
 import { usePage } from "@inertiajs/react";
 
 import { EmptyPlaceholder } from "@/base/partials/EmptyPlaceholder";
+import { useHeadingLevel } from "@/base/utils/heading-level";
 import { getIcon } from "@/base/utils/icons";
 import { formatISO, formatRelativeTime } from "@/base/utils/time";
 import { toneStyle } from "@/base/utils/tone";
@@ -25,6 +26,7 @@ export function ActivityTimelineBlock({
   block,
 }: BlockProps<ActivityTimelineBlockData>): ReactElement {
   const { t, locale } = useTranslation();
+  const Heading = `h${useHeadingLevel()}` as const;
   const { meta, key } = block;
   // Honor Inertia v3 prop merging. Load-more reloads the top-level prop named
   // `key` (see handleLoadMore `only: [key]`); when the backend marks it with
@@ -89,7 +91,7 @@ export function ActivityTimelineBlock({
     <ol role="list" aria-label={t("middag.ui.activity.timeline_label")} className="space-y-6">
       {data.groups.map((group) => (
         <li key={group.label}>
-          <h3 className="text-muted-foreground type-heading-2xs mb-3">{group.label}</h3>
+          <Heading className="text-muted-foreground type-heading-2xs mb-3">{group.label}</Heading>
           <ol className="space-y-3">
             {group.entries.map((entry) => (
               <li

@@ -19,6 +19,7 @@ import {
 import { HugeiconsIcon } from "@hugeicons/react";
 
 import { copyToClipboard } from "@/base/utils/clipboard";
+import { useHeadingLevel } from "@/base/utils/heading-level";
 import { formatISO, formatRelativeTime } from "@/base/utils/time";
 import { useTranslation } from "@/i18n/useTranslation";
 import { cn } from "@/lib/utils";
@@ -198,6 +199,7 @@ function FieldValue({ field }: { field: DetailField }): ReactElement {
 /* ------------------------------------------------------------------ */
 
 function Section({ section }: { section: DetailSectionSection }): ReactElement {
+  const Heading = `h${useHeadingLevel()}` as const;
   const [collapsed, setCollapsed] = useState(section.defaultCollapsed ?? false);
   const expanded = !collapsed;
   const contentId = `detail-section-${section.id}-content`;
@@ -206,21 +208,23 @@ function Section({ section }: { section: DetailSectionSection }): ReactElement {
     <Frame variant="default" spacing="sm">
       <FrameHeader>
         <div className="flex items-center justify-between">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setCollapsed(!collapsed)}
-            aria-expanded={expanded}
-            aria-controls={contentId}
-            className="-ml-2 flex items-center gap-2 px-2"
-          >
-            <HugeiconsIcon
-              icon={expanded ? ArrowDown01Icon : ArrowRight01Icon}
-              className="icon-sm"
-              aria-hidden="true"
-            />
-            <FrameTitle className="type-body-lg">{section.title}</FrameTitle>
-          </Button>
+          <Heading className="flex">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setCollapsed(!collapsed)}
+              aria-expanded={expanded}
+              aria-controls={contentId}
+              className="-ml-2 flex items-center gap-2 px-2"
+            >
+              <HugeiconsIcon
+                icon={expanded ? ArrowDown01Icon : ArrowRight01Icon}
+                className="icon-sm"
+                aria-hidden="true"
+              />
+              <FrameTitle className="type-body-lg">{section.title}</FrameTitle>
+            </Button>
+          </Heading>
 
           {section.actions && section.actions.length > 0 && (
             <div className="flex items-center gap-2">

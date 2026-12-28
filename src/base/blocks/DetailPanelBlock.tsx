@@ -15,6 +15,7 @@ import { ConfirmationDialog } from "@/base/partials/ConfirmationDialog";
 import { ContentDialog } from "@/base/partials/ContentDialog";
 import { useEditablePanel } from "@/base/shell/partials/EditablePanelContext";
 import { buttonPropsForIntent } from "@/base/utils/action-intent";
+import { useHeadingLevel } from "@/base/utils/heading-level";
 import { getIcon } from "@/base/utils/icons";
 import type {
   DetailPanelBlockData,
@@ -37,6 +38,7 @@ import { Skeleton } from "@/primitives/reui/skeleton";
 export function DetailPanelBlock({ block }: BlockProps<DetailPanelBlockData>): ReactElement {
   const { t } = useTranslation();
   const can = useCapabilityCheck();
+  const Heading = `h${useHeadingLevel()}` as const;
   const { data, meta } = block;
   const isLoading = meta?.loading === true;
 
@@ -62,9 +64,9 @@ export function DetailPanelBlock({ block }: BlockProps<DetailPanelBlockData>): R
       {data.sections.map((section) => (
         <section key={section.id} aria-label={renderLabel(section.title, t)}>
           <div className="mb-4 flex items-center justify-between">
-            <h3 id={`${section.id}-heading`} className="text-foreground type-heading-md">
+            <Heading id={`${section.id}-heading`} className="text-foreground type-heading-md">
               {renderLabel(section.title, t)}
-            </h3>
+            </Heading>
             {/* The host gates an action the user may not run; the server still refuses it. */}
             {allowedByCapability(section.actions, can).length > 0 && (
               <div className="flex gap-2">

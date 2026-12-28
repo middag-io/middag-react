@@ -23,6 +23,7 @@ import { TruncatedText } from "@/base/partials/TruncatedText";
 import { useEditablePanel } from "@/base/shell/partials/EditablePanelContext";
 import { useInspector } from "@/base/shell/partials/InspectorContext";
 import { isDangerIntent } from "@/base/utils/action-intent";
+import { useHeadingLevel } from "@/base/utils/heading-level";
 import { getIcon } from "@/base/utils/icons";
 import { interpolate } from "@/base/utils/interpolate";
 import { normalizeRows } from "@/base/utils/php-wire";
@@ -55,6 +56,7 @@ import {
 type ModalActionTarget = Extract<ActionTarget, { kind: "modal" }>;
 
 export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactElement {
+  const Heading = `h${useHeadingLevel()}` as const;
   const { t } = useTranslation();
   const can = useCapabilityCheck();
   const [modalTarget, setModalTarget] = useState<ModalActionTarget | null>(null);
@@ -152,7 +154,9 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
   if (rows.length === 0 && data.emptyState) {
     return (
       <div className="rounded-medium flex flex-col items-center justify-center border border-dashed p-12 text-center">
-        {data.emptyState.title && <h3 className="type-heading-md">{data.emptyState.title}</h3>}
+        {data.emptyState.title && (
+          <Heading className="type-heading-md">{data.emptyState.title}</Heading>
+        )}
         {data.emptyState.description && (
           <p className="text-muted-foreground type-body mt-1">{data.emptyState.description}</p>
         )}
@@ -322,6 +326,7 @@ function CardContent({
   columns: CardGridColumnDef[];
   variant: string;
 }): ReactElement {
+  const Heading = `h${useHeadingLevel()}` as const;
   if (variant === "store") {
     return <StoreCard row={row} />;
   }
@@ -333,7 +338,7 @@ function CardContent({
   // Default variant: render columns as key-value pairs
   return (
     <div className="space-y-2">
-      <h3 className="font-bold">{String(row.fullname ?? row.name ?? row.title ?? "")}</h3>
+      <Heading className="font-bold">{String(row.fullname ?? row.name ?? row.title ?? "")}</Heading>
       {columns
         .filter((col) => col.key !== "id" && col.key !== "fullname")
         .map((col) => (
@@ -361,6 +366,7 @@ const HIGHLIGHT: Record<number, string> = {
 };
 
 function StoreCard({ row }: { row: Record<string, unknown> }): ReactElement {
+  const Heading = `h${useHeadingLevel()}` as const;
   const { t } = useTranslation();
   const provider = String(row.provider_type ?? row.idnumber ?? "");
   const status = String(row.status ?? "inactive");
@@ -391,7 +397,7 @@ function StoreCard({ row }: { row: Record<string, unknown> }): ReactElement {
           {initial}
         </div>
         <div className="min-w-0 flex-1">
-          <TruncatedText as="div" className="font-bold">
+          <TruncatedText as={Heading} className="font-bold">
             {String(row.fullname ?? "")}
           </TruncatedText>
           <div className="text-muted-foreground type-body-sm">{provider}</div>
@@ -413,6 +419,7 @@ function StoreCard({ row }: { row: Record<string, unknown> }): ReactElement {
 }
 
 function ConnectorCard({ row }: { row: Record<string, unknown> }): ReactElement {
+  const Heading = `h${useHeadingLevel()}` as const;
   const { t } = useTranslation();
   const type = String(row.connector_type ?? "");
   const extension = String(row.extension ?? "");
@@ -452,7 +459,7 @@ function ConnectorCard({ row }: { row: Record<string, unknown> }): ReactElement 
           {initial}
         </div>
         <div className="min-w-0 flex-1">
-          <TruncatedText as="div" className="font-bold">
+          <TruncatedText as={Heading} className="font-bold">
             {String(row.fullname ?? "")}
           </TruncatedText>
           <div className="text-muted-foreground type-body-sm">

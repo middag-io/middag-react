@@ -221,8 +221,20 @@ export interface DataTableProps<TData> {
    */
   saveViewLabel?: string;
 
-  /** Callback when a row is clicked (e.g. to open inspector). */
+  /**
+   * Callback when a row is clicked (e.g. to open inspector). The mouse clicks
+   * anywhere on the row. For the keyboard and for screen readers, the first
+   * cell also has an "Open" control, that appears when it takes the focus.
+   */
   onRowClick?: (row: TData) => void;
+
+  /**
+   * Address that a click on the row opens, when there is one. The "Open"
+   * control is then a link to it instead of a button. A row with no address opens
+   * nothing: it has no control, does not look clickable, and a click on it does
+   * not call `onRowClick`. Used together with `onRowClick`.
+   */
+  rowHref?: (row: TData) => string | undefined;
   /** Key of the currently selected row (for visual highlight). */
   selectedRowKey?: string;
 

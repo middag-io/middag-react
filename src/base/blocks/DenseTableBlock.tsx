@@ -159,6 +159,14 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
     prevPollingRef.current = pollingEnabled;
   }, [pollingEnabled, confirmDialog?.waiting]);
 
+  // A row that does not carry the field the template names interpolates to "",
+  // and visiting "" reloads the page the reader is already on: no address then.
+  const rowHref = useCallback(
+    (row: Record<string, unknown>) =>
+      data.rowHref ? interpolate(data.rowHref, row) || undefined : undefined,
+    [data.rowHref],
+  );
+
   const handleRowClick = useCallback(
     (row: Record<string, unknown>) => {
       if (inspectorEnabled) {
@@ -166,14 +174,10 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
         if (id != null) select(id as string | number);
         return;
       }
-      if (data.rowHref) {
-        const href = interpolate(data.rowHref, row);
-        // A row that does not carry the field the template names interpolates
-        // to "", and visiting "" reloads the page the reader is already on.
-        if (href !== "") router.visit(href);
-      }
+      const href = rowHref(row);
+      if (href) router.visit(href);
     },
-    [inspectorEnabled, rowKeyField, select, data.rowHref],
+    [inspectorEnabled, rowKeyField, select, rowHref],
   );
 
   // Auto-select first row once, when the inspector is enabled and the page
@@ -581,6 +585,7 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
         actionsAlwaysVisible={meta?.actionsAlwaysVisible === true}
         bulkActions={bulkActions}
         onRowClick={inspectorEnabled || data.rowHref ? handleRowClick : undefined}
+        rowHref={!inspectorEnabled && data.rowHref ? rowHref : undefined}
         selectedRowKey={inspectorEnabled && selectedId ? String(selectedId) : undefined}
         isLoading={isLoading}
         // The table says whether it offers a search box; no options means it does.

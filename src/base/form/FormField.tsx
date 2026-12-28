@@ -33,6 +33,7 @@ import { TextareaField } from "@/base/form/fields/TextareaField";
 import { TextField } from "@/base/form/fields/TextField";
 import { TimeField } from "@/base/form/fields/TimeField";
 import { isFieldDisabled, isFieldRequired } from "@/base/form/form-utils";
+import { useHeadingLevel, type HeadingLevel } from "@/base/utils/heading-level";
 import { useTranslation } from "@/i18n/useTranslation";
 import { fieldTestId } from "@/lib/test-ids";
 import { Label } from "@/primitives/reui/label";
@@ -132,22 +133,19 @@ export interface FormFieldProps {
   error?: string;
   sourceValues?: Record<string, unknown>;
   /**
-   * Level of the heading a `header` field renders (default 4). Set it to fit
-   * the page outline the form sits in, so headings do not skip levels.
+   * Level of the heading a `header` field renders. By default it is computed
+   * from the position of the field on the page (2 right under the page title,
+   * one deeper inside each titled section, panel or dialog). Set it to choose
+   * another level.
    */
   headingLevel?: HeadingLevel;
 }
 
-/** Heading levels a `header` field can render (level 1 is the page title). */
-export type HeadingLevel = 2 | 3 | 4 | 5 | 6;
-
-const DEFAULT_HEADING_LEVEL: HeadingLevel = 4;
-
 /**
  * Renders a header separator (non-interactive, no label wrapper).
  */
-function HeaderField({ label, level }: { label: string; level: HeadingLevel }): ReactElement {
-  const Heading = `h${level}` as const;
+function HeaderField({ label, level }: { label: string; level?: HeadingLevel }): ReactElement {
+  const Heading = `h${useHeadingLevel(level)}` as const;
   return (
     <div className="pt-4 pb-1">
       <Heading className="text-foreground type-heading-xs">{label}</Heading>
@@ -168,7 +166,7 @@ export function FormField({
   onChange,
   error,
   sourceValues = {},
-  headingLevel = DEFAULT_HEADING_LEVEL,
+  headingLevel,
 }: FormFieldProps): ReactElement {
   const { t } = useTranslation();
   const generatedId = useId();

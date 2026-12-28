@@ -21,7 +21,7 @@ const alertVariants = cva(
           "border-destructive/30 bg-destructive/4 [&>svg]:text-destructive",
         info: "border-info/30 bg-info/4 [&>svg]:text-info",
         success: "border-success/30 bg-success/4 [&>svg]:text-success",
-        warning: "border-warning/30 bg-warning/4 [&>svg]:text-warning",
+        warning: "border-warning/30 bg-warning/4 [&>svg]:text-warning-text",
         invert:
           "border-invert bg-invert text-invert-foreground [&_[data-slot=alert-description]]:text-invert-foreground/70",
       },
