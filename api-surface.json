@@ -1966,7 +1966,7 @@
             },
             "UnsavedChanges": {
               "kind": "interface",
-              "signature": "ask: (then: () => void) => void; leave: (go: () => void) => void; question: { open: boolean; stay: () => void; agree: () => void; }; save: (send: () => void) => void"
+              "signature": "accepted: (settle: () => void) => void; ask: (then: () => void) => void; leave: (go: () => void) => void; question: { open: boolean; stay: () => void; agree: () => void; }; save: (send: () => void) => void"
             },
             "UnsavedChangesDialog": {
               "kind": "function",
@@ -2078,7 +2078,7 @@
             },
             "VisitOptions": {
               "kind": "interface",
-              "signature": "data?: VisitData; forceFormData?: boolean | undefined; headers?: Record<string, string> | undefined; method?: VisitMethod | undefined; onCancel?: (() => void) | undefined; onError?: ((errors: Record<string, string>) => void) | undefined; onFinish?: (() => void) | undefined; onProgress?: ((progress?: VisitProgress) => void) | undefined; onSuccess?: (() => void) | undefined; only?: Array<string> | undefined; preserveErrors?: boolean | undefined; preserveScroll?: boolean | undefined; preserveState?: boolean | undefined; replace?: boolean | undefined; signal?: AbortSignal | undefined"
+              "signature": "data?: VisitData; forceFormData?: boolean | undefined; headers?: Record<string, string> | undefined; method?: VisitMethod | undefined; onAccepted?: (() => void) | undefined; onCancel?: (() => void) | undefined; onError?: ((errors: Record<string, string>) => void) | undefined; onFinish?: (() => void) | undefined; onProgress?: ((progress?: VisitProgress) => void) | undefined; onSuccess?: (() => void) | undefined; only?: Array<string> | undefined; preserveErrors?: boolean | undefined; preserveScroll?: boolean | undefined; preserveState?: boolean | undefined; replace?: boolean | undefined; signal?: AbortSignal | undefined"
             },
             "VisitProgress": {
               "kind": "interface",

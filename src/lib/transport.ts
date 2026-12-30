@@ -40,6 +40,13 @@ export interface VisitOptions {
   onSuccess?: () => void;
   /** The server refused the values, by field. */
   onError?: (errors: Record<string, string>) => void;
+  /**
+   * The server took what was sent, and its answer is a page that only the
+   * browser can open. It comes right before the browser leaves, instead of
+   * `onSuccess`, and only when the server said that it took it: a session that
+   * ended sends the person to another page too, with nothing saved.
+   */
+  onAccepted?: () => void;
   /** Another visit took its place, or `signal` stopped it. */
   onCancel?: () => void;
   onProgress?: (progress?: VisitProgress) => void;

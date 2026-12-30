@@ -8,12 +8,17 @@
  * @example
  * const unsaved = useUnsavedChanges(isDirty);
  *
- * <button onClick={() => unsaved.save(() => router.post(url, values))}>Save</button>
+ * const onAccepted = () => unsaved.accepted(() => setSaved(values));
+ *
+ * <button onClick={() => unsaved.save(() => router.post(url, values, { onAccepted }))}>
+ *   Save
+ * </button>
  * <button onClick={() => unsaved.ask(close)}>Close</button>
  * <UnsavedChangesDialog unsaved={unsaved} />
  */
 
 import { useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { flushSync } from "react-dom";
 
 import { UnsavedScope } from "@/base/context/UnsavedScope";
 import { reloadWhenSaved } from "@/engine/providers/new-version";
@@ -21,6 +26,7 @@ import { router } from "@/lib/transport";
 import {
   firstUnsaved,
   holdUnsaved,
+  leaveSaved,
   leaveUnsaved,
   mayLeaveUnsaved,
   sendSave,
@@ -34,8 +40,19 @@ export interface UnsavedChanges {
   leave: (go: () => void) => void;
   /** Sends the save of this form, which asks nothing. */
   save: (send: () => void) => void;
+  /**
+   * For `onAccepted` of the save. `settle` makes what was sent the saved text,
+   * before the browser asks whether something is unsaved.
+   */
+  accepted: (settle: () => void) => void;
   /** The question on the screen, if there is one. */
   question: { open: boolean; stay: () => void; agree: () => void };
+}
+
+/** Draws the page with the saved text at once: the browser leaves right after. */
+export function acceptSave(settle: () => void): void {
+  leaveSaved();
+  flushSync(settle);
 }
 
 export function useUnsavedChanges(unsaved: boolean): UnsavedChanges {
@@ -95,6 +112,7 @@ export function useUnsavedChanges(unsaved: boolean): UnsavedChanges {
       ask,
       leave,
       save: sendSave,
+      accepted: acceptSave,
       question: {
         open: asked !== null,
         stay: () => setAsked(null),

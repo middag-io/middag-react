@@ -308,6 +308,16 @@ describe("the side panel", () => {
     expect(screen.getByText("CLOSED")).toBeVisible();
     expect(valueOf("Name")).toBe("Bia");
   });
+
+  it("closes when the browser leaves for the answer to its save", async () => {
+    panel();
+    type("Name", "Bia");
+    const { onAccepted } = await save();
+    expect(closeThePage()).toBe(true);
+    onAccepted?.();
+    expect(closeThePage()).toBe(false);
+    expect(isOpen()).toBe(false);
+  });
 });
 
 describe("new values from the server", () => {
@@ -368,6 +378,33 @@ describe("new values from the server", () => {
     await waitFor(() => expect(valueOf("Name")).toBe("Bia"));
     expect(valueOf("City")).toBe("Natal");
     expect(closeThePage()).toBe(true);
+  });
+
+  it("counts what was sent as saved at once, when the browser leaves for the answer", async () => {
+    render(form({ name: "Ana", city: "Rio" }));
+    type("Name", "Bia");
+    const { onAccepted, onFinish } = await save();
+    onAccepted?.();
+    expect(closeThePage()).toBe(false);
+    act(() => onFinish?.());
+    expect([valueOf("Name"), closeThePage()]).toEqual(["Bia", false]);
+
+    // The person stayed: another change is another text.
+    type("Name", "Caio");
+    expect(closeThePage()).toBe(true);
+    type("Name", "Bia");
+    expect(closeThePage()).toBe(false);
+  });
+
+  it("still asks for what was typed after that save was sent", async () => {
+    render(form({ name: "Ana", city: "Rio" }));
+    type("Name", "Bia");
+    const { onAccepted } = await save();
+    type("City", "Natal");
+    onAccepted?.();
+    expect(closeThePage()).toBe(true);
+    type("City", "Rio");
+    expect(closeThePage()).toBe(false);
   });
 
   it("keeps the error of a field that keeps what was typed, and drops the others", async () => {
@@ -494,6 +531,20 @@ describe("a new version", () => {
     type("Name", "Ana");
     await waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
     expect(tell()).toEqual([]);
+  });
+
+  it("does not load this page again in the place of the one a save opened", async () => {
+    render(show(contract("2")));
+    await screen.findByLabelText("Name");
+    type("Name", "Bia");
+    const { onAccepted } = await save();
+    await act(async () => outdated.forEach((listener) => listener({ method: "get" })));
+    await act(async () => onAccepted?.());
+    expect(reload).not.toHaveBeenCalled();
+
+    // The browser did not leave, and the person goes on.
+    fireEvent.pointerDown(document.body);
+    await waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
   });
 
   it("goes on saying that nobody knows if a save arrived", async () => {

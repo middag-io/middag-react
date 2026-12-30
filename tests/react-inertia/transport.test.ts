@@ -1,5 +1,5 @@
 /** The connector over the real router of Inertia, with no server behind it. */
-import { router } from "@inertiajs/core";
+import { http, HttpCancelledError, HttpResponseError, router } from "@inertiajs/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { inertiaTransport, mayLeave } from "../../packages/react-inertia/src/transport";
@@ -144,6 +144,91 @@ describe("the Inertia connector", () => {
     expect(navigate).toHaveBeenCalledWith({});
     expect(http).toHaveBeenCalledWith({ status: 502 });
     expect(network).toHaveBeenCalledWith({ error });
+  });
+
+  describe("when the answer is a full load", () => {
+    const here = () => window.location.href.split("#")[0]!;
+    const send = (url: string, options: object = {}) => {
+      vi.spyOn(router, "visit").mockImplementation(() => {});
+      inertiaTransport.visit(url, { method: "post", ...options });
+      return vi.mocked(router.visit).mock.lastCall![1]!;
+    };
+    /** @returns whether somebody kept the page */
+    const answer = async (url: string, headers: Record<string, string>, status = 409) => {
+      try {
+        const response = { status, data: "", headers };
+        await http.processError(new HttpResponseError("", response, new URL(url, here()).href));
+        return false;
+      } catch (error) {
+        expect(error).toBeInstanceOf(HttpCancelledError);
+        return true;
+      }
+    };
+    const post = (url: string) => ({ visit: { url: new URL(url, here()), method: "post" } });
+
+    it("tells of another version only for the address of this page", async () => {
+      const outdated = vi.fn(() => false);
+      listen("outdated", outdated);
+      expect(await answer("/part", { "x-inertia-location": `${here()}?other` })).toBe(false);
+      expect(await answer("/part", { "x-inertia-location": "https://other.example/" })).toBe(false);
+      expect(await answer("/part", {})).toBe(false);
+      expect(await answer("/part", { "x-inertia-location": here() }, 500)).toBe(false);
+      expect(outdated).not.toHaveBeenCalled();
+
+      expect(await answer("/part", { "x-inertia-location": `${here()}#part` })).toBe(true);
+      expect(outdated).toHaveBeenCalledExactlyOnceWith({ method: "get" });
+    });
+
+    it("says what was being sent, and forgets it when it ends", async () => {
+      const methods: string[] = [];
+      listen("outdated", ({ method }) => {
+        methods.push(method);
+        return false;
+      });
+      const old = { "x-inertia-location": here() };
+      fire("start", post("/save"));
+      await answer("/save", old);
+      await answer("/part", old);
+      fire("finish", post("/save"));
+      await answer("/save", old);
+      expect(methods).toEqual(["post", "get", "get"]);
+    });
+
+    it("tells the save that the server took, and nobody else", async () => {
+      const outdated = vi.fn(() => false);
+      listen("outdated", outdated);
+      const [onAccepted, other, onFinish] = [vi.fn(), vi.fn(), vi.fn()];
+      send("/other", { onAccepted: other });
+      const { onFinish: ends, ...passed } = send("/save", { onAccepted, onFinish });
+      expect(passed).toEqual({ method: "post" });
+
+      const place = { "x-inertia-location": "https://pay.example/" };
+      await answer("/save", place);
+      await answer("/save", { ...place, "x-middag-accepted": "0" });
+      await answer("/save", { "x-middag-accepted": "1" });
+      expect(onAccepted).not.toHaveBeenCalled();
+      await answer("/save", { ...place, "x-middag-accepted": "1" });
+      expect(onAccepted).toHaveBeenCalledTimes(1);
+      // The same address, and still not another version.
+      expect(
+        await answer("/save", { "x-inertia-location": here(), "x-middag-accepted": "1" }),
+      ).toBe(false);
+      expect([outdated.mock.calls.length, onAccepted.mock.calls.length]).toEqual([0, 2]);
+
+      ends?.({} as never);
+      expect(onFinish).toHaveBeenCalledTimes(1);
+      await answer("/save", { ...place, "x-middag-accepted": "1" });
+      expect(onAccepted).toHaveBeenCalledTimes(2);
+      expect(other).not.toHaveBeenCalled();
+    });
+
+    it("never says it of a page that was only opened", async () => {
+      const onAccepted = vi.fn();
+      send("/page", { method: "get", onAccepted });
+      const place = { "x-inertia-location": "https://pay.example/", "x-middag-accepted": "1" };
+      await answer("/page", place);
+      expect(onAccepted).not.toHaveBeenCalled();
+    });
   });
 
   it("keeps values and loads pages ahead with the router", () => {

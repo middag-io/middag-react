@@ -12,7 +12,7 @@ import {
 type InertiaOptions = NonNullable<Parameters<typeof router.visit>[1]>;
 
 /** The names are the same; only what stops a visit is asked in another way. */
-function toInertia({ signal, data, ...options }: VisitOptions): InertiaOptions {
+function toInertia({ signal, data, onAccepted: _, ...options }: VisitOptions): InertiaOptions {
   return {
     ...(options as InertiaOptions),
     ...(data ? { data: data as InertiaOptions["data"] } : {}),
@@ -55,26 +55,56 @@ export function mayLeave(url: string, again: () => void): boolean {
 
 const withoutHash = (url: string) => new URL(url, window.location.href).href.split("#")[0];
 
+/** Where the server sends the browser with a full load, and whether it took what was sent. */
+function fullLoad(error: unknown): { place: string; accepted: boolean } | null {
+  if (!(error instanceof HttpResponseError) || error.response.status !== 409) return null;
+  const { headers } = error.response;
+  const place = headers["x-inertia-location"];
+  return place ? { place, accepted: headers["x-middag-accepted"] === "1" } : null;
+}
+
+/** Tells the save that it was taken, when the answer to it is a full load. */
+function tellAccepted(url: string, options: VisitOptions): VisitOptions {
+  const { onAccepted, onFinish, method = "get" } = options;
+  if (!onAccepted || method === "get") return options;
+  const off = http.onError((error) => {
+    if (withoutHash(error.url ?? "") === withoutHash(url) && fullLoad(error)?.accepted) {
+      onAccepted();
+    }
+  });
+  return {
+    ...options,
+    onFinish: () => {
+      off();
+      onFinish?.();
+    },
+  };
+}
+
 /**
  * Inertia loads the whole page again when the server answers that this page is
  * of an old version. This one asks before.
  */
 function watchVersion(listener: TransportListener<"outdated">): () => void {
-  const methods = new Map<string, string>();
-  const offRequest = http.onRequest((request) => {
-    methods.set(request.url, request.method);
-    return request;
+  /** The addresses that something is being sent to. */
+  const sending = new Map<string, VisitMethod>();
+  const offStart = router.on("start", ({ detail: { visit } }) => {
+    if (visit.method !== "get") sending.set(withoutHash(visit.url.href), visit.method);
+  });
+  const offFinish = router.on("finish", ({ detail: { visit } }) => {
+    if (visit.method !== "get") sending.delete(withoutHash(visit.url.href));
   });
   const offError = http.onError((error) => {
-    if (!(error instanceof HttpResponseError) || error.response.status !== 409) return;
-    const place = error.response.headers["x-inertia-location"];
+    const load = fullLoad(error);
     // Another place is where the server sends the person, and not a new version.
-    if (!place || withoutHash(place) !== withoutHash(window.location.href)) return;
-    const method = (methods.get(error.url ?? "") ?? "get") as VisitMethod;
+    if (!load || load.accepted) return;
+    if (withoutHash(load.place) !== withoutHash(window.location.href)) return;
+    const method = sending.get(withoutHash(error.url ?? "")) ?? "get";
     if (listener({ method }) === false) throw new HttpCancelledError(undefined, error.url);
   });
   return () => {
-    offRequest();
+    offStart();
+    offFinish();
     offError();
   };
 }
@@ -124,9 +154,10 @@ const subscribe: Subscribe = {
 export const inertiaTransport: Transport = {
   visit: (url, options = {}) => {
     if (visitElsewhere(url, options)) return;
+    const mine = tellAccepted(url, options);
     begin(
-      options,
-      () => void router.visit(url, toInertia(options)),
+      mine,
+      () => void router.visit(url, toInertia(mine)),
       () => inertiaTransport.visit(url, options),
     );
   },

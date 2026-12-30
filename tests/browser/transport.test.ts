@@ -380,6 +380,64 @@ describe.each(ENGINES)("in %s", (_engine, type) => {
       expect(at()).toBe(`${base}/other`);
     });
 
+    describe("when the answer to a save is a page that only the browser opens", () => {
+      const first = () => page.getByLabel("first", { exact: true });
+      const second = () => page.getByLabel("second", { exact: true });
+      const save = () => page.getByRole("button", { name: "Save first" }).click();
+      let questions: string[];
+
+      beforeEach(async () => {
+        await start(`${server.url}${base}/pay`);
+        questions = [];
+        page.on("dialog", (dialog) => {
+          questions.push(dialog.type());
+          void dialog.dismiss();
+        });
+      });
+
+      it("opens it with no question, on another site and on the same address", async () => {
+        await first().click();
+        await page.keyboard.type("here");
+        await save();
+        await settles(neverReloaded, false);
+        await settles(heading, "Pay page");
+        expect(await first().inputValue()).toBe("");
+
+        await first().click();
+        await page.keyboard.type("good");
+        await save();
+        await settles(heading, "Another site");
+        expect(questions).toEqual([]);
+      });
+
+      it("asks when the server did not say that it took the text, and keeps it", async () => {
+        await first().click();
+        await page.keyboard.type("expired");
+        await save();
+        await settles(() => questions, ["beforeunload"]);
+        expect(await heading()).toBe("Pay page");
+        expect(await first().inputValue()).toBe("expired");
+        await link("Other").click();
+        await question().waitFor();
+      });
+
+      it("asks for the text of another form, and only for it", async () => {
+        await second().click();
+        await page.keyboard.type("mine");
+        await first().click();
+        await page.keyboard.type("good");
+        await save();
+        await settles(() => questions, ["beforeunload"]);
+        expect(await heading()).toBe("Pay page");
+        expect([await first().inputValue(), await second().inputValue()]).toEqual(["good", "mine"]);
+
+        await second().fill("");
+        await link("Other").click();
+        await settles(heading, "Other page");
+        expect(questions).toHaveLength(1);
+      });
+    });
+
     it("sends a file", async () => {
       await start(`${server.url}${base}/new`);
       await title().fill("good");

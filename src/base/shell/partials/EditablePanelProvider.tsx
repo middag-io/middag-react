@@ -9,6 +9,7 @@ import {
   type EditablePanelDescriptor,
   type EditablePanelOpenOptions,
 } from "@/base/context/EditablePanelContext";
+import { acceptSave } from "@/base/hooks/useUnsavedChanges";
 import type { Size } from "@/contracts/generated";
 import type { PanelRecord } from "@/lib/actions/panel-record";
 import type { PanelSource } from "@/lib/actions/resolve-action-target";
@@ -214,6 +215,7 @@ export function EditablePanelProvider({ config, children }: EditablePanelProvide
         preserveScroll: true,
         preserveState: true,
         onSuccess: () => close(),
+        onAccepted: () => acceptSave(close),
         onError: setErrors,
         onFinish: () => setSaving(false),
       });
