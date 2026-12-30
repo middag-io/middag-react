@@ -26,11 +26,12 @@ const pageAddress = (): string => window.location.pathname + window.location.sea
 let stop: (() => void) | null = null;
 
 /**
- * @param mayLeave called with the address the button asks for
+ * @param mayLeave called with the address the button asks for, and with what
+ *   goes there again after the page stayed
  *
  * @returns the function that stops watching
  */
-export function watchHistory(mayLeave: (url: string) => boolean): () => void {
+export function watchHistory(mayLeave: (url: string, again: () => void) => boolean): () => void {
   stop?.();
 
   let index = currentIndex();
@@ -51,17 +52,20 @@ export function watchHistory(mayLeave: (url: string) => boolean): () => void {
       return;
     }
 
-    if (pageAddress() === address || mayLeave(window.location.href)) {
+    const to = currentIndex();
+    const steps = index !== null && to !== null ? to - index : 0;
+    // With no steps the page that stayed is a new entry on top of the one asked for.
+    const again = () => window.history.go(steps || -1);
+    if (pageAddress() === address || mayLeave(window.location.href, again)) {
       settle();
       return;
     }
 
     event.stopImmediatePropagation();
-    const to = currentIndex();
 
-    if (index !== null && to !== null && to !== index) {
+    if (steps !== 0) {
       returning = true;
-      window.history.go(index - to);
+      window.history.go(-steps);
       return;
     }
 

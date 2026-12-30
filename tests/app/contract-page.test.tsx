@@ -134,7 +134,7 @@ describe("ContractPage diagnostics", () => {
       // The same version after the reload: no second reload, the diagnostic.
       renderPage(validContract({ version: "99" } as unknown as Partial<PageContract>));
       const alert = await screen.findByRole("alert");
-      expect(alert).toHaveTextContent("Invalid page contract.");
+      expect(alert).toHaveTextContent("This page changed and could not be opened.");
       expect(reload).toHaveBeenCalledTimes(1);
     } finally {
       Object.defineProperty(window, "location", { configurable: true, value: original });
@@ -169,7 +169,7 @@ describe("ContractPage diagnostics", () => {
       renderPage(validContract({ version: "99" } as unknown as Partial<PageContract>));
 
       const alert = await screen.findByRole("alert");
-      expect(alert).toHaveTextContent("Invalid page contract.");
+      expect(alert).toHaveTextContent("This page changed and could not be opened.");
       expect(reload).not.toHaveBeenCalled();
     });
 
@@ -184,7 +184,9 @@ describe("ContractPage diagnostics", () => {
         vi.advanceTimersByTime(3000);
       });
 
-      expect(screen.getByRole("alert")).toHaveTextContent("Invalid page contract.");
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        "This page changed and could not be opened.",
+      );
       expect(reload).toHaveBeenCalledTimes(1);
     });
 

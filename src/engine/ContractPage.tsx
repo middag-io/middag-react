@@ -12,21 +12,36 @@
  *
  * Contract version: a contract whose `version` this client does not know
  * reloads the page once (see `contract-version.ts`); if the same version comes
- * back, the invalid-contract diagnostic renders instead.
+ * back, the person is told instead. While something is typed and not saved, the
+ * last contract that this client knows stays on the screen with a notice.
  */
 
-import { Suspense, useCallback, useEffect, useMemo, useState, type ReactElement } from "react";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+  type ReactElement,
+} from "react";
 
 import { NavErrorBoundary } from "@/base/partials/NavErrorBoundary";
 import { OverlayScreen } from "@/base/shell/partials/OverlayScreen";
 import type { BlockDescriptor, ContractPageProps } from "@/contracts/page-contract";
 import { validatePageContract } from "@/contracts/page-contract-schema";
-import { applyContractVersion, shouldReloadForContractVersion } from "@/engine/contract-version";
+import {
+  applyContractVersion,
+  isOtherContractVersion,
+  shouldReloadForContractVersion,
+} from "@/engine/contract-version";
 import { EntityRoutesProvider } from "@/engine/EntityRoutes";
 import { isLazyBlock, LazyBlock } from "@/engine/LazyBlock";
 import { useContractNotifications } from "@/engine/providers/contract-notifications";
+import { tellNewVersion } from "@/engine/providers/new-version";
 import { resolveBlock, resolveLayout, resolveShell } from "@/engine/registries";
 import { useTranslation } from "@/i18n/useTranslation";
+import { hasUnsaved, onUnsavedChange } from "@/lib/unsaved";
 
 // Registry-based dynamic component resolution. Shell and Layout are
 // stable singleton references retrieved from the registry — not new components.
@@ -35,12 +50,21 @@ const RELOAD_GRACE_MS = 3000;
 
 /* eslint-disable react-hooks/static-components */
 export function ContractPage({
-  contract,
+  contract: received,
   overlay,
   shellMode = "full",
 }: ContractPageProps): ReactElement {
   // All hooks called unconditionally before any early returns.
   const { t } = useTranslation();
+
+  // Nobody loses what they typed because the page changed its version.
+  const unsaved = useSyncExternalStore(onUnsavedChange, hasUnsaved);
+  const held = unsaved && isOtherContractVersion(received?.version);
+  const [shown, setShown] = useState(received);
+  if (!held && shown !== received) setShown(received);
+  const contract = held ? shown : received;
+  useEffect(() => (held ? tellNewVersion() : undefined), [held]);
+
   const validationErrors = useMemo(() => validatePageContract(contract), [contract]);
 
   // Unknown contract version: while a reload is due, render nothing; the
@@ -52,7 +76,8 @@ export function ContractPage({
   const [stuckVersion, setStuckVersion] = useState<unknown>(undefined);
   const reloadDue = useMemo(
     () => stuckVersion !== contractVersion && shouldReloadForContractVersion(contractVersion),
-    [contractVersion, stuckVersion],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 'unsaved' is what the function reads
+    [contractVersion, stuckVersion, unsaved],
   );
   useEffect(() => {
     const reloaded = applyContractVersion(contractVersion);
@@ -148,7 +173,13 @@ export function ContractPage({
         role="alert"
         className="border-destructive/20 bg-destructive/10 text-destructive m-4 rounded-md border p-4 text-sm"
       >
-        <p className="font-semibold">{t("middag.ui.contract.invalid")}</p>
+        <p className="font-semibold">
+          {t(
+            isOtherContractVersion(contractVersion)
+              ? "middag.ui.version.stuck"
+              : "middag.ui.contract.invalid",
+          )}
+        </p>
         {import.meta.env.DEV ? (
           <ul className="mt-2 list-inside list-disc space-y-1">
             {validationErrors.map((err, i) => (

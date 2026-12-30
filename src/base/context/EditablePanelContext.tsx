@@ -92,6 +92,8 @@ export interface EditablePanelContextValue {
   loading: boolean;
   saving: boolean;
   submit: (values: Record<string, unknown>) => void;
+  /** Why the server refused the last save, by field. */
+  errors?: Record<string, string>;
   /** Page-level drawer width in px. */
   width: number;
   /** Size asked by the action that opened the panel, if any. */

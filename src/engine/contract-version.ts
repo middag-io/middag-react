@@ -10,13 +10,15 @@
  * so the browser fetches the current bundle. A second arrival of the same
  * unknown version (the bundle on the server is the stale part) does not reload
  * again, and the page renders the invalid-contract diagnostic instead of
- * looping.
+ * looping. While something is typed and not saved the page is not loaded again:
+ * see ContractPage for what the person sees then.
  *
  * An integrity check, not a security boundary: the server validates every
  * action regardless of the client.
  */
 
 import type { PageContract } from "@/contracts/page-contract";
+import { hasUnsaved } from "@/lib/unsaved";
 
 /** The page contract version this client renders. Type-checked against the generated contract. */
 export const CONTRACT_VERSION = "2" as const satisfies PageContract["version"];
@@ -38,14 +40,21 @@ function storage(): Storage | null {
 }
 
 /**
+ * Whether `version` says that the contract is of another version. A missing or
+ * non-string version is a malformed contract instead: no reload, the validation
+ * diagnostic renders.
+ */
+export function isOtherContractVersion(version: unknown): version is string {
+  return typeof version === "string" && !isKnownContractVersion(version);
+}
+
+/**
  * Whether a contract of `version` should reload the page: the version is a
  * string this client does not know, the guard can be stored, and this tab has not reloaded for that
  * version yet. Reads only; {@link applyContractVersion} does the writing.
  */
 export function shouldReloadForContractVersion(version: unknown): boolean {
-  // A missing or non-string version is a malformed contract, not another
-  // contract version: no reload, the validation diagnostic renders.
-  if (typeof version !== "string" || isKnownContractVersion(version)) return false;
+  if (!isOtherContractVersion(version) || hasUnsaved()) return false;
   const store = storage();
   return store !== null && store.getItem(RELOAD_KEY) !== version;
 }

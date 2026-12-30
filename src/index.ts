@@ -323,6 +323,7 @@ export { useIsDark } from "@/base/hooks/useIsDark";
 export { useLazyTabs } from "@/base/hooks/useLazyTabs";
 export type { UseLazyTabsReturn } from "@/base/hooks/useLazyTabs";
 export { useRemember } from "@/base/hooks/useRemember";
+export { useUnsavedChanges, type UnsavedChanges } from "@/base/hooks/useUnsavedChanges";
 
 // ── Shells (for selective registration) ─────────────────────────────────────
 //
@@ -338,6 +339,10 @@ export { ImmersiveShell, type ImmersiveShellProps } from "@/base/shell/Immersive
 // ── Shell partials (Community building blocks for custom shells) ────────────
 
 export { NavErrorBoundary } from "@/base/partials/NavErrorBoundary";
+export {
+  UnsavedChangesDialog,
+  type UnsavedChangesDialogProps,
+} from "@/base/partials/UnsavedChangesDialog";
 export { PageActionButton } from "@/base/partials/PageActionButton";
 export {
   useInspector,

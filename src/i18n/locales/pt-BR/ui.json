@@ -310,5 +310,9 @@
   "middag.ui.validation.phone_invalid": "Número de telefone inválido.",
   "middag.ui.validation.required": "Este campo é obrigatório.",
   "middag.ui.validation.time": "Informe um horário no formato HH:mm.",
-  "middag.ui.validation.url": "URL inválida."
+  "middag.ui.validation.url": "URL inválida.",
+  "middag.ui.version.new": "Há uma nova versão desta página. O que você digitou continua aqui: termine e depois carregue a página de novo.",
+  "middag.ui.version.reload": "Carregar de novo",
+  "middag.ui.version.sent": "Esta página mudou enquanto era salva, e não sabemos se o que você salvou chegou. O que você digitou continua aqui. Copie se precisar e carregue a página de novo para ver.",
+  "middag.ui.version.stuck": "Esta página mudou e não foi possível abri-la. Tente de novo em alguns minutos. Se continuar, avise o administrador."
 }

@@ -217,7 +217,7 @@ export function FormField({
   );
 
   return (
-    <div className="space-y-1.5" data-testid={fieldTestId(field.key)}>
+    <div className="space-y-1.5" data-testid={fieldTestId(field.key)} data-field={field.key}>
       {/* Label */}
       {!isInlineLabel && (
         <Label id={labelId} htmlFor={fieldId}>

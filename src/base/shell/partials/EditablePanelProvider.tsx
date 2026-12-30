@@ -79,6 +79,7 @@ export function EditablePanelProvider({ config, children }: EditablePanelProvide
   );
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [size, setSize] = useState<Size | undefined>(undefined);
   const [isOpen, setIsOpen] = useState(false);
 
@@ -118,6 +119,7 @@ export function EditablePanelProvider({ config, children }: EditablePanelProvide
       setSelectedType(record?.type ?? null);
       setSource(openingSource);
       setIsOpen(true);
+      setErrors({});
       setSize(options?.size);
 
       if (openingInline) {
@@ -207,10 +209,12 @@ export function EditablePanelProvider({ config, children }: EditablePanelProvide
 
       const method = source ? (source.submitMethod ?? "post") : (config.submitMethod ?? "post");
       setSaving(true);
+      setErrors({});
       router[method](url, values as Record<string, string>, {
         preserveScroll: true,
         preserveState: true,
         onSuccess: () => close(),
+        onError: setErrors,
         onFinish: () => setSaving(false),
       });
     },
@@ -237,6 +241,7 @@ export function EditablePanelProvider({ config, children }: EditablePanelProvide
       loading,
       saving,
       submit,
+      errors,
       width: config.width ?? 420,
       size,
     }),
@@ -250,6 +255,7 @@ export function EditablePanelProvider({ config, children }: EditablePanelProvide
       loading,
       saving,
       submit,
+      errors,
       config.width,
       size,
     ],

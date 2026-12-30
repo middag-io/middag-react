@@ -6,6 +6,7 @@
 import { Component, type ErrorInfo, type ReactElement, type ReactNode } from "react";
 
 import { useErrorReporter, type ErrorReporter } from "@/engine/providers/error-reporter";
+import { isMissingFile, reloadForMissingFile } from "@/engine/providers/new-version";
 
 // ── Default fallback ─────────────────────────────────────────────────────────
 // Hardcoded strings — an error boundary fallback must never depend on providers
@@ -49,6 +50,7 @@ class NavErrorBoundaryInner extends Component<Props & { reporter: ErrorReporter 
   }
 
   componentDidCatch(error: Error, info: ErrorInfo): void {
+    if (isMissingFile(error)) reloadForMissingFile(error);
     if (this.props.reporter) {
       this.props.reporter.captureError(error, {
         component: "NavErrorBoundary",

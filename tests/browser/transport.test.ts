@@ -102,7 +102,9 @@ describe.each(ENGINES)("in %s", (_engine, type) => {
   const heading = () => page.locator("h1").first().innerText();
   const link = (name: string) => page.getByRole("link", { name, exact: true }).first();
   const seen = (text: string) => page.getByText(text, { exact: true }).first().waitFor();
-  const asked = () => page.evaluate(() => window.asked);
+  /** The question about what was typed. */
+  const question = () => page.getByRole("dialog", { name: "Unsaved changes" });
+  const answer = (name: "Cancel" | "Leave") => question().getByRole("button", { name }).click();
   const title = () => page.locator("form input[type=text]").first();
   const log = async () =>
     (await (await context.request.get(`${server.url}/log`)).json()) as Logged[];
@@ -135,7 +137,6 @@ describe.each(ENGINES)("in %s", (_engine, type) => {
       await settles(heading, "Other page");
       expect(at()).toBe(`${base}/other`);
       expect(await neverReloaded()).toBe(true);
-      expect(await asked()).toEqual([]);
       expect(errors).toEqual([]);
     });
 
@@ -153,23 +154,29 @@ describe.each(ENGINES)("in %s", (_engine, type) => {
         await settles(heading, "Form page");
         await title().fill("my text");
 
-        await link("Other").click();
-        await settles(asked, [`${base}/other`]);
+        // By the keyboard: Safari gives no focus to a link that the mouse clicked.
+        await link("Other").press("Enter");
+        await question().waitFor();
         expect(at()).toBe(`${base}/new`);
+        await answer("Cancel");
+        await question().waitFor({ state: "detached" });
+        expect(await link("Other").evaluate((a) => a === document.activeElement)).toBe(true);
 
         // Twice: the page that stayed must be able to ask again.
-        for (const times of [2, 3]) {
+        for (const times of [1, 2]) {
           await page.evaluate(() => window.history.back());
-          await settles(async () => (await asked()).length, times);
+          await question().waitFor();
           await settles(at, `${base}/new`);
-          expect(await title().inputValue()).toBe("my text");
+          await answer("Cancel");
+          await question().waitFor({ state: "detached" });
+          expect(await title().inputValue(), `time ${times}`).toBe("my text");
           expect(await heading()).toBe("Form page");
         }
 
-        await page.evaluate(() => {
-          window.answer = true;
-          window.history.back();
-        });
+        await page.evaluate(() => window.history.back());
+        await question().waitFor();
+        await settles(at, `${base}/new`);
+        await answer("Leave");
         await settles(heading, "Other page");
         expect(at()).toBe(`${base}/other`);
         await page.evaluate(() => window.history.back());
@@ -177,6 +184,35 @@ describe.each(ENGINES)("in %s", (_engine, type) => {
         expect(await neverReloaded()).toBe(true);
         expect(errors).toEqual([]);
       });
+    });
+
+    it("does not ask when nothing was typed, or when it was undone", async () => {
+      await start(`${server.url}${base}/other`);
+      for (const text of ["", "my text"]) {
+        await link("New").click();
+        await settles(heading, "Form page");
+        await title().fill(text);
+        await title().fill("");
+        await page.evaluate(() => window.history.back());
+        await settles(heading, "Other page");
+        await link("New").click();
+        await settles(heading, "Form page");
+        await link("Other").click();
+        await settles(heading, "Other page");
+      }
+      expect(await question().count()).toBe(0);
+      expect(errors).toEqual([]);
+    });
+
+    it("goes to the link that was asked for, when the person agrees", async () => {
+      await start(`${server.url}${base}/new`);
+      await title().fill("my text");
+      await link("Other").click();
+      await answer("Leave");
+      await settles(heading, "Other page");
+      expect(at()).toBe(`${base}/other`);
+      expect(await neverReloaded()).toBe(true);
+      expect(errors).toEqual([]);
     });
 
     it("keeps the page mounted when a save is refused, and leaves when it is accepted", async () => {
@@ -194,6 +230,18 @@ describe.each(ENGINES)("in %s", (_engine, type) => {
       await page.getByRole("button", { name: "Save" }).click();
       await settles(heading, "List page");
       expect(at()).toBe(base);
+      expect(errors).toEqual([]);
+    });
+
+    it("shows why the server refused a save, and keeps the text", async () => {
+      await start(`${server.url}${base}/new`);
+      await title().fill("bad");
+      await page.getByRole("button", { name: "Save" }).click();
+      await seen("REFUSED");
+      expect(await title().inputValue()).toBe("bad");
+
+      await link("Other").click();
+      await question().waitFor();
       expect(errors).toEqual([]);
     });
 
@@ -227,9 +275,13 @@ describe.each(ENGINES)("in %s", (_engine, type) => {
       await ends(() => window.router.reload({ only: ["contract"] }));
       expect([await title().inputValue(), await same()]).toEqual(["my text", "yes"]);
 
-      await ends((base) => window.router.post(`${base}/save`, { title: "again" }));
+      // The server takes this one and sends the same page, with no value.
+      await title().fill("again");
+      await page.evaluate(() => (window.finished = []));
+      await page.getByRole("button", { name: "Save" }).click();
+      await settles(() => title().inputValue(), "");
       expect(at()).toBe(`${base}/new`);
-      expect([await title().inputValue(), await same()]).toEqual(["my text", "yes"]);
+      expect(await same()).toBe("yes");
 
       await ends((base) =>
         window.router.post(`${base}/save`, { title: "again" }, { preserveState: false }),
@@ -259,17 +311,19 @@ describe.each(ENGINES)("in %s", (_engine, type) => {
       await title().fill("my text");
 
       const before = { paths: [base, `${base}/new`, `${base}/other`], at: 1 };
-      for (const [times, step] of [1, -1, 1].entries()) {
+      for (const step of [1, -1, 1]) {
         await page.evaluate((n) => window.history.go(n), step);
-        await settles(async () => (await asked()).length, times + 1);
+        await question().waitFor();
         await settles(entries, before);
+        await answer("Cancel");
+        await question().waitFor({ state: "detached" });
         expect(await title().inputValue()).toBe("my text");
       }
 
-      await page.evaluate(() => {
-        window.answer = true;
-        window.history.forward();
-      });
+      await page.evaluate(() => window.history.forward());
+      await question().waitFor();
+      await settles(entries, before);
+      await answer("Leave");
       await settles(heading, "Other page");
       expect(await entries()).toEqual({ ...before, at: 2 });
       expect(errors).toEqual([]);
@@ -374,6 +428,99 @@ describe.each(ENGINES)("in %s", (_engine, type) => {
       await page.waitForTimeout(700);
       expect(await log()).toEqual([]);
       expect(errors).toEqual([]);
+    });
+  });
+
+  describe("with Inertia, when the server has a new version", () => {
+    const publish = (version: string) => context.request.get(`${server.url}/publish/${version}`);
+    const notice = () => page.getByText("There is a new version of this page.");
+    let questions: string[];
+
+    beforeEach(async () => {
+      await start(`${server.url}/i/edit`);
+      questions = [];
+      page.on("dialog", (dialog) => {
+        questions.push(dialog.type());
+        void dialog.accept();
+      });
+      await page.getByText(/^tick \d/).waitFor();
+    });
+    afterEach(async () => {
+      await publish("1");
+    });
+
+    it("keeps the text while a part updates by itself, and loads again when it is undone", async () => {
+      await title().fill("my text");
+      const ticks = () => page.getByText(/^tick \d/).innerText();
+      const before = await ticks();
+      await settles(async () => (await ticks()) !== before, true);
+      expect(await title().inputValue()).toBe("my text");
+
+      await publish("2");
+      await notice().waitFor();
+      await page.waitForTimeout(800);
+      expect(await notice().count()).toBe(1);
+      expect(await neverReloaded()).toBe(true);
+      expect(await title().inputValue()).toBe("my text");
+
+      // Taken back to what the server had last: nothing is unsaved.
+      await title().fill(`saved ${(await ticks()).slice("tick ".length)}`);
+      await settles(neverReloaded, false);
+      await heading();
+      await page.waitForTimeout(500);
+      expect(await notice().count()).toBe(0);
+      expect(questions).toEqual([]);
+    });
+
+    it("never moves the cursor nor changes the field where it is", async () => {
+      const ticks = () => page.getByText(/^tick \d/).innerText();
+      const passes = async (times: number) => {
+        for (let n = 0; n < times; n += 1) {
+          const before = await ticks();
+          await settles(async () => (await ticks()) !== before, true);
+        }
+      };
+      const caret = () =>
+        title().evaluate((input: HTMLInputElement) => [input.selectionStart, input.selectionEnd]);
+
+      await title().focus();
+      const opened = await title().inputValue();
+      await title().evaluate((input: HTMLInputElement) => input.setSelectionRange(2, 4));
+      await passes(2);
+      expect([await title().inputValue(), await caret()]).toEqual([opened, [2, 4]]);
+
+      await page.keyboard.type("X");
+      await passes(2);
+      await page.keyboard.type("Y");
+      expect(await title().inputValue()).toBe(`${opened.slice(0, 2)}XY${opened.slice(4)}`);
+      expect(await caret()).toEqual([4, 4]);
+    });
+
+    it("asks once when the person leaves by a link", async () => {
+      await title().fill("my text");
+      await publish("2");
+      await link("Other").click();
+      await question().waitFor();
+      await answer("Leave");
+      await settles(at, "/i/other");
+      await settles(neverReloaded, false);
+      expect(await heading()).toBe("Other page");
+      expect(questions).toEqual([]);
+    });
+
+    it("keeps the text of a save that nobody knows if it arrived", async () => {
+      await title().fill("again");
+      await publish("2");
+      await page.getByRole("button", { name: "Save" }).click();
+      await page.getByText("we do not know if the save arrived").waitFor();
+      expect(await title().inputValue()).toBe("again");
+      expect(await neverReloaded()).toBe(true);
+    });
+
+    it("loads again at once when nothing is typed", async () => {
+      await publish("2");
+      await settles(neverReloaded, false);
+      expect(await heading()).toBe("Edit page");
     });
   });
 

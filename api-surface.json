@@ -474,7 +474,7 @@
             },
             "ContractPage": {
               "kind": "function",
-              "signature": "({ contract, overlay, shellMode, }: ContractPageProps): ReactElement"
+              "signature": "({ contract: received, overlay, shellMode, }: ContractPageProps): ReactElement"
             },
             "ContractPageProps": {
               "kind": "interface",
@@ -746,7 +746,7 @@
             },
             "EditablePanelContextValue": {
               "kind": "interface",
-              "signature": "close: () => void; descriptor: EditablePanelDescriptor | null; enabled: boolean; isOpen: boolean; loading: boolean; open: (record: PanelRecord | null, options?: EditablePanelOpenOptions) => void; saving: boolean; selectedId: string | number | null; selectedType: string | null; size?: Size | undefined; submit: (values: Record<string, unknown>) => void; width: number"
+              "signature": "close: () => void; descriptor: EditablePanelDescriptor | null; enabled: boolean; errors?: Record<string, string> | undefined; isOpen: boolean; loading: boolean; open: (record: PanelRecord | null, options?: EditablePanelOpenOptions) => void; saving: boolean; selectedId: string | number | null; selectedType: string | null; size?: Size | undefined; submit: (values: Record<string, unknown>) => void; width: number"
             },
             "EditablePanelDescriptor": {
               "kind": "interface",
@@ -1926,7 +1926,7 @@
             },
             "TransportEvents": {
               "kind": "interface",
-              "signature": "before: { url: string; method: VisitMethod; partial: boolean; }; finish: { outcome: \"completed\" | \"interrupted\" | \"failed\"; }; httpException: { status: number; }; navigate: Record<string, never>; networkError: { error: Error; }; start: Record<string, never>"
+              "signature": "before: { url: string; method: VisitMethod; partial: boolean; again: () => void; }; finish: { outcome: \"completed\" | \"interrupted\" | \"failed\"; }; httpException: { status: number; }; navigate: Record<string, never>; networkError: { error: Error; }; outdated: { method: VisitMethod; }; start: Record<string, never>"
             },
             "TransportListener": {
               "kind": "type",
@@ -1963,6 +1963,18 @@
             "TruncatedTextProps": {
               "kind": "interface",
               "signature": "extends HTMLAttributes<HTMLElement>; as?: ElementType | undefined; asChild?: boolean | undefined; children: ReactNode; tooltip?: ReactNode"
+            },
+            "UnsavedChanges": {
+              "kind": "interface",
+              "signature": "ask: (then: () => void) => void; leave: (go: () => void) => void; question: { open: boolean; stay: () => void; agree: () => void; }; save: (send: () => void) => void"
+            },
+            "UnsavedChangesDialog": {
+              "kind": "function",
+              "signature": "({ unsaved }: UnsavedChangesDialogProps): ReactElement"
+            },
+            "UnsavedChangesDialogProps": {
+              "kind": "interface",
+              "signature": "unsaved: UnsavedChanges"
             },
             "useAuth": {
               "kind": "function",
@@ -2043,6 +2055,10 @@
             "UseTranslationResult": {
               "kind": "interface",
               "signature": "formatCurrency: (value: number, currency?: string, options?: Intl.NumberFormatOptions) => string; formatDate: (value: Date | number | string, options?: Intl.DateTimeFormatOptions) => string; formatDateTime: (value: Date | number | string, options?: Intl.DateTimeFormatOptions) => string; formatNumber: (value: number, options?: Intl.NumberFormatOptions) => string; formatRelative: (value: Date | number | string) => string; locale: string; t: TFunction<\"translation\", undefined>"
+            },
+            "useUnsavedChanges": {
+              "kind": "function",
+              "signature": "(unsaved: boolean): UnsavedChanges"
             },
             "validatePageContract": {
               "kind": "function",

@@ -225,6 +225,7 @@ const EXPECTED_EXPORTS = [
   "TransportProvider",
   "TreeView",
   "TruncatedText",
+  "UnsavedChangesDialog",
   "WhenVisible",
   "WizardLayout",
   "applyTheme",
@@ -307,6 +308,7 @@ const EXPECTED_EXPORTS = [
   "useSidebar",
   "useThemeOverrides",
   "useTranslation",
+  "useUnsavedChanges",
   "validatePageContract",
   "visitElsewhere",
 ];

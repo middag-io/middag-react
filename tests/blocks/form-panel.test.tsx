@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import "../setup";
@@ -84,6 +84,24 @@ describe("FormPanelBlock", () => {
     // Cancel button uses i18n key fallback
     const buttons = screen.getAllByRole("button");
     expect(buttons.length).toBeGreaterThanOrEqual(2); // Submit + Cancel
+  });
+
+  it("shows why the server refused a field, also when it does not send the text back", async () => {
+    const { FormPanelBlock } = await import("@/base/blocks/FormPanelBlock");
+    const { I18nProvider } = await import("@/i18n/I18nProvider");
+    render(
+      <I18nProvider>
+        <FormPanelBlock block={block("form_panel", "refused", formPanelData())} />
+      </I18nProvider>,
+    );
+    fireEvent.submit(screen.getByRole("form"));
+    await waitFor(() => expect(mockRouter.put).toHaveBeenCalledTimes(1));
+    const options = mockRouter.put.mock.calls[0]?.[2];
+    act(() => {
+      options.onError({ site_name: "This name is taken" });
+      options.onFinish();
+    });
+    expect(await screen.findByText("This name is taken")).toBeDefined();
   });
 
   it("submits optional typed fields when the server omits initial values", async () => {
