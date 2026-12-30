@@ -16,14 +16,18 @@ const SEEN_KEY = "middag.missing-file-reload";
 
 const loadAgain = () => window.location.reload();
 
+/** Whether the notice on the screen is about a save that may not have arrived. */
+let unsure = false;
+
 /**
  * @param sent whether the page became old in the middle of a save, so nobody
- *   knows here if the server took it
+ *   knows here if the server took it. It stays said until the notice goes away
  *
  * @returns the function that takes the notice away
  */
 export function tellNewVersion(reload: () => void = loadAgain, sent = false): () => void {
-  toast.warning(i18n.t(sent ? "middag.ui.version.sent" : "middag.ui.version.new"), {
+  unsure ||= sent;
+  toast.warning(i18n.t(unsure ? "middag.ui.version.sent" : "middag.ui.version.new"), {
     id: NOTICE,
     duration: Infinity,
     dismissible: false,
@@ -36,7 +40,10 @@ export function tellNewVersion(reload: () => void = loadAgain, sent = false): ()
       },
     },
   });
-  return () => void toast.dismiss(NOTICE);
+  return () => {
+    unsure = false;
+    toast.dismiss(NOTICE);
+  };
 }
 
 let waiting = false;

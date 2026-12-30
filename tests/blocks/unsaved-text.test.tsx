@@ -476,6 +476,26 @@ describe("a new version", () => {
     expect(tell()).toEqual([]);
   });
 
+  it("goes on saying that nobody knows if a save arrived", async () => {
+    render(show(contract("2")));
+    await screen.findByLabelText("Name");
+    type("Name", "Bia");
+    const tell = (method: "get" | "post") =>
+      act(async () => outdated.forEach((listener) => listener({ method })));
+    await tell("post");
+    await tell("get");
+    expect(await screen.findByText(/we do not know if the save arrived/)).toBeVisible();
+    expect(screen.queryByText(NOTICE)).toBeNull();
+
+    // Another notice, after this one went away, says only what it knows.
+    type("Name", "Ana");
+    await waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
+    type("Name", "Bia");
+    await act(async () => {});
+    await tell("get");
+    expect(await screen.findByText(NOTICE)).toBeVisible();
+  });
+
   describe("when a file of the page is gone", () => {
     const missing = (name: string): never => {
       throw new TypeError(`Failed to fetch dynamically imported module: https://x/${name}.js`);

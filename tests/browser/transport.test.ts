@@ -513,6 +513,10 @@ describe.each(ENGINES)("in %s", (_engine, type) => {
       await publish("2");
       await page.getByRole("button", { name: "Save" }).click();
       await page.getByText("we do not know if the save arrived").waitFor();
+      // The page goes on asking for its parts, and that says less.
+      await page.waitForTimeout(1000);
+      expect(await page.getByText("we do not know if the save arrived").count()).toBe(1);
+      expect(await notice().count()).toBe(0);
       expect(await title().inputValue()).toBe("again");
       expect(await neverReloaded()).toBe(true);
     });
