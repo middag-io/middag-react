@@ -239,8 +239,8 @@ export interface DataTableProps<TData> {
   selectedRowKey?: string;
 
   /**
-   * Persist client-only view state (column visibility, density) across Inertia
-   * history navigation. Driven by `BlockDescriptor.remember` from the backend.
+   * Persist client-only view state (column visibility, density) across history
+   * navigation. Driven by `BlockDescriptor.remember` from the backend.
    * When false (default), state is plain `useState` (lost on back/forward).
    */
   remember?: boolean;

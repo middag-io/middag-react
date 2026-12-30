@@ -1,5 +1,5 @@
 /**
- * usePolling — Inertia v3 contract-driven polling for blocks.
+ * usePolling — contract-driven polling for blocks.
  *
  * Consumes the canonical `PollConfig` (`BlockDescriptor.poll`, generated from
  * `Middag\Ui`): the server owns whether and how a block polls.
@@ -9,17 +9,15 @@
  *   - stopAfterMs      → stop polling after this elapsed time (optional)
  *   - endpoint         → server-side hint; the same-page reload refreshes the contract
  *
- * Uses Inertia v3 `router.poll` (mode "cancel" for overlap-guard, visibility-aware
- * via keepAlive) instead of a hand-rolled setInterval: automatic cleanup,
- * pause-on-hidden, and overlap protection come for free. The effect re-arms when
- * the poll config changes, so the server can start/stop/retune polling by sending
- * a new contract.
+ * `router.poll` stops a request that is still running when the next one is due and
+ * slows down in a hidden tab. The effect re-arms when the poll config changes, so
+ * the server can start/stop/retune polling by sending a new contract.
  */
 
 import { useEffect } from "react";
-import { router } from "@inertiajs/core";
 
 import type { PollConfig } from "@/contracts/generated";
+import { router } from "@/lib/transport";
 
 export function usePolling(poll: PollConfig | undefined): void {
   const intervalMs = poll?.intervalMs ?? 0;
@@ -31,13 +29,13 @@ export function usePolling(poll: PollConfig | undefined): void {
   useEffect(() => {
     if (!enabled) return;
 
-    const handle = router.poll(intervalMs, { only: ["contract"] }, { keepAlive, mode: "cancel" });
+    const handle = router.poll(intervalMs, { only: ["contract"] }, { keepAlive });
 
     const stopTimer = stopAfterMs > 0 ? setTimeout(() => handle.stop(), stopAfterMs) : null;
 
     return () => {
       if (stopTimer !== null) clearTimeout(stopTimer);
-      handle.destroy();
+      handle.stop();
     };
   }, [enabled, intervalMs, keepAlive, stopAfterMs]);
 }

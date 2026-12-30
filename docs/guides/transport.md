@@ -1,0 +1,134 @@
+# The Connector
+
+The components of `@middag-io/react` open pages, send forms and load parts of a page again. They ask a **transport** for that, and never know who carries the visits. A connector is the object that does it. For Moodle and WordPress it is Inertia, in a package of its own: `@middag-io/react-inertia`.
+
+## The entry file with Inertia {#inertia}
+
+```bash
+npm install @middag-io/react @middag-io/react-inertia @inertiajs/core @inertiajs/react react react-dom
+```
+
+`@middag-io/react-inertia` always has the version of `@middag-io/react`. Upgrade the two together.
+
+```tsx
+import { createInertiaApp } from '@inertiajs/react';
+import { createRoot } from 'react-dom/client';
+import { I18nProvider, ProgressProvider, registerDefaults } from '@middag-io/react';
+import { connect, InertiaProvider } from '@middag-io/react-inertia/moodle'; // or /wordpress
+
+registerDefaults();
+connect(); // [!code ++]
+
+createInertiaApp({
+    resolve: (name) => resolvePage(name),
+    setup({ el, App, props }) {
+        createRoot(el).render(
+            <ProgressProvider>
+                <App {...props}>
+                    {({ Component, props: pageProps, key }) => (
+                        <InertiaProvider> {/* [!code ++] */}
+                            <I18nProvider>
+                                <Component key={key} {...pageProps} />
+                            </I18nProvider>
+                        </InertiaProvider> {/* [!code ++] */}
+                    )}
+                </App>
+            </ProgressProvider>,
+        );
+    },
+});
+```
+
+- **`connect()` comes before `createInertiaApp()`.** It makes Inertia the transport, says how the host marks its top bar and its dark mode, and watches the back and forward buttons.
+- **`<InertiaProvider>` goes inside `<App>`,** and what reads the page goes inside it: `I18nProvider`, `AuthProvider`, `FlashProvider`, `ScopeProvider` and the pages. `ProgressProvider` may stay outside.
+
+Your own pages may go on importing `usePage`, `Link`, `useForm` and `router` from Inertia.
+
+## Coming from 2.0.0-rc.4 or before {#upgrade}
+
+| Before | Now |
+|---|---|
+| `@inertiajs/core` and `@inertiajs/react` were peers of `@middag-io/react` | they are peers of `@middag-io/react-inertia`; add that package |
+| nothing to call in the entry file | `connect()` and `<InertiaProvider>`, as above. Without them, the first component that reads the page says what is missing |
+| `InertiaErrorReporter` | `TransportErrorReporter`. The context it reports has `component: "transport"` |
+| the top bar and the dark mode of Moodle and WordPress were known by name | they come from `connect()`. A host with no entry of its own calls `describeHostPage()`, or marks its top bar with `data-host-header` |
+| `isolated` development with Vite aliases that replace `@inertiajs/*` | the components do not import it any more: give a small transport of yours to `<TransportProvider>`, as `demo/adapters/transport.ts` does |
+
+A `delete` bulk action of a table now sends the selected ids, as the other methods do.
+
+## Asking before the page is left {#leaving}
+
+```tsx
+import { router } from '@middag-io/react';
+
+useEffect(
+    () =>
+        router.on('before', ({ url, method, partial }) => {
+            if (partial || method !== 'get' || !changed) return;
+            return window.confirm('Leave without saving?');
+        }),
+    [changed],
+);
+```
+
+A listener that returns `false` stops the visit. It is asked for a link, for `router.visit()` and for the back and forward buttons, by the Inertia connector and by any other. A prefetch does not ask. `partial` is true when only a part of the page loads again.
+
+When the back button is refused, the page stays with what was typed. A browser that has the [Navigation API](https://developer.mozilla.org/docs/Web/API/Navigation_API) keeps its history as it was. An older browser cannot say which way the button went, so with Inertia the page that stayed becomes a new entry, and the pages ahead of it are gone:
+
+- after a **back** that was refused, the back button works as before;
+- after a **forward** that was refused, the back button opens the page that was ahead, and the page before is one step further.
+
+Closing the tab, or following a link of the host or of another site, is not a visit: use `beforeunload` for them.
+
+## Addresses of another site {#other-sites}
+
+A request of a connector carries what is only for your site. So an address of another one never goes through it, with any connector:
+
+- **a link and a `get`** are opened by the browser, as a common link is. An address that is code, such as `javascript:`, is not opened;
+- **a `post`, `put`, `patch` or `delete`** throws an error, and nothing is sent. Send it from the server;
+- **a prefetch** does nothing.
+
+`external: true` in an action still says that it opens in another tab.
+
+## A connector of your own {#custom}
+
+A connector is an object with the shape of `Transport`. It needs no React:
+
+```ts
+import type { Transport } from '@middag-io/react';
+
+export const transport: Transport = {
+    visit(url, options) { /* open or send, then give the new page */ },
+    reload(options) { /* the current page again, or only the props of `options.only` */ },
+    on(event, listener) { /* …; returns the function that removes it */ },
+    // Optional:
+    prefetch(url) {},
+    remember(key, value) {},
+    restore(key) {},
+};
+```
+
+`<TransportProvider>` gives it to the components, with the page on the screen:
+
+```tsx
+<TransportProvider transport={transport} page={{ props, url }}>
+    <I18nProvider>
+        <ContractPage contract={props.contract} />
+    </I18nProvider>
+</TransportProvider>
+```
+
+There is one connector for each copy of the library: two apps on the same page that share the copy use the one that was given last. When each has its own connector, give each its own copy.
+
+What the components expect of it:
+
+- **`preserveState`** keeps the page mounted. `router.post`, `put`, `patch` and `delete` ask for it by default, so a refused save never loses what was typed.
+- **`onError`** gets the errors by field when the server refuses the values, and **`onFinish`** is always the last call.
+- **`reload` with `only`** puts the new props in the page, keeps it mounted, and does not stop another visit.
+- **`signal`** stops the visit when it is aborted. The polling of a block needs it.
+- **an address of another site** never arrives through the components. Call `visitElsewhere(url, options)` at the start of `visit`, for who calls the connector directly, and refuse an answer that comes from another site, also after a redirect: `fetch` does it with `mode: 'same-origin'`.
+- **the history is the work of the connector.** It writes the entry of each page, and listens to `popstate` to open the page of the back and forward buttons. It asks the listeners of `before` there too, with method `get`, and puts the address back when one returns `false`.
+- **the events** are `before`, `start`, `finish`, `navigate`, `httpException` and `networkError`. The types say what each one carries.
+- **props left for later** (`block.deferred`) are loaded by the connector right after the page. The components wait until they are there.
+
+[`examples/fetch-transport`](https://github.com/middag-io/middag-react/tree/main/examples/fetch-transport) in the repository is a whole one, over the browser's `fetch` and `history`: a table, a form, and about 200 lines of connector.

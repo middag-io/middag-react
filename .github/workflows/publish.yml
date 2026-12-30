@@ -89,6 +89,8 @@ jobs:
       # true for a prerelease tag (X.Y.Z-<id>.N): sync-docs then keeps the
       # bucket's manifest.json, so the hub's latest stays on the last stable.
       prerelease: ${{ steps.tag.outputs.prerelease }}
+      # The tag this job built, that publish-inertia builds too.
+      ref: ${{ steps.tag.outputs.ref }}
     # workflow_dispatch keeps a manual heal path: every publish step below is
     # idempotent (skips when the version is already on the registry), so a
     # partially failed publish can be re-run without a new release.
@@ -282,6 +284,102 @@ jobs:
           path: .docs-dist
           # .docs-dist is a dot-dir; upload-artifact@v4+ excludes hidden paths by default.
           include-hidden-files: true
+
+  # @middag-io/react-inertia has the version of @middag-io/react and is in the
+  # same tag (extra-files of release-please-config.json). It comes after the main
+  # package, which it asks for by exact version, in a job of its own: a failure
+  # here leaves the main package and the docs published. workflow_dispatch
+  # publishes what is missing.
+  publish-inertia:
+    name: Publish @middag-io/react-inertia
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    steps:
+      # npm Trusted Publishing is configured on a package that exists, so an npm
+      # org admin publishes the first version by hand. Only a 404 means that it
+      # was not: any other answer is an error.
+      - name: Skip while the package is not on npm
+        id: npm
+        run: |
+          STATUS=$(curl -s -o /dev/null -w '%{http_code}' --retry 3 "https://registry.npmjs.org/@middag-io%2freact-inertia")
+          case "$STATUS" in
+            200) ;;
+            404)
+              echo "::warning::@middag-io/react-inertia is not on npm yet: an org admin publishes its first version by hand, then runs this workflow again."
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              ;;
+            *)
+              echo "::error::npm answered $STATUS for @middag-io/react-inertia"
+              exit 1
+              ;;
+          esac
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.npm.outputs.skip != 'true'
+        with:
+          # The publish job resolved this tag, and required a green CI run of it.
+          ref: ${{ needs.publish.outputs.ref }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.npm.outputs.skip != 'true'
+        with:
+          node-version: 24
+          registry-url: https://npm.pkg.github.com
+      # Trusted publishing needs npm >= 11.5.2 (OIDC detection fixes). Node 24
+      # bundles a recent npm, but the exact 24.x is resolved at run time —
+      # assert instead of assuming.
+      - name: Ensure npm >= 11.5.2 (OIDC trusted publishing)
+        if: steps.npm.outputs.skip != 'true'
+        run: |
+          npm install -g npm@latest
+          NPMV=$(npm --version)
+          echo "npm $NPMV"
+          node -e "const [a,b,c]='$NPMV'.split('.').map(Number); process.exit((a>11||(a===11&&(b>5||(b===5&&c>=2))))?0:1)" \
+            || { echo "::error::npm $NPMV < 11.5.2 — trusted publishing unsupported"; exit 1; }
+      - name: Build and pack check
+        if: steps.npm.outputs.skip != 'true'
+        run: |
+          npm ci
+          npm run build
+          npm run inertia:build
+          npm run inertia:pack-check
+
+      - name: Publish to GitHub Packages if changed
+        if: steps.npm.outputs.skip != 'true'
+        working-directory: packages/react-inertia
+        run: |
+          NAME=$(node -p "require('./package.json').name")
+          VERSION=$(node -p "require('./package.json').version")
+          DIST_TAG=$(node -p "(/^\d+\.\d+\.\d+-([0-9A-Za-z]+)/.exec(require('./package.json').version) || [, 'latest'])[1]")
+          if npm view "$NAME@$VERSION" version >/dev/null 2>&1; then
+            echo "$NAME@$VERSION already on GitHub Packages, skipping."
+          else
+            npm publish --tag "$DIST_TAG"
+          fi
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # The runner .npmrc routes @middag-io to GitHub Packages; the staged copy
+      # carries its own .npmrc pointing the scope to public npm, with NO
+      # _authToken (auth comes from Trusted Publishing, id-token: write above).
+      - name: Publish to public npm if changed
+        if: steps.npm.outputs.skip != 'true'
+        working-directory: packages/react-inertia
+        run: |
+          NAME=$(node -p "require('./package.json').name")
+          VERSION=$(node -p "require('./package.json').version")
+          DIST_TAG=$(node -p "(/^\d+\.\d+\.\d+-([0-9A-Za-z]+)/.exec(require('./package.json').version) || [, 'latest'])[1]")
+          if curl -sf "https://registry.npmjs.org/${NAME/\//%2f}/$VERSION" >/dev/null; then
+            echo "$NAME@$VERSION already on npm, skipping."
+            exit 0
+          fi
+          STAGE_DIR=$(mktemp -d)
+          npm pack --ignore-scripts --pack-destination "$STAGE_DIR"
+          cd "$STAGE_DIR"
+          echo "@middag-io:registry=https://registry.npmjs.org" > .npmrc
+          npm publish ./*.tgz --access public --provenance --tag "$DIST_TAG"
 
   # @middag-io/ui-contracts-codegen versions on its own (release-please
   # component ui-contracts-codegen, tag ui-contracts-codegen-vX.Y.Z). Same two

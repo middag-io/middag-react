@@ -8,13 +8,13 @@
 import { useState, type ReactElement } from "react";
 import { ArrowDown01Icon, ArrowRight01Icon, InboxIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Link } from "@inertiajs/react";
 
 import { EmptyPlaceholder } from "@/base/partials/EmptyPlaceholder";
 import { useHeadingLevel } from "@/base/utils/heading-level";
 import { getIcon } from "@/base/utils/icons";
 import { formatISO, formatRelativeTime } from "@/base/utils/time";
 import { useTranslation } from "@/i18n/useTranslation";
+import { Link } from "@/lib/transport-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/primitives/reui/button";
 import { Skeleton } from "@/primitives/reui/skeleton";

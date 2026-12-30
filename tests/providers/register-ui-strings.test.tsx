@@ -14,7 +14,7 @@ import { registerUiStrings } from "@/i18n/register-strings";
 import { useTranslation } from "@/i18n/useTranslation";
 
 // Mock Inertia usePage — one server string, locale "en".
-vi.mock("@inertiajs/react", () => ({
+vi.mock("@/lib/transport-react", () => ({
   usePage: () => ({
     props: {
       theme: { strings: { "pro.test.server": "From Server" } },
@@ -22,7 +22,6 @@ vi.mock("@inertiajs/react", () => ({
     },
     url: "/",
   }),
-  router: { on: () => () => {} },
 }));
 
 function DisplayKey({ k }: { k: string }) {

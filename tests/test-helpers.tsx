@@ -1,5 +1,5 @@
 /**
- * Shared test helpers — mock Inertia usePage and provider wrappers.
+ * Shared test helpers — mock usePage and provider wrappers.
  *
  * Used by shell render tests, provider tests, and layout smoke tests.
  */
@@ -55,7 +55,7 @@ export function propsWithContract(
 /**
  * Wrapper that provides I18n + Auth + Scope + Flash context.
  *
- * Must be used AFTER vi.mock('@inertiajs/react') is set up in the test file.
+ * Must be used AFTER vi.mock('@/lib/transport-react') is set up in the test file.
  */
 export function AllProviders({ children }: { children: ReactNode }) {
   // Dynamic imports to avoid circular deps with mocked modules

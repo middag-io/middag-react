@@ -1,7 +1,7 @@
 /**
  * Shell render smoke tests — each shell renders without crashing.
  *
- * Mocks usePage() from @inertiajs/react to provide SharedProps.
+ * Mocks usePage() of the transport to provide SharedProps.
  * Does NOT test full interactivity — just that the component tree mounts.
  */
 
@@ -27,14 +27,8 @@ Object.defineProperty(window, "matchMedia", {
 
 // Mock Inertia usePage — returns SharedProps with embedded contract
 const mockUsePage = vi.fn();
-vi.mock("@inertiajs/react", () => ({
+vi.mock("@/lib/transport-react", () => ({
   usePage: () => mockUsePage(),
-  router: {
-    on: () => () => {},
-    visit: vi.fn(),
-    get: vi.fn(),
-    reload: vi.fn(),
-  },
   Link: ({ children, ...props }: Record<string, unknown>) => (
     <a href={props.href as string}>{children as string}</a>
   ),

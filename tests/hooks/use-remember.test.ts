@@ -4,20 +4,20 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useRemember } from "@/base/hooks/useRemember";
 
-// Mock Inertia's useRemember with a useState-backed stand-in that records how
+// Mock useHistoryState with a useState-backed stand-in that records how
 // it was called, so we can assert the wrapper routes to it when enabled and
 // forwards the resolved initial value + scoping key.
-const inertiaCalls: Array<{ initial: unknown; key: string | undefined }> = [];
+const historyCalls: Array<{ initial: unknown; key: string | undefined }> = [];
 
-vi.mock("@inertiajs/react", () => ({
-  useRemember: <S>(initial: S, key?: string) => {
-    inertiaCalls.push({ initial, key });
+vi.mock("@/lib/transport-react", () => ({
+  useHistoryState: <S>(initial: S, key?: string) => {
+    historyCalls.push({ initial, key });
     return useState<S>(initial);
   },
 }));
 
 beforeEach(() => {
-  inertiaCalls.length = 0;
+  historyCalls.length = 0;
 });
 
 describe("useRemember", () => {
@@ -29,10 +29,10 @@ describe("useRemember", () => {
     expect(result.current[0]).toBe(5);
   });
 
-  it("routes to Inertia useRemember when enabled, forwarding initial + key", () => {
+  it("keeps the value with the history entry when enabled, forwarding initial + key", () => {
     const { result } = renderHook(() => useRemember("comfortable", "tbl:density", true));
 
-    expect(inertiaCalls).toContainEqual({ initial: "comfortable", key: "tbl:density" });
+    expect(historyCalls).toContainEqual({ initial: "comfortable", key: "tbl:density" });
     expect(result.current[0]).toBe("comfortable");
     act(() => result.current[1]("compact"));
     expect(result.current[0]).toBe("compact");
@@ -48,8 +48,8 @@ describe("useRemember", () => {
     rerender({ on: true });
 
     expect(factory).toHaveBeenCalledTimes(1);
-    // The value forwarded to Inertia is the resolved object, not the function.
-    expect(inertiaCalls[0]?.initial).toEqual({ a: false });
+    // The value forwarded is the resolved object, not the function.
+    expect(historyCalls[0]?.initial).toEqual({ a: false });
   });
 
   it("supports functional state updates", () => {

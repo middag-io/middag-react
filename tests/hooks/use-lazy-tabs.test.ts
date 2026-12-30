@@ -1,8 +1,8 @@
-import { router } from "@inertiajs/react";
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useLazyTabs } from "@/base/hooks/useLazyTabs";
+import { router } from "@/lib/transport";
 
 // Helper: mock router.reload capturing callbacks
 function mockReload(capture: { onSuccess?: () => void; onError?: () => void }) {

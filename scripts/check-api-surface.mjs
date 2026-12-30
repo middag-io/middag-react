@@ -82,6 +82,16 @@ const PACKAGES = [
       "./schemas/*.json": "packages/contracts/schema",
     },
   },
+  {
+    name: "@middag-io/react-inertia",
+    manifest: "packages/react-inertia/package.json",
+    tsconfig: "packages/react-inertia/tsconfig.json",
+    entries: {
+      "./moodle": "packages/react-inertia/src/moodle.ts",
+      "./wordpress": "packages/react-inertia/src/wordpress.ts",
+    },
+    wildcards: {},
+  },
 ];
 
 const FORMAT = ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.WriteArrayAsGenericType;

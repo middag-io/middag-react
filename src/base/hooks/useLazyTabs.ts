@@ -1,5 +1,5 @@
 /**
- * useLazyTabs — lazy-loads Inertia partial data when a tab is activated.
+ * useLazyTabs — lazy-loads page props when a tab is activated.
  *
  * Tracks which tabs have been loaded, which are in-flight, and which
  * failed. Consumers call `handleTabChange` on every tab switch;
@@ -22,12 +22,13 @@
  * Imperative escape hatch: for simple per-tab loading without retry/error
  * tracking, prefer the declarative `<WhenVisible data={tab}>` (loads when the
  * tab panel scrolls into view) or `<Deferred data={tab}>` from
- * `@inertiajs/react`. This hook stays for cases that need explicit
+ * this package. This hook stays for cases that need explicit
  * loading/error state and a `retryTab` affordance the primitives don't expose.
  */
 
 import { useCallback, useState } from "react";
-import { router } from "@inertiajs/react";
+
+import { router } from "@/lib/transport";
 
 export interface UseLazyTabsReturn {
   /** Call on every tab switch — triggers partial reload for unloaded tabs. */

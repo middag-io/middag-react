@@ -1,0 +1,6 @@
+{
+  // Type-checks the connector against the sources of @middag-io/react.
+  "extends": "../../tsconfig.json",
+  "include": ["src", "../../src/vite-env.d.ts"],
+  "exclude": []
+}

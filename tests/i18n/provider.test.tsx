@@ -6,7 +6,7 @@ import { i18nReady } from "@/i18n/instance";
 import { useTranslation } from "@/i18n/useTranslation";
 
 // Mock Inertia usePage BEFORE importing the provider.
-vi.mock("@inertiajs/react", () => ({
+vi.mock("@/lib/transport-react", () => ({
   usePage: () => ({
     props: { locale: "pt_BR", theme: { strings: { "middag.ui.shell.skip_to_content": "Pular" } } },
   }),

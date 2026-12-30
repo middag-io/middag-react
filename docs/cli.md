@@ -168,7 +168,7 @@ npx @middag-io/react doctor
 - `ui/` directory exists
 - `@middag-io/react` is installed
 - Registry config (optional: `~/.npmrc` for GitHub Packages, not needed for npm public)
-- Peer dependencies: `react`, `react-dom`, `@inertiajs/react`
+- Peer dependencies: `react`, `react-dom`
 - `tsconfig.json` exists
 - `vite.config.ts` exists
 

@@ -64,10 +64,10 @@ export type PageContract = Omit<WirePageContract, "page" | "layout"> & {
   // WirePageContract — sourced from the middag-php-ui PageContract VO.
 };
 
-// ── Extended Inertia props (sent alongside the contract, not inside it) ──────
+// ── Extended page props (sent alongside the contract, not inside it) ──────
 
 /**
- * Inertia props shape for ContractPage. `overlay` toggles a full-screen overlay.
+ * Props of the page of ContractPage. `overlay` toggles a full-screen overlay.
  * Pro props (help, inspector) are added by @middag-io/react-pro.
  */
 export interface ContractPageProps {
@@ -77,7 +77,7 @@ export interface ContractPageProps {
   /**
    * Shell rendering mode:
    * - `"full"` (default): resolve and mount the contract's shell around the
-   *   layout — the standalone/self-contained rendering used by Inertia pages.
+   *   layout — the standalone/self-contained rendering used by a page with no host chrome.
    * - `"content-only"`: render only `EntityRoutesProvider + Layout`, WITHOUT
    *   the shell. For hosts that mount a persistent shell once (e.g. a React
    *   Router layout route) and swap page content beneath it, avoiding the shell

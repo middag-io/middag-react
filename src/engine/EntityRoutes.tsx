@@ -6,7 +6,8 @@
  */
 
 import { createContext, useContext, type ReactElement, type ReactNode } from "react";
-import { router } from "@inertiajs/core";
+
+import { router } from "@/lib/transport";
 
 type EntityRoutes = Record<string, string>;
 

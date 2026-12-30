@@ -1,10 +1,10 @@
 # Providers Guide
 
-MIDDAG React ships six providers that bridge backend data into React context. Each reads from Inertia shared props and exposes typed hooks.
+MIDDAG React ships six providers that bridge backend data into React context. Each reads from the shared props of the page, which [the connector](/guides/transport) gives, and exposes typed hooks.
 
 ## I18nProvider {#i18n-provider}
 
-Translation system that reads pre-loaded strings from Inertia shared props (`theme.strings`) and optionally resolves missing keys via an async resolver injected by the host.
+Translation system that reads pre-loaded strings from the shared props (`theme.strings`) and optionally resolves missing keys via an async resolver injected by the host.
 
 | Prop            | Type                                                   | Required | Description                                                                                                                |
 |-----------------|--------------------------------------------------------|----------|----------------------------------------------------------------------------------------------------------------------------|
@@ -58,7 +58,7 @@ const wpResolver = async (key: string) => {
 
 ## AuthProvider {#auth-provider}
 
-Reads the `auth` object from Inertia shared props and provides user data with capability-based access control.
+Reads the `auth` object from the shared props and provides user data with capability-based access control.
 
 ### useAuth()
 
@@ -106,7 +106,7 @@ function ActionBar() {
 
 | Field             | Type                              | Description                                            |
 |-------------------|-----------------------------------|--------------------------------------------------------|
-| `user`            | `{ id, name, email, avatarUrl? }` | Authenticated user object from Inertia shared props.   |
+| `user`            | `{ id, name, email, avatarUrl? }` | Authenticated user object from the shared props.   |
 | `capabilities`    | `string[]`                        | List of Moodle/WP capabilities the user holds.         |
 | `can(capability)` | `(cap: string) => boolean`        | Returns true if the user has the specified capability. |
 
@@ -127,13 +127,13 @@ $this->flash('error', 'Failed to delete the record.');
 // { success: ['Record saved successfully.'], error: ['Failed to delete the record.'] }
 
 // Frontend -- FlashProvider reads flash prop on each
-// Inertia navigation and fires the appropriate toast.
+// navigation and fires the appropriate toast.
 // No code needed in your components.
 ```
 
 ## ScopeProvider {#scope-provider}
 
-Dynamic context provider that reads the `scope` Inertia shared prop. Extensions register scope data during PHP `boot()` via `global_scope_manager::set()`.
+Dynamic context provider that reads the `scope` shared prop. Extensions register scope data during PHP `boot()` via `global_scope_manager::set()`.
 
 ### useScope()
 
@@ -187,10 +187,10 @@ $scope->set('organization', [
 
 ## ProgressProvider {#progress-provider}
 
-Displays a thin NProgress bar at the top of the viewport during Inertia page transitions. Hooks into Inertia router events automatically.
+Displays a thin NProgress bar at the top of the viewport while a page opens. Hooks into the events of the transport automatically.
 
 ::: tip No configuration needed
-Just wrap your app with `<ProgressProvider>`. It listens to `router.on('start')` and `router.on('finish')` events from Inertia and manages the progress bar state.
+Just wrap your app with `<ProgressProvider>`. It listens to `router.on('start')` and `router.on('finish')` events of the transport and manages the progress bar state.
 :::
 
 Behavior on navigation outcomes:

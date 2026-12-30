@@ -15,7 +15,7 @@ Navigate to your plugin's UI directory and install the package:
 
 ```bash
 cd /path/to/wp-content/plugins/your-plugin/ui
-npm install @middag-io/react
+npm install @middag-io/react @middag-io/react-inertia @inertiajs/react @inertiajs/core react react-dom
 ```
 
 ## Vite Config {#vite-config}
@@ -52,6 +52,7 @@ Create your app entry point. WordPress plugins typically build as IIFE (single J
 // main.tsx
 import '@middag-io/react/style.css';
 import './theme.css';  // ACCOUNT-specific token overrides
+import { connect, InertiaProvider } from '@middag-io/react-inertia/wordpress';
 
 import {
   ContractPage, I18nProvider,
@@ -81,10 +82,14 @@ const wpResolver = async (key: string) => {
     return wp.i18n.__(key, 'your-plugin-textdomain');
 };
 
-// Render (inside Inertia setup)
-<I18nProvider asyncResolver={wpResolver}>
-    <ContractPage contract={contract} />
-</I18nProvider>
+connect(); // before createInertiaApp(): see /guides/transport#inertia
+
+// Render (inside <App> of Inertia)
+<InertiaProvider>
+    <I18nProvider asyncResolver={wpResolver}>
+        <ContractPage contract={contract} />
+    </I18nProvider>
+</InertiaProvider>
 ```
 
 ::: info wp.i18n

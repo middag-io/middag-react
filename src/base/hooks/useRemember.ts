@@ -1,7 +1,7 @@
 /**
- * useRemember — useState that survives Inertia history navigation when opted in.
+ * useRemember — useState that survives history navigation when opted in.
  *
- * Wraps Inertia v3's `useRemember` so a block's client-only UI state (column
+ * Keeps the value with the history entry, so a block's client-only UI state (column
  * visibility, density, draft selections — state that is NOT round-tripped to
  * the server) is restored on browser back/forward within the SPA. Gated by the
  * `remember` flag the backend sets on `BlockDescriptor`: when off, it behaves
@@ -9,7 +9,7 @@
  * wire shape.
  *
  * Drop-in for `useState`: same `[state, setState]` tuple, same lazy-initializer
- * support. The `key` scopes Inertia's history slot — keep it stable and unique
+ * support. The `key` scopes the slot of the history entry — keep it stable and unique
  * per block (use `block.key`).
  *
  * IMPORTANT: `enabled` must be stable for the lifetime of the component. It is
@@ -28,7 +28,8 @@
  */
 
 import { useState, type Dispatch, type SetStateAction } from "react";
-import { useRemember as useInertiaRemember } from "@inertiajs/react";
+
+import { useHistoryState } from "@/lib/transport-react";
 
 export function useRemember<T>(
   initialState: T | (() => T),
@@ -46,12 +47,12 @@ export function useRemember<T>(
   const [initial] = useState<T>(initialState);
 
   if (persist) {
-    // Inertia's useRemember reaches into the router's history layer, which only
-    // exists once a host bootstraps `createInertiaApp`. Calling it ONLY on the
+    // It asks the transport for the history entry, which only
+    // exists once a host connects one. Calling it ONLY on the
     // opted-in path keeps mock/SSR/unit environments (remember=false) free of
     // that dependency.
     // eslint-disable-next-line react-hooks/rules-of-hooks -- `persist` is frozen; branch is constant per mount
-    return useInertiaRemember<T>(initial, key);
+    return useHistoryState<T>(initial, key);
   }
   // eslint-disable-next-line react-hooks/rules-of-hooks -- see above
   return useState<T>(initial);

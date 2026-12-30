@@ -14,7 +14,7 @@ import { I18nProvider } from "@/i18n/I18nProvider";
 import { useTranslation } from "@/i18n/useTranslation";
 
 // Mock Inertia usePage with full SharedProps
-vi.mock("@inertiajs/react", () => ({
+vi.mock("@/lib/transport-react", () => ({
   usePage: () => ({
     props: {
       auth: {

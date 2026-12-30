@@ -1,0 +1,325 @@
+/**
+ * The host of the browser tests: the same pages for two connectors, under `/i`
+ * for Inertia and `/f` for the connector of examples/fetch-transport. What each
+ * test needs to know of the requests is at `/log`.
+ */
+import {
+  createServer as createHttpServer,
+  type IncomingHttpHeaders,
+  type IncomingMessage,
+  type ServerResponse,
+} from "node:http";
+import type { AddressInfo } from "node:net";
+import path from "node:path";
+import tailwindcss from "@tailwindcss/vite";
+import react from "@vitejs/plugin-react";
+import { createServer, type Plugin, type ViteDevServer } from "vite";
+
+const REPO = path.resolve(import.meta.dirname, "../../..");
+const APP = import.meta.dirname;
+
+type Kind = "i" | "f";
+type Block = Record<string, unknown>;
+
+const contract = (key: string, title: string, content: Block[]) => ({
+  version: "2",
+  shell: "basic",
+  page: { key, title },
+  layout: { template: "stack", regions: { content } },
+});
+
+const links = (key: string, ...items: [string, string][]): Block => ({
+  type: "link_list",
+  key,
+  data: { items: items.map(([label, href]) => ({ label, href })) },
+});
+
+const metric = (key: string, more: Block = {}): Block => ({
+  type: "metric_card",
+  key,
+  data: { label: key, value: "" },
+  ...more,
+});
+
+/** The address of the other site, when a test has one. */
+let elsewhere = "https://other.example/";
+
+const PAGES: Record<string, (base: string, ticks: number) => unknown> = {
+  "": (base) =>
+    contract("list", "List page", [
+      links("menu", ["New", `${base}/new`], ["Other", `${base}/other`], ["Poll", `${base}/poll`]),
+      metric("late", { deferred: true, meta: { lazyProp: "late" } }),
+      links(
+        "tall",
+        ...Array.from({ length: 90 }, (_, n): [string, string] => [`line ${n}`, `${base}/other`]),
+      ),
+      metric("below", { meta: { lazyProp: "below", whenVisible: true } }),
+    ]),
+  other: (base) =>
+    contract("other", "Other page", [
+      links(
+        "menu",
+        ["New", `${base}/new`],
+        ["Broken", `${base}/broken`],
+        ["Lost", `${base}/lost`],
+        ["Away", `${base}/away`],
+      ),
+      links("elsewhere", ["Elsewhere", elsewhere]),
+    ]),
+  poll: (_, ticks) =>
+    contract("poll", "Poll page", [
+      { ...metric("ticks"), data: { label: "ticks", value: `tick ${ticks}` } },
+      {
+        type: "dense_table",
+        key: "table",
+        data: { columns: [{ key: "name", label: "Name" }], rows: [{ id: 1, name: "row" }] },
+        meta: { clientSide: true },
+        poll: { endpoint: "", intervalMs: 300, pauseWhenHidden: true },
+      },
+    ]),
+  new: (base) =>
+    contract("form", "Form page", [
+      {
+        type: "form_panel",
+        key: "form",
+        data: {
+          action: `${base}/save`,
+          method: "post",
+          values: {},
+          errors: {},
+          meta: { submitLabel: "Save" },
+          schema: [
+            { kind: "field", key: "title", component: "text", props: { label: "Title" } },
+            { kind: "field", key: "paper", component: "file", props: { label: "Paper" } },
+          ],
+        },
+      },
+      links("menu", ["Other", `${base}/other`]),
+    ]),
+};
+
+const LAZY: Record<string, unknown> = {
+  late: { label: "Late", value: "ARRIVED-LATE" },
+  below: { label: "Below", value: "ARRIVED-BELOW" },
+};
+
+interface Entry {
+  path: string;
+  only: string;
+  prefetch: boolean;
+  type: string;
+  /** The body as text, for the small ones; else its size. */
+  body: string;
+}
+
+async function bodyOf(request: IncomingMessage): Promise<Buffer> {
+  const chunks: Buffer[] = [];
+  for await (const chunk of request) chunks.push(chunk as Buffer);
+  return Buffer.concat(chunks);
+}
+
+/** One field of a multipart or JSON body: enough for the pages here. */
+function titleOf(body: string): string {
+  if (body.startsWith("{")) return String((JSON.parse(body) as { title?: string }).title ?? "");
+  return /name="title"\r\n\r\n([^\r]*)/.exec(body)?.[1] ?? "";
+}
+
+function host(): Plugin {
+  const log: Entry[] = [];
+  let ticks = 0;
+  let refused: Record<string, string> | null = null;
+
+  async function answer(
+    server: ViteDevServer,
+    kind: Kind,
+    name: string,
+    request: IncomingMessage,
+    response: ServerResponse,
+  ) {
+    const base = `/${kind}`;
+    const ask = (header: string) => String(request.headers[header] ?? "");
+    const only = ask("x-inertia-partial-data") || ask("x-only");
+    const body = (await bodyOf(request)).toString("latin1");
+    log.push({
+      path: request.url ?? "",
+      only,
+      prefetch: ask("purpose") === "prefetch",
+      type: ask("content-type").split(";")[0] ?? "",
+      body: body.length < 2000 ? body : String(body.length),
+    });
+
+    if (name === "lost") {
+      request.socket.destroy();
+      return;
+    }
+    if (name === "broken") {
+      response.statusCode = 500;
+      response.end("broken");
+      return;
+    }
+    if (name === "away") {
+      response.statusCode = 303;
+      response.setHeader("Location", elsewhere);
+      response.end();
+      return;
+    }
+    if (name === "save") {
+      const stays = titleOf(body) === "again";
+      const bad = !stays && titleOf(body) !== "good";
+      if (bad && kind === "f") {
+        response.statusCode = 422;
+        response.end(JSON.stringify({ errors: { title: "REFUSED" } }));
+        return;
+      }
+      refused = bad ? { title: "REFUSED" } : null;
+      response.statusCode = 303;
+      response.setHeader("Location", bad || stays ? `${base}/new` : base);
+      response.end();
+      return;
+    }
+
+    if (name === "poll" && !only) ticks = 0;
+    if (name === "poll" && only) {
+      ticks += 1;
+      // The second one never ends by itself: the polling must go on without it.
+      if (ticks === 2) await new Promise((done) => request.socket.once("close", done));
+    }
+
+    const shared: Record<string, unknown> = {
+      contract: PAGES[name]!(base, ticks),
+      auth: { id: "1", name: "Ana", capabilities: [] },
+      theme: { appearance: "light", strings: {} },
+      flash: {},
+      locale: "en",
+      scope: {},
+      errors: refused ?? {},
+    };
+    if (!only) refused = null;
+    const props = only
+      ? { errors: {}, ...Object.fromEntries(only.split(",").map((k) => [k, LAZY[k] ?? shared[k]])) }
+      : shared;
+    const later = !only && name === "" ? ["late"] : null;
+    const page = {
+      component: "Page",
+      props,
+      url: request.url,
+      ...(kind === "i"
+        ? { version: "1", ...(later ? { deferredProps: { default: later } } : {}) }
+        : later
+          ? { later }
+          : {}),
+    };
+
+    response.setHeader("Vary", "Accept, X-Inertia");
+    if (ask("x-inertia") || ask("accept").startsWith("application/json")) {
+      response.setHeader("Content-Type", "application/json");
+      if (kind === "i") response.setHeader("X-Inertia", "true");
+      response.end(JSON.stringify(page));
+      return;
+    }
+    response.setHeader("Content-Type", "text/html");
+    response.end(
+      await server.transformIndexHtml(
+        request.url ?? "/",
+        `<!doctype html><html lang="en"><head><title>Test</title></head><body>
+<nav id="wpadminbar" style="height:32px"></nav>
+<div id="app" class="middag-root"></div>
+<script id="page" type="application/json">${JSON.stringify(page)}</script>
+<script type="module" src="/${kind === "i" ? "inertia" : "fetch"}.tsx"></script></body></html>`,
+      ),
+    );
+  }
+
+  return {
+    name: "browser-test-host",
+    configureServer(server) {
+      server.middlewares.use((request, response, next) => {
+        const { pathname } = new URL(request.url ?? "/", "http://localhost");
+        if (pathname === "/log") {
+          response.end(JSON.stringify(log.splice(0)));
+          return;
+        }
+        const [, kind, name = ""] = /^\/(i|f)(?:\/(\w+))?$/.exec(pathname) ?? [];
+        if (!kind) {
+          next();
+          return;
+        }
+        answer(server, kind as Kind, name, request, response).catch(next);
+      });
+    },
+  };
+}
+
+/**
+ * Another site, that lets every page ask it anything, and says what it was asked.
+ * It is the one of the link "Elsewhere".
+ */
+export async function serveOther(): Promise<{
+  url: string;
+  asked: Asked[];
+  close: () => Promise<void>;
+}> {
+  const asked: Asked[] = [];
+  const server = createHttpServer((request, response) => {
+    if (request.url !== "/favicon.ico") {
+      asked.push({
+        method: request.method ?? "",
+        path: request.url ?? "",
+        headers: request.headers,
+      });
+    }
+    response.setHeader("Access-Control-Allow-Origin", request.headers.origin ?? "*");
+    response.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE");
+    response.setHeader(
+      "Access-Control-Allow-Headers",
+      request.headers["access-control-request-headers"] ?? "*",
+    );
+    response.setHeader("Content-Type", "text/html");
+    response.end("<h1>Another site</h1>");
+  });
+  await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+  elsewhere = `http://127.0.0.1:${(server.address() as AddressInfo).port}/there`;
+  return {
+    url: elsewhere,
+    asked,
+    close: () => new Promise((done) => server.close(() => done())),
+  };
+}
+
+export interface Asked {
+  method: string;
+  path: string;
+  headers: IncomingHttpHeaders;
+}
+
+/** Starts the pages, or the example of the repository, on a free port. */
+export async function serve(
+  root: string = APP,
+  plugins: Plugin[] = [host()],
+): Promise<{ url: string; close: () => Promise<void> }> {
+  const server = await createServer({
+    configFile: false,
+    root,
+    logLevel: "error",
+    cacheDir: path.join(REPO, "node_modules/.vite-browser", path.basename(root)),
+    plugins: [react(), tailwindcss(), ...plugins],
+    // There is no index.html to read: without this Vite finds the packages one
+    // by one and loads the page again each time.
+    optimizeDeps: { entries: ["*.tsx"] },
+    resolve: {
+      alias: [
+        { find: /^@middag-io\/react$/, replacement: path.join(REPO, "src/index.ts") },
+        {
+          find: /^@middag-io\/react-inertia\/(.*)$/,
+          replacement: path.join(REPO, "packages/react-inertia/src/$1.ts"),
+        },
+        { find: /^@\/(.*)$/, replacement: path.join(REPO, "src/$1") },
+      ],
+    },
+    server: { host: "127.0.0.1", port: 0, hmr: false, fs: { allow: [REPO] } },
+  });
+  await server.listen();
+  const url = server.resolvedUrls?.local[0];
+  if (!url) throw new Error("The test server has no address.");
+  return { url: url.replace(/\/$/, ""), close: () => server.close() };
+}

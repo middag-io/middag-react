@@ -3,7 +3,7 @@
  *
  * Uses react-markdown with rehype-highlight for code blocks and rehype-sanitize
  * for XSS prevention. External links open in a new tab; internal links use
- * Inertia router for SPA navigation.
+ * the transport for in-app navigation.
  */
 
 import {
@@ -17,13 +17,13 @@ import {
 import ReactMarkdown from "react-markdown";
 import { CheckmarkSquare01Icon, Copy01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { router } from "@inertiajs/react";
 import rehypeHighlight from "rehype-highlight";
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 
 import { copyToClipboard } from "@/base/utils/clipboard";
 import { useHeadingLevel, type HeadingLevel } from "@/base/utils/heading-level";
 import { useTranslation } from "@/i18n/useTranslation";
+import { router } from "@/lib/transport";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/primitives/reui/skeleton";
 
@@ -252,7 +252,7 @@ const markdownComponents = {
       );
     }
 
-    // Internal link: use Inertia router
+    // Internal link: use the transport
     return (
       <a
         href={href}

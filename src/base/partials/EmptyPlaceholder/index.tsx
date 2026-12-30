@@ -7,12 +7,12 @@
 import { lazy, Suspense, type ReactElement } from "react";
 import { ArrowRight02Icon, Cancel01Icon, InboxIcon, LockIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Link } from "@inertiajs/react";
 
 import { Spot, type SpotProps } from "@/base/partials/Spot";
 import { useHeadingLevel, type HeadingLevel } from "@/base/utils/heading-level";
 import { getIcon } from "@/base/utils/icons";
 import { usePrefersReducedMotion } from "@/lib/hooks/use-prefers-reduced-motion";
+import { Link } from "@/lib/transport-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/primitives/reui/button";
 

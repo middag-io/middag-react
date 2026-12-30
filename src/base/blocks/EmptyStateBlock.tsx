@@ -5,7 +5,6 @@
  */
 
 import type { ReactElement } from "react";
-import { router } from "@inertiajs/core";
 
 import { EmptyPlaceholder } from "@/base/partials/EmptyPlaceholder";
 import { knownValue } from "@/base/utils/php-wire";
@@ -13,6 +12,7 @@ import type { EmptyStateBlockData } from "@/contracts/block-data";
 import type { BlockProps } from "@/engine/registries";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
+import { router } from "@/lib/transport";
 
 /** Empty-state variants the placeholder draws; any other value gets the default look. */
 const EMPTY_STATE_VARIANTS = ["first_use", "no_results", "error", "permission"] as const;

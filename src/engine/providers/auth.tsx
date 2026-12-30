@@ -1,13 +1,13 @@
 /**
  * AuthProvider — React context for authenticated user data and capability checks.
  *
- * Reads auth from Inertia shared props populated by inertia_shared_props.php.
+ * Reads auth from the shared props populated by inertia_shared_props.php.
  */
 
 import { createContext, useContext, useMemo, type ReactNode } from "react";
-import { usePage } from "@inertiajs/react";
 
 import type { SharedProps } from "@/contracts/shared-props";
+import { usePage } from "@/lib/transport-react";
 
 interface AuthContextValue {
   /** Authenticated user, or null on guest pages (no `auth` shared prop). */

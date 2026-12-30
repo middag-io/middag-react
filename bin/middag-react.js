@@ -64,7 +64,7 @@ function cmdDoctor(cwd) {
   }
 
   // Peer dependencies
-  for (const dep of ["react", "react-dom", "@inertiajs/react"]) {
+  for (const dep of ["react", "react-dom"]) {
     const depPath = join(cwd, "node_modules", dep);
     if (existsSync(depPath)) { success(`Peer dep: ${dep}`); pass++; }
     else { fail(`Peer dep missing: ${dep}`); fails++; }

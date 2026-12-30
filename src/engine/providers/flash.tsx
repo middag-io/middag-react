@@ -1,17 +1,17 @@
 /**
- * FlashProvider — consumes Inertia flash messages and displays Sonner toasts.
+ * FlashProvider — consumes the flash messages of the page and displays Sonner toasts.
  *
  * Flash messages are server-sent one-shot notifications (success/error/info/warning),
  * each level a list of messages.
- * This provider listens to flash prop changes on each Inertia navigation and
+ * This provider listens to flash prop changes on each navigation and
  * fires the appropriate toast. Does not re-fire if flash is unchanged.
  */
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { usePage } from "@inertiajs/react";
 import { toast } from "sonner";
 
 import type { SharedProps } from "@/contracts/shared-props";
+import { usePage } from "@/lib/transport-react";
 
 export function FlashProvider({ children }: { children: ReactNode }) {
   const { props } = usePage<SharedProps>();

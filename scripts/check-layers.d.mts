@@ -25,3 +25,6 @@ export function scanLayers(source: string, file: string, resolve: LayerResolver)
 export function resolveIn(src: string): LayerResolver;
 
 export function scanTree(src: string): LayerFinding[];
+
+/** The packages of a connector that a manifest asks its consumer to install. */
+export function connectorsAsked(manifest: Record<string, unknown>): string[];

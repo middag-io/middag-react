@@ -1,15 +1,15 @@
 /**
- * LazyBlock — wrapper that loads a block's data from a separate Inertia prop
+ * LazyBlock — wrapper that loads a block's data from a separate page prop
  * instead of embedding it in the PageContract.
  *
  * The prop name lives in `block.meta.lazyProp`; that name is the wire token
  * (the top-level page prop, i.e. the `<Deferred data>` / `only:[…]` key). The
- * data is fetched with a native Inertia primitive:
+ * data is fetched with one of two primitives:
  *
  * - `block.meta.whenVisible === true` → `<WhenVisible>`: fetched when the block
  *   scrolls into the viewport (optional `meta.buffer` in px). Best for
  *   below-the-fold blocks.
- * - otherwise → `<Deferred>`: Inertia auto-fetches the deferred prop right after
+ * - otherwise → `<Deferred>`: the transport fetches the deferred prop right after
  *   the page mounts (the backend marks it with `Inertia::defer()`, which the
  *   contract surfaces as `block.deferred`).
  *
@@ -19,10 +19,10 @@
  */
 
 import type { ComponentType, ReactElement } from "react";
-import { Deferred, usePage, WhenVisible } from "@inertiajs/react";
 
 import type { BlockDescriptor } from "@/contracts/page-contract";
 import type { BlockProps } from "@/engine/registries";
+import { Deferred, usePage, WhenVisible } from "@/lib/transport-react";
 
 interface LazyBlockProps {
   block: BlockDescriptor;
@@ -72,7 +72,7 @@ export function LazyBlock({ block, Component }: LazyBlockProps): ReactElement {
     );
   }
 
-  // Default: deferred prop, auto-fetched by Inertia after mount.
+  // Default: deferred prop, fetched by the transport after mount.
   return (
     <Deferred data={lazyProp} fallback={<LazyFallback />}>
       <LazyBlockContent block={block} Component={Component} lazyProp={lazyProp} />

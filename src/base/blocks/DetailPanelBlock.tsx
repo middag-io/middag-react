@@ -8,7 +8,6 @@
 import { useCallback, useState, type ReactElement } from "react";
 import { CheckmarkCircle01Icon, Copy01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { router } from "@inertiajs/core";
 import type { TFunction } from "i18next";
 
 import { useEditablePanel } from "@/base/context/EditablePanelContext";
@@ -32,6 +31,7 @@ import { allowedByCapability } from "@/lib/actions/capability";
 import { panelRecordOf } from "@/lib/actions/panel-record";
 import { resolveActionTarget } from "@/lib/actions/resolve-action-target";
 import { warnUnsupportedActionTarget } from "@/lib/actions/unsupported-target";
+import { router } from "@/lib/transport";
 import { Button } from "@/primitives/reui/button";
 import { Skeleton } from "@/primitives/reui/skeleton";
 

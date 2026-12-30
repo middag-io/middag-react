@@ -104,7 +104,7 @@ else
   warn "package-lock.json missing — run 'npm install'"
 fi
 
-for pkg in react react-dom @inertiajs/react @inertiajs/core; do
+for pkg in react react-dom; do
   if [ -d "node_modules/$pkg" ]; then
     pass "Peer dep: $pkg"
   else

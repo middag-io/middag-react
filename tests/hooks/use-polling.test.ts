@@ -1,12 +1,12 @@
-import { router } from "@inertiajs/core";
 import { renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { usePolling } from "@/base/hooks/usePolling";
 import type { PollConfig } from "@/contracts/generated";
+import { router } from "@/lib/transport";
 
 function mockPoll() {
-  const handle = { stop: vi.fn(), start: vi.fn(), destroy: vi.fn() };
+  const handle = { stop: vi.fn() };
   const spy = vi.spyOn(router, "poll").mockReturnValue(handle);
   return { handle, spy };
 }
@@ -36,21 +36,13 @@ describe("usePolling", () => {
       pauseWhenHidden: true,
     };
     renderHook(() => usePolling(poll));
-    expect(spy).toHaveBeenCalledWith(
-      5000,
-      { only: ["contract"] },
-      { keepAlive: false, mode: "cancel" },
-    );
+    expect(spy).toHaveBeenCalledWith(5000, { only: ["contract"] }, { keepAlive: false });
   });
 
   it("keepAlive is true when pauseWhenHidden is false", () => {
     const { spy } = mockPoll();
     renderHook(() => usePolling({ endpoint: "/x", intervalMs: 1000, pauseWhenHidden: false }));
-    expect(spy).toHaveBeenCalledWith(
-      1000,
-      { only: ["contract"] },
-      { keepAlive: true, mode: "cancel" },
-    );
+    expect(spy).toHaveBeenCalledWith(1000, { only: ["contract"] }, { keepAlive: true });
   });
 
   it("destroys the poll on unmount", () => {
@@ -59,7 +51,7 @@ describe("usePolling", () => {
       usePolling({ endpoint: "/x", intervalMs: 1000, pauseWhenHidden: true }),
     );
     unmount();
-    expect(handle.destroy).toHaveBeenCalledTimes(1);
+    expect(handle.stop).toHaveBeenCalledTimes(1);
   });
 
   it("stops the poll after stopAfterMs", () => {

@@ -6,12 +6,13 @@
  */
 import { useEffect, type ReactNode } from "react";
 import { I18nextProvider } from "react-i18next";
-import { usePage } from "@inertiajs/react";
+
+import { usePage } from "@/lib/transport-react";
 
 import { setHostStringResolver, type HostStringResolver } from "./host-resolver";
 import { i18n, normalizeLocale, NS } from "./instance";
 
-interface InertiaSharedProps {
+interface PageProps {
   theme?: { strings?: Record<string, string> };
   locale?: string;
   [key: string]: unknown;
@@ -24,7 +25,7 @@ export interface I18nProviderProps {
 }
 
 export function I18nProvider({ children, asyncResolver }: I18nProviderProps) {
-  const { props } = usePage<InertiaSharedProps>();
+  const { props } = usePage<PageProps>();
   const serverStrings = props.theme?.strings;
   const serverLocale = props.locale ? normalizeLocale(props.locale) : undefined;
 

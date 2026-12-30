@@ -12,10 +12,10 @@
 
 import { type ReactElement, type ReactNode } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Link } from "@inertiajs/react";
 
 import { buttonPropsForIntent } from "@/base/utils/action-intent";
 import { getIcon } from "@/base/utils/icons";
+import { Link } from "@/lib/transport-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/primitives/reui/avatar";
 import { Button } from "@/primitives/reui/button";
 import {

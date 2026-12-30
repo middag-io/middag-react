@@ -263,7 +263,37 @@ export {
   type ErrorReporter,
   type ErrorContext,
 } from "@/engine/providers/error-reporter";
-export { InertiaErrorReporter } from "@/engine/providers/inertia-error-reporter";
+export { TransportErrorReporter } from "@/engine/providers/transport-error-reporter";
+
+// ── Transport ──────────────────────────────────────────────────────────────
+
+export {
+  setTransport,
+  router,
+  visitElsewhere,
+  type PollHandle,
+  type PollOptions,
+  type Transport,
+  type TransportEvents,
+  type TransportListener,
+  type TransportPage,
+  type VisitData,
+  type VisitMethod,
+  type VisitOptions,
+  type VisitProgress,
+} from "@/lib/transport";
+export {
+  Deferred,
+  Link,
+  TransportProvider,
+  usePage,
+  WhenVisible,
+  type DeferredProps,
+  type LinkProps,
+  type TransportProviderProps,
+  type WhenVisibleProps,
+} from "@/lib/transport-react";
+export { describeHostPage, type HostPage } from "@/base/theme/host-page";
 
 // ── Sidebar (for consumer shells) ──────────────────────────────────────────
 

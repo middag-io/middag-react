@@ -59,6 +59,18 @@ export const LAYERS = [
 /** Not part of the library that runs: the build plugin and ambient types. */
 const OUTSIDE = ["build/", "@types/", "vite-env.d.ts"];
 
+/** What only a connector imports: this package asks the port of lib/transport.ts. */
+const CONNECTOR = /^(?:@inertiajs\/|@middag-io\/react-inertia(?:\/|$))/;
+
+/** The packages of a connector that a manifest asks its consumer to install. */
+export function connectorsAsked(manifest) {
+  return ["dependencies", "peerDependencies", "optionalDependencies"].flatMap((kind) =>
+    Object.keys(manifest[kind] ?? {})
+      .filter((name) => CONNECTOR.test(name))
+      .map((name) => `${kind}: ${name}`),
+  );
+}
+
 const under = (file, p) => (p.endsWith("/") ? file.startsWith(p) : file === p);
 
 /** Position of a file of src/ in LAYERS, or -1. */
@@ -109,6 +121,14 @@ export function scanLayers(source, file, resolve) {
   }
   const findings = [];
   for (const { specifier, line } of importsOf(source, file)) {
+    if (CONNECTOR.test(specifier)) {
+      findings.push({
+        file,
+        line,
+        why: `imports ${specifier}: only a connector knows who carries the visits; use @/lib/transport`,
+      });
+      continue;
+    }
     const target = resolve(specifier, file);
     if (target === null) continue;
     if (target === undefined) {
@@ -173,11 +193,16 @@ if (
   process.argv[1] &&
   realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))
 ) {
+  const manifest = JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf8"));
   const findings = scanTree(path.join(ROOT, "src"));
+  const asked = connectorsAsked(manifest);
+  for (const a of asked) console.error(`package.json  ${a}: a connector is a package of its own`);
   for (const f of findings) console.error(`src/${f.file}:${f.line}  ${f.why}`);
-  if (findings.length) {
-    console.error(`\n✗ layers: ${findings.length} finding(s).`);
+  if (findings.length + asked.length) {
+    console.error(`\n✗ layers: ${findings.length + asked.length} finding(s).`);
     process.exit(1);
   }
-  console.log("✓ layers: every module of src imports only from its own layer or from one below.");
+  console.log(
+    "✓ layers: every module of src imports only from its own layer or from one below, and none a connector.",
+  );
 }

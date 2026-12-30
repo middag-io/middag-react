@@ -179,7 +179,7 @@ A page action, an `action_grid` item and a `detail_panel` section action have no
 
 ### LazyBlock
 
-Wrapper that auto-fetches block data via Inertia partial reload when the block mounts.
+Wrapper that auto-fetches block data with a partial reload when the block mounts.
 
 ```tsx
 import { isLazyBlock, LazyBlock } from "@middag-io/react";
@@ -190,7 +190,7 @@ import { isLazyBlock, LazyBlock } from "@middag-io/react";
 | `LazyBlock`   | `React.FC<LazyBlockProps>`            | Renders a loading skeleton, triggers `router.reload`, then renders the block. |
 | `isLazyBlock` | `(block: BlockDescriptor) => boolean` | Returns true if `block.meta.lazyProp` is a string.                            |
 
-Lazy loading works automatically with ContractPage and TabbedPanelBlock. Set `meta.lazyProp` on a block descriptor and send a corresponding null Inertia prop from the backend. See [Blocks Guide](/guides/blocks#lazy-loading) for details.
+Lazy loading works automatically with ContractPage and TabbedPanelBlock. Set `meta.lazyProp` on a block descriptor and send a corresponding null page prop from the backend. See [Blocks Guide](/guides/blocks#lazy-loading) for details.
 
 ## Registries {#registries}
 

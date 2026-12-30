@@ -2,7 +2,7 @@
  * DenseTableBlock — contract-driven data table with sort, filter, pagination.
  *
  * Maps BlockDescriptor<DenseTableBlockData> to DataTable partial props.
- * Server interactions use Inertia partial reload.
+ * Server interactions use partial reloads.
  */
 
 import {
@@ -14,7 +14,6 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
-import { router } from "@inertiajs/core";
 
 import { useEditablePanel } from "@/base/context/EditablePanelContext";
 import { useInspector } from "@/base/context/InspectorContext";
@@ -47,6 +46,7 @@ import {
   type ResolvedActionTarget,
 } from "@/lib/actions/resolve-action-target";
 import { warnUnsupportedActionTarget } from "@/lib/actions/unsupported-target";
+import { router } from "@/lib/transport";
 
 /**
  * Debounced search writes closer together than this replace the history entry
@@ -118,7 +118,7 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
   );
 
   // Server mode re-reads the URL when it changes under the table: back and
-  // forward, or an Inertia visit that lands on this same page. The box then
+  // forward, or a visit that lands on this same page. The box then
   // never shows a search the table no longer applies.
   useEffect(() => {
     if (clientSide || typeof window === "undefined") return;
@@ -250,7 +250,7 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
         lastSearchWriteRef.current !== null &&
         now - lastSearchWriteRef.current < SEARCH_HISTORY_WINDOW_MS;
       // A non-search change closes the window straight away. A search write
-      // only opens one once it COMMITS: Inertia cancels the visit in flight
+      // only opens one once it COMMITS: the transport cancels the visit in flight
       // when the next one starts, and replacing on the strength of a push that
       // was cancelled overwrites the state from before the search instead —
       // back stops returning to the unsearched table, one entry lost.
@@ -258,7 +258,7 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
       setUrlSearch(next.search);
 
       // The href carries the whole query: the page's own params verbatim and
-      // the table's full state under its key, no data for Inertia to merge.
+      // the table's full state under its key, no data to merge.
       router.visit(tableHref(window.location, key, next), {
         method: "get",
         preserveState: true,
@@ -318,11 +318,11 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
       router.visit(target.url, { preserveState: true, preserveScroll: true });
       return;
     }
-    router[target.method as "post" | "put" | "patch" | "delete"](
-      target.url,
-      {},
-      { preserveState: true, preserveScroll: true },
-    );
+    router.visit(target.url, {
+      method: target.method as "post" | "put" | "patch" | "delete",
+      preserveState: true,
+      preserveScroll: true,
+    });
   }, [data.saveViewAction]);
 
   const handleBulkAction = useCallback(
@@ -375,15 +375,13 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
         return;
       }
 
-      router[method](
-        target.url,
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Inertia router payload typing
-        { ids: selectedKeys } as Record<string, unknown> as any,
-        {
-          preserveState: true,
-          only: actionReloadKeys,
-        },
-      );
+      // `router.delete` takes no body, and the selection is in the body.
+      router.visit(target.url, {
+        method,
+        data: { ids: selectedKeys },
+        preserveState: true,
+        only: actionReloadKeys,
+      });
     },
     [actionReloadKeys, data.bulkActions],
   );

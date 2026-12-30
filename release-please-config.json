@@ -25,7 +25,15 @@
       "prerelease": true,
       "package-name": "@middag-io/react",
       "changelog-path": "CHANGELOG.md",
-      "exclude-paths": ["docs/guides", "docs/reference", "packages/contracts", "packages/contracts-codegen"]
+      "exclude-paths": ["docs/guides", "docs/reference", "packages/contracts", "packages/contracts-codegen"],
+      "extra-files": [
+        { "type": "json", "path": "packages/react-inertia/package.json", "jsonpath": "$.version" },
+        {
+          "type": "json",
+          "path": "packages/react-inertia/package.json",
+          "jsonpath": "$.peerDependencies['@middag-io/react']"
+        }
+      ]
     },
     "packages/contracts": {
       "release-type": "node",

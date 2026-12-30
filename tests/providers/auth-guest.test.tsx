@@ -13,9 +13,8 @@ import { AuthProvider, Can, Cannot, useAuth } from "@/engine/providers/auth";
 // Mutable so each test can drive a different `props` shape through usePage().
 let mockProps: Record<string, unknown> = {};
 
-vi.mock("@inertiajs/react", () => ({
+vi.mock("@/lib/transport-react", () => ({
   usePage: () => ({ props: mockProps, url: "/login" }),
-  router: { on: () => () => {} },
 }));
 
 function GuestConsumer() {

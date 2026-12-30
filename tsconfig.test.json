@@ -5,6 +5,13 @@
     // target/intent, contract-shapes fixture gaps).
     // Run `npm run typecheck:tests` to burn it down; gate it in `check` once 0.
     "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "paths": {
+            "@/*": ["./src/*"],
+            "@middag-io/react": ["./src/index.ts"],
+            "@middag-io/react-inertia/*": ["./packages/react-inertia/src/*"]
+        }
+    },
     "include": ["src", "tests", "vitest.setup.ts"],
     "exclude": [
         "node_modules",

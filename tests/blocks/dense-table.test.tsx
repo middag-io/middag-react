@@ -201,11 +201,41 @@ describe("DenseTableBlock", () => {
     expect(screen.getByText("Archive the selected courses?")).toBeDefined();
   });
 
+  it.each(["post", "delete"] as const)(
+    "sends the selection of a %s bulk action, and loads the table again",
+    async (method) => {
+      const { DenseTableBlock } = await import("@/base/blocks/DenseTableBlock");
+      const { I18nProvider } = await import("@/i18n/I18nProvider");
+      const { mockRouter } = await import("../setup");
+      mockRouter.visit.mockClear();
+      const target = { kind: "request" as const, endpoint: "/x/bulk", method };
+      const data = {
+        ...denseTableData(),
+        bulkActions: [{ id: "go", label: "Archive", intent: "secondary" as const, target }],
+      };
+
+      render(
+        <I18nProvider>
+          <DenseTableBlock block={block("dense_table", `test-table-bulk-${method}`, data)} />
+        </I18nProvider>,
+      );
+      fireEvent.click(screen.getAllByRole("checkbox")[0]);
+      fireEvent.click(await screen.findByRole("button", { name: /Archive/ }));
+
+      expect(mockRouter.visit).toHaveBeenCalledExactlyOnceWith("/x/bulk", {
+        method,
+        data: { ids: expect.arrayContaining([expect.any(String)]) },
+        preserveState: true,
+        only: ["contract", "flash", "errors"],
+      });
+    },
+  );
+
   it("refuses a panel bulk action and sends nothing, instead of reloading the page", async () => {
     const { DenseTableBlock } = await import("@/base/blocks/DenseTableBlock");
     const { I18nProvider } = await import("@/i18n/I18nProvider");
     const { mockRouter } = await import("../setup");
-    mockRouter.post.mockClear();
+    mockRouter.visit.mockClear();
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 
     const data = {
@@ -230,8 +260,8 @@ describe("DenseTableBlock", () => {
     fireEvent.click(await screen.findByRole("button", { name: /Archive/ }));
 
     // A `panel` target resolves to an empty url. It used to fall through to
-    // `router.post("")`, which reloads the page and reads as a dead click.
-    expect(mockRouter.post).not.toHaveBeenCalled();
+    // `router.visit("")`, which reloads the page and reads as a dead click.
+    expect(mockRouter.visit).not.toHaveBeenCalled();
     const ours = warn.mock.calls.filter((call: unknown[]) =>
       String(call[0]).includes("[@middag-io/react] Action"),
     );
@@ -245,7 +275,7 @@ describe("DenseTableBlock", () => {
     const { DenseTableBlock } = await import("@/base/blocks/DenseTableBlock");
     const { I18nProvider } = await import("@/i18n/I18nProvider");
     const { mockRouter } = await import("../setup");
-    mockRouter.post.mockClear();
+    mockRouter.visit.mockClear();
 
     const data = {
       ...denseTableData(),
@@ -273,14 +303,14 @@ describe("DenseTableBlock", () => {
     fireEvent.click(await screen.findByRole("button", { name: /Archive/ }));
 
     expect(await screen.findByRole("dialog")).toBeDefined();
-    expect(mockRouter.post).not.toHaveBeenCalled();
+    expect(mockRouter.visit).not.toHaveBeenCalled();
   });
 
   it("refuses a panel save-view action and sends nothing", async () => {
     const { DenseTableBlock } = await import("@/base/blocks/DenseTableBlock");
     const { I18nProvider } = await import("@/i18n/I18nProvider");
     const { mockRouter } = await import("../setup");
-    mockRouter.post.mockClear();
+    mockRouter.visit.mockClear();
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 
     const data = {
@@ -301,7 +331,7 @@ describe("DenseTableBlock", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Favorite this view" }));
 
-    expect(mockRouter.post).not.toHaveBeenCalled();
+    expect(mockRouter.visit).not.toHaveBeenCalled();
     const ours = warn.mock.calls.filter((call: unknown[]) =>
       String(call[0]).includes("[@middag-io/react] Action"),
     );

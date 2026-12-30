@@ -2,7 +2,7 @@
 
 Defines what belongs to the host plugin (`ui/`) vs what comes from the lib (`@middag-io/react`).
 
-This guide uses MIDDAG Account (WordPress) as reference, but the same boundaries apply to any Inertia host.
+This guide uses MIDDAG Account (WordPress) as reference, but the same boundaries apply to any host.
 
 ## Plugin Structure (scaffolded by `create-middag-ui`)
 
@@ -11,7 +11,7 @@ ui/src/
 ├── app/                     # PLUGIN — App bootstrap & registration
 │   ├── register-{product}.ts #  Selective block/shell/layout registration
 │   └── page-resolver.tsx    #   Contract: prefix + direct page resolution
-├── adapters/                # PLUGIN — Inertia mock adapters (dev only)
+├── adapters/                # PLUGIN — a small transport for development
 ├── mock/                    # PLUGIN — Dev mock data & navigation
 │   ├── navigation.ts        #   Sidebar structure for dev server
 │   └── data.ts              #   Synthetic props for direct pages
@@ -43,7 +43,7 @@ Everything in `ui/src/` that is specific to the product.
 | `pages/`                | Direct pages                | Pages using `usePage()` from Inertia        |
 | `mock/`                 | Dev data & navigation       | Mock data files, not inline in app.tsx      |
 | `*.css`                 | Themes & Tailwind           | Tokens, host isolation, theme variants      |
-| `entry-*.tsx`           | Host entry                  | Boot Inertia in production                  |
+| `entry-*.tsx`           | Host entry                  | Connect and boot Inertia in production                  |
 | `main.tsx` / `app.tsx`  | Dev entry                   | Mock app with BrowserRouter                 |
 
 ### LIB (comes from `@middag-io/react` — don't copy)

@@ -1,5 +1,5 @@
 /**
- * Shared props — the Inertia props every host sends on each request.
+ * Shared props — the page props every host sends on each request.
  *
  * The wire shape is generated from the middag-php-ui 'SharedProps' value object
  * (schema/shared-props.json). Read them with usePage<SharedProps>().props.

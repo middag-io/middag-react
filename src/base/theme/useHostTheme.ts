@@ -16,7 +16,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import {
   detectHostTheme,
-  OBSERVED_ATTRIBUTES,
+  observedAttributes,
   type DetectedTheme,
 } from "@/base/theme/host-theme-detector";
 
@@ -54,7 +54,7 @@ export function useHostTheme(initialOverride: ThemeOverride = "auto"): UseHostTh
     const observer = new MutationObserver(redetect);
     const config: MutationObserverInit = {
       attributes: true,
-      attributeFilter: OBSERVED_ATTRIBUTES,
+      attributeFilter: observedAttributes(),
     };
 
     observer.observe(document.documentElement, config);
