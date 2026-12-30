@@ -175,7 +175,7 @@ What the components expect of it:
 
 - **`preserveState`** keeps the page mounted. `router.post`, `put`, `patch` and `delete` ask for it by default, so a refused save never loses what was typed.
 - **`onError`** gets the errors by field when the server refuses the values, and **`onFinish`** is always the last call.
-- **`reload` with `only`** puts the new props in the page, keeps it mounted, and does not stop another visit.
+- **`reload` with `only`** puts the new props in the page, keeps it mounted, and does not stop another visit. When its answer is another page while a save is on its way, drop it: only the answer to the save says where the person goes, and only it may tell `arrived` or call `onAccepted`.
 - **`onAccepted`** is called right before the browser leaves for the page that a save answered with, and only when the server said that it took the save. How it says it is between the connector and its server: see [the answer that is a full load](#full-load).
 - **`arrived`** is told when the server took what a visit sent and its answer is another page, before the screen, the address or the history change. It is told for a page that only the browser opens too, when the server said that it took the save. When a listener returns `false`, wait: `go` opens the page, and `stay` ends the visit there, with `onAccepted` and `onFinish`. Do not tell it of a `get`, nor when the values were refused, nor when the page is the one on the screen. A connector that never tells it works as before: the text of the other form is lost with the page.
 - **`signal`** stops the visit when it is aborted, and `onFinish` is called then too. [The polling of a block](blocks.md#polling) needs both.

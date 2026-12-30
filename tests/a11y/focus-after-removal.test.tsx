@@ -255,6 +255,59 @@ it.each([
   await waitFor(() => expect(screen.getByRole("button", { name: next })).toHaveFocus());
 });
 
+describe("a dialog that closes after its opener is gone", () => {
+  /** Opens a dialog from the button `opener` of `first`, and closes it over `next`. */
+  async function closesOver(first: ReactNode, opener: string, next: ReactNode) {
+    const { ConfirmationDialog } = await import("@/base/partials/ConfirmationDialog");
+    const change = changing({ open: false, content: first }, ({ open, content }) => (
+      <main>
+        {content}
+        <ConfirmationDialog
+          open={open}
+          onClose={vi.fn()}
+          onConfirm={vi.fn()}
+          title="Delete?"
+          message="a"
+        />
+      </main>
+    ));
+    act(() => screen.getByRole("button", { name: opener }).focus());
+    await change({ open: true, content: first });
+    await change({ open: true, content: next });
+    await change({ open: false, content: next });
+  }
+
+  it("gives the focus to what took its place, before what is outside", async () => {
+    const list = (inside: ReactNode) => (
+      <>
+        <section>{inside}</section>
+        <button>Outside</button>
+      </>
+    );
+    await closesOver(
+      list(<button key="a">Delete</button>),
+      "Delete",
+      list(<button key="b">New one</button>),
+    );
+    await waitFor(() => expect(screen.getByRole("button", { name: "New one" })).toHaveFocus());
+  });
+
+  it("gives the focus to the last control of the row before", async () => {
+    const list = (names: string[]) => (
+      <ul>
+        {names.map((name) => (
+          <li key={name}>
+            <button>{`Edit ${name}`}</button>
+            <button>{`Delete ${name}`}</button>
+          </li>
+        ))}
+      </ul>
+    );
+    await closesOver(list(["a", "b"]), "Delete b", list(["a"]));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Delete a" })).toHaveFocus());
+  });
+});
+
 function Names({ names, off }: { names: string[]; off?: string }) {
   const ref = useFocusAfterRemoval<HTMLUListElement>();
   return (

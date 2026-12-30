@@ -1,4 +1,5 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { useContext } from "react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import "../setup";
@@ -78,6 +79,50 @@ describe("TabsBlock", () => {
     expect(screen.getByLabelText("in b")).toBeVisible();
     expect(screen.getByLabelText("in a")).not.toBeVisible();
     expect(screen.getByLabelText("in a")).toHaveValue("typed");
+    vi.mocked(resolveBlock).mockReset();
+    vi.mocked(resolveBlock).mockReturnValue(undefined);
+  });
+
+  it("tells the tab around that a form of an inner tab is hidden and has a text", async () => {
+    const { TabsBlock } = await import("@/base/blocks/TabsBlock");
+    const { HiddenPart } = await import("@/base/context/HiddenPart");
+    const { UnsavedScope } = await import("@/base/context/UnsavedScope");
+    const { holdUnsaved } = await import("@/lib/unsaved");
+    const { I18nProvider } = await import("@/i18n/I18nProvider");
+    const { resolveBlock } = await import("@/engine/registries");
+    const holder = { ask: vi.fn() };
+    const release: (() => void)[] = [];
+    function Inner() {
+      const scopes = useContext(UnsavedScope);
+      const hidden = useContext(HiddenPart);
+      const type = () => {
+        scopes.forEach((scope) => scope.add(holder));
+        release.push(holdUnsaved(holder));
+      };
+      return <button onClick={type}>{hidden ? "hidden" : "shown"}</button>;
+    }
+    vi.mocked(resolveBlock).mockImplementation((name) =>
+      name === "tabs" ? (TabsBlock as never) : (Inner as never),
+    );
+    const tab = (id: string, inside: object[]) => ({ id, label: id, blocks: inside });
+    const inner = { type: "x", key: "x", data: {} };
+    const nested = block("tabs", "n", { tabs: [tab("inner", [inner]), tab("beside", [])] });
+    render(
+      <I18nProvider>
+        <TabsBlock
+          block={block("tabs", "t", { tabs: [tab("outer", [nested]), tab("other", [])] }) as never}
+        />
+      </I18nProvider>,
+    );
+    await act(async () => fireEvent.click(screen.getByText("shown")));
+    for (const name of [/^outer/, /^inner/]) {
+      expect(screen.getByRole("tab", { name })).toHaveTextContent("Unsaved changes");
+    }
+    expect(screen.getByRole("tab", { name: "other" })).toBeVisible();
+
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "other" }), { button: 0 });
+    expect(screen.getByText("hidden")).toBeInTheDocument();
+    release.forEach((end) => end());
     vi.mocked(resolveBlock).mockReset();
     vi.mocked(resolveBlock).mockReturnValue(undefined);
   });

@@ -165,9 +165,10 @@ export function createFetchTransport(first: Page) {
             return;
           }
         }
-        if (only) {
-          // A part of a page that is no longer on the screen has no place to go.
-          if (same) {
+        if (only || (background && !same && leaving)) {
+          // A part of a page that is no longer on the screen has no place to go,
+          // and what loads by itself does not open another page in the place of a visit.
+          if (only && same) {
             show({ ...screen.page, props: { ...screen.page.props, ...page.props } }, true);
           }
         } else {

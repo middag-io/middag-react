@@ -187,6 +187,16 @@ describe("another page after a save, with text in another form", () => {
     expect([valueOf("First"), valueOf("Second")]).toEqual(["x", "y"]);
   });
 
+  it("does not ask again for a text that the person agreed to lose", async () => {
+    render(two());
+    type("Second", "y");
+    act(() => transport.visit("/act", { method: "post" }));
+    answer("Leave");
+    expect(gone).toHaveLength(1);
+    expect(arrives().goes).toBe(true);
+    expect(question()).toBeNull();
+  });
+
   it("does not leave a visit without an end when the form goes away", async () => {
     const { rerender } = render(two());
     type("Second", "y");

@@ -513,6 +513,82 @@ describe.each(ENGINES)("in %s", (_engine, type) => {
       });
     });
 
+    describe("when a part is sent to another page while a save is on its way", () => {
+      const first = () => page.getByLabel("first", { exact: true });
+      const second = () => page.getByLabel("second", { exact: true });
+      const texts = async () => [await first().inputValue(), await second().inputValue()];
+      /** Sends the save, and waits until a part and the whole page were sent elsewhere. */
+      const save = async (text: string) => {
+        await second().fill("mine");
+        await first().fill(text);
+        await log();
+        await page.getByRole("button", { name: "Save first" }).click();
+        const seenPaths: string[] = [];
+        const sentAway = async () => {
+          seenPaths.push(...(await log()).map(({ path: one }) => one));
+          return seenPaths.filter((one) => one === `${base}/other`).length;
+        };
+        await expect.poll(sentAway, { timeout: 1200, interval: 50 }).toBeGreaterThan(0);
+        const before = await sentAway();
+        await page.evaluate(() => window.router.reload());
+        await expect.poll(sentAway, { timeout: 1200, interval: 50 }).toBeGreaterThan(before);
+        // Long enough for the page to change, and the save is still on its way.
+        await page.waitForTimeout(150);
+        expect(seenPaths).not.toContain(base);
+        expect(await question().count()).toBe(0);
+        expect([await heading(), ...(await texts())]).toEqual(["Busy page", text, "mine"]);
+      };
+
+      beforeEach(() => start(`${server.url}${base}/busy`));
+
+      it("asks only when the save is answered, and counts it as saved then", async () => {
+        await save("good");
+        await question().getByText("What you saved is saved").waitFor();
+        await answer("Stay here");
+        await question().waitFor({ state: "detached" });
+        expect([await heading(), ...(await texts())]).toEqual(["Busy page", "good", "mine"]);
+        // Only the second one is not saved.
+        await second().fill("");
+        await link("Other").click();
+        await settles(heading, "Other page");
+        expect(errors).toEqual([]);
+      });
+
+      it("keeps both texts when the save is refused, and still asks for them", async () => {
+        await save("bad");
+        await seen("REFUSED");
+        expect(await question().count()).toBe(0);
+        expect([await heading(), ...(await texts())]).toEqual(["Busy page", "bad", "mine"]);
+        await second().fill("");
+        await link("Other").click();
+        await question().waitFor();
+        expect(await heading()).toBe("Busy page");
+        expect(errors).toEqual([]);
+      });
+
+      it("stays where the person went, when the save is answered after they left", async () => {
+        await save("good");
+        await link("Other").click();
+        await question().waitFor();
+        await answer("Leave");
+        await settles(heading, "Other page");
+        await page.waitForTimeout(1800);
+        expect([at(), await heading()]).toEqual([`${base}/other`, "Other page"]);
+        expect(await question().count()).toBe(0);
+        expect(errors).toEqual([]);
+      });
+
+      it("opens the page of the save when the person leaves the other text", async () => {
+        await save("good");
+        await question().getByText("What you saved is saved").waitFor();
+        await answer("Leave");
+        await settles(heading, "List page");
+        await page.waitForTimeout(400);
+        expect(at()).toBe(base);
+        expect(errors).toEqual([]);
+      });
+    });
+
     describe("with a form in a tab", () => {
       const tab = (name: string) => page.getByRole("tab", { name });
       const typed = () => page.getByLabel("first", { exact: true });

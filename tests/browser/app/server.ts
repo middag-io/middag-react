@@ -145,6 +145,18 @@ PAGES.both = (base) => {
   return contract("both", "Both page", [to(first!), to(second!), menu!]);
 };
 
+// And a table that updates by itself, which is sent to another page while a save is on its way.
+PAGES.busy = (base) => {
+  const [first, second, menu] = (PAGES.pay!(base, 0) as ReturnType<typeof contract>).layout.regions
+    .content;
+  const table = (PAGES.poll!(base, 0) as ReturnType<typeof contract>).layout.regions.content[1];
+  const to = (form: Block) => ({
+    ...form,
+    data: { ...(form.data as Block), action: `${base}/save-busy` },
+  });
+  return contract("busy", "Busy page", [to(first!), to(second!), menu!, table!]);
+};
+
 PAGES.tabs = (base) => {
   const page = PAGES.pay!(base, 0) as ReturnType<typeof contract>;
   const [first, second, menu] = page.layout.regions.content;
@@ -256,6 +268,8 @@ function host(): Plugin {
   /** Of the site. A page of another one is told to load again. */
   let version = "1";
   let refused: Record<string, string> | null = null;
+  /** The saves of the busy page that were not answered yet. */
+  let saving = 0;
 
   async function answer(
     server: ViteDevServer,
@@ -331,7 +345,19 @@ function host(): Plugin {
     if (name === "rows" && !ask("x-inertia") && !ask("accept").startsWith("application/json")) {
       deleted = [];
     }
-    if (name === "save" || name === "save-edit" || name === "save-both") {
+    const isPage = ask("x-inertia") || ask("accept").startsWith("application/json");
+    if (name === "busy" && saving > 0 && isPage) {
+      response.statusCode = 303;
+      response.setHeader("Location", `${base}/other`);
+      response.end();
+      return;
+    }
+    if (name === "save-busy") {
+      saving += 1;
+      await new Promise((done) => setTimeout(done, 1500));
+      saving -= 1;
+    }
+    if (["save", "save-edit", "save-both", "save-busy"].includes(name)) {
       const stays = titleOf(body) === "again";
       const bad = !stays && titleOf(body) !== "good";
       if (bad && kind === "f") {
@@ -346,7 +372,7 @@ function host(): Plugin {
         name === "save-edit"
           ? `${base}/edit`
           : bad || stays
-            ? `${base}/${name === "save-both" ? "both" : "new"}`
+            ? `${base}/${{ "save-both": "both", "save-busy": "busy" }[name] ?? "new"}`
             : base,
       );
       response.end();
