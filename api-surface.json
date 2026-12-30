@@ -746,7 +746,7 @@
             },
             "EditablePanelContextValue": {
               "kind": "interface",
-              "signature": "close: () => void; descriptor: EditablePanelDescriptor | null; enabled: boolean; isOpen: boolean; loading: boolean; open: (record: PanelRecord | null, options?: EditablePanelOpenOptions) => void; saving: boolean; selectedId: string | number | null; selectedType: string | null; size?: Size | undefined; submit: (values: Record<string, unknown>) => void; width: number"
+              "signature": "close: () => void; descriptor: EditablePanelDescriptor | null; enabled: boolean; errors?: Record<string, string> | undefined; isOpen: boolean; loading: boolean; open: (record: PanelRecord | null, options?: EditablePanelOpenOptions) => void; saving: boolean; selectedId: string | number | null; selectedType: string | null; size?: Size | undefined; submit: (values: Record<string, unknown>) => void; width: number"
             },
             "EditablePanelDescriptor": {
               "kind": "interface",

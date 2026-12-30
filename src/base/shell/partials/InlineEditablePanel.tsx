@@ -13,15 +13,17 @@ import type { TFunction } from "i18next";
 
 import { useEditablePanel } from "@/base/context/EditablePanelContext";
 import { buildFormSchema } from "@/base/form/form-schema-builder";
-import { isFieldVisible } from "@/base/form/form-utils";
+import { extractFields, isFieldVisible } from "@/base/form/form-utils";
 import { FormField } from "@/base/form/FormField";
 import { TruncatedText } from "@/base/partials/TruncatedText";
 import { deeperHeadingLevel, type HeadingLevel } from "@/base/utils/heading-level";
 import { drawerWidth, drawerWidthStyle } from "@/base/utils/size";
-import type { FormFieldNode, FormSchemaNode } from "@/contracts/block-data";
+import type { FormErrors, FormFieldNode, FormSchemaNode } from "@/contracts/block-data";
 import { renderLabel } from "@/i18n/render-label";
+import { resolveFieldError } from "@/i18n/resolve-field-error";
 import { useTranslation } from "@/i18n/useTranslation";
 import { cn } from "@/lib/utils";
+import { Alert, AlertDescription, AlertTitle } from "@/primitives/reui/alert";
 import { Button } from "@/primitives/reui/button";
 
 type Values = Record<string, unknown>;
@@ -145,8 +147,19 @@ export function InlineEditablePanel({
   headingLevel = 3,
 }: InlineEditablePanelProps = {}): ReactElement | null {
   const { t } = useTranslation();
-  const { enabled, isOpen, selectedId, descriptor, loading, saving, submit, close, width, size } =
-    useEditablePanel();
+  const {
+    enabled,
+    isOpen,
+    selectedId,
+    descriptor,
+    loading,
+    saving,
+    submit,
+    errors: refused,
+    close,
+    width,
+    size,
+  } = useEditablePanel();
 
   const [values, setValues] = useState<Values>(() =>
     descriptor?.values ? { ...descriptor.values } : {},
@@ -155,7 +168,7 @@ export function InlineEditablePanel({
 
   // Re-seed the form whenever a new descriptor arrives (new selection). Done as
   // the "adjust state when a prop changes" render-time pattern (guarded by the
-  // previous descriptor stored in state) rather than an effect, so no cascading
+  // previous one stored in state) rather than an effect, so no cascading
   // render / set-state-in-effect.
   const [seededFrom, setSeededFrom] = useState(descriptor);
   if (descriptor !== seededFrom) {
@@ -163,6 +176,22 @@ export function InlineEditablePanel({
     setValues(descriptor?.values ? { ...descriptor.values } : {});
     setErrors({});
   }
+
+  // A save that the server refused says why, next to the field when it has one.
+  const [refusedShown, setRefusedShown] = useState<typeof refused>(undefined);
+  if (refused !== refusedShown) {
+    setRefusedShown(refused);
+    setErrors(
+      Object.fromEntries(
+        Object.entries((refused ?? {}) as FormErrors).map(([key, err]) => [
+          key,
+          resolveFieldError(err, t),
+        ]),
+      ),
+    );
+  }
+  const fieldKeys = new Set(extractFields(descriptor?.schema ?? []).map((field) => field.key));
+  const otherErrors = Object.entries(errors).filter(([key]) => !fieldKeys.has(key));
 
   // A size asked by the opening action prevails over the page drawer width.
   const baseWidth = drawerWidth(size, width);
@@ -324,6 +353,18 @@ export function InlineEditablePanel({
             </div>
           ) : (
             <div className="space-y-4">
+              {otherErrors.length > 0 && (
+                <Alert variant="destructive">
+                  <AlertTitle>{t("middag.ui.form.errors_title")}</AlertTitle>
+                  <AlertDescription>
+                    <ul className="list-disc ps-4">
+                      {otherErrors.map(([key, message]) => (
+                        <li key={key}>{message}</li>
+                      ))}
+                    </ul>
+                  </AlertDescription>
+                </Alert>
+              )}
               {renderNodes(descriptor.schema, values, errors, setValue, t, headingLevel)}
             </div>
           )}

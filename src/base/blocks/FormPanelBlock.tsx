@@ -408,13 +408,11 @@ export function FormPanelBlock({ block, headingLevel }: FormPanelBlockProps): Re
   }, [isDirty, data.meta.cancelHref]);
 
   // Derive errors from react-hook-form state for SchemaRenderer
-  const displayErrors = useMemo(() => {
-    const errors: Record<string, string> = {};
-    for (const [key, err] of Object.entries(form.formState.errors)) {
-      if (err?.message) errors[key] = err.message as string;
-    }
-    return errors;
-  }, [form.formState.errors]);
+  // react-hook-form writes in the same object, so a memo keyed on it is old.
+  const displayErrors: Record<string, string> = {};
+  for (const [key, err] of Object.entries(form.formState.errors)) {
+    if (err?.message) displayErrors[key] = err.message as string;
+  }
 
   // Form-level errors: any server error whose key is not a rendered field key
   // (the PHP "_" orphan key, dotted/nested paths, or unknown keys). Derived

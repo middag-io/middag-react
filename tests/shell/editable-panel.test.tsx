@@ -87,6 +87,14 @@ describe("InlineEditablePanel", () => {
     vi.clearAllMocks();
   });
 
+  it("says why the server refused the save, by the field and above the form", async () => {
+    await renderPanel({ errors: { fullname: "TAKEN", _: "CLOSED" } });
+    expect(screen.getByText("TAKEN").id).toBe(
+      screen.getByLabelText(/Form name/).getAttribute("aria-describedby"),
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent("CLOSED");
+  });
+
   it("renders schema headers under the h2 of the panel, or at the requested level", async () => {
     const withHeader = (values: Record<string, unknown>): EditablePanelDescriptor => ({
       ...descriptor(values),
