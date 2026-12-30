@@ -1,5 +1,67 @@
 # Changelog
 
+## [2.0.0-rc.5](https://github.com/middag-io/middag-react/compare/v2.0.0-rc.4...v2.0.0-rc.5) (2026-12-30)
+
+
+### ⚠ BREAKING CHANGES
+
+* **transport:** `@inertiajs/core` and `@inertiajs/react` are peers of the new package `@middag-io/react-inertia`, not of `@middag-io/react`. In the entry file, call `connect()` of `@middag-io/react-inertia/moodle` or `/wordpress` before `createInertiaApp()`, and put `<InertiaProvider>` inside `<App>`, around the providers and the pages. `InertiaErrorReporter` is now `TransportErrorReporter`, and reports `component: "transport"`. The top bar and the dark mode of Moodle and WordPress are found only after `connect()`; another host calls `describeHostPage()` or marks its top bar with `data-host-header`. The guide "The Connector" has the steps.
+* **a11y:** heading levels are computed from the position. Under the page title they start at h2: the headings of a form were h4; empty states, detail sections, the default cards of a grid and activity groups were h3; timeline titles were h4; the title of the editable panel was h3 and is h2. A markdown text starts at the level of its position, so `#` is no longer an h1. The titles of dashboard, action, markdown, store and connector cards, of form sections, and the section labels of a side panel were plain text and are headings. Pass `headingLevel` to the components that take it to keep a fixed level, and update tests or styles that select by level. In a clickable DataTable the focus goes to the "Open" control of the first cell instead of to the row, and the card on a phone has no `role="button"`: a test that focuses the row or looks for that role must look for the control.
+* **theme:** the CSS variables --text-display, --text-h1 to --text-h4, --text-body-l/m/s, --text-mono, --text-overline, --size-*, --breakpoint-sm to --breakpoint-2xl and --sidebar-width-collapsed are gone. A host that reads one must declare it; a theme that sets one can delete the line. Use the type-* styles and the Tailwind breakpoints instead. The theme schema refuses `layout.sidebarWidthCollapsed`. The menu on a phone is 300px wide by default (it was 288px) and follows --sidebar-width-mobile, that had no effect before.
+
+### Features
+
+* **a11y:** a second cue beyond color for status, navigation tone, sort and chart series ([8a3d37a](https://github.com/middag-io/middag-react/commit/8a3d37af97d95bc7d1cdd12039d0fffb78d958c3))
+* **a11y:** a second cue beyond color for status, navigation tone, sort and chart series ([98225ba](https://github.com/middag-io/middag-react/commit/98225baf138214ad66bbc2c2e5deea337ccd8d00)), closes [#206](https://github.com/middag-io/middag-react/issues/206)
+* **a11y:** keyboard, names, disabled opacity and truncated text from the [#206](https://github.com/middag-io/middag-react/issues/206) audit ([b1cb8c8](https://github.com/middag-io/middag-react/commit/b1cb8c8f2089cd3ec2905c21cd04deb1b03e6c1d))
+* **a11y:** keyboard, names, disabled opacity and truncated text from the [#206](https://github.com/middag-io/middag-react/issues/206) audit ([c60613c](https://github.com/middag-io/middag-react/commit/c60613c15fa147914cace34516c7780624225a7a))
+* exige Node 22 ou mais novo ([d5fcdc4](https://github.com/middag-io/middag-react/commit/d5fcdc4e0352820960ebe685e09824235c4c9c0e))
+* exige Node 22 ou mais novo ([7359515](https://github.com/middag-io/middag-react/commit/735951562361d27707861fd4ef727f952ef6b8ae))
+* **theme:** add an icon size scale and apply it to the engine's icons ([e398891](https://github.com/middag-io/middag-react/commit/e398891f28cbe0cc11505d2151cc87d90a17b86d))
+* **theme:** add an icon size scale and apply it to the engine's icons ([88a2bea](https://github.com/middag-io/middag-react/commit/88a2beac00e51188df412f975ce6afd70c64dab3))
+* **theme:** remove the unread tokens and take the last fixed colors from the theme ([47e5436](https://github.com/middag-io/middag-react/commit/47e5436648989dda6563295d9d92bf848a629619))
+* **transport:** take Inertia out of the main package ([b5d29bd](https://github.com/middag-io/middag-react/commit/b5d29bd2a57fedcebfe633aa77d7d5b47d7d32fb)), closes [#279](https://github.com/middag-io/middag-react/issues/279)
+
+
+### Bug Fixes
+
+* **a11y:** close a table row with no address to the mouse too ([78b2374](https://github.com/middag-io/middag-react/commit/78b23746cfd77b6b08510ad409bf75f825ba0ab6)), closes [#266](https://github.com/middag-io/middag-react/issues/266)
+* **a11y:** compute heading levels and open table rows by a real control ([b756479](https://github.com/middag-io/middag-react/commit/b756479680fbfc114faff2f308f006462001c298))
+* **a11y:** fit the basic shell content to the screen and underline the timeline author link ([109e46e](https://github.com/middag-io/middag-react/commit/109e46ed4e4ff0967b1a75864c208d9a24491cde))
+* **a11y:** fit the basic shell content to the screen and underline the timeline author link ([f24f58a](https://github.com/middag-io/middag-react/commit/f24f58adc586cfad8e3fd6f1d61f648da0930692))
+* **a11y:** focus after closing, the header of a phone, links in text and days with no hour ([60283b9](https://github.com/middag-io/middag-react/commit/60283b969a9ba70245b0b975a7d3f2d40a2cedd7))
+* **a11y:** give the focus back to what opened the panel and the phone menu ([a09519d](https://github.com/middag-io/middag-react/commit/a09519d6dbe9a6b9fab38441c58b2ad07fb37460)), closes [#266](https://github.com/middag-io/middag-react/issues/266)
+* **a11y:** name status icons and announce table loading; tidy theme tokens ([7e7033e](https://github.com/middag-io/middag-react/commit/7e7033e9b0c86b743ca8cb6d4895af86528ac389))
+* **a11y:** name status icons and announce table loading; tidy theme tokens ([af6d5d6](https://github.com/middag-io/middag-react/commit/af6d5d6e8890a56e9e1825015fa5a9880419ea87))
+* **a11y:** underline the links of a formatted text ([38a18f6](https://github.com/middag-io/middag-react/commit/38a18f62928f3729152e0b110a7e9c28ad497969)), closes [#266](https://github.com/middag-io/middag-react/issues/266)
+* **deps:** bump es-toolkit to 1.54.0 for GHSA-mc5p-3gj7-h877 ([1915825](https://github.com/middag-io/middag-react/commit/1915825f2bf536cbae197ef967d693f4ad03d348))
+* **deps:** clear the high audit advisories (es-toolkit, domutils) ([96c6295](https://github.com/middag-io/middag-react/commit/96c62958f0e39db550d882b33ed5151a3c0cc7b2))
+* **deps:** move parse5 to 8.1.1 for GHSA-wp8c-jm64-5g84 ([59bded6](https://github.com/middag-io/middag-react/commit/59bded6ad6fa3c85d40cf4ffaaffec8374775168))
+* **deps:** move parse5 to 8.1.1 for GHSA-wp8c-jm64-5g84 ([2b077f7](https://github.com/middag-io/middag-react/commit/2b077f7740ccb0c385c224427c14a2fb5343fa54))
+* **deps:** run i18next-parser through npx to drop domutils 3 (GHSA-42h4-gpjh-8xhf) ([9b9fbc1](https://github.com/middag-io/middag-react/commit/9b9fbc1a3ccfab25dadceb1504fa0d3dd4ffea1d))
+* **i18n:** do not throw for a day that does not exist ([227df7e](https://github.com/middag-io/middag-react/commit/227df7e4b0cd3ac568efa5a9cebf010e986cfbfb)), closes [#266](https://github.com/middag-io/middag-react/issues/266)
+* **i18n:** show a day with no hour as that day in every zone ([b735cdb](https://github.com/middag-io/middag-react/commit/b735cdb5e2b5a34ddf997c7ac58b110cd10999e5)), closes [#266](https://github.com/middag-io/middag-react/issues/266)
+* **shell:** keep the page title and the width of a phone with many actions ([ad5ee5c](https://github.com/middag-io/middag-react/commit/ad5ee5ce5a4259205b15c69ca02763dbd093716c)), closes [#266](https://github.com/middag-io/middag-react/issues/266)
+* **theme:** darken the light-mode warning color of classic and middag ([7ef6047](https://github.com/middag-io/middag-react/commit/7ef60479b3f84ff3166b98e95539a25357215a1c))
+* **theme:** darken the light-mode warning color of classic and middag to 3:1 ([6d2b7f5](https://github.com/middag-io/middag-react/commit/6d2b7f5e95e6ff62bdb6e23def1c2f645d415c90))
+* **theme:** keep the MIDDAG dark status colors in the isolated build ([5792019](https://github.com/middag-io/middag-react/commit/5792019af0efe0117a56598cbb79ce86926b0bd5))
+* **theme:** keep the MIDDAG dark status colors in the isolated build ([279e0fb](https://github.com/middag-io/middag-react/commit/279e0fbff8920cea2b43d97d41912b1cdf090257))
+* **theme:** measure dark mode and every bundled theme in the contrast gate ([294e325](https://github.com/middag-io/middag-react/commit/294e3252d1db544f445f871f386195af7ebe7440))
+* **theme:** measure dark mode and every bundled theme in the contrast gate ([f13a8df](https://github.com/middag-io/middag-react/commit/f13a8df23de00366cbbcfebd10d74795060bdca8))
+* **theme:** one dark-mode condition for the theme tokens and the dark: variant ([8702a0d](https://github.com/middag-io/middag-react/commit/8702a0dcb2ceeac444323e2e6feafbb88b16d9e1))
+* **theme:** one dark-mode condition for the theme tokens and the dark: variant ([1e69890](https://github.com/middag-io/middag-react/commit/1e6989012032a21ab192094e28da8bae84ffb213))
+* **theme:** raise the classic border contrast to the middag level ([5a1d169](https://github.com/middag-io/middag-react/commit/5a1d16974fc76ebf9f82c68f894da300b89a8142))
+* **theme:** raise the classic border contrast to the middag level ([6949eb7](https://github.com/middag-io/middag-react/commit/6949eb75c0c17e0caaf5944518ef2f26f5df69ec))
+* **theme:** raise the MIDDAG focus ring and dark destructive contrast ([caccba7](https://github.com/middag-io/middag-react/commit/caccba729a0f2c2c9a319c28dcb4d36840d6028f))
+* **theme:** raise the MIDDAG focus ring and dark destructive contrast ([cec3054](https://github.com/middag-io/middag-react/commit/cec30549d464576a80ce0e0d19cce243af7676bc))
+* **transport:** leave an address of another site to the browser ([ea768d1](https://github.com/middag-io/middag-react/commit/ea768d197231f29cafef0b0240c5a0ac741da820))
+
+
+### Refactoring
+
+* keep every module of src on its layer and check it ([a20dfa0](https://github.com/middag-io/middag-react/commit/a20dfa04ff9440db3ee0746555b59a9533bb21c7))
+* keep every module of src on its layer and check it ([4d7190e](https://github.com/middag-io/middag-react/commit/4d7190e13e25ad4fc9e8642c0e3fbdbe3dfe5868)), closes [#266](https://github.com/middag-io/middag-react/issues/266)
+
 ## [2.0.0-rc.4](https://github.com/middag-io/middag-react/compare/v2.0.0-rc.3...v2.0.0-rc.4) (2026-12-17)
 
 
