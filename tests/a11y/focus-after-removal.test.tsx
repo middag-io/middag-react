@@ -2,7 +2,7 @@
  * What takes something out of the screen does not take the keyboard with it:
  * the focus goes to what is beside, and never back to the top of the page.
  */
-import { useState, type ReactNode } from "react";
+import { useLayoutEffect, useState, type ReactNode } from "react";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -14,6 +14,7 @@ import { CardGridBlock } from "@/base/blocks/CardGridBlock";
 import { FileUploadField } from "@/base/form/fields/FileUploadField";
 import { MultiSelectField } from "@/base/form/fields/MultiSelectField";
 import { TagsField } from "@/base/form/fields/TagsField";
+import { useFocusAfterRemoval } from "@/base/hooks/useFocusAfterRemoval";
 import { DataTable } from "@/base/partials/DataTable";
 import { FilterBar } from "@/base/partials/FilterBar";
 import { I18nProvider } from "@/i18n/I18nProvider";
@@ -52,7 +53,9 @@ function changing<T>(first: T, draw: (value: T, change: (next: T) => void) => Re
   let change!: (next: T) => void;
   function Host() {
     const [value, setValue] = useState(first);
-    change = setValue;
+    useLayoutEffect(() => {
+      change = setValue;
+    });
     return draw(value, setValue);
   }
   show(<Host />);
@@ -218,6 +221,87 @@ describe("it moves nothing", () => {
     await change(["b"]);
     expect(document.body).toHaveFocus();
   });
+});
+
+it.each([
+  ["b", "c"],
+  ["f", "e"],
+])("a dialog that closes after the row %s is gone gives the focus to %s", async (gone, next) => {
+  const { ConfirmationDialog } = await import("@/base/partials/ConfirmationDialog");
+  const all = ["a", "b", "c", "d", "e", "f"];
+  const change = changing({ open: false, rows: all }, ({ open, rows: names }) => (
+    <main>
+      <ul>
+        {names.map((name) => (
+          <li key={name}>
+            <button>{name}</button>
+          </li>
+        ))}
+      </ul>
+      <ConfirmationDialog
+        open={open}
+        onClose={vi.fn()}
+        onConfirm={vi.fn()}
+        title="Delete?"
+        message="a"
+      />
+    </main>
+  ));
+  const left = all.filter((name) => name !== gone);
+  act(() => screen.getByRole("button", { name: gone }).focus());
+  await change({ open: true, rows: all });
+  await change({ open: true, rows: left });
+  await change({ open: false, rows: left });
+  await waitFor(() => expect(screen.getByRole("button", { name: next })).toHaveFocus());
+});
+
+function Names({ names, off }: { names: string[]; off?: string }) {
+  const ref = useFocusAfterRemoval<HTMLUListElement>();
+  return (
+    <section>
+      <ul ref={ref}>
+        {names.map((name) => (
+          <li key={name}>
+            <button disabled={name === off}>{name}</button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+it("a control that is off does not take the focus of the one that left", async () => {
+  const change = changing(["a", "b", "c"], (names) => <Names names={names} off="b" />);
+  act(() => screen.getByRole("button", { name: "a" }).focus());
+  await change(["b", "c"]);
+  expect(screen.getByRole("button", { name: "c" })).toHaveFocus();
+});
+
+it("a place with nothing left takes the focus only until the person goes on", async () => {
+  const change = changing(["a"], (names) => <Names names={names} />);
+  act(() => screen.getByRole("button", { name: "a" }).focus());
+  await change([]);
+  const place = document.activeElement as HTMLElement;
+  expect(place.tagName).toBe("SECTION");
+  expect(place).toHaveAttribute("tabindex", "-1");
+  act(() => place.blur());
+  expect(place).not.toHaveAttribute("tabindex");
+});
+
+it("the focus goes to the one before, after the last of a list", async () => {
+  const list = (names: string[]) => (
+    <DataTable
+      rowKey={((row: { id: string }) => row.id) as never}
+      columns={[{ key: "id", label: "Name" }] as never}
+      rows={names.map((id) => ({ id })) as never}
+      rowActions={[{ id: "delete", label: "Delete", onClick: vi.fn() }] as never}
+    />
+  );
+  const change = changing(["a", "b", "c"], list);
+  const inRow = () => document.activeElement?.closest("tr")?.textContent;
+  act(() => screen.getAllByRole("button", { name: /Delete/ })[2]!.focus());
+  await change(["a", "b"]);
+  expect(inRow()).toContain("b");
 });
 
 it("a dialog that closes after its opener is gone gives the focus to what was around", async () => {
