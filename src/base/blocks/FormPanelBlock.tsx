@@ -22,9 +22,11 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { buildFormSchema } from "@/base/form/form-schema-builder";
 import { extractFields, isFieldRequired, isFieldVisible } from "@/base/form/form-utils";
 import { FormField } from "@/base/form/FormField";
+import { useUnsavedChanges } from "@/base/hooks/useUnsavedChanges";
 import { EmptyPlaceholder } from "@/base/partials/EmptyPlaceholder";
 import { FormSection } from "@/base/partials/FormSection";
 import { LoadingButton } from "@/base/partials/LoadingButton";
+import { UnsavedChangesDialog } from "@/base/partials/UnsavedChangesDialog";
 import {
   HeadingLevelProvider,
   useHeadingLevel,
@@ -40,14 +42,6 @@ import { router } from "@/lib/transport";
 import { cn } from "@/lib/utils";
 import { Alert, AlertDescription, AlertTitle } from "@/primitives/reui/alert";
 import { Button } from "@/primitives/reui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/primitives/reui/dialog";
 import { Separator } from "@/primitives/reui/separator";
 
 /** Dynamic form values — keys are server-defined field keys, values are mixed types. */
@@ -259,7 +253,6 @@ export function FormPanelBlock({ block, headingLevel }: FormPanelBlockProps): Re
     // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on schemaStateKey, not currentValues
   }, [useClientValidation, data.schema, t, schemaStateKey]);
 
-  const [showDirtyDialog, setShowDirtyDialog] = useState(false);
   // Upload progress (0-100) while a multipart submit is in flight; null otherwise.
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const savingText =
@@ -308,16 +301,7 @@ export function FormPanelBlock({ block, headingLevel }: FormPanelBlockProps): Re
   }, [serverErrorRef]);
 
   const { isDirty, isSubmitting } = form.formState;
-
-  // Browser beforeunload warning
-  useEffect(() => {
-    if (!isDirty) return;
-    const handler = (e: BeforeUnloadEvent) => {
-      e.preventDefault();
-    };
-    window.addEventListener("beforeunload", handler);
-    return () => window.removeEventListener("beforeunload", handler);
-  }, [isDirty]);
+  const unsaved = useUnsavedChanges(isDirty);
 
   // ── Handlers ───────────────────────────────────────────────────────────
 
@@ -363,7 +347,7 @@ export function FormPanelBlock({ block, headingLevel }: FormPanelBlockProps): Re
       // onFinish, isSubmitting flips back to false on the next microtask,
       // well before the actual request completes: the Save button's loading
       // state never visibly shows.
-      return new Promise<void>((resolve) => {
+      const send = (done: () => void) =>
         router[method](data.action, visiblePayload as Record<string, string>, {
           forceFormData: hasFile,
           onProgress: (event) => {
@@ -389,23 +373,18 @@ export function FormPanelBlock({ block, headingLevel }: FormPanelBlockProps): Re
           },
           onFinish: () => {
             setUploadProgress(null);
-            resolve();
+            done();
           },
         });
-      });
+      return new Promise<void>((resolve) => unsaved.save(() => send(resolve)));
     },
-    [allFields, data, form, t, fieldKeys],
+    [allFields, data, form, t, fieldKeys, unsaved],
   );
 
   const handleCancel = useCallback(() => {
-    if (isDirty) {
-      setShowDirtyDialog(true);
-    } else if (data.meta.cancelHref) {
-      router.visit(data.meta.cancelHref);
-    } else {
-      window.history.back();
-    }
-  }, [isDirty, data.meta.cancelHref]);
+    const { cancelHref } = data.meta;
+    unsaved.leave(() => (cancelHref ? router.visit(cancelHref) : window.history.back()));
+  }, [unsaved, data.meta]);
 
   // Derive errors from react-hook-form state for SchemaRenderer
   // react-hook-form writes in the same object, so a memo keyed on it is old.
@@ -507,33 +486,7 @@ export function FormPanelBlock({ block, headingLevel }: FormPanelBlockProps): Re
         </div>
       </form>
 
-      {/* Dirty navigation dialog */}
-      <Dialog open={showDirtyDialog} onOpenChange={setShowDirtyDialog}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t("middag.ui.form.dirty_title")}</DialogTitle>
-            <DialogDescription>{t("middag.ui.form.dirty_message")}</DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setShowDirtyDialog(false)}>
-              {t("middag.ui.cancel")}
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={() => {
-                setShowDirtyDialog(false);
-                if (data.meta.cancelHref) {
-                  router.visit(data.meta.cancelHref);
-                } else {
-                  window.history.back();
-                }
-              }}
-            >
-              {t("middag.ui.form.dirty_leave")}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <UnsavedChangesDialog unsaved={unsaved} />
     </>
   );
 }

@@ -70,11 +70,21 @@ export function createFetchTransport(first: Page) {
   }
 
   /** @returns whether somebody stopped it before it began */
-  function open(url: string, options: VisitOptions, history: HistoryMode, background = false) {
+  function open(
+    url: string,
+    options: VisitOptions,
+    history: HistoryMode,
+    background = false,
+    again: () => void = () => void open(url, options, history, background),
+  ) {
     const target = new URL(url, window.location.href);
     const method = options.method ?? "get";
-    const partial = options.only !== undefined;
-    if (!emit("before", { url: target.href, method, partial })) return false;
+    const partial = background || options.only !== undefined;
+    if (!emit("before", { url: target.href, method, partial, again })) {
+      options.onCancel?.();
+      options.onFinish?.();
+      return false;
+    }
     void load(target, options, history, background);
     return true;
   }
@@ -174,11 +184,12 @@ export function createFetchTransport(first: Page) {
     const from = entry;
     const to = (event.state as { entry?: number } | null)?.entry ?? 0;
     entry = to;
-    if (open(window.location.href, {}, "none")) return;
+    const steps = to - from;
+    if (open(window.location.href, {}, "none", false, () => window.history.go(steps))) return;
     // Somebody stopped it: back to the entry of the page that stayed.
     entry = from;
     returning = true;
-    window.history.go(from - to);
+    window.history.go(-steps);
   });
 
   const transport: Transport = {

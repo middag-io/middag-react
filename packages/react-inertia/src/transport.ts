@@ -28,9 +28,27 @@ function toInertia({ signal, data, ...options }: VisitOptions): InertiaOptions {
 
 const leaving = new Set<TransportListener<"before">>();
 
+/** The visit that this connector is starting: the event of Inertia has none of its callbacks. */
+let starting: { again: () => void; reload: boolean; stopped: boolean } | null = null;
+
+/** Starts a visit, and ends it when somebody stops it before it begins. */
+function begin(options: VisitOptions, send: () => void, again: () => void, reload = false): void {
+  const mine = { again, reload, stopped: false };
+  starting = mine;
+  try {
+    send();
+  } finally {
+    starting = null;
+  }
+  if (mine.stopped) {
+    options.onCancel?.();
+    options.onFinish?.();
+  }
+}
+
 /** Asks who listens to `before`, for a way out that is not a visit of Inertia. */
-export function mayLeave(url: string): boolean {
-  const detail: TransportEvents["before"] = { url, method: "get", partial: false };
+export function mayLeave(url: string, again: () => void): boolean {
+  const detail: TransportEvents["before"] = { url, method: "get", partial: false, again };
   return [...leaving].every((listener) => listener(detail) !== false);
 }
 
@@ -43,10 +61,16 @@ const subscribe: Subscribe = {
     leaving.add(listener);
     const off = router.on("before", ({ detail: { visit } }) => {
       if (visit.prefetch) return undefined;
-      const partial = visit.only.length > 0 || visit.except.length > 0;
-      return listener({ url: visit.url.href, method: visit.method, partial }) === false
-        ? false
-        : undefined;
+      const mine = starting;
+      const goes = listener({
+        url: visit.url.href,
+        method: visit.method,
+        partial: mine?.reload || visit.only.length > 0 || visit.except.length > 0,
+        again: mine?.again ?? (() => void router.visit(visit.url, visit)),
+      });
+      if (goes !== false) return undefined;
+      if (mine) mine.stopped = true;
+      return false;
     });
     return () => {
       leaving.delete(listener);
@@ -71,9 +95,20 @@ const subscribe: Subscribe = {
 
 export const inertiaTransport: Transport = {
   visit: (url, options = {}) => {
-    if (!visitElsewhere(url, options)) router.visit(url, toInertia(options));
+    if (visitElsewhere(url, options)) return;
+    begin(
+      options,
+      () => void router.visit(url, toInertia(options)),
+      () => inertiaTransport.visit(url, options),
+    );
   },
-  reload: (options = {}) => void router.reload(toInertia(options)),
+  reload: (options = {}) =>
+    begin(
+      options,
+      () => void router.reload(toInertia(options)),
+      () => inertiaTransport.reload(options),
+      true,
+    ),
   on: (event, listener) => subscribe[event](listener),
   prefetch: (url) => {
     if (new URL(url, window.location.href).origin === window.location.origin) router.prefetch(url);

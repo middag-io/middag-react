@@ -15,8 +15,9 @@
  * `rehype-sanitize`. No markup crosses the boundary as a string.
  */
 
-import { type ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 
+import { UnsavedScope } from "@/base/context/UnsavedScope";
 import { useReturnFocus } from "@/base/hooks/useReturnFocus";
 import { DialogBody } from "@/base/partials/DialogBody";
 import { NavErrorBoundary } from "@/base/partials/NavErrorBoundary";
@@ -27,6 +28,7 @@ import type { BlockDescriptor } from "@/contracts/page-contract";
 import { isLazyBlock, LazyBlock } from "@/engine/LazyBlock";
 import { resolveBlock } from "@/engine/registries";
 import { useTranslation } from "@/i18n/useTranslation";
+import type { UnsavedHolder } from "@/lib/unsaved";
 import { cn } from "@/lib/utils";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/primitives/reui/dialog";
 
@@ -88,12 +90,17 @@ export function ContentDialog({
 }: ContentDialogProps): ReactElement {
   const { t } = useTranslation();
   const returnFocus = useReturnFocus(open);
+  const [unsavedInside] = useState(() => new Set<UnsavedHolder>());
 
   return (
     <Dialog
       open={open}
       onOpenChange={(isOpen) => {
-        if (!isOpen) onClose();
+        if (isOpen) return;
+        // A form inside asks before its text goes away with the dialog.
+        const [unsaved] = unsavedInside;
+        if (unsaved) unsaved.ask(onClose);
+        else onClose();
       }}
     >
       <DialogContent
@@ -108,7 +115,9 @@ export function ContentDialog({
             dialog that grows past the viewport takes its own header with it. */}
         <DialogBody className="space-y-6">
           {/* The dialog title is an h2, wherever the dialog was opened from. */}
-          <HeadingLevelProvider level={3}>{blocks.map(renderBlock)}</HeadingLevelProvider>
+          <UnsavedScope.Provider value={unsavedInside}>
+            <HeadingLevelProvider level={3}>{blocks.map(renderBlock)}</HeadingLevelProvider>
+          </UnsavedScope.Provider>
         </DialogBody>
       </DialogContent>
     </Dialog>

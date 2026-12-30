@@ -49,11 +49,13 @@ export interface VisitOptions {
 
 export interface TransportEvents {
   /**
-   * The page is about to be left, or a part of it to load again (`partial`). It
+   * The page is about to be left, or to load again where it is (`partial`). It
    * covers the back and forward buttons too, as a `get`. A listener that
-   * returns `false` stops it. A prefetch is not announced.
+   * returns `false` stops it: the visit ends there, with `onCancel` and
+   * `onFinish`, and `again` starts the same one, for who stopped it only to ask
+   * first. A prefetch is not announced.
    */
-  before: { url: string; method: VisitMethod; partial: boolean };
+  before: { url: string; method: VisitMethod; partial: boolean; again: () => void };
   start: Record<string, never>;
   finish: { outcome: "completed" | "interrupted" | "failed" };
   /** Another page is on the screen. */

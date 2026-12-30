@@ -56,22 +56,47 @@ Your own pages may go on importing `usePage`, `Link`, `useForm` and `router` fro
 
 A `delete` bulk action of a table now sends the selected ids, as the other methods do.
 
-## Asking before the page is left {#leaving}
+## What was typed is not lost {#leaving}
+
+The forms of the library already ask before a text that was not saved is lost: by a link, by the back and forward buttons, by closing the page, and by closing the side panel or the dialog that the form is in. With nothing changed, or changed and put back, nothing asks. A form of your own says the same with one hook:
+
+```tsx
+import { router, UnsavedChangesDialog, useUnsavedChanges } from '@middag-io/react';
+
+function Notes({ saved, close }) {
+    const [text, setText] = useState(saved);
+    const unsaved = useUnsavedChanges(text !== saved);
+    return (
+        <>
+            <textarea value={text} onChange={(event) => setText(event.target.value)} />
+            <button onClick={() => unsaved.save(() => router.post('/notes', { text }))}>Save</button>
+            <button onClick={() => unsaved.ask(close)}>Close</button>
+            <UnsavedChangesDialog unsaved={unsaved} />
+        </>
+    );
+}
+```
+
+- **`save`** sends the save of this form, which asks nothing.
+- **`ask`** is for what takes the form away and stays on the page. **`leave`** is for what goes to another page.
+
+## Asking about something else {#before}
 
 ```tsx
 import { router } from '@middag-io/react';
 
 useEffect(
     () =>
-        router.on('before', ({ url, method, partial }) => {
-            if (partial || method !== 'get' || !changed) return;
-            return window.confirm('Leave without saving?');
+        router.on('before', ({ partial, again }) => {
+            if (partial || !running) return;
+            askThePerson().then((agreed) => agreed && again());
+            return false;
         }),
-    [changed],
+    [running],
 );
 ```
 
-A listener that returns `false` stops the visit. It is asked for a link, for `router.visit()` and for the back and forward buttons, by the Inertia connector and by any other. A prefetch does not ask. `partial` is true when only a part of the page loads again.
+A listener that returns `false` stops the visit, which calls `onCancel` and `onFinish`. `again()` starts the same visit, and the listeners are asked again: say yes the second time. It is asked for a link, for `router.visit()` and for the back and forward buttons, by the Inertia connector and by any other. A prefetch does not ask. `partial` is true when the page stays: a part of it loads again, or all of it by `router.reload()`.
 
 When the back button is refused, the page stays with what was typed. A browser that has the [Navigation API](https://developer.mozilla.org/docs/Web/API/Navigation_API) keeps its history as it was. An older browser cannot say which way the button went, so with Inertia the page that stayed becomes a new entry, and the pages ahead of it are gone:
 
@@ -128,6 +153,7 @@ What the components expect of it:
 - **`signal`** stops the visit when it is aborted. The polling of a block needs it.
 - **an address of another site** never arrives through the components. Call `visitElsewhere(url, options)` at the start of `visit`, for who calls the connector directly, and refuse an answer that comes from another site, also after a redirect: `fetch` does it with `mode: 'same-origin'`.
 - **the history is the work of the connector.** It writes the entry of each page, and listens to `popstate` to open the page of the back and forward buttons. It asks the listeners of `before` there too, with method `get`, and puts the address back when one returns `false`.
+- **a visit that a listener of `before` stopped** ends with `onCancel` and `onFinish`, and `again` starts the same one: for the back button, it goes back.
 - **the events** are `before`, `start`, `finish`, `navigate`, `httpException` and `networkError`. The types say what each one carries.
 - **props left for later** (`block.deferred`) are loaded by the connector right after the page. The components wait until they are there.
 

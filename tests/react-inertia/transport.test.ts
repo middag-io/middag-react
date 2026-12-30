@@ -11,6 +11,8 @@ const listen: typeof inertiaTransport.on = (event, listener) => {
   return off;
 };
 
+const again = () => {};
+
 /** @returns whether nobody stopped it */
 const fire = (name: string, detail: object) =>
   document.dispatchEvent(new CustomEvent(`inertia:${name}`, { cancelable: true, detail }));
@@ -60,22 +62,56 @@ describe("the Inertia connector", () => {
     expect(fire("before", visitOf())).toBe(false);
     expect(fire("before", visitOf({ prefetch: true }))).toBe(true);
     expect(fire("before", visitOf({ only: ["part"], method: "post" }))).toBe(false);
-    expect(mayLeave("http://x/back")).toBe(false);
+    expect(mayLeave("http://x/back", again)).toBe(false);
     expect(listener.mock.calls).toEqual([
-      [{ url: "http://x/y", method: "get", partial: false }],
-      [{ url: "http://x/y", method: "post", partial: true }],
-      [{ url: "http://x/back", method: "get", partial: false }],
+      [{ url: "http://x/y", method: "get", partial: false, again: expect.any(Function) }],
+      [{ url: "http://x/y", method: "post", partial: true, again: expect.any(Function) }],
+      [{ url: "http://x/back", method: "get", partial: false, again: expect.any(Function) }],
     ]);
 
     off();
     expect(fire("before", visitOf())).toBe(true);
-    expect(mayLeave("http://x/back")).toBe(true);
+    expect(mayLeave("http://x/back", again)).toBe(true);
+  });
+
+  it("ends a visit that was stopped, and starts the same one again", () => {
+    const ends: string[] = [];
+    const options = {
+      method: "post" as const,
+      data: { a: 1 },
+      onCancel: () => ends.push("cancel"),
+      onFinish: () => ends.push("finish"),
+    };
+    let repeat = again;
+    const off = listen("before", (detail) => {
+      repeat = detail.again;
+      return false;
+    });
+    inertiaTransport.visit("/x", options);
+    expect(ends).toEqual(["cancel", "finish"]);
+
+    off();
+    const visit = vi.spyOn(router, "visit").mockImplementation(() => {});
+    repeat();
+    expect(visit).toHaveBeenCalledExactlyOnceWith("/x", expect.objectContaining(options));
+    expect(ends).toHaveLength(2);
+  });
+
+  it("says that the page stays when all of it loads again", () => {
+    const seen: boolean[] = [];
+    listen("before", ({ partial }) => {
+      seen.push(partial);
+      return false;
+    });
+    inertiaTransport.reload();
+    inertiaTransport.visit(window.location.href);
+    expect(seen).toEqual([true, false]);
   });
 
   it("asks every listener of the back button, whatever the first one says", () => {
     const answers = [vi.fn(() => undefined), vi.fn(() => true), vi.fn(() => false)];
     answers.forEach((listener) => listen("before", listener));
-    expect(mayLeave("/")).toBe(false);
+    expect(mayLeave("/", again)).toBe(false);
     answers.forEach((listener) => expect(listener).toHaveBeenCalledTimes(1));
   });
 

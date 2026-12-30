@@ -102,7 +102,9 @@ describe.each(ENGINES)("in %s", (_engine, type) => {
   const heading = () => page.locator("h1").first().innerText();
   const link = (name: string) => page.getByRole("link", { name, exact: true }).first();
   const seen = (text: string) => page.getByText(text, { exact: true }).first().waitFor();
-  const asked = () => page.evaluate(() => window.asked);
+  /** The question about what was typed. */
+  const question = () => page.getByRole("dialog", { name: "Unsaved changes" });
+  const answer = (name: "Cancel" | "Leave") => question().getByRole("button", { name }).click();
   const title = () => page.locator("form input[type=text]").first();
   const log = async () =>
     (await (await context.request.get(`${server.url}/log`)).json()) as Logged[];
@@ -135,7 +137,6 @@ describe.each(ENGINES)("in %s", (_engine, type) => {
       await settles(heading, "Other page");
       expect(at()).toBe(`${base}/other`);
       expect(await neverReloaded()).toBe(true);
-      expect(await asked()).toEqual([]);
       expect(errors).toEqual([]);
     });
 
@@ -153,23 +154,29 @@ describe.each(ENGINES)("in %s", (_engine, type) => {
         await settles(heading, "Form page");
         await title().fill("my text");
 
-        await link("Other").click();
-        await settles(asked, [`${base}/other`]);
+        // By the keyboard: Safari gives no focus to a link that the mouse clicked.
+        await link("Other").press("Enter");
+        await question().waitFor();
         expect(at()).toBe(`${base}/new`);
+        await answer("Cancel");
+        await question().waitFor({ state: "detached" });
+        expect(await link("Other").evaluate((a) => a === document.activeElement)).toBe(true);
 
         // Twice: the page that stayed must be able to ask again.
-        for (const times of [2, 3]) {
+        for (const times of [1, 2]) {
           await page.evaluate(() => window.history.back());
-          await settles(async () => (await asked()).length, times);
+          await question().waitFor();
           await settles(at, `${base}/new`);
-          expect(await title().inputValue()).toBe("my text");
+          await answer("Cancel");
+          await question().waitFor({ state: "detached" });
+          expect(await title().inputValue(), `time ${times}`).toBe("my text");
           expect(await heading()).toBe("Form page");
         }
 
-        await page.evaluate(() => {
-          window.answer = true;
-          window.history.back();
-        });
+        await page.evaluate(() => window.history.back());
+        await question().waitFor();
+        await settles(at, `${base}/new`);
+        await answer("Leave");
         await settles(heading, "Other page");
         expect(at()).toBe(`${base}/other`);
         await page.evaluate(() => window.history.back());
@@ -177,6 +184,35 @@ describe.each(ENGINES)("in %s", (_engine, type) => {
         expect(await neverReloaded()).toBe(true);
         expect(errors).toEqual([]);
       });
+    });
+
+    it("does not ask when nothing was typed, or when it was undone", async () => {
+      await start(`${server.url}${base}/other`);
+      for (const text of ["", "my text"]) {
+        await link("New").click();
+        await settles(heading, "Form page");
+        await title().fill(text);
+        await title().fill("");
+        await page.evaluate(() => window.history.back());
+        await settles(heading, "Other page");
+        await link("New").click();
+        await settles(heading, "Form page");
+        await link("Other").click();
+        await settles(heading, "Other page");
+      }
+      expect(await question().count()).toBe(0);
+      expect(errors).toEqual([]);
+    });
+
+    it("goes to the link that was asked for, when the person agrees", async () => {
+      await start(`${server.url}${base}/new`);
+      await title().fill("my text");
+      await link("Other").click();
+      await answer("Leave");
+      await settles(heading, "Other page");
+      expect(at()).toBe(`${base}/other`);
+      expect(await neverReloaded()).toBe(true);
+      expect(errors).toEqual([]);
     });
 
     it("keeps the page mounted when a save is refused, and leaves when it is accepted", async () => {
@@ -194,6 +230,18 @@ describe.each(ENGINES)("in %s", (_engine, type) => {
       await page.getByRole("button", { name: "Save" }).click();
       await settles(heading, "List page");
       expect(at()).toBe(base);
+      expect(errors).toEqual([]);
+    });
+
+    it("shows why the server refused a save, and keeps the text", async () => {
+      await start(`${server.url}${base}/new`);
+      await title().fill("bad");
+      await page.getByRole("button", { name: "Save" }).click();
+      await seen("REFUSED");
+      expect(await title().inputValue()).toBe("bad");
+
+      await link("Other").click();
+      await question().waitFor();
       expect(errors).toEqual([]);
     });
 
@@ -227,9 +275,13 @@ describe.each(ENGINES)("in %s", (_engine, type) => {
       await ends(() => window.router.reload({ only: ["contract"] }));
       expect([await title().inputValue(), await same()]).toEqual(["my text", "yes"]);
 
-      await ends((base) => window.router.post(`${base}/save`, { title: "again" }));
+      await title().fill("again");
+      await page.evaluate(() => (window.finished = []));
+      await page.getByRole("button", { name: "Save" }).click();
+      await settles(() => page.evaluate(() => window.finished), ["completed"]);
       expect(at()).toBe(`${base}/new`);
-      expect([await title().inputValue(), await same()]).toEqual(["my text", "yes"]);
+      expect([await title().inputValue(), await same()]).toEqual(["again", "yes"]);
+      await title().fill("");
 
       await ends((base) =>
         window.router.post(`${base}/save`, { title: "again" }, { preserveState: false }),
@@ -259,17 +311,19 @@ describe.each(ENGINES)("in %s", (_engine, type) => {
       await title().fill("my text");
 
       const before = { paths: [base, `${base}/new`, `${base}/other`], at: 1 };
-      for (const [times, step] of [1, -1, 1].entries()) {
+      for (const step of [1, -1, 1]) {
         await page.evaluate((n) => window.history.go(n), step);
-        await settles(async () => (await asked()).length, times + 1);
+        await question().waitFor();
         await settles(entries, before);
+        await answer("Cancel");
+        await question().waitFor({ state: "detached" });
         expect(await title().inputValue()).toBe("my text");
       }
 
-      await page.evaluate(() => {
-        window.answer = true;
-        window.history.forward();
-      });
+      await page.evaluate(() => window.history.forward());
+      await question().waitFor();
+      await settles(entries, before);
+      await answer("Leave");
       await settles(heading, "Other page");
       expect(await entries()).toEqual({ ...before, at: 2 });
       expect(errors).toEqual([]);
