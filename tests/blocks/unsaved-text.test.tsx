@@ -578,10 +578,11 @@ describe("a new version", () => {
     // Another notice, after this one went away, says only what it knows.
     type("Name", "Ana");
     await waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(screen.queryByText(/we do not know if/)).toBeNull());
     type("Name", "Bia");
     await act(async () => {});
     await tell("get");
-    expect(await screen.findByText(NOTICE)).toBeVisible();
+    await waitFor(() => expect(screen.getByText(NOTICE)).toBeVisible());
   });
 
   describe("when a file of the page is gone", () => {
