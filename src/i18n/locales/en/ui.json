@@ -1,4 +1,9 @@
 {
+  "crud_create": "New {entity}",
+  "crud_edit": "Edit {entity}",
+  "crud_delete": "Delete",
+  "crud_delete_message": "Delete \"{name}\"?",
+  "crud_delete_selected": "Delete the selected items?",
   "middag.ui.action_grid.error": "Error",
   "middag.ui.action_grid.execute": "Execute",
   "middag.ui.action_grid.success": "Success",

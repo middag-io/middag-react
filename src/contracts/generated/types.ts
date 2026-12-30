@@ -7,9 +7,9 @@
  * Regenerate:  npm run gen:contracts
  * Drift gate:  npm run gen:contracts:check
  *
- * @source middag-io/middag-php-ui@v2.0.0-rc.12 schema/{page-contract.json,fragment.json,shared-props.json,page-props.json}
+ * @source middag-io/middag-php-ui@v2.0.0-rc.16 schema/{page-contract.json,fragment.json,shared-props.json,page-props.json}
  * @contract-version 2
- * @hash 25d7319bf65c68bf
+ * @hash 82bd7e891dec7ffa
  */
 export type Label = string | Translatable;
 export type ActionTarget =
@@ -279,6 +279,7 @@ export type ColumnVariant =
   | "rich_status"
   | "html"
   | "link_group"
+  | "link_status"
   | "annotated"
   | "progress"
   | (string & {});
@@ -513,7 +514,7 @@ export type FormFieldNode =
       key: string;
       component: "header";
       props: {
-        label: string;
+        label: Label;
       };
     }
   | {
@@ -531,7 +532,11 @@ export type FormFieldNode =
 export type OptionFieldProps = FieldPropsBase & {
   options?: {
     value: string;
-    label: string;
+    label: Label;
+    /**
+     * False for the option that the record holds and that may not be chosen any more. The client shows it, marked, while it is the value of the field, and does not offer it again. Without this key the option may be chosen.
+     */
+    allowed?: boolean;
   }[];
 };
 export type FieldError = string | (string | FieldMessage)[] | FieldMessage;
@@ -721,11 +726,12 @@ export interface PageContract {
     [k: string]: string;
   };
   help?: {
-    title: string;
-    body: string;
+    title: Label;
+    body: Label;
     learnMore?: string;
   };
   inspector?: InspectorDescriptor;
+  allowedLinks?: AllowedLinks;
 }
 export interface PageMeta {
   key: string;
@@ -787,7 +793,7 @@ export interface DenseTableBlockData {
   rowHref?: string;
   rowActions?: ConditionalAction[];
   bulkActions?: Action[];
-  searchPlaceholder?: string;
+  searchPlaceholder?: Label;
   emptyState?: EmptyStateDef;
   saveViewAction?: Action;
   saveViewActive?: boolean;
@@ -795,7 +801,7 @@ export interface DenseTableBlockData {
 }
 export interface DenseTableColumnDef {
   key: string;
-  label: string;
+  label: Label;
   sortable?: boolean;
   searchable?: boolean;
   variant?: ColumnVariant | string;
@@ -837,14 +843,14 @@ export interface DenseTableSort {
 }
 export interface DenseTableFilterDef {
   key: string;
-  label: string;
+  label: Label;
   /**
    * What the filter applies: select one string, multiselect a list of strings, date_range a positional [from, to] pair of calendar days (YYYY-MM-DD) with an empty string for an end left open. The applied values live in the block data under filters.applied.
    */
   type: "select" | "multiselect" | "date_range";
   options?: {
     value: string;
-    label: string;
+    label: Label;
   }[];
 }
 export interface ConditionalAction {
@@ -890,10 +896,10 @@ export interface FormCondition {
 }
 export interface EmptyStateDef {
   icon?: string;
-  title?: string;
-  description?: string;
+  title?: Label;
+  description?: Label;
   cta?: {
-    label: string;
+    label: Label;
     href: string;
   };
 }
@@ -942,9 +948,9 @@ export interface FormPanelBlockData {
   multiStep?: boolean;
 }
 export interface FieldPropsBase {
-  label: string;
-  placeholder?: string;
-  helpText?: string;
+  label: Label;
+  placeholder?: Label;
+  helpText?: Label;
   required?: boolean;
   disabled?: boolean;
   readOnly?: boolean;
@@ -961,7 +967,7 @@ export interface FormFieldValidation {
    * A regular expression pattern without delimiters or flags, in the common ECMAScript/PCRE subset (the same rule as the `matches` condition operator); the client tests it against the whole field value.
    */
   pattern?: string;
-  patternMessage?: string;
+  patternMessage?: Label;
 }
 export interface FormFieldDocumentMask {
   pattern: string;
@@ -983,7 +989,7 @@ export interface FormGroupNode {
 }
 export interface FormHeaderNode {
   kind: "header";
-  label: string;
+  label: Label;
 }
 /**
  * Validation errors keyed by field name. Each value is a message, a structured message (FieldMessage) or a list of either. The reserved key "_" carries form-level errors; dotted keys target nested fields.
@@ -1018,7 +1024,7 @@ export interface MetricCardBlockData {
   value: string | number;
   delta?: string;
   deltaDirection?: DeltaDirection;
-  label: string;
+  label: Label;
   icon?: string;
   href?: string;
   locale?: string;
@@ -1028,14 +1034,14 @@ export interface EmptyStateBlockData {
   variant?: EmptyStateVariant;
   icon?: string;
   lottieUrl?: string;
-  description?: string;
+  description?: Label;
   cta?: {
-    label: string;
+    label: Label;
     href?: string;
     method?: "get" | "post";
   };
   ctaSecondary?: {
-    label: string;
+    label: Label;
     href: string;
   };
 }
@@ -1046,10 +1052,10 @@ export interface StatusStripBlockData {
 }
 export interface StatusStripItem {
   key: string;
-  label: string;
+  label: Label;
   value: string;
   tone: Tone;
-  tooltip?: string;
+  tooltip?: Label;
   href?: string;
 }
 export interface DetailPanelBlockData {
@@ -1058,17 +1064,20 @@ export interface DetailPanelBlockData {
 }
 export interface DetailPanelSectionDef {
   id: string;
-  title: string;
+  title: Label;
   fields: DetailPanelFieldDef[];
   defaultCollapsed?: boolean;
   actions?: Action[];
 }
 export interface DetailPanelFieldDef {
   key: string;
-  label: string;
+  label: Label;
   value: string | number | boolean | null;
   kind?: "text" | "status" | "timestamp" | "boolean" | "link" | "code" | "email";
   copyable?: boolean;
+  /**
+   * The address of the field. The value of a field of the kind `link` is its address only when this one is missing or empty.
+   */
   href?: string;
   entity?: {
     type: string;
@@ -1077,7 +1086,7 @@ export interface DetailPanelFieldDef {
 }
 export interface ActivityTimelineBlockData {
   groups: {
-    label: string;
+    label: Label;
     entries: ActivityTimelineEntry[];
   }[];
   hasMore?: boolean;
@@ -1097,6 +1106,9 @@ export interface ActivityTimelineEntry {
   markReadHref?: string;
 }
 export interface MarkdownPanelBlockData {
+  /**
+   * Markdown. The client draws the formatting and leaves out raw HTML; a link or an image inside follows PageContract.allowedLinks.
+   */
   content: string;
   maxHeight?: number;
 }
@@ -1115,17 +1127,17 @@ export interface CardGridBlockData {
 }
 export interface CardGridColumnDef {
   key: string;
-  label: string;
+  label: Label;
   kind?: "text" | "status" | "badge" | "boolean" | "timestamp" | "number";
 }
 export interface LinkListBlockData {
   items: LinkListItem[];
 }
 export interface LinkListItem {
-  label: string;
+  label: Label;
   href: string | null;
   icon?: string;
-  description?: string;
+  description?: Label;
   external?: boolean;
   trailing?: string;
   active?: boolean;
@@ -1147,7 +1159,7 @@ export interface ChartBlockData {
 }
 export interface ChartSeries {
   key: string;
-  label: string;
+  label: Label;
   color?: string;
 }
 export interface TabsBlockData {
@@ -1177,8 +1189,8 @@ export interface ActionGridItem {
   capability?: string;
   disabled?: true;
   loading?: true;
-  title: string;
-  description: string;
+  title: Label;
+  description: Label;
 }
 export interface LayoutDescriptor {
   template: string;
@@ -1208,6 +1220,16 @@ export interface InspectorDescriptor {
   poll?: PollConfig;
 }
 /**
+ * What a link of the page may open besides https: and the site that serves the page. Without it, a client opens only those two. It holds for every address of the page: a link, an action, a cell, and a link or an image inside formatted text.
+ */
+export interface AllowedLinks {
+  schemes?: ("mailto" | "tel")[];
+  /**
+   * Other sites that have no https:, as http://host or http://host:port, in lowercase and without the default port. The scheme, the host and the port are compared whole.
+   */
+  origins?: string[];
+}
+/**
  * Provisional: outside the support promise until a first-party client reads it; may change or be removed in any release.
  */
 export interface Fragment {
@@ -1226,8 +1248,8 @@ export interface PageProps {
   contract: PageContract;
   overlay?: boolean;
   help?: {
-    title: string;
-    body: string;
+    title: Label;
+    body: Label;
     learnMore?: string | null;
   };
   inspector?: InspectorDescriptor;
@@ -1382,14 +1404,14 @@ export interface ActionResult {
   fragments?: Fragment[];
 }
 export interface RichStatusValue {
-  label: string;
+  label: Label;
   tone: Tone;
   icon?: string;
 }
 export interface AnnotatedValue {
   text: string;
   badge?: {
-    label: string;
+    label: Label;
     tone: Tone;
   };
   sublabel?: string;
@@ -1398,13 +1420,18 @@ export interface AnnotatedValue {
 export interface ProgressValue {
   value: number;
   max?: number;
-  label?: string;
+  label?: Label;
   tone?: Tone;
 }
 export interface LinkGroupItem {
   icon: string;
   href: string | null;
-  label: string;
+  label: Label;
   external?: boolean;
+}
+export interface LinkStatusItem {
+  label: Label;
+  href?: string | null;
+  status?: RichStatusValue;
 }
 

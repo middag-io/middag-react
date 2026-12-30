@@ -10,6 +10,7 @@ import { getIcon } from "@/base/utils/icons";
 import { knownValue } from "@/base/utils/php-wire";
 import type { MetricCardBlockData } from "@/contracts/block-data";
 import type { BlockProps } from "@/engine/registries";
+import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
 import { Link } from "@/lib/transport-react";
 import { cn } from "@/lib/utils";
@@ -53,6 +54,7 @@ const DELTA_STYLES = {
 export function MetricCardBlock({ block }: BlockProps<MetricCardBlockData>): ReactElement {
   const { t } = useTranslation();
   const { data, meta } = block;
+  const label = renderLabel(data.label, t);
   const isLoading = meta?.loading === true;
   const direction = inferDeltaDirection(
     data.delta,
@@ -89,7 +91,7 @@ export function MetricCardBlock({ block }: BlockProps<MetricCardBlockData>): Rea
         )}
       </CardHeader>
       <CardContent>
-        <p className="text-muted-foreground type-body-sm">{data.label}</p>
+        <p className="text-muted-foreground type-body-sm">{label}</p>
         <p className="text-foreground type-metric-md">{formattedValue}</p>
         {data.delta && (
           <p className={cn("type-body-sm mt-1 flex items-center gap-1", DELTA_STYLES[direction])}>
@@ -107,12 +109,12 @@ export function MetricCardBlock({ block }: BlockProps<MetricCardBlockData>): Rea
   if (data.href) {
     const ariaLabel =
       direction === "neutral"
-        ? t("middag.ui.metric.aria_value", { label: data.label, value: formattedValue })
+        ? t("middag.ui.metric.aria_value", { label, value: formattedValue })
         : t(
             direction === "positive"
               ? "middag.ui.metric.aria_increase"
               : "middag.ui.metric.aria_decrease",
-            { label: data.label, value: formattedValue, delta: data.delta },
+            { label, value: formattedValue, delta: data.delta },
           );
 
     return (

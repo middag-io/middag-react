@@ -1,4 +1,9 @@
 {
+  "crud_create": "Criar: {entity}",
+  "crud_edit": "Editar: {entity}",
+  "crud_delete": "Excluir",
+  "crud_delete_message": "Excluir \"{name}\"?",
+  "crud_delete_selected": "Excluir os itens selecionados?",
   "middag.ui.action_grid.error": "Erro",
   "middag.ui.action_grid.execute": "Executar",
   "middag.ui.action_grid.success": "Sucesso",

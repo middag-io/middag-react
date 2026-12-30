@@ -37,7 +37,7 @@ import type { ActionTarget } from "@/contracts/generated";
 import type { BlockDescriptor } from "@/contracts/page-contract";
 import { useCapabilityCheck } from "@/engine/providers/auth";
 import type { BlockProps } from "@/engine/registries";
-import { renderLabel } from "@/i18n/render-label";
+import { renderLabel, translateOptions } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
 import { allowedByCapability } from "@/lib/actions/capability";
 import { panelRecordOf, panelSourceForRow } from "@/lib/actions/panel-record";
@@ -99,6 +99,15 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
   // PHP sends an empty map as `[]`: normalise rows and filters once, here.
   const rows = useMemo(() => normalizeRows(data.rows), [data.rows]);
   const filters = useMemo(() => normalizeFilters(data.filters), [data.filters]);
+  const availableFilters = useMemo(
+    () =>
+      filters?.available?.map((filter) => ({
+        ...filter,
+        label: renderLabel(filter.label, t),
+        options: translateOptions(filter.options, t),
+      })),
+    [filters?.available, t],
+  );
   const isLoading = meta?.loading === true;
   const clientSide = (meta as Record<string, unknown> | undefined)?.clientSide === true;
   const rowKeyField = (meta?.rowKey as string) ?? "id";
@@ -577,7 +586,7 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
             : undefined
         }
         sort={sort}
-        filters={filters?.available}
+        filters={availableFilters}
         appliedFilters={filters?.applied}
         rowActions={rowActions}
         actionsAlwaysVisible={meta?.actionsAlwaysVisible === true}
@@ -589,14 +598,14 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
         // The table says whether it offers a search box; no options means it does.
         searchable={data.options?.searchable ?? true}
         searchValue={urlSearch}
-        searchPlaceholder={data.searchPlaceholder}
+        searchPlaceholder={renderLabel(data.searchPlaceholder, t) || undefined}
         emptyStateIcon={data.emptyState?.icon}
-        emptyStateTitle={data.emptyState?.title}
-        emptyStateDescription={data.emptyState?.description}
+        emptyStateTitle={renderLabel(data.emptyState?.title, t) || undefined}
+        emptyStateDescription={renderLabel(data.emptyState?.description, t) || undefined}
         emptyStateCTA={
           data.emptyState?.cta
             ? {
-                label: data.emptyState.cta.label,
+                label: renderLabel(data.emptyState.cta.label, t),
                 href: data.emptyState.cta.href,
               }
             : undefined

@@ -162,7 +162,9 @@ function SchemaRenderer({
             return (
               <div key={`header-${index}`} className="space-y-2">
                 <Separator />
-                <Heading className="text-foreground type-heading-sm">{node.label}</Heading>
+                <Heading className="text-foreground type-heading-sm">
+                  {renderLabel(node.label, t)}
+                </Heading>
               </div>
             );
           default:

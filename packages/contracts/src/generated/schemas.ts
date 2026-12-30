@@ -7,9 +7,9 @@
  * Regenerate:  npm run gen:contracts
  * Drift gate:  npm run gen:contracts:check
  *
- * @source middag-io/middag-php-ui@v2.0.0-rc.12 schema/{page-contract.json,fragment.json,shared-props.json,page-props.json}
+ * @source middag-io/middag-php-ui@v2.0.0-rc.16 schema/{page-contract.json,fragment.json,shared-props.json,page-props.json}
  * @contract-version 2
- * @hash 25d7319bf65c68bf
+ * @hash 82bd7e891dec7ffa
  */
 import { z } from "zod";
 import type { ConditionalAction, DenseTableBlockData, FormSectionNode, FormGroupNode, FormSchemaNode, DetailPanelSectionDef, DetailPanelBlockData, CardGridBlockData, Tab, TabsBlockData, ActionGridItem, ActionGridBlockData, BlockDescriptor, ActionTarget, Action, NavigationNode } from "./types.js";
@@ -34,12 +34,12 @@ export const SizeSchema = z.union([z.enum(["xs", "sm", "md", "lg", "xl", "full"]
 
 export const PollConfigSchema = z.object({
   "endpoint": z.string(),
-  "intervalMs": z.number().int(),
+  "intervalMs": z.number().int().gte(0),
   "pauseWhenHidden": z.boolean(),
-  "stopAfterMs": z.number().int().optional(),
+  "stopAfterMs": z.number().int().gte(0).optional(),
 });
 
-export const ColumnVariantSchema = z.union([z.enum(["text", "status", "badge", "boolean", "timestamp", "link", "rich_status", "html", "link_group", "annotated", "progress"]), z.string()]);
+export const ColumnVariantSchema = z.union([z.enum(["text", "status", "badge", "boolean", "timestamp", "link", "rich_status", "html", "link_group", "link_status", "annotated", "progress"]), z.string()]);
 
 export const TimestampFormatSchema = z.union([z.enum(["relative", "datetime", "date", "time", "iso"]), z.string()]);
 
@@ -54,7 +54,7 @@ export const ValueFormatSchema = z.union([z.enum(["text", "date", "datetime", "t
 
 export const DenseTableColumnDefSchema = z.object({
   "key": z.string(),
-  "label": z.string(),
+  "label": LabelSchema,
   "sortable": z.boolean().optional(),
   "searchable": z.boolean().optional(),
   "variant": z.union([ColumnVariantSchema, z.string()]).optional(),
@@ -83,11 +83,11 @@ export const DenseTableSortSchema = z.object({
 
 export const DenseTableFilterDefSchema = z.object({
   "key": z.string().regex(new RegExp("^[A-Za-z0-9_]+$")),
-  "label": z.string(),
+  "label": LabelSchema,
   "type": z.enum(["select", "multiselect", "date_range"]),
   "options": z.array(z.object({
     "value": z.string(),
-    "label": z.string(),
+    "label": LabelSchema,
   })).optional(),
 });
 
@@ -128,10 +128,10 @@ export const ConditionalActionSchema: z.ZodType<ConditionalAction> = z.object({
 
 export const EmptyStateDefSchema = z.object({
   "icon": z.string().optional(),
-  "title": z.string().optional(),
-  "description": z.string().optional(),
+  "title": LabelSchema.optional(),
+  "description": LabelSchema.optional(),
   "cta": z.object({
-    "label": z.string(),
+    "label": LabelSchema,
     "href": z.string(),
   }).optional(),
 });
@@ -156,7 +156,7 @@ export const DenseTableBlockDataSchema: z.ZodType<DenseTableBlockData> = z.objec
   "rowHref": z.string().optional(),
   "rowActions": z.array(ConditionalActionSchema).optional(),
   "bulkActions": z.array(z.lazy(() => ActionSchema)).optional(),
-  "searchPlaceholder": z.string().optional(),
+  "searchPlaceholder": LabelSchema.optional(),
   "emptyState": EmptyStateDefSchema.optional(),
   "saveViewAction": z.lazy(() => ActionSchema).optional(),
   "saveViewActive": z.boolean().optional(),
@@ -167,13 +167,13 @@ export const FormFieldValidationSchema = z.object({
   "minLength": z.number().int().optional(),
   "maxLength": z.number().int().optional(),
   "pattern": z.string().optional(),
-  "patternMessage": z.string().optional(),
+  "patternMessage": LabelSchema.optional(),
 });
 
 export const FieldPropsBaseSchema = z.object({
-  "label": z.string(),
-  "placeholder": z.string().optional(),
-  "helpText": z.string().optional(),
+  "label": LabelSchema,
+  "placeholder": LabelSchema.optional(),
+  "helpText": LabelSchema.optional(),
   "required": z.boolean().optional(),
   "disabled": z.boolean().optional(),
   "readOnly": z.boolean().optional(),
@@ -187,7 +187,8 @@ export const FieldPropsBaseSchema = z.object({
 export const OptionFieldPropsSchema = z.intersection(FieldPropsBaseSchema, z.object({
   "options": z.array(z.object({
     "value": z.string(),
-    "label": z.string(),
+    "label": LabelSchema,
+    "allowed": z.boolean().optional(),
   })).optional(),
 }));
 
@@ -364,7 +365,7 @@ export const FormFieldNodeSchema = z.union([z.object({
   "key": z.string(),
   "component": z.literal("header"),
   "props": z.object({
-    "label": z.string(),
+    "label": LabelSchema,
   }),
 }), z.object({
   "kind": z.literal("field"),
@@ -395,7 +396,7 @@ export const FormGroupNodeSchema: z.ZodType<FormGroupNode> = z.object({
 
 export const FormHeaderNodeSchema = z.object({
   "kind": z.literal("header"),
-  "label": z.string(),
+  "label": LabelSchema,
 });
 
 export const FormSchemaNodeSchema: z.ZodType<FormSchemaNode> = z.union([FormFieldNodeSchema, FormSectionNodeSchema, FormGroupNodeSchema, FormHeaderNodeSchema]);
@@ -439,7 +440,7 @@ export const MetricCardBlockDataSchema = z.object({
   "value": z.union([z.string(), z.number()]),
   "delta": z.string().optional(),
   "deltaDirection": DeltaDirectionSchema.optional(),
-  "label": z.string(),
+  "label": LabelSchema,
   "icon": z.string().optional(),
   "href": z.string().optional(),
   "locale": z.string().optional(),
@@ -452,24 +453,24 @@ export const EmptyStateBlockDataSchema = z.object({
   "variant": EmptyStateVariantSchema.optional(),
   "icon": z.string().optional(),
   "lottieUrl": z.string().optional(),
-  "description": z.string().optional(),
+  "description": LabelSchema.optional(),
   "cta": z.object({
-    "label": z.string(),
+    "label": LabelSchema,
     "href": z.string().optional(),
     "method": z.enum(["get", "post"]).optional(),
   }).optional(),
   "ctaSecondary": z.object({
-    "label": z.string(),
+    "label": LabelSchema,
     "href": z.string(),
   }).optional(),
 });
 
 export const StatusStripItemSchema = z.object({
   "key": z.string(),
-  "label": z.string(),
+  "label": LabelSchema,
   "value": z.string(),
   "tone": ToneSchema,
-  "tooltip": z.string().optional(),
+  "tooltip": LabelSchema.optional(),
   "href": z.string().optional(),
 });
 
@@ -481,7 +482,7 @@ export const StatusStripBlockDataSchema = z.object({
 
 export const DetailPanelFieldDefSchema = z.object({
   "key": z.string(),
-  "label": z.string(),
+  "label": LabelSchema,
   "value": z.union([z.string(), z.number(), z.boolean(), z.null()]),
   "kind": z.enum(["text", "status", "timestamp", "boolean", "link", "code", "email"]).optional(),
   "copyable": z.boolean().optional(),
@@ -494,7 +495,7 @@ export const DetailPanelFieldDefSchema = z.object({
 
 export const DetailPanelSectionDefSchema: z.ZodType<DetailPanelSectionDef> = z.object({
   "id": z.string(),
-  "title": z.string(),
+  "title": LabelSchema,
   "fields": z.array(DetailPanelFieldDefSchema),
   "defaultCollapsed": z.boolean().optional(),
   "actions": z.array(z.lazy(() => ActionSchema)).optional(),
@@ -520,7 +521,7 @@ export const ActivityTimelineEntrySchema = z.object({
 
 export const ActivityTimelineBlockDataSchema = z.object({
   "groups": z.array(z.object({
-    "label": z.string(),
+    "label": LabelSchema,
     "entries": z.array(ActivityTimelineEntrySchema),
   })),
   "hasMore": z.boolean().optional(),
@@ -535,7 +536,7 @@ export const MarkdownPanelBlockDataSchema = z.object({
 
 export const CardGridColumnDefSchema = z.object({
   "key": z.string(),
-  "label": z.string(),
+  "label": LabelSchema,
   "kind": z.enum(["text", "status", "badge", "boolean", "timestamp", "number"]).optional(),
 });
 
@@ -551,10 +552,10 @@ export const CardGridBlockDataSchema: z.ZodType<CardGridBlockData> = z.object({
 });
 
 export const LinkListItemSchema = z.object({
-  "label": z.string(),
+  "label": LabelSchema,
   "href": z.union([z.string(), z.null()]),
   "icon": z.string().optional(),
-  "description": z.string().optional(),
+  "description": LabelSchema.optional(),
   "external": z.boolean().optional(),
   "trailing": z.string().optional(),
   "active": z.boolean().optional(),
@@ -568,7 +569,7 @@ export const ChartTypeSchema = z.union([z.enum(["line", "bar", "area"]), z.strin
 
 export const ChartSeriesSchema = z.object({
   "key": z.string(),
-  "label": z.string(),
+  "label": LabelSchema,
   "color": z.string().optional(),
 });
 
@@ -605,8 +606,8 @@ export const ActionGridItemSchema: z.ZodType<ActionGridItem> = z.object({
   "capability": z.string().optional(),
   "disabled": z.literal(true).optional(),
   "loading": z.literal(true).optional(),
-  "title": z.string(),
-  "description": z.string(),
+  "title": LabelSchema,
+  "description": LabelSchema,
 });
 
 export const ActionGridBlockDataSchema: z.ZodType<ActionGridBlockData> = z.object({
@@ -859,6 +860,11 @@ export const InspectorDescriptorSchema = z.object({
   "poll": PollConfigSchema.optional(),
 });
 
+export const AllowedLinksSchema = z.object({
+  "schemes": z.array(z.enum(["mailto", "tel"])).optional(),
+  "origins": z.array(z.string().regex(new RegExp("^http:\\/\\/([a-z0-9]([a-z0-9.-]*[a-z0-9])?|\\[[0-9a-f:.]+\\])(:[1-9][0-9]{0,4})?$"))).optional(),
+});
+
 export const PageContractSchema = z.object({
   "version": z.literal("2"),
   "shell": z.string(),
@@ -867,11 +873,12 @@ export const PageContractSchema = z.object({
   "notifications": z.array(NotificationSchema).optional(),
   "entities": z.record(z.string(), z.string()).optional(),
   "help": z.object({
-    "title": z.string(),
-    "body": z.string(),
+    "title": LabelSchema,
+    "body": LabelSchema,
     "learnMore": z.string().optional(),
   }).optional(),
   "inspector": InspectorDescriptorSchema.optional(),
+  "allowedLinks": AllowedLinksSchema.optional(),
 });
 
 export const FragmentKindSchema = z.enum(["block", "region", "table", "form", "detail", "inspector", "notifications", "custom"]);
@@ -895,8 +902,8 @@ export const PagePropsSchema = z.object({
   "contract": PageContractSchema,
   "overlay": z.boolean().optional(),
   "help": z.object({
-    "title": z.string(),
-    "body": z.string(),
+    "title": LabelSchema,
+    "body": LabelSchema,
     "learnMore": z.union([z.string(), z.null()]).optional(),
   }).optional(),
   "inspector": InspectorDescriptorSchema.optional(),
@@ -1070,7 +1077,7 @@ export const ActionResultSchema = z.object({
 });
 
 export const RichStatusValueSchema = z.object({
-  "label": z.string(),
+  "label": LabelSchema,
   "tone": ToneSchema,
   "icon": z.string().optional(),
 });
@@ -1078,7 +1085,7 @@ export const RichStatusValueSchema = z.object({
 export const AnnotatedValueSchema = z.object({
   "text": z.string(),
   "badge": z.object({
-    "label": z.string(),
+    "label": LabelSchema,
     "tone": ToneSchema,
   }).optional(),
   "sublabel": z.string().optional(),
@@ -1088,15 +1095,21 @@ export const AnnotatedValueSchema = z.object({
 export const ProgressValueSchema = z.object({
   "value": z.number(),
   "max": z.number().optional(),
-  "label": z.string().optional(),
+  "label": LabelSchema.optional(),
   "tone": ToneSchema.optional(),
 });
 
 export const LinkGroupItemSchema = z.object({
   "icon": z.string(),
   "href": z.union([z.string(), z.null()]),
-  "label": z.string(),
+  "label": LabelSchema,
   "external": z.boolean().optional(),
+});
+
+export const LinkStatusItemSchema = z.object({
+  "label": LabelSchema,
+  "href": z.union([z.string(), z.null()]).optional(),
+  "status": RichStatusValueSchema.optional(),
 });
 
 export const ActionTargetKindSchema = z.enum(["link", "request", "panel", "modal"]);

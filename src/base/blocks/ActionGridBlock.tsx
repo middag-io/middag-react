@@ -131,9 +131,9 @@ function ActionCard({ item }: { item: ActionGridBlockData["items"][number] }): R
           </Badge>
           <div className="min-w-0">
             <CardTitle role="heading" aria-level={headingLevel} className="type-body">
-              {item.title}
+              {renderLabel(item.title, t)}
             </CardTitle>
-            <CardDescription className="mt-1">{item.description}</CardDescription>
+            <CardDescription className="mt-1">{renderLabel(item.description, t)}</CardDescription>
           </div>
         </div>
       </CardHeader>

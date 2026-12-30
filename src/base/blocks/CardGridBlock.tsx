@@ -155,17 +155,19 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
     return (
       <div className="rounded-medium flex flex-col items-center justify-center border border-dashed p-12 text-center">
         {data.emptyState.title && (
-          <Heading className="type-heading-md">{data.emptyState.title}</Heading>
+          <Heading className="type-heading-md">{renderLabel(data.emptyState.title, t)}</Heading>
         )}
         {data.emptyState.description && (
-          <p className="text-muted-foreground type-body mt-1">{data.emptyState.description}</p>
+          <p className="text-muted-foreground type-body mt-1">
+            {renderLabel(data.emptyState.description, t)}
+          </p>
         )}
         {data.emptyState.cta && (
           <Link
             href={data.emptyState.cta.href}
             className="bg-primary text-primary-foreground rounded-small type-body mt-4 inline-flex items-center px-4 py-2 font-medium"
           >
-            {data.emptyState.cta.label}
+            {renderLabel(data.emptyState.cta.label, t)}
           </Link>
         )}
       </div>
@@ -327,6 +329,7 @@ function CardContent({
   variant: string;
 }): ReactElement {
   const Heading = `h${useHeadingLevel()}` as const;
+  const { t } = useTranslation();
   if (variant === "store") {
     return <StoreCard row={row} />;
   }
@@ -343,7 +346,7 @@ function CardContent({
         .filter((col) => col.key !== "id" && col.key !== "fullname")
         .map((col) => (
           <div key={col.key} className="type-body flex items-center justify-between">
-            <span className="text-muted-foreground">{col.label}</span>
+            <span className="text-muted-foreground">{renderLabel(col.label, t)}</span>
             <span className="font-medium">{formatValue(row[col.key], col.kind)}</span>
           </div>
         ))}

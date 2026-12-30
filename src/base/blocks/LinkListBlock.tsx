@@ -13,10 +13,13 @@ import { TruncatedText } from "@/base/partials/TruncatedText";
 import { getIcon } from "@/base/utils/icons";
 import type { LinkListBlockData } from "@/contracts/block-data";
 import type { BlockProps } from "@/engine/registries";
+import { renderLabel } from "@/i18n/render-label";
+import { useTranslation } from "@/i18n/useTranslation";
 import { Link } from "@/lib/transport-react";
 import { cn } from "@/lib/utils";
 
 export function LinkListBlock({ block }: BlockProps<LinkListBlockData>): ReactElement {
+  const { t } = useTranslation();
   const { items } = block.data;
   const { meta } = block;
   const borderless = (meta as Record<string, unknown> | undefined)?.borderless === true;
@@ -69,10 +72,12 @@ export function LinkListBlock({ block }: BlockProps<LinkListBlockData>): ReactEl
             )}
             <div className="min-w-0 flex-1">
               <TruncatedText className={cn("type-body block", !dense && "font-medium")}>
-                {item.label}
+                {renderLabel(item.label, t)}
               </TruncatedText>
               {item.description && (
-                <p className="text-muted-foreground type-body-sm">{item.description}</p>
+                <p className="text-muted-foreground type-body-sm">
+                  {renderLabel(item.description, t)}
+                </p>
               )}
             </div>
             {/* Pinned right, muted, and never squeezed — the label truncates first. */}

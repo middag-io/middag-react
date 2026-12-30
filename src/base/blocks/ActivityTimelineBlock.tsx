@@ -15,6 +15,7 @@ import { formatISO, formatRelativeTime } from "@/base/utils/time";
 import { toneStyle } from "@/base/utils/tone";
 import type { ActivityTimelineBlockData } from "@/contracts/block-data";
 import type { BlockProps } from "@/engine/registries";
+import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
 import { router } from "@/lib/transport";
 import { usePage } from "@/lib/transport-react";
@@ -89,9 +90,11 @@ export function ActivityTimelineBlock({
 
   return (
     <ol role="list" aria-label={t("middag.ui.activity.timeline_label")} className="space-y-6">
-      {data.groups.map((group) => (
-        <li key={group.label}>
-          <Heading className="text-muted-foreground type-heading-2xs mb-3">{group.label}</Heading>
+      {data.groups.map((group, index) => (
+        <li key={index}>
+          <Heading className="text-muted-foreground type-heading-2xs mb-3">
+            {renderLabel(group.label, t)}
+          </Heading>
           <ol className="space-y-3">
             {group.entries.map((entry) => (
               <li
