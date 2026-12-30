@@ -13,8 +13,8 @@ import { EmptyPlaceholder } from "@/base/partials/EmptyPlaceholder";
 import { useHeadingLevel } from "@/base/utils/heading-level";
 import { getIcon } from "@/base/utils/icons";
 import { formatISO, formatRelativeTime } from "@/base/utils/time";
+import { PageLink } from "@/engine/PageLinks";
 import { useTranslation } from "@/i18n/useTranslation";
-import { Link } from "@/lib/transport-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/primitives/reui/button";
 import { Skeleton } from "@/primitives/reui/skeleton";
@@ -145,12 +145,12 @@ function TimelineEntryRow({
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
           {/* Actor */}
           {entry.actorHref ? (
-            <Link
+            <PageLink
               href={entry.actorHref}
               className="text-foreground type-body font-medium underline underline-offset-2"
             >
               {entry.actor}
-            </Link>
+            </PageLink>
           ) : (
             <span className="text-foreground type-body font-medium">{entry.actor}</span>
           )}

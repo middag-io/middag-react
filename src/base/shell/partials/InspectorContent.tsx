@@ -7,6 +7,7 @@ import type {
 } from "@/base/context/InspectorContext";
 import { TruncatedText } from "@/base/partials/TruncatedText";
 import { resolveEmphasis, resolveTone, toneBadgeClass } from "@/base/utils/tone";
+import { PageLink } from "@/engine/PageLinks";
 import { cn } from "@/lib/utils";
 
 // ── Generic inspector content renderer (exported for InlineInspector) ───────
@@ -81,14 +82,9 @@ export function InspectorFieldValue({ field }: { field: InspectorField }) {
   if (field.kind === "link" && typeof field.value === "string") {
     return (
       <TruncatedText asChild>
-        <a
-          href={field.value}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-primary hover:underline"
-        >
+        <PageLink href={field.value} target="_blank" className="text-primary hover:underline">
           {field.value.replace(/^https?:\/\//, "")}
-        </a>
+        </PageLink>
       </TruncatedText>
     );
   }

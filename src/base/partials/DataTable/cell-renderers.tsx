@@ -22,9 +22,9 @@ import type {
   RichStatusValue,
 } from "@/contracts/block-data";
 import { EntityLink } from "@/engine/EntityRoutes";
+import { PageLink, usePageLinks } from "@/engine/PageLinks";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
-import { router } from "@/lib/transport";
 import { cn } from "@/lib/utils";
 import { Button } from "@/primitives/reui/button";
 
@@ -169,17 +169,13 @@ export function LinkCell({ value, row, column }: CellRendererProps): ReactElemen
   if (column.href && row) {
     const resolved = column.href.replace(/\{(\w+)\}/g, (_, key: string) => String(row[key] ?? ""));
     return (
-      <a
+      <PageLink
         href={resolved}
-        onClick={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          router.visit(resolved);
-        }}
+        onClick={(event) => event.stopPropagation()}
         className="text-primary hover:underline"
       >
         {String(value)}
-      </a>
+      </PageLink>
     );
   }
 
@@ -210,10 +206,11 @@ export function RichStatusCell({ value }: CellRendererProps): ReactElement {
 }
 
 export function HtmlCell({ value }: CellRendererProps): ReactElement {
+  const { placeOf } = usePageLinks();
   const isEmpty = value == null || value === "";
   const content = useMemo(
-    () => (isEmpty ? null : sanitizeHtmlToReact(String(value))),
-    [isEmpty, value],
+    () => (isEmpty ? null : sanitizeHtmlToReact(String(value), (href) => placeOf(href) !== null)),
+    [isEmpty, placeOf, value],
   );
 
   if (isEmpty) {
@@ -224,13 +221,14 @@ export function HtmlCell({ value }: CellRendererProps): ReactElement {
 }
 
 export function LinkGroupCell({ value }: CellRendererProps): ReactElement {
+  const { placeOf } = usePageLinks();
   const { t } = useTranslation();
   if (!Array.isArray(value) || value.length === 0) {
     return <span className="text-muted-foreground">&mdash;</span>;
   }
 
   const items = value as LinkGroupItem[];
-  const visible = items.filter((item) => item.href != null);
+  const visible = items.filter((item) => placeOf(item.href) !== null);
 
   if (visible.length === 0) {
     return <span className="text-muted-foreground">&mdash;</span>;
@@ -246,16 +244,12 @@ export function LinkGroupCell({ value }: CellRendererProps): ReactElement {
           asChild
           title={renderLabel(item.label, t)}
         >
-          <a
-            href={item.href!}
-            target={item.external ? "_blank" : undefined}
-            rel={item.external ? "noopener noreferrer" : undefined}
-          >
+          <PageLink href={item.href} target={item.external ? "_blank" : undefined}>
             <HugeiconsIcon
               icon={getIcon(item.icon) as unknown as IconSvgElement}
               className="icon-sm"
             />
-          </a>
+          </PageLink>
         </Button>
       ))}
     </div>

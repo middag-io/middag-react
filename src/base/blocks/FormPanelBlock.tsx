@@ -41,6 +41,7 @@ import {
   type HeadingLevel,
 } from "@/base/utils/heading-level";
 import type { FormErrors, FormPanelBlockData, FormSchemaNode } from "@/contracts/block-data";
+import { usePageLinks } from "@/engine/PageLinks";
 import type { BlockProps } from "@/engine/registries";
 import { renderLabel } from "@/i18n/render-label";
 import { resolveFieldError } from "@/i18n/resolve-field-error";
@@ -387,6 +388,7 @@ export function FormPanelBlock({ block, headingLevel }: FormPanelBlockProps): Re
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [serverErrorRef]);
 
+  const links = usePageLinks();
   const unsaved = useUnsavedChanges(isDirty);
 
   // ── Handlers ───────────────────────────────────────────────────────────
@@ -478,8 +480,10 @@ export function FormPanelBlock({ block, headingLevel }: FormPanelBlockProps): Re
 
   const handleCancel = useCallback(() => {
     const { cancelHref } = data.meta;
-    unsaved.leave(() => (cancelHref ? router.visit(cancelHref) : window.history.back()));
-  }, [unsaved, data.meta]);
+    unsaved.leave(() => {
+      if (!links.open(cancelHref)) window.history.back();
+    });
+  }, [unsaved, data.meta, links]);
 
   // Derive errors from react-hook-form state for SchemaRenderer
   // react-hook-form writes in the same object, so a memo keyed on it is old.

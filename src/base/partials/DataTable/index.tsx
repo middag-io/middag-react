@@ -41,10 +41,10 @@ import { EmptyPlaceholder } from "@/base/partials/EmptyPlaceholder";
 import { FilterBar } from "@/base/partials/FilterBar";
 import { buttonPropsForIntent, isDangerIntent } from "@/base/utils/action-intent";
 import { getIcon } from "@/base/utils/icons";
+import { PageLink } from "@/engine/PageLinks";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
 import { rowActionTestId, rowTestId, TEST_IDS } from "@/lib/test-ids";
-import { Link } from "@/lib/transport-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/primitives/reui/button";
 import { Checkbox } from "@/primitives/reui/checkbox";
@@ -292,9 +292,9 @@ function RowOpenControl<TData>({
       )}
     >
       {href ? (
-        <Link {...shared} href={href} onClick={(e) => e.stopPropagation()}>
+        <PageLink {...shared} href={href} onClick={(e) => e.stopPropagation()}>
           {content}
-        </Link>
+        </PageLink>
       ) : (
         <button
           {...shared}

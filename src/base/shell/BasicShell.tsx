@@ -35,13 +35,14 @@ import {
 import type { NavigationNode, NavigationTree } from "@/contracts/navigation";
 import type { PageMeta } from "@/contracts/page-contract";
 import type { SharedAuth, SharedProps } from "@/contracts/shared-props";
+import { PageLink, usePageLinks } from "@/engine/PageLinks";
 import { useCapabilityCheck } from "@/engine/providers/auth";
 import type { ShellProps } from "@/engine/registries";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
 import { allowedByCapability } from "@/lib/actions/capability";
 import { router } from "@/lib/transport";
-import { Link, usePage } from "@/lib/transport-react";
+import { usePage } from "@/lib/transport-react";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/primitives/reui/avatar";
 import {
@@ -70,11 +71,6 @@ import { Toaster } from "@/primitives/reui/sonner";
 
 const EMPTY_NAV: NavigationTree = { tree: [], footer: [], activeKey: "" };
 
-/** An absolute http(s) URL leaves the app, so the transport must not handle it. */
-function isExternalHref(href: string): boolean {
-  return /^https?:\/\//i.test(href);
-}
-
 /**
  * A single navigation leaf — a link (or label-only node) inside the menu. The
  * node `tone` draws a status icon before the label; `badge` renders beside the
@@ -83,6 +79,7 @@ function isExternalHref(href: string): boolean {
 function NavLeaf({ node, activeKey }: { node: NavigationNode; activeKey: string }): ReactElement {
   const { t } = useTranslation();
   const isActive = node.key === activeKey;
+  const opens = usePageLinks().placeOf(node.href) !== null;
   const label = renderLabel(node.label, t);
   const content = (
     <>
@@ -109,20 +106,16 @@ function NavLeaf({ node, activeKey }: { node: NavigationNode; activeKey: string 
 
   return (
     <SidebarMenuItem>
-      <SidebarMenuButton asChild={!!node.href} isActive={isActive}>
-        {node.href && (node.target || isExternalHref(node.href)) ? (
-          <a
+      <SidebarMenuButton asChild={opens} isActive={isActive}>
+        {opens ? (
+          <PageLink
             href={node.href}
             target={node.target}
-            rel="noopener noreferrer"
+            prefetch="hover"
             aria-current={isActive ? "page" : undefined}
           >
             {content}
-          </a>
-        ) : node.href ? (
-          <Link href={node.href} prefetch="hover" aria-current={isActive ? "page" : undefined}>
-            {content}
-          </Link>
+          </PageLink>
         ) : (
           content
         )}
@@ -359,9 +352,9 @@ export function BasicShell({
                     {i > 0 && <span aria-hidden="true">/</span>}
                     {crumb.href ? (
                       <TruncatedText asChild>
-                        <Link href={crumb.href} className="hover:text-foreground">
+                        <PageLink href={crumb.href} className="hover:text-foreground">
                           {renderLabel(crumb.label, t)}
-                        </Link>
+                        </PageLink>
                       </TruncatedText>
                     ) : (
                       <TruncatedText>{renderLabel(crumb.label, t)}</TruncatedText>

@@ -14,6 +14,7 @@ import { getIcon } from "@/base/utils/icons";
 import { formatISO, formatRelativeTime } from "@/base/utils/time";
 import { toneStyle } from "@/base/utils/tone";
 import type { ActivityTimelineBlockData } from "@/contracts/block-data";
+import { PageLink } from "@/engine/PageLinks";
 import type { BlockProps } from "@/engine/registries";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
@@ -114,12 +115,12 @@ export function ActivityTimelineBlock({
                   <div className="flex items-baseline justify-between gap-2">
                     <p className="type-body">
                       {entry.actorHref ? (
-                        <a
+                        <PageLink
                           href={entry.actorHref}
                           className="text-primary font-medium underline underline-offset-2"
                         >
                           {entry.actor || t("middag.ui.activity.system_actor")}
-                        </a>
+                        </PageLink>
                       ) : (
                         <span className="font-medium">
                           {entry.actor || t("middag.ui.activity.system_actor")}

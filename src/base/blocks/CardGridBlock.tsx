@@ -33,6 +33,7 @@ import type {
 } from "@/contracts/block-data";
 import type { ActionTarget } from "@/contracts/generated";
 import type { BlockDescriptor } from "@/contracts/page-contract";
+import { PageLink, usePageLinks } from "@/engine/PageLinks";
 import { useCapabilityCheck } from "@/engine/providers/auth";
 import type { BlockProps } from "@/engine/registries";
 import { renderLabel } from "@/i18n/render-label";
@@ -42,7 +43,6 @@ import { panelRecordOf } from "@/lib/actions/panel-record";
 import { resolveActionTarget } from "@/lib/actions/resolve-action-target";
 import { warnUnsupportedActionTarget } from "@/lib/actions/unsupported-target";
 import { router } from "@/lib/transport";
-import { Link } from "@/lib/transport-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/primitives/reui/button";
 import {
@@ -79,6 +79,8 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
     isNavigation?: boolean;
   } | null>(null);
 
+  const links = usePageLinks();
+
   const handleConfirm = useCallback(() => {
     if (!confirmDialog) return;
     const { href, method, isNavigation } = confirmDialog;
@@ -86,14 +88,14 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
 
     if (!href) return;
     if (isNavigation) {
-      router.visit(href);
+      links.open(href);
     } else if (method === "delete") {
       router.delete(href, { preserveState: true, only: [reloadKey] });
     } else {
       const reqMethod = (method ?? "post") as "post" | "put" | "patch";
       router[reqMethod](href, {} as never, { preserveState: true, only: [reloadKey] });
     }
-  }, [confirmDialog, reloadKey]);
+  }, [confirmDialog, links, reloadKey]);
 
   const handleCloseConfirm = useCallback(() => setConfirmDialog(null), []);
 
@@ -126,6 +128,14 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
         return;
       }
       const resolvedHref = interpolate(target.url, row);
+      if (!links.placeOf(resolvedHref)) {
+        warnUnsupportedActionTarget(target, {
+          actionId: action.id,
+          surface: "a card action",
+          requestedKind: action.target?.kind,
+        });
+        return;
+      }
 
       if (action.confirmation) {
         setConfirmDialog({
@@ -140,7 +150,7 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
       }
 
       if (target.kind === "link") {
-        router.visit(resolvedHref);
+        links.open(resolvedHref, { newTab: target.external });
       } else if (target.method === "delete") {
         router.delete(resolvedHref, { preserveState: true, only: [reloadKey] });
       } else {
@@ -148,7 +158,7 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
         router[method](resolvedHref, {} as never, { preserveState: true, only: [reloadKey] });
       }
     },
-    [reloadKey, openPanel, panelEnabled],
+    [reloadKey, links, openPanel, panelEnabled],
   );
 
   if (rows.length === 0 && data.emptyState) {
@@ -163,12 +173,12 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
           </p>
         )}
         {data.emptyState.cta && (
-          <Link
+          <PageLink
             href={data.emptyState.cta.href}
             className="bg-primary text-primary-foreground rounded-small type-body mt-4 inline-flex items-center px-4 py-2 font-medium"
           >
             {renderLabel(data.emptyState.cta.label, t)}
-          </Link>
+          </PageLink>
         )}
       </div>
     );
@@ -186,7 +196,8 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
         const isSelected = enabled && id != null && selectedId === id;
 
         const canSelect = enabled && id != null;
-        const editHref = data.editHref ? interpolate(data.editHref, row) : undefined;
+        const editAddress = data.editHref ? interpolate(data.editHref, row) : undefined;
+        const editHref = links.placeOf(editAddress) ? editAddress : undefined;
         const hasActions = editHref != null || visibleRowActions.length > 0;
 
         return (
@@ -232,12 +243,12 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
                           aria-label={t("middag.ui.card.edit")}
                           aria-describedby={undefined}
                         >
-                          <Link href={editHref}>
+                          <PageLink href={editHref}>
                             <HugeiconsIcon
                               icon={getIcon("edit") as unknown as IconSvgElement}
                               className="icon-sm"
                             />
-                          </Link>
+                          </PageLink>
                         </Button>
                       </TooltipTrigger>
                       <TooltipContent>{t("middag.ui.card.edit")}</TooltipContent>

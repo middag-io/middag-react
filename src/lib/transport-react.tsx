@@ -51,6 +51,12 @@ export function usePage<P extends object = Record<string, unknown>>(): { props: 
   return page as { props: P; url: string };
 }
 
+/** The same for a component that also works alone, out of an app. */
+// eslint-disable-next-line react-refresh/only-export-components
+export function usePageOrNull(): { props: Record<string, unknown>; url: string } | null {
+  return useContext(PageContext);
+}
+
 /** A click the browser would follow in this tab: the only one a link takes for itself. */
 function isPlainClick(event: MouseEvent<HTMLAnchorElement>): boolean {
   const { target } = event.currentTarget;

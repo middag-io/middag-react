@@ -21,6 +21,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { copyToClipboard } from "@/base/utils/clipboard";
 import { useHeadingLevel } from "@/base/utils/heading-level";
 import { formatISO, formatRelativeTime } from "@/base/utils/time";
+import { PageLink, usePageLinks } from "@/engine/PageLinks";
 import { useTranslation } from "@/i18n/useTranslation";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/primitives/reui/badge";
@@ -127,6 +128,7 @@ function CopyButton({ text }: { text: string }): ReactElement {
 function FieldValue({ field }: { field: DetailField }): ReactElement {
   const { t, locale } = useTranslation();
   const { value, kind = "text", href } = field;
+  const opens = usePageLinks().placeOf(href || String(value)) !== null;
 
   // Null / undefined
   if (value === null || value === undefined) {
@@ -164,15 +166,14 @@ function FieldValue({ field }: { field: DetailField }): ReactElement {
 
     case "link":
       return (
-        <a
-          href={href ?? String(value)}
+        <PageLink
+          href={href || String(value)}
           target="_blank"
-          rel="noopener noreferrer"
           className="text-primary type-body inline-flex items-center gap-1 hover:underline"
         >
           {String(value)}
-          <HugeiconsIcon icon={Globe02Icon} className="icon-xs" aria-hidden="true" />
-        </a>
+          {opens && <HugeiconsIcon icon={Globe02Icon} className="icon-xs" aria-hidden="true" />}
+        </PageLink>
       );
 
     case "code":
@@ -184,9 +185,12 @@ function FieldValue({ field }: { field: DetailField }): ReactElement {
 
     case "email":
       return (
-        <a href={`mailto:${String(value)}`} className="text-primary type-body hover:underline">
+        <PageLink
+          href={href || `mailto:${String(value)}`}
+          className="text-primary type-body hover:underline"
+        >
           {String(value)}
-        </a>
+        </PageLink>
       );
 
     default:

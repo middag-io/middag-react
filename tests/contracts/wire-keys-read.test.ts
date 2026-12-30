@@ -26,9 +26,6 @@ interface SchemaDef {
 
 /** `Definition.key` -> why the Community client does not read it. */
 const IGNORED: Record<string, string> = {
-  "PageContract.allowedLinks": "no link asks for it yet",
-  "AllowedLinks.schemes": "no link asks for it yet",
-  "AllowedLinks.origins": "no link asks for it yet",
   // Provisional wire shapes: outside the support promise until a first-party
   // client reads them.
   "Fragment.customType": "provisional shape, no reader yet",

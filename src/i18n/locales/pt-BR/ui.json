@@ -200,7 +200,7 @@
   "middag.ui.form.richtext_italic": "Itálico",
   "middag.ui.form.richtext_link": "Link",
   "middag.ui.form.richtext_link_apply": "Aplicar",
-  "middag.ui.form.richtext_link_invalid": "Use um endereço http, https ou mailto, ou um caminho relativo",
+  "middag.ui.form.richtext_link_invalid": "Este endereço não abre aqui. Use um https ou um caminho deste site",
   "middag.ui.form.richtext_link_url": "Endereço do link",
   "middag.ui.form.richtext_ordered_list": "Lista numerada",
   "middag.ui.form.richtext_toolbar": "Formatação de texto",

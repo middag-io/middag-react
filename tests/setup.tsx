@@ -79,6 +79,7 @@ export const mockUsePage = vi.fn().mockReturnValue({
 
 vi.mock("@/lib/transport-react", () => ({
   usePage: () => mockUsePage(),
+  usePageOrNull: () => mockUsePage() ?? null,
   Link: ({ children, href, ...props }: Record<string, unknown>) => (
     <a href={href as string} {...props}>
       {children as string}

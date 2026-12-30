@@ -2,8 +2,9 @@
  * MarkdownContent — renders sanitized markdown with syntax highlighting.
  *
  * Uses react-markdown with rehype-highlight for code blocks and rehype-sanitize
- * for XSS prevention. External links open in a new tab; internal links use
- * the transport for in-app navigation.
+ * for XSS prevention. A link or an image opens what the page allows: one of
+ * another site in a new tab, one of the app without leaving it, and any other
+ * is only its text.
  */
 
 import {
@@ -22,8 +23,8 @@ import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 
 import { copyToClipboard } from "@/base/utils/clipboard";
 import { useHeadingLevel, type HeadingLevel } from "@/base/utils/heading-level";
+import { PageLink, usePageLinks } from "@/engine/PageLinks";
 import { useTranslation } from "@/i18n/useTranslation";
-import { router } from "@/lib/transport";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/primitives/reui/skeleton";
 
@@ -72,6 +73,8 @@ export interface MarkdownContentProps {
 const sanitizeSchema = {
   ...defaultSchema,
   tagNames: (defaultSchema.tagNames ?? []).filter((tag) => tag !== "script" && tag !== "style"),
+  // Which address opens is of the page: MarkdownLink and MarkdownImage ask it.
+  protocols: { ...defaultSchema.protocols, href: ["http", "https", "mailto", "tel"] },
   attributes: {
     ...defaultSchema.attributes,
     code: [...(defaultSchema.attributes?.code ?? []), "className"],
@@ -112,19 +115,6 @@ function CodeBlockCopyButton({ code }: { code: string }): ReactElement {
       />
     </button>
   );
-}
-
-/* ------------------------------------------------------------------ */
-/*  Link helpers                                                      */
-/* ------------------------------------------------------------------ */
-
-function isExternalUrl(href: string): boolean {
-  try {
-    const url = new URL(href, window.location.origin);
-    return url.origin !== window.location.origin;
-  } catch {
-    return false;
-  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -233,38 +223,17 @@ const markdownComponents = {
     </blockquote>
   ),
   hr: (props: ComponentPropsWithoutRef<"hr">) => <hr className="border-border my-6" {...props} />,
-  a: ({ href, children, ...props }: ComponentPropsWithoutRef<"a">) => {
-    if (!href) {
-      return <span {...props}>{children}</span>;
-    }
-
-    if (isExternalUrl(href)) {
-      return (
-        <a
-          href={href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-primary underline underline-offset-2"
-          {...props}
-        >
-          {children}
-        </a>
-      );
-    }
-
-    // Internal link: use the transport
+  a: function MarkdownLink({ href, children, ...props }: ComponentPropsWithoutRef<"a">) {
+    const place = usePageLinks().placeOf(href);
     return (
-      <a
-        href={href}
-        onClick={(e) => {
-          e.preventDefault();
-          router.visit(href);
-        }}
-        className="text-primary underline underline-offset-2"
+      <PageLink
         {...props}
+        href={href}
+        target={place === "elsewhere" ? "_blank" : undefined}
+        className="text-primary underline underline-offset-2"
       >
         {children}
-      </a>
+      </PageLink>
     );
   },
   pre: ({ children, ...props }: ComponentPropsWithoutRef<"pre">) => {
@@ -301,15 +270,18 @@ const markdownComponents = {
       {children}
     </td>
   ),
-  img: ({ src, alt, ...props }: ComponentPropsWithoutRef<"img">) => (
-    <img
-      src={src}
-      alt={alt ?? ""}
-      className="rounded-small mb-4 max-w-full"
-      loading="lazy"
-      {...props}
-    />
-  ),
+  img: function MarkdownImage({ src, alt, ...props }: ComponentPropsWithoutRef<"img">) {
+    if (!usePageLinks().placeOf(src)) return <>{alt}</>;
+    return (
+      <img
+        src={src}
+        alt={alt ?? ""}
+        className="rounded-small mb-4 max-w-full"
+        loading="lazy"
+        {...props}
+      />
+    );
+  },
   strong: ({ children, ...props }: ComponentPropsWithoutRef<"strong">) => (
     <strong className="font-bold" {...props}>
       {children}
@@ -366,6 +338,8 @@ export function MarkdownContent({
       style={maxHeight ? { maxHeight: `${maxHeight}px` } : undefined}
     >
       <ReactMarkdown
+        // The cleaning below keeps the schemes that are safe.
+        urlTransform={(url) => url}
         rehypePlugins={[
           rehypeHighlight,
           [rehypeSanitize, sanitizeSchema],

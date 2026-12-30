@@ -188,6 +188,13 @@ export { registerDefaultIcons } from "@/base/utils/register-default-icons";
 export { LazyBlock, isLazyBlock } from "@/engine/LazyBlock";
 export { EntityRoutesProvider, useEntityRoute, EntityLink } from "@/engine/EntityRoutes";
 export { HostSlot } from "@/engine/HostSlot";
+export {
+  PageLink,
+  PageLinksProvider,
+  usePageLinks,
+  type PageLinkProps,
+  type PageLinks,
+} from "@/engine/PageLinks";
 
 // ── Base partials (reusable UI blocks for consumers) ─────────────────────────
 

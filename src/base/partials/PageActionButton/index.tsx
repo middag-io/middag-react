@@ -23,6 +23,7 @@ import { ContentDialog } from "@/base/partials/ContentDialog";
 import { buttonPropsForIntent } from "@/base/utils/action-intent";
 import { getIcon, hasIcon } from "@/base/utils/icons";
 import type { BlockDescriptor, PageAction } from "@/contracts/page-contract";
+import { PageLink, usePageLinks } from "@/engine/PageLinks";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
 import { panelRecordOf } from "@/lib/actions/panel-record";
@@ -30,7 +31,6 @@ import { resolveActionTarget } from "@/lib/actions/resolve-action-target";
 import { warnUnsupportedActionTarget } from "@/lib/actions/unsupported-target";
 import { actionTestId } from "@/lib/test-ids";
 import { router } from "@/lib/transport";
-import { Link } from "@/lib/transport-react";
 import { Button } from "@/primitives/reui/button";
 
 export function PageActionButton({ action }: { action: PageAction }): ReactElement {
@@ -46,6 +46,8 @@ export function PageActionButton({ action }: { action: PageAction }): ReactEleme
   const isNavigation = target.kind === "link";
   // External loading (server-driven via action.loading) merges with local in-flight state
   const effectiveLoading = isLoading || action.loading === true;
+
+  const links = usePageLinks();
 
   const executeAction = useCallback(() => {
     // A page action has no record of its own, so the panel opens on the record
@@ -72,7 +74,7 @@ export function PageActionButton({ action }: { action: PageAction }): ReactEleme
       return;
     }
 
-    if (!target.url) {
+    if (!links.placeOf(target.url)) {
       warnUnsupportedActionTarget(target, {
         actionId: action.id,
         surface: "a page action",
@@ -82,7 +84,7 @@ export function PageActionButton({ action }: { action: PageAction }): ReactEleme
     }
 
     if (isNavigation) {
-      router.visit(target.url);
+      links.open(target.url, { newTab: target.external });
       return;
     }
 
@@ -108,7 +110,7 @@ export function PageActionButton({ action }: { action: PageAction }): ReactEleme
     if (action.confirmation?.waitForPolling) {
       setIsWaiting(true);
     }
-  }, [action, target, isNavigation, openPanel, panelEnabled]);
+  }, [action, target, isNavigation, links, openPanel, panelEnabled]);
 
   const confirmation = action.confirmation;
 
@@ -156,13 +158,19 @@ export function PageActionButton({ action }: { action: PageAction }): ReactEleme
   // Simple navigation link (GET, no confirmation). A disabled action never renders
   // as an anchor: an <a> keeps its href and ignores `disabled`, so it would stay
   // navigable and look enabled. It falls through to the locked <button> below.
-  if (isNavigation && target.url && !confirmation && !action.loading && !action.disabled) {
+  if (
+    isNavigation &&
+    links.placeOf(target.url) &&
+    !confirmation &&
+    !action.loading &&
+    !action.disabled
+  ) {
     return (
       <Button data-testid={actionTestId(action.id)} {...intentProps} size="sm" asChild>
-        <Link href={target.url}>
+        <PageLink href={target.url} target={target.external ? "_blank" : undefined}>
           {icon}
           {label}
-        </Link>
+        </PageLink>
       </Button>
     );
   }

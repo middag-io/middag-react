@@ -50,3 +50,21 @@ The shells add no padding to their content area: layouts and blocks control all 
 - [Block Catalog](/reference/blocks): the blocks this library renders and their props.
 - [Layout Templates](/reference/layouts): regions and the padding model.
 - [API Reference](/reference/api): every exported type and function.
+
+## What a link opens {#links}
+
+An address that came from the server opens only when the page allows it: one of the site itself, one that starts with `https:`, and what `PageContract.allowedLinks` declares (`schemes` for `mailto` and `tel`, `origins` for a site with `http:`). Any other is drawn as its text, and a button with one does nothing. It is the same for the blocks, the shells, the notifications, and the links and images inside HTML and Markdown.
+
+In a rich-text field, a new link follows the same rule. One that the saved text already had stays while the field is edited, so that a save does not take it out.
+
+A component of your own asks the same:
+
+```tsx
+import { PageLink, usePageLinks } from '@middag-io/react';
+
+<PageLink href={row.href}>{row.name}</PageLink>;
+
+const links = usePageLinks();
+links.placeOf(row.href); // 'here', 'elsewhere', or null when it does not open
+links.open(row.href);
+```

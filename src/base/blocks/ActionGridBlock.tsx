@@ -19,6 +19,7 @@ import { useHeadingLevel } from "@/base/utils/heading-level";
 import { getIcon } from "@/base/utils/icons";
 import type { ActionGridBlockData } from "@/contracts/block-data";
 import type { BlockDescriptor } from "@/contracts/page-contract";
+import { usePageLinks } from "@/engine/PageLinks";
 import { useCapabilityCheck } from "@/engine/providers/auth";
 import type { BlockProps } from "@/engine/registries";
 import { renderLabel } from "@/i18n/render-label";
@@ -85,6 +86,8 @@ function ActionCard({ item }: { item: ActionGridBlockData["items"][number] }): R
   const [showContent, setShowContent] = useState(false);
   const { open: openPanel, enabled: panelEnabled } = useEditablePanel();
 
+  const links = usePageLinks();
+
   const executeAction = useCallback(() => {
     const target = resolveActionTarget(item);
     // An action grid item has no record of its own, so the panel opens on the
@@ -104,15 +107,21 @@ function ActionCard({ item }: { item: ActionGridBlockData["items"][number] }): R
     if (target.kind === "modal") {
       // Nowhere to navigate: the body travels on the target and opens here.
       setShowContent(true);
+    } else if (!links.placeOf(target.url)) {
+      warnUnsupportedActionTarget(target, {
+        actionId: item.id,
+        surface: "an action grid item",
+        requestedKind: item.target?.kind,
+      });
     } else if (target.kind === "link") {
-      router.visit(target.url);
+      links.open(target.url, { newTab: target.external });
     } else if (target.method === "delete") {
       router.delete(target.url);
     } else {
       const method = target.method as "post" | "put" | "patch";
       router[method](target.url);
     }
-  }, [item, openPanel, panelEnabled]);
+  }, [item, links, openPanel, panelEnabled]);
 
   const handleClick = useCallback(() => {
     if (item.confirmation) {

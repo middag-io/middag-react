@@ -55,8 +55,8 @@ const PAGES: Record<string, (base: string, ticks: number) => unknown> = {
       ),
       metric("below", { meta: { lazyProp: "below", whenVisible: true } }),
     ]),
-  other: (base) =>
-    contract("other", "Other page", [
+  other: (base) => ({
+    ...contract("other", "Other page", [
       links(
         "menu",
         ["New", `${base}/new`],
@@ -66,6 +66,9 @@ const PAGES: Record<string, (base: string, ticks: number) => unknown> = {
       ),
       links("elsewhere", ["Elsewhere", elsewhere]),
     ]),
+    // The other site of a test is a server of this machine, with no https.
+    allowedLinks: { origins: [new URL(elsewhere).origin] },
+  }),
   poll: (_, ticks) =>
     contract("poll", "Poll page", [
       { ...metric("ticks"), data: { label: "ticks", value: `tick ${ticks}` } },

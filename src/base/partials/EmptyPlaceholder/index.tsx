@@ -11,8 +11,8 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { Spot, type SpotProps } from "@/base/partials/Spot";
 import { useHeadingLevel, type HeadingLevel } from "@/base/utils/heading-level";
 import { getIcon } from "@/base/utils/icons";
+import { PageLink } from "@/engine/PageLinks";
 import { usePrefersReducedMotion } from "@/lib/hooks/use-prefers-reduced-motion";
-import { Link } from "@/lib/transport-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/primitives/reui/button";
 
@@ -164,7 +164,7 @@ export function EmptyPlaceholder({
               disabled={cta.isLoading}
               asChild
             >
-              <Link href={cta.href}>{cta.label}</Link>
+              <PageLink href={cta.href}>{cta.label}</PageLink>
             </Button>
           ) : (
             <Button
@@ -179,7 +179,7 @@ export function EmptyPlaceholder({
       )}
 
       {ctaSecondary && (
-        <Link
+        <PageLink
           href={ctaSecondary.href}
           className="text-info-text type-body-sm mt-3 inline-flex items-center gap-1 hover:underline"
         >
@@ -191,7 +191,7 @@ export function EmptyPlaceholder({
             aria-hidden="true"
             data-slot="empty-placeholder-arrow"
           />
-        </Link>
+        </PageLink>
       )}
     </div>
   );

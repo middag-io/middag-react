@@ -36,6 +36,7 @@ export const LAYERS = [
       "engine/LazyBlock.tsx",
       "engine/EntityRoutes.tsx",
       "engine/HostSlot.tsx",
+      "engine/PageLinks.tsx",
     ],
   },
   {

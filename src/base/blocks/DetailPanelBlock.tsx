@@ -23,6 +23,7 @@ import type {
 } from "@/contracts/block-data";
 import type { BlockDescriptor } from "@/contracts/page-contract";
 import { EntityLink } from "@/engine/EntityRoutes";
+import { PageLink, usePageLinks } from "@/engine/PageLinks";
 import { useCapabilityCheck } from "@/engine/providers/auth";
 import type { BlockProps } from "@/engine/registries";
 import { renderLabel } from "@/i18n/render-label";
@@ -101,6 +102,8 @@ function SectionActionButton({ action }: { action: ExecutableAction }): ReactEle
   const Icon = action.icon ? getIcon(action.icon) : undefined;
   const { open: openPanel, enabled: panelEnabled } = useEditablePanel();
 
+  const links = usePageLinks();
+
   const executeAction = useCallback(() => {
     const target = resolveActionTarget(action);
     // Nowhere to navigate: the body travels on the target and opens here.
@@ -129,7 +132,7 @@ function SectionActionButton({ action }: { action: ExecutableAction }): ReactEle
 
     // No destination: an unknown kind resolves to an empty link, and
     // navigating to "" would reload the page.
-    if (!target.url) {
+    if (!links.placeOf(target.url)) {
       warnUnsupportedActionTarget(target, {
         actionId: action.id,
         surface: "a detail panel action",
@@ -139,14 +142,14 @@ function SectionActionButton({ action }: { action: ExecutableAction }): ReactEle
     }
 
     if (target.kind === "link") {
-      router.visit(target.url);
+      links.open(target.url, { newTab: target.external });
     } else if (target.method === "delete") {
       router.delete(target.url, { preserveState: true });
     } else {
       const method = target.method as "post" | "put" | "patch";
       router[method](target.url, {} as never, { preserveState: true });
     }
-  }, [action, openPanel, panelEnabled]);
+  }, [action, links, openPanel, panelEnabled]);
 
   const handleClick = useCallback(() => {
     if (action.confirmation) {
@@ -217,7 +220,15 @@ function FieldValue({ field, t }: { field: DetailPanelFieldDef; t: TFunction }):
       </EntityLink>
     );
   }
-  return <>{text}</>;
+  const href = field.href || (field.kind === "email" ? `mailto:${text}` : undefined);
+  const address = href ?? (field.kind === "link" ? text : undefined);
+  return address ? (
+    <PageLink href={address} className="text-primary hover:underline">
+      {text}
+    </PageLink>
+  ) : (
+    <>{text}</>
+  );
 }
 
 function CopyReportButton({ text }: { text: string }): ReactElement {

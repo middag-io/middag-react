@@ -8,6 +8,10 @@
  * Lazy-loaded by `FormField`: the editor (Lexical) loads only when a richtext
  * field renders. Lexical may be imported only here and in `richtext-html.ts`.
  *
+ * A new link follows `PageContract.allowedLinks`. One that the value already had
+ * stays while the field is edited, so that a save does not take it out without
+ * a word; a field that only shows the value draws it as text.
+ *
  * Without an edit the field never reports a value: a value that differs from
  * the editor output only in markup is left as the host sent it.
  */
@@ -53,6 +57,7 @@ import {
 } from "lexical";
 import { BoldIcon, ItalicIcon, LinkIcon, ListIcon, ListOrderedIcon } from "lucide-react";
 
+import { usePageLinks } from "@/engine/PageLinks";
 import { useTranslation } from "@/i18n/useTranslation";
 import { cn } from "@/lib/utils";
 import { Button } from "@/primitives/reui/button";
@@ -65,6 +70,8 @@ import {
   isAllowedRichtextHref,
   registerRichtextRules,
   RICHTEXT_NODES,
+  sanitizeRichtextHtml,
+  type AllowHref,
 } from "./richtext-html";
 
 export interface RichTextFieldProps {
@@ -94,9 +101,9 @@ const THEME: InitialConfigType["theme"] = {
 };
 
 /** Applies the value-format rules before any content is loaded. */
-function RulesPlugin(): null {
+function RulesPlugin({ allow }: { allow: AllowHref }): null {
   const [editor] = useLexicalComposerContext();
-  useLayoutEffect(() => registerRichtextRules(editor), [editor]);
+  useLayoutEffect(() => registerRichtextRules(editor, allow), [editor, allow]);
   return null;
 }
 
@@ -114,6 +121,7 @@ interface Synced {
   value: unknown;
   /** The editor output for that value. */
   html: string;
+  editable: boolean;
 }
 
 /**
@@ -126,30 +134,46 @@ interface Synced {
 function ValueSyncPlugin({
   value,
   onChange,
+  editable,
+  allow,
+  stored,
 }: {
   value: unknown;
   onChange: (value: string) => void;
+  editable: boolean;
+  allow: AllowHref;
+  /** The link targets that the value came with. */
+  stored: Set<string>;
 }): ReactElement {
   const [editor] = useLexicalComposerContext();
   const syncedRef = useRef<Synced | null>(null);
 
   useLayoutEffect(() => {
     const synced = syncedRef.current;
-    if (synced && (value === synced.value || value === synced.html)) return;
-    editor.update(() => $importRichtext(editor, value), { discrete: true, tag: HISTORY_MERGE_TAG });
-    syncedRef.current = { value, html: editor.read(() => $exportRichtext(editor)) };
+    const same = synced && (value === synced.value || value === synced.html);
+    if (same && editable === synced.editable) return;
+    if (!same && typeof value === "string") {
+      stored.clear();
+      sanitizeRichtextHtml(value, (href) => Boolean(stored.add(href)));
+    }
+    editor.update(() => $importRichtext(editor, value, allow), {
+      discrete: true,
+      tag: HISTORY_MERGE_TAG,
+    });
+    syncedRef.current = { value, html: editor.read(() => $exportRichtext(editor)), editable };
     // A reset is not an edit the user can undo.
     if (synced) editor.dispatchCommand(CLEAR_HISTORY_COMMAND, undefined);
-  }, [editor, value]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- another rule of the page does not load the text again
+  }, [editor, value, editable]);
 
   const handleChange = useCallback(
     (_state: EditorState, current: LexicalEditor) => {
       const html = current.read(() => $exportRichtext(current));
       if (syncedRef.current && html === syncedRef.current.html) return;
-      syncedRef.current = { value: html, html };
+      syncedRef.current = { value: html, html, editable };
       onChange(html);
     },
-    [onChange],
+    [onChange, editable],
   );
 
   return <OnChangePlugin ignoreSelectionChange onChange={handleChange} />;
@@ -210,6 +234,7 @@ function ToolbarButton({
 function LinkControl({ current }: { current: string | null }): ReactElement {
   const [editor] = useLexicalComposerContext();
   const { t } = useTranslation();
+  const { placeOf } = usePageLinks();
   const [open, setOpen] = useState(false);
   const [url, setUrl] = useState("");
   const [invalid, setInvalid] = useState(false);
@@ -237,7 +262,7 @@ function LinkControl({ current }: { current: string | null }): ReactElement {
 
   function apply(): void {
     const target = url.trim();
-    if (!isAllowedRichtextHref(target)) {
+    if (!isAllowedRichtextHref(target) || !placeOf(target)) {
       setInvalid(true);
       return;
     }
@@ -379,6 +404,12 @@ export function RichTextField({
   errorId,
 }: RichTextFieldProps): ReactElement {
   const editable = !disabled && !readOnly;
+  const { placeOf } = usePageLinks();
+  const [stored] = useState(() => new Set<string>());
+  const allow = useCallback<AllowHref>(
+    (href) => placeOf(href) !== null || (editable && stored.has(href)),
+    [placeOf, editable, stored],
+  );
   const describedBy =
     [error ? errorId : undefined, helpTextId].filter(Boolean).join(" ") || undefined;
 
@@ -437,12 +468,18 @@ export function RichTextField({
           />
         </div>
       </div>
-      <RulesPlugin />
+      <RulesPlugin allow={allow} />
       <HistoryPlugin />
       <ListPlugin />
-      <LinkPlugin validateUrl={isAllowedRichtextHref} />
+      <LinkPlugin validateUrl={(url) => isAllowedRichtextHref(url) && allow(url)} />
       <EditablePlugin editable={editable} />
-      <ValueSyncPlugin value={value} onChange={onChange} />
+      <ValueSyncPlugin
+        value={value}
+        onChange={onChange}
+        editable={editable}
+        allow={allow}
+        stored={stored}
+      />
     </LexicalComposer>
   );
 }
