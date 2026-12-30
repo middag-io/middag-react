@@ -336,5 +336,159 @@
       }
     ],
     "reason": "NotificationLevel renames error to danger before the 2.0.0 cut (middag-io/middag-php-ui#172), the same word as the action intents and tones. Break accepted in the 2.0.0 window together with the producer. The client still shows a legacy error notification as the error toast, outside the contract, during the transition. The contract version stays \"2\"."
+  },
+  {
+    "producerTag": "v2.0.0-rc.16",
+    "accept": [
+      {
+        "path": "PageContract.help.title",
+        "change": "$ref (none) -> #/$defs/Label"
+      },
+      {
+        "path": "PageContract.help.body",
+        "change": "$ref (none) -> #/$defs/Label"
+      },
+      {
+        "path": "PageProps.help.title",
+        "change": "$ref (none) -> #/$defs/Label"
+      },
+      {
+        "path": "PageProps.help.body",
+        "change": "$ref (none) -> #/$defs/Label"
+      },
+      {
+        "path": "ChartSeries.label",
+        "change": "$ref (none) -> #/$defs/Label"
+      },
+      {
+        "path": "FormFieldNode.oneOf[22].props.label",
+        "change": "$ref (none) -> #/$defs/Label"
+      },
+      {
+        "path": "FormHeaderNode.label",
+        "change": "$ref (none) -> #/$defs/Label"
+      },
+      {
+        "path": "FieldPropsBase.label",
+        "change": "$ref (none) -> #/$defs/Label"
+      },
+      {
+        "path": "FieldPropsBase.placeholder",
+        "change": "$ref (none) -> #/$defs/Label"
+      },
+      {
+        "path": "FieldPropsBase.helpText",
+        "change": "$ref (none) -> #/$defs/Label"
+      },
+      {
+        "path": "OptionFieldProps.allOf[1].options.[].label",
+        "change": "$ref (none) -> #/$defs/Label"
+      },
+      {
+        "path": "FormFieldValidation.patternMessage",
+        "change": "$ref (none) -> #/$defs/Label"
+      },
+      {
+        "path": "EmptyStateDef.title",
+        "change": "$ref (none) -> #/$defs/Label"
+      },
+      {
+        "path": "EmptyStateDef.description",
+        "change": "$ref (none) -> #/$defs/Label"
+      },
+      {
+        "path": "EmptyStateDef.cta.label",
+        "change": "$ref (none) -> #/$defs/Label"
+      },
+      {
+        "path": "CardGridColumnDef.label",
+        "change": "$ref (none) -> #/$defs/Label"
+      },
+      {
+        "path": "DenseTableColumnDef.label",
+        "change": "$ref (none) -> #/$defs/Label"
+      },
+      {
+        "path": "DenseTableFilterDef.label",
+        "change": "$ref (none) -> #/$defs/Label"
+      },
+      {
+        "path": "DenseTableFilterDef.options.[].label",
+        "change": "$ref (none) -> #/$defs/Label"
+      },
+      {
+        "path": "DenseTableBlockData.searchPlaceholder",
+        "change": "$ref (none) -> #/$defs/Label"
+      },
+      {
+        "path": "RichStatusValue.label",
+        "change": "$ref (none) -> #/$defs/Label"
+      },
+      {
+        "path": "AnnotatedValue.badge.label",
+        "change": "$ref (none) -> #/$defs/Label"
+      },
+      {
+        "path": "ProgressValue.label",
+        "change": "$ref (none) -> #/$defs/Label"
+      },
+      {
+        "path": "LinkGroupItem.label",
+        "change": "$ref (none) -> #/$defs/Label"
+      },
+      {
+        "path": "MetricCardBlockData.label",
+        "change": "$ref (none) -> #/$defs/Label"
+      },
+      {
+        "path": "EmptyStateBlockData.description",
+        "change": "$ref (none) -> #/$defs/Label"
+      },
+      {
+        "path": "EmptyStateBlockData.cta.label",
+        "change": "$ref (none) -> #/$defs/Label"
+      },
+      {
+        "path": "EmptyStateBlockData.ctaSecondary.label",
+        "change": "$ref (none) -> #/$defs/Label"
+      },
+      {
+        "path": "StatusStripItem.label",
+        "change": "$ref (none) -> #/$defs/Label"
+      },
+      {
+        "path": "StatusStripItem.tooltip",
+        "change": "$ref (none) -> #/$defs/Label"
+      },
+      {
+        "path": "DetailPanelFieldDef.label",
+        "change": "$ref (none) -> #/$defs/Label"
+      },
+      {
+        "path": "DetailPanelSectionDef.title",
+        "change": "$ref (none) -> #/$defs/Label"
+      },
+      {
+        "path": "ActivityTimelineBlockData.groups.[].label",
+        "change": "$ref (none) -> #/$defs/Label"
+      },
+      {
+        "path": "LinkListItem.label",
+        "change": "$ref (none) -> #/$defs/Label"
+      },
+      {
+        "path": "LinkListItem.description",
+        "change": "$ref (none) -> #/$defs/Label"
+      },
+      {
+        "path": "ActionGridItem.title",
+        "change": "$ref (none) -> #/$defs/Label"
+      },
+      {
+        "path": "ActionGridItem.description",
+        "change": "$ref (none) -> #/$defs/Label"
+      }
+    ],
+    "reason": "A label that was only a string is now a Label: a string, as before, or a Translatable. Every payload that the old schema accepted still validates, and the client translates each of these labels. The producer accepted the same change in v2.0.0-rc.14. The contract version stays \"2\"."
   }
 ]
