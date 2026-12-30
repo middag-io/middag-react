@@ -1,7 +1,8 @@
 /**
  * useUnsavedChanges — a form says here that it has something typed and not
  * saved, and leaving asks first: a link, the back button, closing the page.
- * While it is so, a new version of the site does not load the page again.
+ * While it is so, a new version of the site does not load the page again. When
+ * another form was saved and the answer is another page, that asks too.
  *
  * Draw the question with `<UnsavedChangesDialog unsaved={unsaved} />`.
  *
@@ -17,19 +18,21 @@
  * <UnsavedChangesDialog unsaved={unsaved} />
  */
 
-import { useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
 import { UnsavedScope } from "@/base/context/UnsavedScope";
 import { reloadWhenSaved } from "@/engine/providers/new-version";
 import { router } from "@/lib/transport";
 import {
+  firstLeftOut,
   firstUnsaved,
   holdUnsaved,
   leaveSaved,
   leaveUnsaved,
   mayLeaveUnsaved,
   sendSave,
+  visitBegins,
   type UnsavedHolder,
 } from "@/lib/unsaved";
 
@@ -46,7 +49,13 @@ export interface UnsavedChanges {
    */
   accepted: (settle: () => void) => void;
   /** The question on the screen, if there is one. */
-  question: { open: boolean; stay: () => void; agree: () => void };
+  question: {
+    open: boolean;
+    /** Another form was saved, and its answer waits: this text is what would be lost. */
+    afterSave: boolean;
+    stay: () => void;
+    agree: () => void;
+  };
 }
 
 /** Draws the page with the saved text at once: the browser leaves right after. */
@@ -57,19 +66,29 @@ export function acceptSave(settle: () => void): void {
 
 export function useUnsavedChanges(unsaved: boolean): UnsavedChanges {
   const around = useContext(UnsavedScope);
-  const [asked, setAsked] = useState<{ then: () => void } | null>(null);
+  const [asked, setAsked] = useState<{ then: () => void; afterSave?: boolean } | null>(null);
+  const [holder] = useState<UnsavedHolder>(() => ({ ask: (then) => setAsked({ then }) }));
+  /** Ends the answer that waits for the person. */
+  const letGo = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     if (!unsaved) return undefined;
 
-    const holder: UnsavedHolder = { ask: (then) => setAsked({ then }) };
     const release = holdUnsaved(holder);
-    around?.add(holder);
+    around.forEach((scope) => scope.add(holder));
 
-    const offBefore = router.on("before", ({ partial, again }) => {
+    const offBefore = router.on("before", ({ method, partial, again }) => {
+      // A block that loads itself again says nothing about the save that is on its way.
+      if (method !== "get") visitBegins();
       if (partial || mayLeaveUnsaved()) return undefined;
       // One question, also when two forms have something typed.
       if (firstUnsaved() === holder) holder.ask(() => leaveUnsaved(again));
+      return false;
+    });
+    const offArrived = router.on("arrived", ({ go, stay }) => {
+      if (mayLeaveUnsaved() || firstLeftOut() !== holder) return undefined;
+      letGo.current = stay;
+      setAsked({ then: () => leaveUnsaved(go), afterSave: true });
       return false;
     });
     const offOutdated = router.on("outdated", ({ method, partial }) => {
@@ -87,12 +106,15 @@ export function useUnsavedChanges(unsaved: boolean): UnsavedChanges {
     return () => {
       window.removeEventListener("beforeunload", onUnload);
       offBefore();
+      offArrived();
       offOutdated();
-      around?.delete(holder);
+      around.forEach((scope) => scope.delete(holder));
       release();
       setAsked(null);
+      letGo.current?.();
+      letGo.current = null;
     };
-  }, [unsaved, around]);
+  }, [unsaved, around, holder]);
 
   const ask = useCallback(
     (then: () => void) => {
@@ -113,17 +135,22 @@ export function useUnsavedChanges(unsaved: boolean): UnsavedChanges {
     () => ({
       ask,
       leave,
-      save: sendSave,
+      save: (send) => sendSave(send, holder),
       accepted: acceptSave,
       question: {
         open: asked !== null,
-        stay: () => setAsked(null),
+        afterSave: asked?.afterSave === true,
+        stay: () => {
+          setAsked(null);
+          letGo.current?.();
+          letGo.current = null;
+        },
         agree: () => {
           setAsked(null);
           asked?.then();
         },
       },
     }),
-    [ask, leave, asked],
+    [ask, leave, asked, holder],
   );
 }

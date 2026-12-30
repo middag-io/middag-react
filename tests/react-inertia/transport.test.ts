@@ -30,6 +30,86 @@ afterEach(() => {
   window.dispatchEvent(new Event("pointerdown"));
 });
 
+describe("the answer to a save that is another page", () => {
+  const answerOf = (url: string, errors = {}) => ({
+    status: 200,
+    headers: { "x-inertia": "true" },
+    data: JSON.stringify({ component: "Page", url, props: { errors } }),
+  });
+  const arrive = (url: string, errors?: object) => http.processResponse(answerOf(url, errors));
+  let asked: { url: string; go: () => void; stay: () => void }[];
+  const holds = () =>
+    listen("arrived", (detail) => {
+      asked.push(detail);
+      return false;
+    });
+  const sent = (method: "get" | "post", onAccepted = vi.fn()) => {
+    vi.spyOn(router, "visit").mockImplementation(() => {});
+    inertiaTransport.visit("/save", { method, onAccepted });
+    return onAccepted;
+  };
+  beforeEach(() => {
+    asked = [];
+  });
+
+  it("waits for who holds it, and goes on", async () => {
+    holds();
+    const onAccepted = sent("post");
+    let done = false;
+    const answer = arrive("/next").then((given) => {
+      done = true;
+      return given;
+    });
+    await vi.waitFor(() => expect(asked).toHaveLength(1));
+    expect([asked[0]!.url, done]).toEqual([new URL("/next", window.location.href).href, false]);
+    asked[0]!.go();
+    expect(await answer).toMatchObject({ status: 200 });
+    expect(onAccepted).not.toHaveBeenCalled();
+  });
+
+  it("ends there when the person stays, with the save taken", async () => {
+    holds();
+    const onAccepted = sent("post");
+    const answer = arrive("/next");
+    await vi.waitFor(() => expect(asked).toHaveLength(1));
+    asked[0]!.stay();
+    await expect(answer).rejects.toBeInstanceOf(HttpCancelledError);
+    expect(onAccepted).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks nothing of a refusal, of the same page, of a get, nor when nobody holds it", async () => {
+    sent("post");
+    await arrive("/next");
+    holds();
+    await arrive("/next", { title: "no" });
+    await arrive(window.location.pathname);
+    expect(asked).toEqual([]);
+  });
+
+  it("asks nothing of a get", async () => {
+    holds();
+    sent("get");
+    await arrive("/next");
+    expect(asked).toEqual([]);
+  });
+
+  it("does not take for it a page that was loaded before somebody asked for it", async () => {
+    holds();
+    const early = { method: "get" as const, url: "/early", headers: { Purpose: "prefetch" } };
+    await http.processRequest(early);
+    await http.processRequest(early);
+    // One came before the save, and one after it.
+    await arrive("/early");
+    sent("post");
+    await arrive("/early");
+    expect(asked).toEqual([]);
+    const answer = arrive("/early");
+    await vi.waitFor(() => expect(asked).toHaveLength(1));
+    asked[0]!.go();
+    await answer;
+  });
+});
+
 describe("the Inertia connector", () => {
   it("passes a visit on, with no data when there is none", () => {
     const visit = vi.spyOn(router, "visit").mockImplementation(() => {});

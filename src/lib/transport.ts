@@ -45,6 +45,9 @@ export interface VisitOptions {
    * browser can open. It comes right before the browser leaves, instead of
    * `onSuccess`, and only when the server said that it took it: a session that
    * ended sends the person to another page too, with nothing saved.
+   *
+   * It also comes, before `onFinish`, when the server took it and the person
+   * stays on the page: see `arrived`.
    */
   onAccepted?: () => void;
   /** Another visit took its place, or `signal` stopped it. */
@@ -64,6 +67,14 @@ export interface TransportEvents {
    */
   before: { url: string; method: VisitMethod; partial: boolean; again: () => void };
   start: Record<string, never>;
+  /**
+   * The server took what a visit sent, and its answer is another page, at `url`.
+   * Nothing changed on the screen yet. A listener that returns `false` holds the
+   * answer until it calls `go`, which opens the page, or `stay`, which ends the
+   * visit there, with `onAccepted` and `onFinish`. Never told of a `get`, nor
+   * when the server refused the values.
+   */
+  arrived: { url: string; go: () => void; stay: () => void };
   finish: { outcome: "completed" | "interrupted" | "failed" };
   /** Another page is on the screen. */
   navigate: Record<string, never>;

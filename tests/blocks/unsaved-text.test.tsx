@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { FormPanelBlock } from "@/base/blocks/FormPanelBlock";
 import { useEditablePanel } from "@/base/context/EditablePanelContext";
+import { UnsavedScope } from "@/base/context/UnsavedScope";
 import { ContentDialog } from "@/base/partials/ContentDialog";
 import { NavErrorBoundary } from "@/base/partials/NavErrorBoundary";
 import { EditablePanelProvider } from "@/base/shell/partials/EditablePanelProvider";
@@ -20,11 +21,13 @@ import { I18nProvider } from "@/i18n/I18nProvider";
 import { TEST_IDS } from "@/lib/test-ids";
 import type { Transport, TransportEvents, TransportListener, VisitOptions } from "@/lib/transport";
 import { Link, TransportProvider } from "@/lib/transport-react";
+import type { UnsavedHolder } from "@/lib/unsaved";
 
 type Before = TransportListener<"before">;
 
 let before: Set<Before>;
 let outdated: Set<TransportListener<"outdated">>;
+let arrived: Set<TransportListener<"arrived">>;
 /** The visits that nobody stopped. */
 let gone: { url: string; options: VisitOptions }[];
 
@@ -41,7 +44,7 @@ const transport: Transport = {
   },
   reload: (options) => transport.visit("/here", { only: [], ...options }),
   on(event, listener) {
-    const set = { before, outdated }[event as string] as Set<unknown> | undefined;
+    const set = { before, outdated, arrived }[event as string] as Set<unknown> | undefined;
     set?.add(listener);
     return () => void set?.delete(listener);
   },
@@ -111,6 +114,7 @@ const closeThePage = () => {
 beforeEach(() => {
   before = new Set();
   outdated = new Set();
+  arrived = new Set();
   gone = [];
   window.sessionStorage.clear();
   // An answer of the test before holds until the person does something.
@@ -133,6 +137,73 @@ afterEach(async () => {
 
 /** A notice is on the page before it is on the screen: it comes in little by little. */
 const sees = (text: string | RegExp) => waitFor(() => expect(screen.getByText(text)).toBeVisible());
+
+describe("another page after a save, with text in another form", () => {
+  const named = (key: string, label: string) => ({
+    ...formBlock({}),
+    key,
+    data: {
+      ...(formBlock({}).data as object),
+      meta: { submitLabel: `Save ${label}` },
+      schema: [{ kind: "field", key, component: "text", props: { label } }],
+    },
+  });
+  const two = () =>
+    page(
+      <>
+        <FormPanelBlock block={named("a", "First") as never} />
+        <FormPanelBlock block={named("b", "Second") as never} />
+      </>,
+    );
+  /** The answer of the server, as a connector tells it. */
+  const arrives = () => {
+    const [go, stay] = [vi.fn(), vi.fn()];
+    let goes = true;
+    act(() => {
+      goes = [...arrived].map((one) => one({ url: "/next", go, stay })).every((x) => x !== false);
+    });
+    return { go, stay, goes };
+  };
+  const saveFirst = async () => {
+    fireEvent.click(screen.getByRole("button", { name: /^Save First/ }));
+    await waitFor(() => expect(gone).toHaveLength(1));
+  };
+
+  it("asks for the other form, also when a block loads itself again before the answer", async () => {
+    render(two());
+    type("First", "x");
+    await saveFirst();
+    // Nothing but the text that is being saved.
+    act(() => transport.reload({ only: ["part"] }));
+    expect(arrives().goes).toBe(true);
+
+    type("Second", "y");
+    const { go, stay, goes } = arrives();
+    expect(goes).toBe(false);
+    expect(screen.getByText(/What you saved is saved/)).toBeInTheDocument();
+    answer("Cancel");
+    expect([go.mock.calls.length, stay.mock.calls.length]).toEqual([0, 1]);
+    expect(question()).toBeNull();
+    expect([valueOf("First"), valueOf("Second")]).toEqual(["x", "y"]);
+  });
+
+  it("does not leave a visit without an end when the form goes away", async () => {
+    const { rerender } = render(two());
+    type("Second", "y");
+    await act(async () => {});
+    const { go, stay } = arrives();
+    rerender(page(null));
+    expect([go.mock.calls.length, stay.mock.calls.length]).toEqual([0, 1]);
+  });
+
+  it("asks for the form that was saved too, when something else sent the visit", async () => {
+    render(two());
+    type("First", "x");
+    await saveFirst();
+    act(() => transport.visit("/act", { method: "post", only: ["part"] }));
+    expect(arrives().goes).toBe(false);
+  });
+});
 
 describe("leaving with something typed", () => {
   it("asks before a link, stays with the text, and then goes to the same address", () => {
@@ -215,6 +286,20 @@ describe("leaving with something typed", () => {
 });
 
 describe("a dialog with a form", () => {
+  it("tells the part around it too, such as a tab", async () => {
+    const tab = new Set<UnsavedHolder>();
+    render(
+      page(
+        <UnsavedScope.Provider value={[tab]}>
+          <ContentDialog open title="Inside" onClose={vi.fn()} blocks={[formBlock({})]} />
+        </UnsavedScope.Provider>,
+      ),
+    );
+    await waitFor(() => screen.getByLabelText("Name"));
+    type("Name", "x");
+    await waitFor(() => expect(tab.size).toBe(1));
+  });
+
   it("asks before it closes, and only for a form inside", () => {
     const close = vi.fn();
     const { rerender } = render(

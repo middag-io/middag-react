@@ -63,6 +63,63 @@ function fullLoad(error: unknown): { place: string; accepted: boolean } | null {
   return place ? { place, accepted: headers["x-middag-accepted"] === "1" } : null;
 }
 
+const arriving = new Set<TransportListener<"arrived">>();
+
+/** Whether to open the page that a save answered with. Who has a text that would be lost asks the person. */
+function mayOpen(url: string): Promise<boolean> {
+  return new Promise((resolve) => {
+    const detail = { url, go: () => resolve(true), stay: () => resolve(false) };
+    const goes = [...arriving].map((listener) => listener(detail)).every((said) => said !== false);
+    if (goes) resolve(true);
+  });
+}
+
+/** The address of the page of an answer, when it has one and no value was refused. */
+function pageOf({ data, headers }: { data: unknown; headers: Record<string, unknown> }) {
+  if (!headers["x-inertia"]) return null;
+  const { url, props } = (typeof data === "string" ? JSON.parse(data) : data) as {
+    url: string;
+    props?: { errors?: object };
+  };
+  return Object.keys(props?.errors ?? {}).length > 0 ? null : withoutHash(url);
+}
+
+/**
+ * Follows the pages that are loaded before somebody asks for them. An answer
+ * does not say which request it is of, and one of those is not the answer to a
+ * save that is on its way.
+ */
+const early = {
+  addresses: [] as string[],
+  answers: new WeakSet<object>(),
+  forget(address: string): boolean {
+    const at = early.addresses.indexOf(address);
+    if (at >= 0) early.addresses.splice(at, 1);
+    return at >= 0;
+  },
+  follow(): () => void {
+    const offs = [
+      http.onRequest((request) => {
+        if (request.headers?.["Purpose"] === "prefetch") {
+          early.addresses.push(withoutHash(request.url));
+        }
+        return request;
+      }),
+      http.onResponse((answer) => {
+        const address = early.addresses.length > 0 ? pageOf(answer) : null;
+        if (address && early.forget(address)) early.answers.add(answer);
+        return answer;
+      }),
+      http.onError((error) => void early.forget(withoutHash(error.url ?? ""))),
+    ];
+    return () => {
+      offs.forEach((off) => off());
+      early.addresses.length = 0;
+    };
+  },
+};
+let stopEarly: (() => void) | null = null;
+
 /** The visits of the page that are on their way, and the one that the browser is opening. */
 const onTheWay = new Set<{ address: string }>();
 
@@ -86,12 +143,27 @@ function follow(url: string, options: VisitOptions) {
   const { onAccepted, onFinish, method = "get" } = options;
   const mine = { address: withoutHash(url) };
   let leaves = false;
-  const off = http.onError((error) => {
+  const offAnswer =
+    method === "get"
+      ? () => {}
+      : http.onResponse(async (answer) => {
+          const next = arriving.size > 0 ? pageOf(answer) : null;
+          if (!next || next === withoutHash(window.location.href)) return answer;
+          if (early.answers.has(answer)) return answer;
+          if (await mayOpen(next)) return answer;
+          onAccepted?.();
+          throw new HttpCancelledError(undefined, url);
+        });
+  const off = http.onError(async (error) => {
     const load = fullLoad(error);
     if (!load) return;
     if (withoutHash(error.url ?? "") === mine.address) {
+      if (load.accepted && method !== "get") {
+        const goes = await mayOpen(withoutHash(load.place));
+        onAccepted?.();
+        if (!goes) throw new HttpCancelledError(undefined, error.url);
+      }
       leaves = true;
-      if (load.accepted && method !== "get") onAccepted?.();
     } else if (
       isLate(error) &&
       !load.accepted &&
@@ -102,6 +174,7 @@ function follow(url: string, options: VisitOptions) {
   });
   const stay = () => {
     off();
+    offAnswer();
     onTheWay.delete(mine);
     NEXT_ACTS.forEach((act) => window.removeEventListener(act, stay, true));
   };
@@ -187,6 +260,16 @@ const subscribe: Subscribe = {
     return () => {
       leaving.delete(listener);
       off();
+    };
+  },
+  arrived(listener) {
+    arriving.add(listener);
+    stopEarly ??= early.follow();
+    return () => {
+      arriving.delete(listener);
+      if (arriving.size > 0) return;
+      stopEarly?.();
+      stopEarly = null;
     };
   },
   start: (listener) => router.on("start", () => void listener({})),

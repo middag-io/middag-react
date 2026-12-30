@@ -84,12 +84,13 @@ function Notes({ first, close }) {
 ```
 
 - **`save`** sends the save of this form, which asks nothing. Call `router` inside it, and not after an `await`: only the visit that starts there is the save.
-- **`accepted`** goes in `onAccepted`, for a save whose answer is a page that only the browser opens, such as a payment page. It makes what was sent the saved text before the browser leaves. The text of another form of the screen still asks. See [the answer that is a full load](#full-load).
+- **`accepted`** goes in `onAccepted`, for a save whose answer is a page that only the browser opens, such as a payment page. It makes what was sent the saved text before the browser leaves. The text of another form of the screen still asks. It also comes when the person stays on the page, in the question about another form. See [the answer that is a full load](#full-load).
 - **`ask`** is for what takes the form away and stays on the page. **`leave`** is for what goes to another page.
 
 While something is typed:
 
 - **What updates by itself goes on.** The polling of a block does not stop, also for who leaves the screen open with half a text. In a form, a field that the person changed keeps its text, the one where the cursor is does not change until they leave it, and the others take the new value. After a save that the server took, the form takes all the values of the server, except what was typed after the button was pressed.
+- **The save of another form asks, when its answer is another page.** The question comes after the server took the save and before anything changes on the screen: "Stay here" keeps the page, with the first form saved, and "Leave" opens the next page. With "Stay here", a message that came with that page, such as "Saved", is not shown. When the answer is the same page, or the values were refused, nothing is asked and the text stays.
 - **A new version of the site does not load the page again.** A notice stays on the screen, with a button to do it. When the text is saved or undone, the page loads again by itself. The old page may show old data until then.
 
 ## The answer that is a full load {#full-load}
@@ -101,7 +102,7 @@ The answer to a save may be a page that only the browser opens: a payment page, 
 | `X-Inertia-Location` (with status 409) | open this address with a full load |
 | `X-Middag-Accepted: 1` | the save that this answers was taken |
 
-With both, the connector calls `onAccepted` and the browser leaves with no question. Without the second one the text counts as not saved, and the browser asks before it leaves. That is on purpose: a session that ended also answers with an address, the one of the login, and there nothing was saved.
+With both, the connector calls `onAccepted` and the browser leaves with no question, unless another form of the page has something typed: then the person is asked first, and may stay. Without the second one the text counts as not saved, and the browser asks before it leaves. That is on purpose: a session that ended also answers with an address, the one of the login, and there nothing was saved.
 
 A server of your own sends `X-Middag-Accepted` only when the save is done: never in the answer to a `get`, nor when it refuses the values, the access or the number of requests. If a proxy takes the header away, or CORS does not expose it, the only effect is one question more.
 
@@ -176,12 +177,13 @@ What the components expect of it:
 - **`onError`** gets the errors by field when the server refuses the values, and **`onFinish`** is always the last call.
 - **`reload` with `only`** puts the new props in the page, keeps it mounted, and does not stop another visit.
 - **`onAccepted`** is called right before the browser leaves for the page that a save answered with, and only when the server said that it took the save. How it says it is between the connector and its server: see [the answer that is a full load](#full-load).
+- **`arrived`** is told when the server took what a visit sent and its answer is another page, before the screen, the address or the history change. It is told for a page that only the browser opens too, when the server said that it took the save. When a listener returns `false`, wait: `go` opens the page, and `stay` ends the visit there, with `onAccepted` and `onFinish`. Do not tell it of a `get`, nor when the values were refused, nor when the page is the one on the screen. A connector that never tells it works as before: the text of the other form is lost with the page.
 - **`signal`** stops the visit when it is aborted, and `onFinish` is called then too. [The polling of a block](blocks.md#polling) needs both.
 - **an address of another site** never arrives through the components. Call `visitElsewhere(url, options)` at the start of `visit`, for who calls the connector directly, and refuse an answer that comes from another site, also after a redirect: `fetch` does it with `mode: 'same-origin'`.
 - **the history is the work of the connector.** It writes the entry of each page, and listens to `popstate` to open the page of the back and forward buttons. It asks the listeners of `before` there too, with method `get`, and puts the address back when one returns `false`.
 - **`before` is told inside the call of `visit()`**, not after a promise or a timer. A form knows its own save by it: told later, the save asks whether to lose the text that it is sending.
 - **a visit that a listener of `before` stopped** ends with `onCancel` and `onFinish`, and `again` starts the same one: for the back button, it goes back.
-- **the events** are `before`, `start`, `finish`, `navigate`, `httpException`, `networkError` and `outdated`. The types say what each one carries. `outdated` is only for a connector whose server knows the version of the page: say it before loading the whole page again, and do not when a listener returns `false`.
+- **the events** are `before`, `arrived`, `start`, `finish`, `navigate`, `httpException`, `networkError` and `outdated`. The types say what each one carries. `outdated` is only for a connector whose server knows the version of the page: say it before loading the whole page again, and do not when a listener returns `false`.
 - **props left for later** (`block.deferred`) are loaded by the connector right after the page. The components wait until they are there.
 
 [`examples/fetch-transport`](https://github.com/middag-io/middag-react/tree/main/examples/fetch-transport) in the repository is a whole one, over the browser's `fetch` and `history`: a table, a form, and about 200 lines of connector.

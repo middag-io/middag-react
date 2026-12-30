@@ -15,7 +15,7 @@
  * `rehype-sanitize`. No markup crosses the boundary as a string.
  */
 
-import { useState, type ReactElement } from "react";
+import { useContext, useMemo, useState, type ReactElement } from "react";
 
 import { UnsavedScope } from "@/base/context/UnsavedScope";
 import { useReturnFocus } from "@/base/hooks/useReturnFocus";
@@ -91,6 +91,8 @@ export function ContentDialog({
   const { t } = useTranslation();
   const returnFocus = useReturnFocus(open);
   const [unsavedInside] = useState(() => new Set<UnsavedHolder>());
+  const around = useContext(UnsavedScope);
+  const scopes = useMemo(() => [...around, unsavedInside], [around, unsavedInside]);
 
   return (
     <Dialog
@@ -115,7 +117,7 @@ export function ContentDialog({
             dialog that grows past the viewport takes its own header with it. */}
         <DialogBody className="space-y-6">
           {/* The dialog title is an h2, wherever the dialog was opened from. */}
-          <UnsavedScope.Provider value={unsavedInside}>
+          <UnsavedScope.Provider value={scopes}>
             <HeadingLevelProvider level={3}>{blocks.map(renderBlock)}</HeadingLevelProvider>
           </UnsavedScope.Provider>
         </DialogBody>

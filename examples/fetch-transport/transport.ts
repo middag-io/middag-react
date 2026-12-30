@@ -66,6 +66,14 @@ export function createFetchTransport(first: Page) {
     return go;
   }
 
+  /** Asks who has a text that would be lost before the page that a save answered with opens. */
+  function mayOpen(url: string): Promise<boolean> {
+    return new Promise((resolve) => {
+      const go = () => resolve(true);
+      if (emit("arrived", { url, go, stay: () => resolve(false) })) go();
+    });
+  }
+
   function show(page: Page, keepMounted: boolean) {
     screen = { page, id: keepMounted ? screen.id : screen.id + 1 };
     watchers.forEach((tell) => tell());
@@ -134,9 +142,11 @@ export function createFetchTransport(first: Page) {
 
       const place = response.headers.get("X-Full-Load");
       if (place) {
-        if (method !== "get" && response.headers.get("X-Accepted") === "1") options.onAccepted?.();
         const { href, protocol } = new URL(place, window.location.href);
-        if (/^https?:$/.test(protocol)) window.location.assign(href);
+        const accepted = method !== "get" && response.headers.get("X-Accepted") === "1";
+        const goes = !accepted || (await mayOpen(href));
+        if (accepted) options.onAccepted?.();
+        if (goes && /^https?:$/.test(protocol)) window.location.assign(href);
         outcome = "completed";
       } else if (response.status === 422) {
         const { errors } = (await response.json()) as { errors: Record<string, string> };
@@ -146,6 +156,15 @@ export function createFetchTransport(first: Page) {
       } else {
         const page = (await response.json()) as Page;
         const same = addressOf(page.url) === addressOf(screen.page.url);
+        if (method !== "get" && !same) {
+          const goes = await mayOpen(new URL(page.url, window.location.href).href);
+          mine.signal.throwIfAborted();
+          if (!goes) {
+            options.onAccepted?.();
+            outcome = "completed";
+            return;
+          }
+        }
         if (only) {
           // A part of a page that is no longer on the screen has no place to go.
           if (same) {
