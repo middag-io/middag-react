@@ -29,7 +29,6 @@ vi.mock("sonner", () => ({
 
 /** Labels that no part of this client draws, and why. */
 const NOT_DRAWN: Record<string, string> = {
-  "LinkStatusItem.label": "the cell is not here yet",
   "PageContract.help.title": "the help of a page is of the Pro client",
   "PageContract.help.body": "the help of a page is of the Pro client",
   "PageProps.help.title": "the help of a page is of the Pro client",
@@ -135,6 +134,7 @@ const contract = {
             { key: "name", label: L("DenseTableColumnDef.label") },
             { key: "state", label: "State", variant: "rich_status" },
             { key: "links", label: "Links", variant: "link_group" },
+            { key: "copies", label: "Copies", variant: "link_status" },
             { key: "note", label: "Note", variant: "annotated" },
             { key: "done", label: "Done", variant: "progress" },
           ],
@@ -144,6 +144,7 @@ const contract = {
               name: "Ana",
               state: { label: L("RichStatusValue.label"), tone: "success" },
               links: [{ label: L("LinkGroupItem.label"), icon: "link", href: "/a" }],
+              copies: [{ label: L("LinkStatusItem.label"), href: "/a" }],
               note: { text: "t", badge: { label: L("AnnotatedValue.badge.label"), tone: "info" } },
               done: { value: 1, max: 2, label: L("ProgressValue.label") },
             },

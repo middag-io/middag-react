@@ -1196,6 +1196,14 @@
               "kind": "interface",
               "signature": "extends AnchorHTMLAttributes<HTMLAnchorElement>; href: string; prefetch?: \"hover\" | undefined"
             },
+            "LinkStatusCell": {
+              "kind": "function",
+              "signature": "(props: CellRendererProps): ReactElement"
+            },
+            "LinkStatusItem": {
+              "kind": "interface",
+              "signature": "href?: string | null | undefined; label: Label; status?: RichStatusValue | undefined"
+            },
             "LoadingButton": {
               "kind": "function",
               "signature": "({ loading, loadingText, onClick, children, asChild, ...props }: LoadingButtonProps): ReactElement"

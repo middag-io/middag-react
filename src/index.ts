@@ -59,6 +59,7 @@ export type {
   // Rich column values
   RichStatusValue,
   LinkGroupItem,
+  LinkStatusItem,
   AnnotatedValue,
   ProgressValue,
   // MetricCard

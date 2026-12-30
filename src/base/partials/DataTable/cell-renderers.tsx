@@ -18,6 +18,7 @@ import { resolveTone, toneStyle, type KnownTone } from "@/base/utils/tone";
 import type {
   AnnotatedValue,
   LinkGroupItem,
+  LinkStatusItem,
   ProgressValue,
   RichStatusValue,
 } from "@/contracts/block-data";
@@ -253,6 +254,32 @@ export function LinkGroupCell({ value }: CellRendererProps): ReactElement {
         </Button>
       ))}
     </div>
+  );
+}
+
+/** Links one under the other, each with how it is, in words. */
+export function LinkStatusCell(props: CellRendererProps): ReactElement {
+  const { value } = props;
+  const { t } = useTranslation();
+  if (!Array.isArray(value) || value.length === 0) {
+    return <span className="text-muted-foreground">&mdash;</span>;
+  }
+
+  return (
+    <ul className="space-y-1">
+      {(value as LinkStatusItem[]).map((item, index) => (
+        <li key={index} className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <PageLink
+            href={item.href}
+            onClick={(event) => event.stopPropagation()}
+            className="text-primary hover:underline"
+          >
+            {renderLabel(item.label, t)}
+          </PageLink>
+          {item.status && <RichStatusCell {...props} value={item.status} />}
+        </li>
+      ))}
+    </ul>
   );
 }
 

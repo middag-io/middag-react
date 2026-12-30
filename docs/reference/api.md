@@ -247,7 +247,7 @@ import type { CellRendererProps } from "@middag-io/react";
 | `registerCellRenderer` | `(type: string, component: ComponentType<CellRendererProps>) => void` | Register a custom cell renderer.        |
 | `resolveCellRenderer`  | `(type: string) => ComponentType<CellRendererProps> \| undefined`     | Look up a cell renderer by variant key. |
 
-Built-in variants: text, status, badge, boolean, timestamp, link, rich_status, html, link_group, annotated.
+Built-in variants: text, status, badge, boolean, timestamp, link, rich_status, html, link_group, link_status, annotated.
 
 ## Providers {#providers}
 
