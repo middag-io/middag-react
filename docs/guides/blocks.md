@@ -66,7 +66,8 @@ Every block receives a `block` object with the following properties:
 | `block.key`     | `string`                  | Yes      | Unique key for this block instance within the page.                    |
 | `block.data`    | `TData`                   | Yes      | Typed data payload specific to this block type.                        |
 | `block.title`   | `string`                  | No       | Optional display title rendered by the layout above the block.         |
-| `block.actions` | `Action[]`                | No       | Optional array of action buttons associated with the block.            |
+| `block.subtitle` | `string`                 | No       | Not drawn by the blocks of this package ([what is not drawn](contracts.md#not-drawn)). |
+| `block.actions` | `Action[]`                | No       | Action buttons for a block of your own. The blocks of this package read the actions of their `data`. |
 | `block.meta`    | `Record<string, unknown>` | No       | Arbitrary metadata for presentation hints (polling, fullBleed, etc.).  |
 | `block.variant` | `string`                  | No       | Optional visual variant for the block (e.g. "compact", "card").        |
 
