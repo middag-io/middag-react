@@ -108,6 +108,23 @@ describe("useContractNotifications", () => {
     );
   });
 
+  it.each([
+    ["javascript:alert(1)", undefined, false],
+    ["mailto:office@example.org", undefined, false],
+    ["mailto:office@example.org", { schemes: ["mailto" as const] }, true],
+  ])("offers an action to %s, with %j declared: %s", (href, allowed, offered) => {
+    const notification: Notification = {
+      level: "info",
+      message: "Hello",
+      dismissible: true,
+      action: { id: "open", label: "Open", intent: "primary", target: { kind: "link", href } },
+    };
+    renderHook(() => useContractNotifications([notification], "page", allowed));
+
+    const [, options] = toastMock.info.mock.calls[0]!;
+    expect(options.action?.label).toBe(offered ? "Open" : undefined);
+  });
+
   it("does not repeat on a re-render with the same array", () => {
     const notifications: Notification[] = [{ level: "info", message: "Once", dismissible: true }];
     const { rerender } = renderHook(({ list }) => useContractNotifications(list), {

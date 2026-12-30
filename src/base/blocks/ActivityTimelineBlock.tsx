@@ -18,6 +18,7 @@ import { PageLink } from "@/engine/PageLinks";
 import type { BlockProps } from "@/engine/registries";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
+import { placeOf } from "@/lib/links";
 import { router } from "@/lib/transport";
 import { usePage } from "@/lib/transport-react";
 import { cn } from "@/lib/utils";
@@ -51,11 +52,15 @@ export function ActivityTimelineBlock({
     router.post(href, {}, { preserveState: true, preserveScroll: true, only: [key] });
   };
 
+  // The answer is a part of this page, so only this site can give it.
+  const loadMoreHref =
+    placeOf(data.loadMoreHref, undefined) === "here" ? data.loadMoreHref : undefined;
+
   const handleLoadMore = () => {
-    if (!data.loadMoreHref) return;
+    if (!loadMoreHref) return;
     setIsLoadingMore(true);
     router.get(
-      data.loadMoreHref,
+      loadMoreHref,
       {},
       {
         preserveState: true,
@@ -158,7 +163,7 @@ export function ActivityTimelineBlock({
         </li>
       ))}
 
-      {data.hasMore && (
+      {data.hasMore && loadMoreHref && (
         <li className="flex justify-center pt-2">
           <Button
             variant="ghost"

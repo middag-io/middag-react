@@ -65,7 +65,7 @@ These keys are in the contract, so a page with one of them is valid, but the blo
 
 ## What a link opens {#links}
 
-An address that came from the server opens only when the page allows it: one of the site itself, one that starts with `https:`, and what `PageContract.allowedLinks` declares (`schemes` for `mailto` and `tel`, `origins` for a site with `http:`). Any other is drawn as its text, and a button with one does nothing. It is the same for the blocks, the shells, the notifications, and the links and images inside HTML and Markdown.
+An address that came from the server opens only when the page allows it: one of the site itself, one that starts with `https:`, and what `PageContract.allowedLinks` declares (`schemes` for `mailto` and `tel`, `origins` for a site with `http:`, with its port). No other scheme opens, even when the page declares it. Any other is drawn as its text, and a button with one does nothing. It is the same for the blocks, the shells, the notifications, and the links and images inside HTML and Markdown. The "load more" of a timeline asks only this site, and is not drawn for another address.
 
 In a rich-text field, a new link follows the same rule. One that the saved text already had stays while the field is edited, so that a save does not take it out.
 

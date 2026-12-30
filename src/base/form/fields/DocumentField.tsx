@@ -25,6 +25,7 @@ export { isValidDocument } from "./document-validation";
 interface MaskDef {
   pattern: string;
   maxLength: number;
+  placeholder?: string;
 }
 
 interface ScopedMasks {
@@ -197,9 +198,10 @@ export function DocumentField({
     [onChange, mask.pattern],
   );
 
-  // Resolve placeholder: explicit prop > i18n scoped key > i18n locale key > generic fallback
+  // Resolve placeholder: explicit prop > the mask > i18n scoped key > i18n locale key > generic fallback
   const resolvedPlaceholder =
     placeholder ??
+    mask.placeholder ??
     t(`middag.ui.form.document.${documentType}.${documentScope}`) ??
     t(`middag.ui.form.document.${documentType}`) ??
     t("middag.ui.form.document_placeholder");

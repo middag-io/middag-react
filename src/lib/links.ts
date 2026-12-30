@@ -11,6 +11,9 @@ import { router, type VisitOptions } from "@/lib/transport";
 /** `here` opens inside the app, and `elsewhere` is for the browser. */
 export type LinkPlace = "here" | "elsewhere";
 
+/** The only schemes besides http and https that a page may declare. */
+const DECLARABLE = ["mailto", "tel"];
+
 /** Where an address opens, or null when it does not: it is drawn as text then. */
 export function placeOf(
   href: string | null | undefined,
@@ -34,7 +37,8 @@ export function placeOf(
     if (url.origin === site) return "here";
     return scheme === "https" || allowed?.origins?.includes(url.origin) ? "elsewhere" : null;
   }
-  return allowed?.schemes?.some((one) => one === scheme) ? "elsewhere" : null;
+  const declared = allowed?.schemes?.some((one) => one === scheme);
+  return declared && DECLARABLE.includes(scheme) ? "elsewhere" : null;
 }
 
 export interface OpenLinkOptions extends VisitOptions {

@@ -1,10 +1,10 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import "../setup";
 
 import { activityTimelineData, block } from "../helpers";
-import { mockUsePage } from "../setup";
+import { mockRouter, mockUsePage } from "../setup";
 
 /** Shared props the page always carries (mirrors tests/setup default). */
 const sharedProps = {
@@ -35,6 +35,30 @@ describe("ActivityTimelineBlock", () => {
     expect(screen.getByText("Alice")).toBeDefined();
     expect(screen.getByText("Bob")).toBeDefined();
     expect(screen.getByText("Today")).toBeDefined();
+  });
+
+  it.each([
+    ["/activity?page=2", true],
+    ["https://example.org/more", false],
+    ["http://example.org/more", false],
+    ["//example.org/more", false],
+    [undefined, false],
+  ])("asks for more only of this site: %s", async (loadMoreHref, asks) => {
+    const { ActivityTimelineBlock } = await import("@/base/blocks/ActivityTimelineBlock");
+    const { I18nProvider } = await import("@/i18n/I18nProvider");
+    mockUsePage.mockReturnValue({ props: sharedProps, url: "/test" });
+    mockRouter.get.mockClear();
+    const data = { ...activityTimelineData(), hasMore: true, loadMoreHref };
+    render(
+      <I18nProvider>
+        <ActivityTimelineBlock block={block("activity_timeline", "more", data)} />
+      </I18nProvider>,
+    );
+
+    const more = screen.queryByRole("button", { name: /more/i });
+    expect(more !== null).toBe(asks);
+    if (more) fireEvent.click(more);
+    expect(mockRouter.get.mock.calls.map(([to]) => to)).toEqual(asks ? [loadMoreHref] : []);
   });
 
   it("colours each entry marker from its tone, unknown as neutral", async () => {
