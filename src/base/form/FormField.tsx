@@ -100,8 +100,8 @@ interface FieldTexts {
  * The props of a field with every text translated, so that no input receives a
  * key. The options keep their identity between renders: inputs filter by them.
  */
-function useTranslatedProps(field: FieldDescriptor, t: TFunction): AnyFieldProps {
-  return useMemo(() => {
+function useTranslatedProps(field: FieldDescriptor, value: unknown, t: TFunction): AnyFieldProps {
+  const props = useMemo(() => {
     const { options, ...props } = field.props as OptionFieldProps;
     return {
       ...props,
@@ -111,6 +111,32 @@ function useTranslatedProps(field: FieldDescriptor, t: TFunction): AnyFieldProps
       ...(options ? { options: translateOptions(options, t) } : {}),
     };
   }, [field.props, t]);
+
+  // Only the options that may not be chosen any more depend on the value.
+  const { options } = props;
+  const held = options
+    ?.filter((option) => option.allowed === false && holds(value, option.value))
+    .map((option) => option.value)
+    .join("\n");
+  return useMemo(() => {
+    if (!options?.some((option) => option.allowed === false)) return props;
+    const kept = new Set(held?.split("\n"));
+    return {
+      ...props,
+      options: options
+        .filter((option) => option.allowed !== false || kept.has(option.value))
+        .map((option) =>
+          option.allowed === false
+            ? { ...option, label: t("middag.ui.form.option_not_allowed", { label: option.label }) }
+            : option,
+        ),
+    };
+  }, [props, options, held, t]);
+}
+
+/** Whether an option is the value of the field, or one of its values. */
+function holds(value: unknown, option: string): boolean {
+  return Array.isArray(value) ? value.map(String).includes(option) : String(value ?? "") === option;
 }
 
 /**
@@ -208,7 +234,7 @@ export function FormField({
   const labelId = `${fieldId}-label`;
 
   const { component } = field;
-  const props = useTranslatedProps(field, t);
+  const props = useTranslatedProps(field, value, t);
 
   // Header -- renders just a heading, no label/help/error wrapper.
   if (component === "header") {

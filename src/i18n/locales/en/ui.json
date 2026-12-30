@@ -190,6 +190,7 @@
   "middag.ui.form.file_remove": "Remove {name}",
   "middag.ui.form.multiselect_remove": "Remove {label}",
   "middag.ui.form.multiselect_search": "Search options…",
+  "middag.ui.form.option_not_allowed": "{label} (cannot be chosen any more)",
   "middag.ui.form.multiselect_selected": "{count} selected",
   "middag.ui.form.no_fields": "No fields configured for this form.",
   "middag.ui.form.phone_placeholder": "Phone number",

@@ -30,6 +30,8 @@ import { InputGroupAddon, InputGroupButton } from "@/primitives/reui/input-group
 export interface AutocompleteOption {
   value: string;
   label: string;
+  /** False for the one that the record holds and that may not be chosen again. */
+  allowed?: boolean;
 }
 
 export interface AutocompleteFieldProps {
@@ -157,7 +159,12 @@ export function AutocompleteField({
         </ComboboxEmpty>
         <ComboboxList>
           {filteredValues.map((itemValue) => (
-            <ComboboxItem key={itemValue} value={itemValue} className="px-3 py-2">
+            <ComboboxItem
+              key={itemValue}
+              value={itemValue}
+              disabled={options.find((option) => option.value === itemValue)?.allowed === false}
+              className="px-3 py-2"
+            >
               <TruncatedText className="type-body">{labelOf(itemValue)}</TruncatedText>
             </ComboboxItem>
           ))}

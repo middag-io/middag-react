@@ -32,6 +32,8 @@ export interface EntityOption {
   label: string;
   subtitle?: string;
   avatarUrl?: string;
+  /** False for the one that the record holds and that may not be chosen again. */
+  allowed?: boolean;
 }
 
 export interface EntityPickerFieldProps {
@@ -83,7 +85,9 @@ export function EntityPickerField({
   // current selection's label (the ComboboxInput shows the search text, which is
   // empty on load — without this the field looks unselected despite holding a value).
   const [searchQuery, setSearchQuery] = useState(
-    initialOption && value && initialOption.value === value ? initialOption.label : "",
+    () =>
+      (value && [initialOption, ...(staticOptions ?? [])].find((o) => o?.value === value)?.label) ||
+      "",
   );
   const [asyncOptions, setAsyncOptions] = useState<EntityOption[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -167,26 +171,22 @@ export function EntityPickerField({
   // loaded label) renders blank. Splice the server-provided initialOption in until
   // live results include it.
   const options = useMemo<EntityOption[]>(() => {
-    if (
-      initialOption &&
-      value &&
-      initialOption.value === value &&
-      !baseOptions.some((o) => o.value === value)
-    ) {
-      return [initialOption, ...baseOptions];
-    }
-    return baseOptions;
-  }, [baseOptions, initialOption, value]);
+    if (!value || baseOptions.some((o) => o.value === value)) return baseOptions;
+    const held = [initialOption, ...safeStaticOptions].find((o) => o?.value === value);
+    return held ? [held, ...baseOptions] : baseOptions;
+  }, [baseOptions, initialOption, safeStaticOptions, value]);
 
   // Filter static options locally
   const filteredOptions = useMemo(() => {
     if (isAsync) return options;
-    if (!searchQuery) return options;
+    // The input showing the current selection is not a search.
+    const shown = options.find((o) => o.value === value)?.label;
+    if (!searchQuery || searchQuery === shown) return options;
     const q = searchQuery.toLowerCase();
     return options.filter(
       (o) => o.label.toLowerCase().includes(q) || o.subtitle?.toLowerCase().includes(q),
     );
-  }, [options, searchQuery, isAsync]);
+  }, [options, searchQuery, isAsync, value]);
 
   const handleValueChange = useCallback(
     (val: string | null) => {
@@ -249,6 +249,7 @@ export function EntityPickerField({
             <ComboboxItem
               key={option.value}
               value={option.value}
+              disabled={option.allowed === false}
               className="flex items-center gap-3 px-3 py-2"
             >
               {showAvatars && (

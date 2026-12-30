@@ -57,7 +57,11 @@ export function NativeSelectField({
           {placeholder ?? t("middag.ui.form.select_placeholder")}
         </NativeSelectOption>
         {options.map((option) => (
-          <NativeSelectOption key={option.value} value={option.value}>
+          <NativeSelectOption
+            key={option.value}
+            value={option.value}
+            disabled={option.allowed === false}
+          >
             {option.label}
           </NativeSelectOption>
         ))}

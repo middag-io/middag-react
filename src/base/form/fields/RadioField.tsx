@@ -12,6 +12,8 @@ import { RadioGroup, RadioGroupItem } from "@/primitives/reui/radio-group";
 export interface RadioOption {
   value: string;
   label: string;
+  /** False for the one that the record holds and that may not be chosen again. */
+  allowed?: boolean;
 }
 
 export interface RadioFieldProps {
@@ -58,7 +60,11 @@ export function RadioField({
         const itemId = `${id}-${opt.value}`;
         return (
           <div key={opt.value} className="flex items-center gap-2">
-            <RadioGroupItem value={opt.value} id={itemId} />
+            <RadioGroupItem
+              value={opt.value}
+              id={itemId}
+              disabled={disabled || opt.allowed === false}
+            />
             <Label htmlFor={itemId} className="type-body font-normal">
               {opt.label}
             </Label>
