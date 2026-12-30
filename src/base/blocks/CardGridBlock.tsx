@@ -17,6 +17,7 @@ import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 
 import { useEditablePanel } from "@/base/context/EditablePanelContext";
 import { useInspector } from "@/base/context/InspectorContext";
+import { useMayStillRun } from "@/base/hooks/useMayStillRun";
 import { ConfirmationDialog } from "@/base/partials/ConfirmationDialog";
 import { ContentDialog } from "@/base/partials/ContentDialog";
 import { TruncatedText } from "@/base/partials/TruncatedText";
@@ -76,6 +77,7 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
   const [confirmDialog, setConfirmDialog] = useState<{
     open: boolean;
     confirmation: ActionConfirmation;
+    actionId: string;
     row: Record<string, unknown>;
     href?: string;
     method?: string;
@@ -83,11 +85,22 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
   } | null>(null);
 
   const links = usePageLinks();
+  const mayStillRun = useMayStillRun();
 
   const handleConfirm = useCallback(() => {
     if (!confirmDialog) return;
     const { href, method, isNavigation } = confirmDialog;
     setConfirmDialog(null);
+
+    const { actionId, row: asked } = confirmDialog;
+    const now = asked.id == null ? asked : rows.find(({ id }) => id === asked.id);
+    if (
+      !mayStillRun(
+        visibleRowActions.find(({ id }) => id === actionId),
+        now,
+      )
+    )
+      return;
 
     if (!href) return;
     if (isNavigation) {
@@ -98,7 +111,7 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
       const reqMethod = (method ?? "post") as "post" | "put" | "patch";
       router[reqMethod](href, {} as never, { preserveState: true, only: [reloadKey] });
     }
-  }, [confirmDialog, links, reloadKey]);
+  }, [confirmDialog, links, mayStillRun, reloadKey, rows, visibleRowActions]);
 
   const handleCloseConfirm = useCallback(() => setConfirmDialog(null), []);
 
@@ -144,6 +157,7 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
         setConfirmDialog({
           open: true,
           confirmation: action.confirmation,
+          actionId: action.id,
           row,
           href: resolvedHref,
           method: target.method,

@@ -17,6 +17,7 @@ import {
 
 import { useEditablePanel } from "@/base/context/EditablePanelContext";
 import { useInspector } from "@/base/context/InspectorContext";
+import { useMayStillRun } from "@/base/hooks/useMayStillRun";
 import { usePolling } from "@/base/hooks/usePolling";
 import { ConfirmationDialog } from "@/base/partials/ConfirmationDialog";
 import { ContentDialog } from "@/base/partials/ContentDialog";
@@ -146,12 +147,14 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
   const { open: openPanel, enabled: panelEnabled } = useEditablePanel();
 
   usePolling(block.poll);
+  const mayStillRun = useMayStillRun();
   const links = usePageLinks();
 
   // Confirmation dialog state
   const [confirmDialog, setConfirmDialog] = useState<{
     open: boolean;
     confirmation: ActionConfirmation;
+    actionId: string;
     row: Record<string, unknown>;
     href?: string;
     method?: string;
@@ -378,6 +381,7 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
         setConfirmDialog({
           open: true,
           confirmation: action.confirmation,
+          actionId: action.id,
           row: { count: selectedKeys.length },
           href: target.url,
           method,
@@ -488,6 +492,7 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
           setConfirmDialog({
             open: true,
             confirmation: action.confirmation,
+            actionId: action.id,
             row,
             href: resolvedHref,
             method: target.method,
@@ -530,6 +535,21 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
     if (!confirmDialog) return;
     const { href, method, isNavigation, confirmation, payload } = confirmDialog;
 
+    const { actionId, row: asked } = confirmDialog;
+    const rowKey = asked[rowKeyField];
+    const isAsked = ({ id }: { id: string }) => id === actionId;
+    const mayRun = payload
+      ? mayStillRun(bulkActions.find(isAsked), {})
+      : mayStillRun(
+          allowedByCapability(data.rowActions, can).find(isAsked),
+          // A row with no key cannot be found again.
+          rowKey === undefined ? asked : rows.find((row) => row[rowKeyField] === rowKey),
+        );
+    if (!mayRun) {
+      setConfirmDialog(null);
+      return;
+    }
+
     if (confirmation.waitForPolling) {
       setConfirmDialog((prev) => (prev ? { ...prev, waiting: true } : null));
     } else {
@@ -554,7 +574,17 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
         });
       }
     }
-  }, [confirmDialog, actionReloadKeys, links]);
+  }, [
+    confirmDialog,
+    actionReloadKeys,
+    bulkActions,
+    can,
+    data.rowActions,
+    links,
+    mayStillRun,
+    rowKeyField,
+    rows,
+  ]);
 
   const handleCloseConfirm = useCallback(() => {
     setConfirmDialog(null);

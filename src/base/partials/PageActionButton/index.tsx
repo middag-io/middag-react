@@ -18,6 +18,7 @@ import { useCallback, useState, type ReactElement } from "react";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 
 import { useEditablePanel } from "@/base/context/EditablePanelContext";
+import { useMayStillRun } from "@/base/hooks/useMayStillRun";
 import { ConfirmationDialog } from "@/base/partials/ConfirmationDialog";
 import { ContentDialog } from "@/base/partials/ContentDialog";
 import { buttonPropsForIntent } from "@/base/utils/action-intent";
@@ -49,6 +50,7 @@ export function PageActionButton({ action }: { action: PageAction }): ReactEleme
   const effectiveLoading = isLoading || action.loading === true;
 
   const links = usePageLinks();
+  const mayStillRun = useMayStillRun();
 
   const executeAction = useCallback(() => {
     // A page action has no record of its own, so the panel opens on the record
@@ -124,12 +126,16 @@ export function PageActionButton({ action }: { action: PageAction }): ReactEleme
   }, [confirmation, executeAction]);
 
   const handleConfirm = useCallback(() => {
+    if (!mayStillRun(action, {})) {
+      setShowConfirm(false);
+      return;
+    }
     // Execute FIRST, then close — avoids onOpenChange race condition
     executeAction();
     if (!action.confirmation?.waitForPolling) {
       setShowConfirm(false);
     }
-  }, [action, executeAction]);
+  }, [action, executeAction, mayStillRun]);
 
   const handleCloseConfirm = useCallback(() => {
     setShowConfirm(false);

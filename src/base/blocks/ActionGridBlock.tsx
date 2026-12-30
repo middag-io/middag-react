@@ -13,6 +13,7 @@ import { AlertCircleIcon, CheckmarkCircle01Icon } from "@hugeicons/core-free-ico
 import { HugeiconsIcon } from "@hugeicons/react";
 
 import { useEditablePanel } from "@/base/context/EditablePanelContext";
+import { useMayStillRun } from "@/base/hooks/useMayStillRun";
 import { ConfirmationDialog } from "@/base/partials/ConfirmationDialog";
 import { ContentDialog } from "@/base/partials/ContentDialog";
 import { buttonPropsForIntent } from "@/base/utils/action-intent";
@@ -89,6 +90,7 @@ function ActionCard({ item }: { item: ActionGridBlockData["items"][number] }): R
   const { open: openPanel, enabled: panelEnabled } = useEditablePanel();
 
   const links = usePageLinks();
+  const mayStillRun = useMayStillRun();
 
   const executeAction = useCallback(() => {
     const target = resolveActionTarget(item);
@@ -178,7 +180,7 @@ function ActionCard({ item }: { item: ActionGridBlockData["items"][number] }): R
             open={showConfirm}
             onClose={() => setShowConfirm(false)}
             onConfirm={() => {
-              executeAction();
+              if (mayStillRun(item, {})) executeAction();
               setShowConfirm(false);
             }}
             {...questionOf(item.confirmation, t)}

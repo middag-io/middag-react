@@ -4,6 +4,8 @@
   "crud_delete": "Delete",
   "crud_delete_message": "Delete \"{name}\"?",
   "crud_delete_selected": "Delete the selected items?",
+  "middag.ui.action.changed": "The page changed, and this action is not available any more. Nothing was sent.",
+  "middag.ui.action.running": "This action is already running. Nothing was sent.",
   "middag.ui.action_grid.error": "Error",
   "middag.ui.action_grid.execute": "Execute",
   "middag.ui.action_grid.success": "Success",

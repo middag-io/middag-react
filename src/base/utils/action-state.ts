@@ -8,7 +8,7 @@ import { evaluateCondition } from "@/base/utils/conditions";
 import type { FormCondition } from "@/contracts/block-data";
 import type { ConditionalAction } from "@/contracts/generated";
 
-type StatedAction = Pick<
+export type StatedAction = Pick<
   ConditionalAction,
   "disabled" | "loading" | "visibleWhen" | "disabledWhen" | "loadingWhen" | "disabledReasonField"
 >;

@@ -4,6 +4,8 @@
   "crud_delete": "Excluir",
   "crud_delete_message": "Excluir \"{name}\"?",
   "crud_delete_selected": "Excluir os itens selecionados?",
+  "middag.ui.action.changed": "A página mudou, e esta ação não está mais disponível. Nada foi enviado.",
+  "middag.ui.action.running": "Esta ação já está em andamento. Nada foi enviado.",
   "middag.ui.action_grid.error": "Erro",
   "middag.ui.action_grid.execute": "Executar",
   "middag.ui.action_grid.success": "Sucesso",

@@ -11,6 +11,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import type { TFunction } from "i18next";
 
 import { useEditablePanel } from "@/base/context/EditablePanelContext";
+import { useMayStillRun } from "@/base/hooks/useMayStillRun";
 import { ConfirmationDialog } from "@/base/partials/ConfirmationDialog";
 import { ContentDialog } from "@/base/partials/ContentDialog";
 import { buttonPropsForIntent } from "@/base/utils/action-intent";
@@ -36,6 +37,7 @@ import { warnUnsupportedActionTarget } from "@/lib/actions/unsupported-target";
 import { router } from "@/lib/transport";
 import { Button } from "@/primitives/reui/button";
 import { Skeleton } from "@/primitives/reui/skeleton";
+import { Spinner } from "@/primitives/reui/spinner";
 
 export function DetailPanelBlock({ block }: BlockProps<DetailPanelBlockData>): ReactElement {
   const { t } = useTranslation();
@@ -104,6 +106,7 @@ function SectionActionButton({ action }: { action: ExecutableAction }): ReactEle
   const { open: openPanel, enabled: panelEnabled } = useEditablePanel();
 
   const links = usePageLinks();
+  const mayStillRun = useMayStillRun();
 
   const executeAction = useCallback(() => {
     const target = resolveActionTarget(action);
@@ -168,9 +171,13 @@ function SectionActionButton({ action }: { action: ExecutableAction }): ReactEle
         {...buttonPropsForIntent(action.intent, "outline")}
         size="sm"
         onClick={handleClick}
-        disabled={action.disabled}
+        disabled={action.disabled || action.loading}
       >
-        {Icon && <HugeiconsIcon icon={Icon} className="icon-sm mr-1.5" />}
+        {action.loading ? (
+          <Spinner className="icon-sm mr-1.5" />
+        ) : (
+          Icon && <HugeiconsIcon icon={Icon} className="icon-sm mr-1.5" />
+        )}
         {renderLabel(action.label, t)}
       </Button>
       {action.target?.kind === "modal" && (
@@ -187,7 +194,7 @@ function SectionActionButton({ action }: { action: ExecutableAction }): ReactEle
           open={showConfirm}
           onClose={() => setShowConfirm(false)}
           onConfirm={() => {
-            executeAction();
+            if (mayStillRun(action, {})) executeAction();
             setShowConfirm(false);
           }}
           {...questionOf(confirmation, t)}
