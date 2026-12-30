@@ -1,10 +1,11 @@
 /** The Inertia connector of the transport port of `@middag-io/react`. */
-import { router } from "@inertiajs/core";
+import { http, HttpCancelledError, HttpResponseError, router } from "@inertiajs/core";
 import {
   visitElsewhere,
   type Transport,
   type TransportEvents,
   type TransportListener,
+  type VisitMethod,
   type VisitOptions,
 } from "@middag-io/react";
 
@@ -52,6 +53,32 @@ export function mayLeave(url: string, again: () => void): boolean {
   return [...leaving].every((listener) => listener(detail) !== false);
 }
 
+const withoutHash = (url: string) => new URL(url, window.location.href).href.split("#")[0];
+
+/**
+ * Inertia loads the whole page again when the server answers that this page is
+ * of an old version. This one asks before.
+ */
+function watchVersion(listener: TransportListener<"outdated">): () => void {
+  const methods = new Map<string, string>();
+  const offRequest = http.onRequest((request) => {
+    methods.set(request.url, request.method);
+    return request;
+  });
+  const offError = http.onError((error) => {
+    if (!(error instanceof HttpResponseError) || error.response.status !== 409) return;
+    const place = error.response.headers["x-inertia-location"];
+    // Another place is where the server sends the person, and not a new version.
+    if (!place || withoutHash(place) !== withoutHash(window.location.href)) return;
+    const method = (methods.get(error.url ?? "") ?? "get") as VisitMethod;
+    if (listener({ method }) === false) throw new HttpCancelledError(undefined, error.url);
+  });
+  return () => {
+    offRequest();
+    offError();
+  };
+}
+
 type Subscribe = {
   [K in keyof TransportEvents]: (listener: TransportListener<K>) => () => void;
 };
@@ -89,6 +116,7 @@ const subscribe: Subscribe = {
       "httpException",
       ({ detail }) => void listener({ status: Number(detail.response.status) }),
     ),
+  outdated: watchVersion,
   networkError: (listener) =>
     router.on("networkError", ({ detail }) => void listener({ error: detail.error })),
 };

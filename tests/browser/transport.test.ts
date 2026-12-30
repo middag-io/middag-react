@@ -431,6 +431,99 @@ describe.each(ENGINES)("in %s", (_engine, type) => {
     });
   });
 
+  describe("with Inertia, when the server has a new version", () => {
+    const publish = (version: string) => context.request.get(`${server.url}/publish/${version}`);
+    const notice = () => page.getByText("There is a new version of this page.");
+    let questions: string[];
+
+    beforeEach(async () => {
+      await start(`${server.url}/i/edit`);
+      questions = [];
+      page.on("dialog", (dialog) => {
+        questions.push(dialog.type());
+        void dialog.accept();
+      });
+      await page.getByText(/^tick \d/).waitFor();
+    });
+    afterEach(async () => {
+      await publish("1");
+    });
+
+    it("keeps the text while a part updates by itself, and loads again when it is undone", async () => {
+      await title().fill("my text");
+      const ticks = () => page.getByText(/^tick \d/).innerText();
+      const before = await ticks();
+      await settles(async () => (await ticks()) !== before, true);
+      expect(await title().inputValue()).toBe("my text");
+
+      await publish("2");
+      await notice().waitFor();
+      await page.waitForTimeout(800);
+      expect(await notice().count()).toBe(1);
+      expect(await neverReloaded()).toBe(true);
+      expect(await title().inputValue()).toBe("my text");
+
+      // Taken back to what the server had last: nothing is unsaved.
+      await title().fill(`saved ${(await ticks()).slice("tick ".length)}`);
+      await settles(neverReloaded, false);
+      await heading();
+      await page.waitForTimeout(500);
+      expect(await notice().count()).toBe(0);
+      expect(questions).toEqual([]);
+    });
+
+    it("never moves the cursor nor changes the field where it is", async () => {
+      const ticks = () => page.getByText(/^tick \d/).innerText();
+      const passes = async (times: number) => {
+        for (let n = 0; n < times; n += 1) {
+          const before = await ticks();
+          await settles(async () => (await ticks()) !== before, true);
+        }
+      };
+      const caret = () =>
+        title().evaluate((input: HTMLInputElement) => [input.selectionStart, input.selectionEnd]);
+
+      await title().focus();
+      const opened = await title().inputValue();
+      await title().evaluate((input: HTMLInputElement) => input.setSelectionRange(2, 4));
+      await passes(2);
+      expect([await title().inputValue(), await caret()]).toEqual([opened, [2, 4]]);
+
+      await page.keyboard.type("X");
+      await passes(2);
+      await page.keyboard.type("Y");
+      expect(await title().inputValue()).toBe(`${opened.slice(0, 2)}XY${opened.slice(4)}`);
+      expect(await caret()).toEqual([4, 4]);
+    });
+
+    it("asks once when the person leaves by a link", async () => {
+      await title().fill("my text");
+      await publish("2");
+      await link("Other").click();
+      await question().waitFor();
+      await answer("Leave");
+      await settles(at, "/i/other");
+      await settles(neverReloaded, false);
+      expect(await heading()).toBe("Other page");
+      expect(questions).toEqual([]);
+    });
+
+    it("keeps the text of a save that nobody knows if it arrived", async () => {
+      await title().fill("again");
+      await publish("2");
+      await page.getByRole("button", { name: "Save" }).click();
+      await page.getByText("we do not know if the save arrived").waitFor();
+      expect(await title().inputValue()).toBe("again");
+      expect(await neverReloaded()).toBe(true);
+    });
+
+    it("loads again at once when nothing is typed", async () => {
+      await publish("2");
+      await settles(neverReloaded, false);
+      expect(await heading()).toBe("Edit page");
+    });
+  });
+
   it("with fetch, does not follow the server to another site", async () => {
     await start(`${server.url}/f/other`);
     other.asked.length = 0;

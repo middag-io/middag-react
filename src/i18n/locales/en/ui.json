@@ -310,5 +310,9 @@
   "middag.ui.validation.phone_invalid": "Invalid phone number.",
   "middag.ui.validation.required": "This field is required.",
   "middag.ui.validation.time": "Enter a time as HH:mm.",
-  "middag.ui.validation.url": "Invalid URL."
+  "middag.ui.validation.url": "Invalid URL.",
+  "middag.ui.version.new": "There is a new version of this page. What you typed is still here: finish it, and then load the page again.",
+  "middag.ui.version.reload": "Load again",
+  "middag.ui.version.sent": "This page changed while it was being saved, and we do not know if the save arrived. What you typed is still here. Copy it if you need to, and load the page again to see.",
+  "middag.ui.version.stuck": "This page changed and could not be opened. Try again in a few minutes. If it goes on, tell the administrator."
 }

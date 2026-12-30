@@ -9,10 +9,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FormPanelBlock } from "@/base/blocks/FormPanelBlock";
 import { useEditablePanel } from "@/base/context/EditablePanelContext";
 import { ContentDialog } from "@/base/partials/ContentDialog";
+import { NavErrorBoundary } from "@/base/partials/NavErrorBoundary";
 import { EditablePanelProvider } from "@/base/shell/partials/EditablePanelProvider";
 import { InlineEditablePanel } from "@/base/shell/partials/InlineEditablePanel";
 import type { FormPanelBlockData, FormSchemaNode } from "@/contracts/block-data";
-import type { BlockDescriptor } from "@/contracts/page-contract";
+import type { BlockDescriptor, PageContract } from "@/contracts/page-contract";
+import { ContractPage } from "@/engine/ContractPage";
 import { registerDefaults } from "@/engine/register-defaults";
 import { I18nProvider } from "@/i18n/I18nProvider";
 import { TEST_IDS } from "@/lib/test-ids";
@@ -22,6 +24,7 @@ import { Link, TransportProvider } from "@/lib/transport-react";
 type Before = TransportListener<"before">;
 
 let before: Set<Before>;
+let outdated: Set<TransportListener<"outdated">>;
 /** The visits that nobody stopped. */
 let gone: { url: string; options: VisitOptions }[];
 
@@ -38,7 +41,7 @@ const transport: Transport = {
   },
   reload: (options) => transport.visit("/here", { only: [], ...options }),
   on(event, listener) {
-    const set = { before }[event as string] as Set<unknown> | undefined;
+    const set = { before, outdated }[event as string] as Set<unknown> | undefined;
     set?.add(listener);
     return () => void set?.delete(listener);
   },
@@ -107,6 +110,7 @@ const closeThePage = () => {
 
 beforeEach(() => {
   before = new Set();
+  outdated = new Set();
   gone = [];
   window.sessionStorage.clear();
   // An answer of the test before holds until the person does something.
@@ -389,5 +393,153 @@ describe("new values from the server", () => {
     expect(await screen.findByText("TAKEN")).toBeVisible();
     expect(valueOf("Name")).toBe("Bia");
     expect(closeThePage()).toBe(true);
+  });
+});
+
+describe("a new version", () => {
+  const reload = vi.fn();
+  const realLocation = window.location;
+
+  beforeEach(() => {
+    reload.mockReset();
+    Object.defineProperty(window, "location", {
+      configurable: true,
+      value: {
+        href: realLocation.href,
+        origin: realLocation.origin,
+        pathname: "/",
+        search: "",
+        reload,
+      },
+    });
+  });
+  afterEach(() => {
+    Object.defineProperty(window, "location", { configurable: true, value: realLocation });
+  });
+
+  const NOTICE = /There is a new version of this page/;
+  const contract = (version: string, blocks = [formBlock({ name: "Ana" })]) =>
+    ({
+      version,
+      shell: "immersive",
+      page: { key: "p", title: "Page" },
+      layout: { template: "stack", regions: { content: blocks } },
+    }) as unknown as PageContract;
+  const show = (received: PageContract) => page(<ContractPage contract={received} />, received);
+
+  it("k08: loads the page again once, and then tells the person", () => {
+    render(show(contract("9")));
+    expect(reload).toHaveBeenCalledTimes(1);
+    cleanup();
+
+    render(show(contract("9")));
+    expect(reload).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "This page changed and could not be opened",
+    );
+  });
+
+  it("k09: waits while something is typed, with a notice that stays", async () => {
+    const { rerender } = render(show(contract("2")));
+    await screen.findByLabelText("Name");
+    type("Name", "Bia");
+    await act(async () => {});
+
+    rerender(show(contract("9", [])));
+    expect(await screen.findByText(NOTICE)).toBeVisible();
+    expect(valueOf("Name")).toBe("Bia");
+    expect(reload).not.toHaveBeenCalled();
+
+    // The person decides. The browser asks about the text by itself.
+    fireEvent.click(screen.getByRole("button", { name: "Load again" }));
+    expect(reload).toHaveBeenCalledTimes(1);
+    expect(screen.getByText(NOTICE)).toBeVisible();
+    expect(closeThePage()).toBe(true);
+
+    type("Name", "Ana");
+    await waitFor(() => expect(reload).toHaveBeenCalledTimes(2));
+  });
+
+  it("holds the full load that the server asked for, and does it when the text is undone", async () => {
+    render(show(contract("2")));
+    await screen.findByLabelText("Name");
+    const tell = () => [...outdated].map((listener) => listener({ method: "get" }));
+    expect(tell()).toEqual([]);
+
+    type("Name", "Bia");
+    await act(async () => expect(tell()).toEqual([false]));
+    await act(async () => expect(tell()).toEqual([false]));
+    expect(await screen.findAllByText(NOTICE)).toHaveLength(1);
+
+    type("Name", "Ana");
+    await waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
+    expect(tell()).toEqual([]);
+  });
+
+  describe("when a file of the page is gone", () => {
+    const missing = (name: string): never => {
+      throw new TypeError(`Failed to fetch dynamically imported module: https://x/${name}.js`);
+    };
+    const Gone = ({ name }: { name: string }) => missing(name);
+    const part = (name: string) => (
+      <NavErrorBoundary>
+        <Gone name={name} />
+      </NavErrorBoundary>
+    );
+    beforeEach(() => void vi.spyOn(console, "error").mockImplementation(() => {}));
+
+    it("loads the page again once for each file", () => {
+      render(page(part("a-1")));
+      expect(reload).toHaveBeenCalledTimes(1);
+      cleanup();
+      render(
+        page(
+          <>
+            {part("a-1")}
+            {part("b-1")}
+          </>,
+        ),
+      );
+      expect(reload).toHaveBeenCalledTimes(2);
+      cleanup();
+      render(
+        page(
+          <>
+            {part("b-1")}
+            {part("a-1")}
+          </>,
+        ),
+      );
+      expect(reload).toHaveBeenCalledTimes(2);
+    });
+
+    it("does not with no network, nor for another error", () => {
+      vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+      render(page(part("a-1")));
+      vi.restoreAllMocks();
+      const Broken = (): never => {
+        throw new Error("boom");
+      };
+      render(page(<NavErrorBoundary children={<Broken />} />));
+      expect(reload).not.toHaveBeenCalled();
+    });
+
+    it("waits while something is typed", async () => {
+      const both = (name: string | null) =>
+        page(
+          <>
+            <FormPanelBlock block={formBlock({ name: "Ana" }) as never} />
+            {name && part(name)}
+          </>,
+        );
+      const { rerender } = render(both(null));
+      type("Name", "Bia");
+      rerender(both("a-1"));
+      await act(async () => {});
+      expect(reload).not.toHaveBeenCalled();
+      expect(valueOf("Name")).toBe("Bia");
+      type("Name", "Ana");
+      await waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
+    });
   });
 });

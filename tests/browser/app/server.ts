@@ -77,6 +77,23 @@ const PAGES: Record<string, (base: string, ticks: number) => unknown> = {
         poll: { endpoint: "", intervalMs: 300, pauseWhenHidden: true },
       },
     ]),
+  edit: (base, ticks) => {
+    const [form, menu] = (PAGES.new!(base, 0) as ReturnType<typeof contract>).layout.regions
+      .content;
+    return contract("edit", "Edit page", [
+      {
+        ...form,
+        data: {
+          ...(form!.data as Block),
+          action: `${base}/save-edit`,
+          // Another one each time, as when somebody else saves.
+          values: { title: `saved ${ticks}` },
+        },
+      },
+      menu!,
+      ...(PAGES.poll!(base, ticks) as ReturnType<typeof contract>).layout.regions.content,
+    ]);
+  },
   new: (base) =>
     contract("form", "Form page", [
       {
@@ -127,6 +144,8 @@ function titleOf(body: string): string {
 function host(): Plugin {
   const log: Entry[] = [];
   let ticks = 0;
+  /** Of the site. A page of another one is told to load again. */
+  let version = "1";
   let refused: Record<string, string> | null = null;
 
   async function answer(
@@ -157,13 +176,20 @@ function host(): Plugin {
       response.end("broken");
       return;
     }
+    const old = ask("x-inertia-version");
+    if (old && old !== version && request.method === "GET") {
+      response.statusCode = 409;
+      response.setHeader("X-Inertia-Location", `http://${request.headers.host}${request.url}`);
+      response.end();
+      return;
+    }
     if (name === "away") {
       response.statusCode = 303;
       response.setHeader("Location", elsewhere);
       response.end();
       return;
     }
-    if (name === "save") {
+    if (name === "save" || name === "save-edit") {
       const stays = titleOf(body) === "again";
       const bad = !stays && titleOf(body) !== "good";
       if (bad && kind === "f") {
@@ -173,11 +199,15 @@ function host(): Plugin {
       }
       refused = bad ? { title: "REFUSED" } : null;
       response.statusCode = 303;
-      response.setHeader("Location", bad || stays ? `${base}/new` : base);
+      response.setHeader(
+        "Location",
+        name === "save-edit" ? `${base}/edit` : bad || stays ? `${base}/new` : base,
+      );
       response.end();
       return;
     }
 
+    if (name === "edit") ticks += 1;
     if (name === "poll" && !only) ticks = 0;
     if (name === "poll" && only) {
       ticks += 1;
@@ -204,7 +234,7 @@ function host(): Plugin {
       props,
       url: request.url,
       ...(kind === "i"
-        ? { version: "1", ...(later ? { deferredProps: { default: later } } : {}) }
+        ? { version, ...(later ? { deferredProps: { default: later } } : {}) }
         : later
           ? { later }
           : {}),
@@ -239,7 +269,12 @@ function host(): Plugin {
           response.end(JSON.stringify(log.splice(0)));
           return;
         }
-        const [, kind, name = ""] = /^\/(i|f)(?:\/(\w+))?$/.exec(pathname) ?? [];
+        if (pathname.startsWith("/publish/")) {
+          version = pathname.slice("/publish/".length);
+          response.end();
+          return;
+        }
+        const [, kind, name = ""] = /^\/(i|f)(?:\/([\w-]+))?$/.exec(pathname) ?? [];
         if (!kind) {
           next();
           return;

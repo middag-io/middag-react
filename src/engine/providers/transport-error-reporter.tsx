@@ -27,6 +27,7 @@ import { useTranslation } from "@/i18n/useTranslation";
 import { router } from "@/lib/transport";
 
 import { useErrorReporter } from "./error-reporter";
+import { isMissingFile, reloadForMissingFile } from "./new-version";
 
 export function TransportErrorReporter({ children }: { children: ReactNode }) {
   const reporter = useErrorReporter();
@@ -48,7 +49,9 @@ export function TransportErrorReporter({ children }: { children: ReactNode }) {
         component: "transport",
         action: "networkError",
       });
-      toast.error(t("middag.ui.errors.network"));
+      // The file of the next page is gone, and not the connection.
+      if (isMissingFile(event.error)) reloadForMissingFile(event.error);
+      else toast.error(t("middag.ui.errors.network"));
     });
 
     return () => {

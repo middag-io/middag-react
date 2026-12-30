@@ -62,6 +62,12 @@ export interface TransportEvents {
   navigate: Record<string, never>;
   /** The server answered with an error that is no page. */
   httpException: { status: number };
+  /**
+   * The server has another version of this page, and the answer to a request of
+   * `method` was to load the whole page again. A listener that returns `false`
+   * keeps the page as it is, and the request ends there.
+   */
+  outdated: { method: VisitMethod };
   /** The request never completed. */
   networkError: { error: Error };
 }

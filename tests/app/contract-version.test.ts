@@ -14,6 +14,7 @@ import {
   isKnownContractVersion,
   shouldReloadForContractVersion,
 } from "@/engine/contract-version";
+import { holdUnsaved } from "@/lib/unsaved";
 
 describe("contract version guard", () => {
   afterEach(() => {
@@ -44,6 +45,15 @@ describe("contract version guard", () => {
     expect(shouldReloadForContractVersion("3")).toBe(false);
     expect(applyContractVersion("3", reload)).toBe(false);
     expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not reload while something is typed, and does it after", () => {
+    const reload = vi.fn();
+    const saved = holdUnsaved({ ask: () => {} });
+    expect(applyContractVersion("3", reload)).toBe(false);
+    expect(reload).not.toHaveBeenCalled();
+    saved();
+    expect(applyContractVersion("3", reload)).toBe(true);
   });
 
   it("reloads again for another unknown version", () => {

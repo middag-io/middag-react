@@ -474,7 +474,7 @@
             },
             "ContractPage": {
               "kind": "function",
-              "signature": "({ contract, overlay, shellMode, }: ContractPageProps): ReactElement"
+              "signature": "({ contract: received, overlay, shellMode, }: ContractPageProps): ReactElement"
             },
             "ContractPageProps": {
               "kind": "interface",
@@ -1926,7 +1926,7 @@
             },
             "TransportEvents": {
               "kind": "interface",
-              "signature": "before: { url: string; method: VisitMethod; partial: boolean; again: () => void; }; finish: { outcome: \"completed\" | \"interrupted\" | \"failed\"; }; httpException: { status: number; }; navigate: Record<string, never>; networkError: { error: Error; }; start: Record<string, never>"
+              "signature": "before: { url: string; method: VisitMethod; partial: boolean; again: () => void; }; finish: { outcome: \"completed\" | \"interrupted\" | \"failed\"; }; httpException: { status: number; }; navigate: Record<string, never>; networkError: { error: Error; }; outdated: { method: VisitMethod; }; start: Record<string, never>"
             },
             "TransportListener": {
               "kind": "type",

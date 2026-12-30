@@ -1,6 +1,7 @@
 /**
  * useUnsavedChanges — a form says here that it has something typed and not
  * saved, and leaving asks first: a link, the back button, closing the page.
+ * While it is so, a new version of the site does not load the page again.
  *
  * Draw the question with `<UnsavedChangesDialog unsaved={unsaved} />`.
  *
@@ -15,6 +16,7 @@
 import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 import { UnsavedScope } from "@/base/context/UnsavedScope";
+import { reloadWhenSaved } from "@/engine/providers/new-version";
 import { router } from "@/lib/transport";
 import {
   firstUnsaved,
@@ -53,6 +55,11 @@ export function useUnsavedChanges(unsaved: boolean): UnsavedChanges {
       if (firstUnsaved() === holder) holder.ask(() => leaveUnsaved(again));
       return false;
     });
+    const offOutdated = router.on("outdated", ({ method }) => {
+      if (mayLeaveUnsaved()) return undefined;
+      reloadWhenSaved(undefined, method !== "get");
+      return false;
+    });
     const onUnload = (event: BeforeUnloadEvent) => {
       if (!mayLeaveUnsaved()) event.preventDefault();
     };
@@ -61,6 +68,7 @@ export function useUnsavedChanges(unsaved: boolean): UnsavedChanges {
     return () => {
       window.removeEventListener("beforeunload", onUnload);
       offBefore();
+      offOutdated();
       around?.delete(holder);
       release();
       setAsked(null);
