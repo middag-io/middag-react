@@ -15,6 +15,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { useEditablePanel } from "@/base/context/EditablePanelContext";
 import { ConfirmationDialog } from "@/base/partials/ConfirmationDialog";
 import { ContentDialog } from "@/base/partials/ContentDialog";
+import { buttonPropsForIntent } from "@/base/utils/action-intent";
 import { useHeadingLevel } from "@/base/utils/heading-level";
 import { getIcon } from "@/base/utils/icons";
 import { questionOf } from "@/base/utils/question-of";
@@ -154,7 +155,7 @@ function ActionCard({ item }: { item: ActionGridBlockData["items"][number] }): R
             `loading` implies disabled, because resubmitting during processing
             is what the flag exists to prevent. */}
         <Button
-          variant="outline"
+          {...buttonPropsForIntent(item.intent, "outline")}
           size="sm"
           className="w-full"
           onClick={handleClick}

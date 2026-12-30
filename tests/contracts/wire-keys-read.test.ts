@@ -52,7 +52,6 @@ const IGNORED: Record<string, string> = {
   "TableDisplayOptions.selectable": "table display options are not read by the Community client",
   "TableDisplayOptions.sortColumn": "table display options are not read by the Community client",
   "TableDisplayOptions.sortDirection": "table display options are not read by the Community client",
-  "ActionGridItem.intent": "every card of the grid has the same button",
   "DenseTableColumnDef.options": "no cell of the Community client has options",
   "DenseTablePagination.lastPage":
     "the Community client derives the last page from total and perPage",
