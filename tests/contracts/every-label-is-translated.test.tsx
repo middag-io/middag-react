@@ -10,6 +10,7 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import "../setup";
+import "../lazy-fields";
 
 import type { PageContract } from "@/contracts/page-contract";
 import { ContractPage } from "@/engine/ContractPage";

@@ -11,6 +11,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 // Side-effect import first: registers the Inertia mocks before the components load.
 import "../setup";
+import "../lazy-fields";
 
 import { FormField, type FieldDescriptor } from "@/base/form/FormField";
 import { DataTable } from "@/base/partials/DataTable";

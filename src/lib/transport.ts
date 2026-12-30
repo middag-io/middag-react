@@ -130,6 +130,9 @@ export interface PollHandle {
   stop: () => void;
 }
 
+/** A poll with no answer in this time is always stopped, unless the interval is longer. */
+const LONGEST_POLL_MS = 60_000;
+
 /** While the tab is hidden, one poll in this many goes out. */
 const HIDDEN_EVERY = 10;
 
@@ -203,8 +206,10 @@ export const router = {
     getTransport().on(event, listener),
 
   /**
-   * Reloads at an interval. A request still running when the next one is due is
-   * stopped, so a server that hangs never ends the polling.
+   * Reloads at an interval, one request at a time. One that is still running when
+   * the next is due is stopped, so a server that hangs never ends the polling, and
+   * the next one gets twice the time. Without that, a server slower than the
+   * interval would have every request stopped, and the page would never change.
    */
   poll(
     intervalMs: number,
@@ -213,22 +218,45 @@ export const router = {
   ): PollHandle {
     let running: AbortController | null = null;
     let hidden = 0;
+    /** In intervals: how long a request may take, and for how long this one runs. */
+    let patience = 1;
+    let taken = 0;
+    const mostPatience = Math.max(1, Math.ceil(LONGEST_POLL_MS / intervalMs));
     const timer = setInterval(() => {
+      taken += 1;
       hidden = document.hidden && !keepAlive ? hidden + 1 : 0;
       if (hidden > 0 && hidden % HIDDEN_EVERY !== 1) return;
-      running?.abort();
+      if (running) {
+        if (taken < patience) return;
+        patience = Math.min(patience * 2, mostPatience);
+        running.abort();
+      }
       const mine = new AbortController();
       running = mine;
+      taken = 0;
       getTransport().reload({
         preserveErrors: true,
         ...options,
         signal: mine.signal,
         onFinish: () => {
-          if (running === mine) running = null;
+          if (running === mine) {
+            running = null;
+            // The next one gets the time that this one needed, and not the longest ever.
+            // One that was stopped needed more: some transports end it right here.
+            if (!mine.signal.aborted) patience = taken + 1;
+          }
           options.onFinish?.();
         },
       });
     }, intervalMs);
-    return { stop: () => clearInterval(timer) };
+    return {
+      stop: () => {
+        clearInterval(timer);
+        // Its answer is about a page that may not be on the screen any more.
+        const last = running;
+        running = null;
+        last?.abort();
+      },
+    };
   },
 };

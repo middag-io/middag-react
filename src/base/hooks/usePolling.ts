@@ -9,8 +9,8 @@
  *   - stopAfterMs      → stop polling after this elapsed time (optional)
  *   - endpoint         → server-side hint; the same-page reload refreshes the contract
  *
- * `router.poll` stops a request that is still running when the next one is due and
- * slows down in a hidden tab. The effect re-arms when the poll config changes, so
+ * `router.poll` has one request running at a time, gives a slow server more time,
+ * and slows down in a hidden tab. The effect re-arms when the poll config changes, so
  * the server can start/stop/retune polling by sending a new contract.
  */
 

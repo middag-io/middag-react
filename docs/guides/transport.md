@@ -176,7 +176,7 @@ What the components expect of it:
 - **`onError`** gets the errors by field when the server refuses the values, and **`onFinish`** is always the last call.
 - **`reload` with `only`** puts the new props in the page, keeps it mounted, and does not stop another visit.
 - **`onAccepted`** is called right before the browser leaves for the page that a save answered with, and only when the server said that it took the save. How it says it is between the connector and its server: see [the answer that is a full load](#full-load).
-- **`signal`** stops the visit when it is aborted. The polling of a block needs it.
+- **`signal`** stops the visit when it is aborted, and `onFinish` is called then too. [The polling of a block](blocks.md#polling) needs both.
 - **an address of another site** never arrives through the components. Call `visitElsewhere(url, options)` at the start of `visit`, for who calls the connector directly, and refuse an answer that comes from another site, also after a redirect: `fetch` does it with `mode: 'same-origin'`.
 - **the history is the work of the connector.** It writes the entry of each page, and listens to `popstate` to open the page of the back and forward buttons. It asks the listeners of `before` there too, with method `get`, and puts the address back when one returns `false`.
 - **`before` is told inside the call of `visit()`**, not after a promise or a timer. A form knows its own save by it: told later, the save asks whether to lose the text that it is sending.

@@ -473,9 +473,51 @@ describe.each(ENGINES)("in %s", (_engine, type) => {
       expect(errors.filter((message) => !message.includes("Network error"))).toEqual([]);
     });
 
+    it("polls a server that is slower than the interval", async () => {
+      await start(`${server.url}${base}/slow-poll`);
+      const tick = async () =>
+        Number(
+          (
+            await page
+              .getByText(/^tick \d+$/)
+              .first()
+              .innerText()
+          ).slice(5),
+        );
+      await expect.poll(tick, { timeout: 8000, interval: 50 }).toBeGreaterThan(0);
+      const first = await tick();
+      await expect.poll(tick, { timeout: 8000, interval: 50 }).toBeGreaterThan(first);
+
+      // One is on its way, and its answer does not bring the old page back.
+      await page.evaluate((address) => window.router.visit(address), `${base}/other`);
+      await settles(heading, "Other page");
+      await page.waitForTimeout(1500);
+      expect(await heading()).toBe("Other page");
+      expect(errors).toEqual([]);
+    });
+
+    it("gives twice the time to each request of a server that says nothing", async () => {
+      const sent: number[] = [];
+      context.on("request", (request) => {
+        if (request.url().endsWith("/silent-poll") && request.resourceType() !== "document") {
+          sent.push(Date.now());
+        }
+      });
+      await start(`${server.url}${base}/silent-poll`);
+      await expect.poll(() => sent.length, { timeout: 12_000 }).toBeGreaterThanOrEqual(5);
+      const given = sent.slice(1).map((at, index) => at - sent[index]!);
+      // One, two, four and eight intervals. One more each time would be 4 after 3.
+      expect(given[3]! / given[2]!).toBeGreaterThan(1.7);
+      expect(errors).toEqual([]);
+    });
+
     it("polls, also when one answer never comes, and stops with the page", async () => {
       await start(`${server.url}${base}/poll`);
-      await seen("tick 4");
+      // The answer of one may come with the next one, so not every tick is on the screen.
+      await page
+        .getByText(/^tick ([4-9]|\d\d+)$/)
+        .first()
+        .waitFor();
       const parts = (await log()).filter((entry) => entry.only !== "");
       expect(parts.length).toBeGreaterThanOrEqual(4);
       expect(new Set(parts.map((entry) => entry.only))).toEqual(new Set(["contract"]));
@@ -580,6 +622,27 @@ describe.each(ENGINES)("in %s", (_engine, type) => {
       await publish("3");
       await answer("Leave");
       await settles(at, "/i/slow");
+      expect(await heading()).toBe("Other page");
+      expect(questions).toEqual([]);
+    });
+
+    it("says it, and asks before leaving, with a server slower than the interval", async () => {
+      await page.route("**/i/edit", async (route) => {
+        const isPart = "x-inertia-partial-data" in route.request().headers();
+        if (isPart) await new Promise((done) => setTimeout(done, 700));
+        // The page may have stopped it.
+        await route.continue().catch(() => {});
+      });
+      await title().fill("my text");
+      await publish("2");
+      await notice().waitFor();
+      expect(await title().inputValue()).toBe("my text");
+      await link("Other").click();
+      await question().waitFor();
+      await answer("Leave");
+      await settles(at, "/i/other");
+      await page.waitForTimeout(1500);
+      expect(at()).toBe("/i/other");
       expect(await heading()).toBe("Other page");
       expect(questions).toEqual([]);
     });

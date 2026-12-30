@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import "../setup";
+import "../lazy-fields";
 
 import { FormField, type FieldDescriptor } from "@/base/form/FormField";
 import { I18nProvider } from "@/i18n/I18nProvider";
