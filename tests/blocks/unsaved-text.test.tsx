@@ -123,11 +123,16 @@ beforeEach(() => {
     removeEventListener() {},
   }));
 });
-afterEach(() => {
+afterEach(async () => {
   cleanup();
+  // A notice is closed one frame later, and that would close the one of the next test.
+  await new Promise((done) => requestAnimationFrame(done));
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
+
+/** A notice is on the page before it is on the screen: it comes in little by little. */
+const sees = (text: string | RegExp) => waitFor(() => expect(screen.getByText(text)).toBeVisible());
 
 describe("leaving with something typed", () => {
   it("asks before a link, stays with the text, and then goes to the same address", () => {
@@ -308,6 +313,16 @@ describe("the side panel", () => {
     expect(screen.getByText("CLOSED")).toBeVisible();
     expect(valueOf("Name")).toBe("Bia");
   });
+
+  it("closes when the browser leaves for the answer to its save", async () => {
+    panel();
+    type("Name", "Bia");
+    const { onAccepted } = await save();
+    expect(closeThePage()).toBe(true);
+    onAccepted?.();
+    expect(closeThePage()).toBe(false);
+    expect(isOpen()).toBe(false);
+  });
 });
 
 describe("new values from the server", () => {
@@ -370,6 +385,53 @@ describe("new values from the server", () => {
     expect(closeThePage()).toBe(true);
   });
 
+  it("counts what was sent as saved at once, when the browser leaves for the answer", async () => {
+    render(form({ name: "Ana", city: "Rio" }));
+    type("Name", "Bia");
+    const { onAccepted, onFinish } = await save();
+    onAccepted?.();
+    expect(closeThePage()).toBe(false);
+    act(() => onFinish?.());
+    expect([valueOf("Name"), closeThePage()]).toEqual(["Bia", false]);
+
+    // The person stayed: another change is another text.
+    type("Name", "Caio");
+    expect(closeThePage()).toBe(true);
+    type("Name", "Bia");
+    expect(closeThePage()).toBe(false);
+  });
+
+  it("still asks for what was typed after that save was sent", async () => {
+    render(form({ name: "Ana", city: "Rio" }));
+    type("Name", "Bia");
+    const { onAccepted } = await save();
+    type("City", "Natal");
+    onAccepted?.();
+    expect(closeThePage()).toBe(true);
+    type("City", "Rio");
+    expect(closeThePage()).toBe(false);
+  });
+
+  it("keeps the error of a field that keeps what was typed, and drops the others", async () => {
+    const { rerender } = render(form({ name: "Ana", city: "Rio" }));
+    type("Name", "Bia");
+    const { onError, onFinish } = await save();
+    act(() => {
+      onError?.({ name: "TAKEN" });
+      onFinish?.();
+    });
+    rerender(form({ name: "Ana", city: "Natal" }));
+    expect([valueOf("Name"), valueOf("City")]).toEqual(["Bia", "Natal"]);
+    expect(screen.getByText("TAKEN")).toBeVisible();
+
+    // Nothing typed is left, so the error is about nothing.
+    type("Name", "Ana");
+    act(() => onError?.({ name: "TAKEN" }));
+    rerender(form({ name: "Eva", city: "Natal" }));
+    expect(valueOf("Name")).toBe("Eva");
+    expect(screen.queryByText("TAKEN")).toBeNull();
+  });
+
   it("compares with the server again after a save that never arrived", async () => {
     const { rerender } = render(form({ name: "Ana" }));
     type("Name", "Bia");
@@ -390,7 +452,7 @@ describe("new values from the server", () => {
       onSuccess?.();
       onFinish?.();
     });
-    expect(await screen.findByText("TAKEN")).toBeVisible();
+    await sees("TAKEN");
     expect(valueOf("Name")).toBe("Bia");
     expect(closeThePage()).toBe(true);
   });
@@ -446,7 +508,7 @@ describe("a new version", () => {
     await act(async () => {});
 
     rerender(show(contract("9", [])));
-    expect(await screen.findByText(NOTICE)).toBeVisible();
+    await sees(NOTICE);
     expect(valueOf("Name")).toBe("Bia");
     expect(reload).not.toHaveBeenCalled();
 
@@ -463,7 +525,7 @@ describe("a new version", () => {
   it("holds the full load that the server asked for, and does it when the text is undone", async () => {
     render(show(contract("2")));
     await screen.findByLabelText("Name");
-    const tell = () => [...outdated].map((listener) => listener({ method: "get" }));
+    const tell = () => [...outdated].map((listener) => listener({ method: "get", partial: true }));
     expect(tell()).toEqual([]);
 
     type("Name", "Bia");
@@ -474,6 +536,58 @@ describe("a new version", () => {
     type("Name", "Ana");
     await waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
     expect(tell()).toEqual([]);
+  });
+
+  it("does not load this page again in the place of the one a save opened", async () => {
+    render(show(contract("2")));
+    await screen.findByLabelText("Name");
+    type("Name", "Bia");
+    const { onAccepted } = await save();
+    await act(async () =>
+      outdated.forEach((listener) => listener({ method: "get", partial: true })),
+    );
+    await act(async () => onAccepted?.());
+    expect(reload).not.toHaveBeenCalled();
+
+    // The browser did not leave, and the person goes on.
+    fireEvent.pointerDown(document.body);
+    await waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
+  });
+
+  it("lets the visit that was agreed on load the page, and nothing else", async () => {
+    render(show(contract("2")));
+    await screen.findByLabelText("Name");
+    type("Name", "Bia");
+    fireEvent.click(screen.getByText("Other"));
+    answer("Leave");
+    const hear = (partial: boolean) =>
+      [...outdated].map((listener) => listener({ method: "get", partial }));
+    await act(async () => expect(hear(false)).toEqual([undefined]));
+    await act(async () => expect(hear(true)).toEqual([false]));
+    await sees(NOTICE);
+  });
+
+  it("goes on saying that nobody knows if a save arrived", async () => {
+    render(show(contract("2")));
+    await screen.findByLabelText("Name");
+    type("Name", "Bia");
+    const tell = (method: "get" | "post") =>
+      act(async () =>
+        outdated.forEach((listener) => listener({ method, partial: method === "get" })),
+      );
+    await tell("post");
+    await tell("get");
+    await sees(/we do not know if the save arrived/);
+    expect(screen.queryByText(NOTICE)).toBeNull();
+
+    // Another notice, after this one went away, says only what it knows.
+    type("Name", "Ana");
+    await waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(screen.queryByText(/we do not know if/)).toBeNull());
+    type("Name", "Bia");
+    await act(async () => {});
+    await tell("get");
+    await sees(NOTICE);
   });
 
   describe("when a file of the page is gone", () => {

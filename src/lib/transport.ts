@@ -40,6 +40,13 @@ export interface VisitOptions {
   onSuccess?: () => void;
   /** The server refused the values, by field. */
   onError?: (errors: Record<string, string>) => void;
+  /**
+   * The server took what was sent, and its answer is a page that only the
+   * browser can open. It comes right before the browser leaves, instead of
+   * `onSuccess`, and only when the server said that it took it: a session that
+   * ended sends the person to another page too, with nothing saved.
+   */
+  onAccepted?: () => void;
   /** Another visit took its place, or `signal` stopped it. */
   onCancel?: () => void;
   onProgress?: (progress?: VisitProgress) => void;
@@ -65,9 +72,11 @@ export interface TransportEvents {
   /**
    * The server has another version of this page, and the answer to a request of
    * `method` was to load the whole page again. A listener that returns `false`
-   * keeps the page as it is, and the request ends there.
+   * keeps the page as it is, and the request ends there. `partial` is the
+   * request of a part that loads again, and not of the visit that somebody
+   * asked for.
    */
-  outdated: { method: VisitMethod };
+  outdated: { method: VisitMethod; partial: boolean };
   /** The request never completed. */
   networkError: { error: Error };
 }

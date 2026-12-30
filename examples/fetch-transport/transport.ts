@@ -3,7 +3,9 @@
  *
  * The server answers a page as JSON when `Accept` asks for it, sends only the
  * props that `X-Only` names, redirects after a save, and refuses values with a
- * 422 that has `errors`. `fetch` does not say how much of a file was sent, so
+ * 422 that has `errors`. For a page that is not of this app, it answers with its
+ * address in `X-Full-Load`, and with `X-Accepted: 1` when that comes after a save
+ * that it took. `fetch` does not say how much of a file was sent, so
  * this connector never calls `onProgress`.
  */
 import {
@@ -130,7 +132,13 @@ export function createFetchTransport(first: Page) {
         signal: mine.signal,
       });
 
-      if (response.status === 422) {
+      const place = response.headers.get("X-Full-Load");
+      if (place) {
+        if (method !== "get" && response.headers.get("X-Accepted") === "1") options.onAccepted?.();
+        const { href, protocol } = new URL(place, window.location.href);
+        if (/^https?:$/.test(protocol)) window.location.assign(href);
+        outcome = "completed";
+      } else if (response.status === 422) {
         const { errors } = (await response.json()) as { errors: Record<string, string> };
         options.onError?.(errors);
       } else if (!response.ok) {

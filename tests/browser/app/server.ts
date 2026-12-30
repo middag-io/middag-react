@@ -115,6 +115,24 @@ const PAGES: Record<string, (base: string, ticks: number) => unknown> = {
     ]),
 };
 
+// Two forms: the answer to the first one is a page of another site.
+PAGES.pay = (base) => {
+  const [form, menu] = (PAGES.new!(base, 0) as ReturnType<typeof contract>).layout.regions.content;
+  const named = (key: string) => ({
+    ...form,
+    key,
+    data: {
+      ...(form!.data as Block),
+      action: `${base}/save-pay`,
+      meta: { submitLabel: `Save ${key}` },
+      schema: [{ kind: "field", key: "title", component: "text", props: { label: key } }],
+    },
+  });
+  return contract("pay", "Pay page", [named("first"), named("second"), menu!]);
+};
+
+PAGES.slow = PAGES.other!;
+
 const LAZY: Record<string, unknown> = {
   late: { label: "Late", value: "ARRIVED-LATE" },
   below: { label: "Below", value: "ARRIVED-BELOW" },
@@ -176,6 +194,7 @@ function host(): Plugin {
       response.end("broken");
       return;
     }
+    if (name === "slow") await new Promise((done) => setTimeout(done, 1000));
     const old = ask("x-inertia-version");
     if (old && old !== version && request.method === "GET") {
       response.statusCode = 409;
@@ -186,6 +205,20 @@ function host(): Plugin {
     if (name === "away") {
       response.statusCode = 303;
       response.setHeader("Location", elsewhere);
+      response.end();
+      return;
+    }
+    if (name === "save-pay") {
+      // Also for a session that ended, and there nothing was saved.
+      const [place, accepted] =
+        kind === "i" ? ["X-Inertia-Location", "X-Middag-Accepted"] : ["X-Full-Load", "X-Accepted"];
+      const title = titleOf(body);
+      response.statusCode = 409;
+      response.setHeader(
+        place!,
+        title === "here" ? `http://${request.headers.host}${base}/pay` : elsewhere,
+      );
+      if (title !== "expired") response.setHeader(accepted!, "1");
       response.end();
       return;
     }

@@ -380,6 +380,64 @@ describe.each(ENGINES)("in %s", (_engine, type) => {
       expect(at()).toBe(`${base}/other`);
     });
 
+    describe("when the answer to a save is a page that only the browser opens", () => {
+      const first = () => page.getByLabel("first", { exact: true });
+      const second = () => page.getByLabel("second", { exact: true });
+      const save = () => page.getByRole("button", { name: "Save first" }).click();
+      let questions: string[];
+
+      beforeEach(async () => {
+        await start(`${server.url}${base}/pay`);
+        questions = [];
+        page.on("dialog", (dialog) => {
+          questions.push(dialog.type());
+          void dialog.dismiss();
+        });
+      });
+
+      it("opens it with no question, on another site and on the same address", async () => {
+        await first().click();
+        await page.keyboard.type("here");
+        await save();
+        await settles(neverReloaded, false);
+        await settles(heading, "Pay page");
+        expect(await first().inputValue()).toBe("");
+
+        await first().click();
+        await page.keyboard.type("good");
+        await save();
+        await settles(heading, "Another site");
+        expect(questions).toEqual([]);
+      });
+
+      it("asks when the server did not say that it took the text, and keeps it", async () => {
+        await first().click();
+        await page.keyboard.type("expired");
+        await save();
+        await settles(() => questions, ["beforeunload"]);
+        expect(await heading()).toBe("Pay page");
+        expect(await first().inputValue()).toBe("expired");
+        await link("Other").click();
+        await question().waitFor();
+      });
+
+      it("asks for the text of another form, and only for it", async () => {
+        await second().click();
+        await page.keyboard.type("mine");
+        await first().click();
+        await page.keyboard.type("good");
+        await save();
+        await settles(() => questions, ["beforeunload"]);
+        expect(await heading()).toBe("Pay page");
+        expect([await first().inputValue(), await second().inputValue()]).toEqual(["good", "mine"]);
+
+        await second().fill("");
+        await link("Other").click();
+        await settles(heading, "Other page");
+        expect(questions).toHaveLength(1);
+      });
+    });
+
     it("sends a file", async () => {
       await start(`${server.url}${base}/new`);
       await title().fill("good");
@@ -508,11 +566,57 @@ describe.each(ENGINES)("in %s", (_engine, type) => {
       expect(questions).toEqual([]);
     });
 
+    it("goes where the person asked, also when a part says before that the page is old", async () => {
+      const go = () => page.evaluate(() => window.router.visit("/i/slow"));
+      await go();
+      await publish("2");
+      await settles(at, "/i/slow");
+      expect(await heading()).toBe("Other page");
+
+      await start(`${server.url}/i/edit`);
+      await title().fill("my text");
+      await go();
+      await question().waitFor();
+      await publish("3");
+      await answer("Leave");
+      await settles(at, "/i/slow");
+      expect(await heading()).toBe("Other page");
+      expect(questions).toEqual([]);
+    });
+
+    it("keeps the text, with the notice, when the visit that was agreed on fails", async () => {
+      await page.route("**/i/other", async (route) => {
+        await new Promise((done) => setTimeout(done, 1000));
+        await route.abort();
+      });
+      await title().fill("my text");
+      await publish("2");
+      await notice().waitFor();
+      await link("Other").click();
+      await question().waitFor();
+      await answer("Leave");
+      await page.getByText("connection").first().waitFor();
+      // The parts go on, and hear again that the page is old.
+      await page.waitForTimeout(1000);
+      expect(await neverReloaded()).toBe(true);
+      expect(await title().inputValue()).toBe("my text");
+      expect(await notice().count()).toBe(1);
+      expect(questions).toEqual([]);
+
+      await title().fill(`${await title().inputValue()}, again`);
+      await link("Other").click();
+      await question().waitFor();
+    });
+
     it("keeps the text of a save that nobody knows if it arrived", async () => {
       await title().fill("again");
       await publish("2");
       await page.getByRole("button", { name: "Save" }).click();
       await page.getByText("we do not know if the save arrived").waitFor();
+      // The page goes on asking for its parts, and that says less.
+      await page.waitForTimeout(1000);
+      expect(await page.getByText("we do not know if the save arrived").count()).toBe(1);
+      expect(await notice().count()).toBe(0);
       expect(await title().inputValue()).toBe("again");
       expect(await neverReloaded()).toBe(true);
     });

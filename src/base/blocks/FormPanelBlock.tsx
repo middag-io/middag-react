@@ -343,16 +343,33 @@ export function FormPanelBlock({ block, headingLevel }: FormPanelBlockProps): Re
     takeServerValues(Object.keys(dirtyFields), { ...savedValues.current, [left]: value });
   };
 
+  /** The fields that the person changed after pressing the button. */
+  const typedAfter = (sent: DynamicFormValues) => {
+    const now = form.getValues();
+    return Object.keys(now).filter((key) => !Object.is(now[key], sent[key]));
+  };
+
+  // The server took the save, and the browser goes to another page: only what
+  // was sent stops being unsaved.
+  const settleSent = useRef(() => {});
+  useEffect(() => {
+    settleSent.current = () => {
+      const sent = sentValues.current;
+      sentValues.current = null;
+      if (sent) takeServerValues(typedAfter(sent), sent);
+      // The ones on the screen are of a save before this one.
+      form.clearErrors();
+    };
+  });
+
   // The server took the save: the form takes all its values, except what the
   // person typed after pressing the button.
   useEffect(() => {
     const sent = sentValues.current;
     sentValues.current = null;
     if (saves === 0 || refused || !sent) return;
-    const now = form.getValues();
     postponed.current.clear();
-    const later = Object.keys(now).filter((key) => !Object.is(now[key], sent[key]));
-    takeServerValues(later, defaultValues);
+    takeServerValues(typedAfter(sent), defaultValues);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once for each save
   }, [saves]);
 
@@ -428,6 +445,7 @@ export function FormPanelBlock({ block, headingLevel }: FormPanelBlockProps): Re
             taken = true;
             setSaves((n) => n + 1);
           },
+          onAccepted: () => unsaved.accepted(() => settleSent.current()),
           onError: (errors) => {
             // The transport types the errors as flat strings; the wire may carry rich
             // messages, which 'resolveFieldError' handles.
