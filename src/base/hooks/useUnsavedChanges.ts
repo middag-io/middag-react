@@ -72,8 +72,10 @@ export function useUnsavedChanges(unsaved: boolean): UnsavedChanges {
       if (firstUnsaved() === holder) holder.ask(() => leaveUnsaved(again));
       return false;
     });
-    const offOutdated = router.on("outdated", ({ method }) => {
-      if (mayLeaveUnsaved()) return undefined;
+    const offOutdated = router.on("outdated", ({ method, partial }) => {
+      // The person agreed to leave by a visit. When it did not leave, a part that
+      // loads again does not take the text away in its place.
+      if (!partial && mayLeaveUnsaved()) return undefined;
       reloadWhenSaved(undefined, method !== "get");
       return false;
     });

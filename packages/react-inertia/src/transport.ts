@@ -63,6 +63,14 @@ function fullLoad(error: unknown): { place: string; accepted: boolean } | null {
   return place ? { place, accepted: headers["x-middag-accepted"] === "1" } : null;
 }
 
+/** The visits of the page that are on their way, and the one that the browser is opening. */
+const onTheWay = new Set<{ address: string }>();
+
+/** Whether an answer about the page on the screen came while another one is on its way. */
+const isLate = (error: { url?: string }) =>
+  onTheWay.size > 0 &&
+  ![...onTheWay].some(({ address }) => address === withoutHash(error.url ?? ""));
+
 const NEXT_ACTS = ["pointerdown", "keydown"] as const;
 
 /**
@@ -76,20 +84,25 @@ const NEXT_ACTS = ["pointerdown", "keydown"] as const;
  */
 function follow(url: string, options: VisitOptions) {
   const { onAccepted, onFinish, method = "get" } = options;
-  let address = withoutHash(url);
+  const mine = { address: withoutHash(url) };
   let leaves = false;
   const off = http.onError((error) => {
     const load = fullLoad(error);
     if (!load) return;
-    if (withoutHash(error.url ?? "") === address) {
+    if (withoutHash(error.url ?? "") === mine.address) {
       leaves = true;
       if (load.accepted && method !== "get") onAccepted?.();
-    } else if (!load.accepted && withoutHash(load.place) === withoutHash(window.location.href)) {
+    } else if (
+      isLate(error) &&
+      !load.accepted &&
+      withoutHash(load.place) === withoutHash(window.location.href)
+    ) {
       throw new HttpCancelledError(undefined, error.url);
     }
   });
   const stay = () => {
     off();
+    onTheWay.delete(mine);
     NEXT_ACTS.forEach((act) => window.removeEventListener(act, stay, true));
   };
 
@@ -98,7 +111,7 @@ function follow(url: string, options: VisitOptions) {
       ...options,
       onFinish: () => {
         // With a full load the browser is still leaving, until the person goes on here.
-        if (!leaves) off();
+        if (!leaves) stay();
         else NEXT_ACTS.forEach((act) => window.addEventListener(act, stay, true));
         onFinish?.();
       },
@@ -106,8 +119,9 @@ function follow(url: string, options: VisitOptions) {
     send: (visit: () => void) => {
       // The data of a `get` goes in the address, and only Inertia knows how.
       const offBefore = router.on("before", ({ detail }) => {
-        address = withoutHash(detail.visit.url.href);
+        mine.address = withoutHash(detail.visit.url.href);
       });
+      onTheWay.add(mine);
       try {
         visit();
       } finally {
@@ -122,21 +136,26 @@ function follow(url: string, options: VisitOptions) {
  * of an old version. This one asks before.
  */
 function watchVersion(listener: TransportListener<"outdated">): () => void {
-  /** The addresses that something is being sent to. */
-  const sending = new Map<string, VisitMethod>();
+  /** The addresses of the visits on their way, but not of a part that loads again. */
+  const visits = new Map<string, VisitMethod>();
+  const isPart = (visit: { async: boolean; only: string[]; except: string[] }) =>
+    visit.async || visit.only.length > 0 || visit.except.length > 0;
   const offStart = router.on("start", ({ detail: { visit } }) => {
-    if (visit.method !== "get") sending.set(withoutHash(visit.url.href), visit.method);
+    if (!isPart(visit)) visits.set(withoutHash(visit.url.href), visit.method);
   });
   const offFinish = router.on("finish", ({ detail: { visit } }) => {
-    if (visit.method !== "get") sending.delete(withoutHash(visit.url.href));
+    if (!isPart(visit)) visits.delete(withoutHash(visit.url.href));
   });
   const offError = http.onError((error) => {
     const load = fullLoad(error);
     // Another place is where the server sends the person, and not a new version.
     if (!load || load.accepted) return;
     if (withoutHash(load.place) !== withoutHash(window.location.href)) return;
-    const method = sending.get(withoutHash(error.url ?? "")) ?? "get";
-    if (listener({ method }) === false) throw new HttpCancelledError(undefined, error.url);
+    const address = withoutHash(error.url ?? "");
+    if (isLate(error)) throw new HttpCancelledError(undefined, error.url);
+    const method = visits.get(address);
+    if (listener({ method: method ?? "get", partial: !method }) === false)
+      throw new HttpCancelledError(undefined, error.url);
   });
   return () => {
     offStart();

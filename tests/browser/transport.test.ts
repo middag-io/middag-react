@@ -584,6 +584,30 @@ describe.each(ENGINES)("in %s", (_engine, type) => {
       expect(questions).toEqual([]);
     });
 
+    it("keeps the text, with the notice, when the visit that was agreed on fails", async () => {
+      await page.route("**/i/other", async (route) => {
+        await new Promise((done) => setTimeout(done, 1000));
+        await route.abort();
+      });
+      await title().fill("my text");
+      await publish("2");
+      await notice().waitFor();
+      await link("Other").click();
+      await question().waitFor();
+      await answer("Leave");
+      await page.getByText("connection").first().waitFor();
+      // The parts go on, and hear again that the page is old.
+      await page.waitForTimeout(1000);
+      expect(await neverReloaded()).toBe(true);
+      expect(await title().inputValue()).toBe("my text");
+      expect(await notice().count()).toBe(1);
+      expect(questions).toEqual([]);
+
+      await title().fill(`${await title().inputValue()}, again`);
+      await link("Other").click();
+      await question().waitFor();
+    });
+
     it("keeps the text of a save that nobody knows if it arrived", async () => {
       await title().fill("again");
       await publish("2");

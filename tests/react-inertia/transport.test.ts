@@ -175,7 +175,9 @@ describe("the Inertia connector", () => {
       }
     };
     const fireAct = () => window.dispatchEvent(new Event("pointerdown"));
-    const post = (url: string) => ({ visit: { url: new URL(url, here()), method: "post" } });
+    const post = (url: string) => ({
+      visit: { url: new URL(url, here()), method: "post", async: false, only: [], except: [] },
+    });
 
     it("tells of another version only for the address of this page", async () => {
       const outdated = vi.fn(() => false);
@@ -187,22 +189,24 @@ describe("the Inertia connector", () => {
       expect(outdated).not.toHaveBeenCalled();
 
       expect(await answer("/part", { "x-inertia-location": `${here()}#part` })).toBe(true);
-      expect(outdated).toHaveBeenCalledExactlyOnceWith({ method: "get" });
+      expect(outdated).toHaveBeenCalledExactlyOnceWith({ method: "get", partial: true });
     });
 
     it("says what was being sent, and forgets it when it ends", async () => {
       const methods: string[] = [];
-      listen("outdated", ({ method }) => {
-        methods.push(method);
+      listen("outdated", ({ method, partial }) => {
+        methods.push(partial ? `part ${method}` : method);
         return false;
       });
       const old = { "x-inertia-location": here() };
+      const part = { visit: { ...post("/part").visit, method: "get", async: true } };
       fire("start", post("/save"));
+      fire("start", part);
       await answer("/save", old);
       await answer("/part", old);
       fire("finish", post("/save"));
       await answer("/save", old);
-      expect(methods).toEqual(["post", "get", "get"]);
+      expect(methods).toEqual(["post", "part get", "part get"]);
     });
 
     it("tells the save that the server took, and nobody else", async () => {
@@ -236,8 +240,12 @@ describe("the Inertia connector", () => {
 
     it("does not load this page again in the place of the one that is coming", async () => {
       const old = { "x-inertia-location": here() };
+      const outdated = vi.fn();
+      listen("outdated", outdated);
       const { onFinish: ends } = send("/pay");
       expect(await answer("/part", old)).toBe(true);
+      // Nor is there a notice about the page that is going away.
+      expect(outdated).not.toHaveBeenCalled();
       expect(await answer("/pay", { "x-inertia-location": "https://pay.example/" })).toBe(false);
       ends?.({} as never);
       expect(await answer("/part", old)).toBe(true);

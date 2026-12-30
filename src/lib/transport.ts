@@ -72,9 +72,11 @@ export interface TransportEvents {
   /**
    * The server has another version of this page, and the answer to a request of
    * `method` was to load the whole page again. A listener that returns `false`
-   * keeps the page as it is, and the request ends there.
+   * keeps the page as it is, and the request ends there. `partial` is the
+   * request of a part that loads again, and not of the visit that somebody
+   * asked for.
    */
-  outdated: { method: VisitMethod };
+  outdated: { method: VisitMethod; partial: boolean };
   /** The request never completed. */
   networkError: { error: Error };
 }

@@ -520,7 +520,7 @@ describe("a new version", () => {
   it("holds the full load that the server asked for, and does it when the text is undone", async () => {
     render(show(contract("2")));
     await screen.findByLabelText("Name");
-    const tell = () => [...outdated].map((listener) => listener({ method: "get" }));
+    const tell = () => [...outdated].map((listener) => listener({ method: "get", partial: true }));
     expect(tell()).toEqual([]);
 
     type("Name", "Bia");
@@ -538,7 +538,9 @@ describe("a new version", () => {
     await screen.findByLabelText("Name");
     type("Name", "Bia");
     const { onAccepted } = await save();
-    await act(async () => outdated.forEach((listener) => listener({ method: "get" })));
+    await act(async () =>
+      outdated.forEach((listener) => listener({ method: "get", partial: true })),
+    );
     await act(async () => onAccepted?.());
     expect(reload).not.toHaveBeenCalled();
 
@@ -547,12 +549,27 @@ describe("a new version", () => {
     await waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
   });
 
+  it("lets the visit that was agreed on load the page, and nothing else", async () => {
+    render(show(contract("2")));
+    await screen.findByLabelText("Name");
+    type("Name", "Bia");
+    fireEvent.click(screen.getByText("Other"));
+    answer("Leave");
+    const hear = (partial: boolean) =>
+      [...outdated].map((listener) => listener({ method: "get", partial }));
+    await act(async () => expect(hear(false)).toEqual([undefined]));
+    await act(async () => expect(hear(true)).toEqual([false]));
+    expect(await screen.findByText(NOTICE)).toBeVisible();
+  });
+
   it("goes on saying that nobody knows if a save arrived", async () => {
     render(show(contract("2")));
     await screen.findByLabelText("Name");
     type("Name", "Bia");
     const tell = (method: "get" | "post") =>
-      act(async () => outdated.forEach((listener) => listener({ method })));
+      act(async () =>
+        outdated.forEach((listener) => listener({ method, partial: method === "get" })),
+      );
     await tell("post");
     await tell("get");
     expect(await screen.findByText(/we do not know if the save arrived/)).toBeVisible();
