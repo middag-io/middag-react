@@ -20,7 +20,7 @@ features:
   - title: Contract-Driven
     details: The backend builds a PageContract describing shell, layout, and blocks. The frontend resolves each piece through registries and renders the full page automatically.
   - title: Host-Agnostic
-    details: Works with Moodle, WordPress, or any Inertia.js host. The host adapter system handles chrome, i18n, and theme detection transparently.
+    details: Works with Moodle, WordPress, or any host with a connector. The connector handles chrome, i18n, and theme detection transparently.
   - title: Block Catalog
     details: From dense tables and form panels to flow editors and sentence builders. Every block is data-driven with a typed contract.
   - title: Dark Mode & RTL
@@ -47,7 +47,7 @@ registerDefaults();
 The rendering pipeline:
 
 ```
-Backend (PHP)  -->  Inertia  -->  ContractPage  -->  Shell  -->  Layout  -->  Blocks
+Backend (PHP)  -->  Connector  -->  ContractPage  -->  Shell  -->  Layout  -->  Blocks
 ```
 
 ## Architecture

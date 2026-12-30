@@ -12,6 +12,7 @@ export default tseslint.config(
             'demo/dist/',
             '.docs-dist/',
             'dist-lib/',
+            'packages/*/dist/',
             'dist-master/',
             'dist-mock/',
             'docs/.vitepress/dist/',

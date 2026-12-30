@@ -46,8 +46,8 @@ import { I18nProvider } from "../../src/i18n/I18nProvider";
 /** The props of the page that the rendered component sees. */
 const pageProps = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
 
-vi.mock("@inertiajs/react", async (original) => ({
-  ...(await original<typeof import("@inertiajs/react")>()),
+vi.mock("../../src/lib/transport-react", async (original) => ({
+  ...(await original<typeof import("../../src/lib/transport-react")>()),
   usePage: () => ({ props: pageProps.value }),
 }));
 

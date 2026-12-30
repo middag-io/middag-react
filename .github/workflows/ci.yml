@@ -164,6 +164,14 @@ jobs:
           node scripts/npm-public-package.mjs stage "$STAGE_DIR"
           node scripts/npm-public-package.mjs verify "$STAGE_DIR"
 
+      # @middag-io/react-inertia: both entries, installed with the main package
+      # of this commit; and the main package alone, that must install and open a
+      # page with no Inertia.
+      - name: Build + pack check @middag-io/react-inertia
+        run: |
+          npm run inertia:build
+          npm run inertia:pack-check
+
       # @middag-io/ui-contracts: build, tarball contents (no premium schema or
       # $def) and a clean install from public npm, imported and type-checked.
       - name: Build + pack check @middag-io/ui-contracts

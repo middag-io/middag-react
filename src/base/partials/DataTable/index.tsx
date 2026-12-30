@@ -24,7 +24,6 @@ import {
   SlidersHorizontalIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
-import { Link } from "@inertiajs/react";
 import {
   getCoreRowModel,
   getFilteredRowModel,
@@ -45,6 +44,7 @@ import { getIcon } from "@/base/utils/icons";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
 import { rowActionTestId, rowTestId, TEST_IDS } from "@/lib/test-ids";
+import { Link } from "@/lib/transport-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/primitives/reui/button";
 import { Checkbox } from "@/primitives/reui/checkbox";

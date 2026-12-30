@@ -14,7 +14,7 @@ import type { LayoutProps } from "@/engine/registries";
 import { I18nProvider } from "@/i18n/I18nProvider";
 
 // Mock Inertia at top level — WizardLayout uses usePage for step indicator
-vi.mock("@inertiajs/react", () => ({
+vi.mock("@/lib/transport-react", () => ({
   usePage: () => ({
     props: {
       contract: {
@@ -23,7 +23,6 @@ vi.mock("@inertiajs/react", () => ({
     },
     url: "/",
   }),
-  router: { on: () => () => {} },
 }));
 
 // renderBlock mock with key prop to suppress React key warnings

@@ -2,18 +2,18 @@
  * LinkListBlock — vertical list of links with icon, label, and description.
  *
  * Items with href: null are hidden. Internal destinations navigate through
- * Inertia; external links stay plain anchors and open in a new tab.
+ * the transport; external links stay plain anchors and open in a new tab.
  */
 
 import type { ReactElement } from "react";
 import { ArrowUpRight01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
-import { Link } from "@inertiajs/react";
 
 import { TruncatedText } from "@/base/partials/TruncatedText";
 import { getIcon } from "@/base/utils/icons";
 import type { LinkListBlockData } from "@/contracts/block-data";
 import type { BlockProps } from "@/engine/registries";
+import { Link } from "@/lib/transport-react";
 import { cn } from "@/lib/utils";
 
 export function LinkListBlock({ block }: BlockProps<LinkListBlockData>): ReactElement {
@@ -39,10 +39,10 @@ export function LinkListBlock({ block }: BlockProps<LinkListBlockData>): ReactEl
       className={cn(borderless ? "space-y-0.5" : "divide-border rounded-medium divide-y border")}
     >
       {visible.map((item, index) => {
-        // Internal destinations go through Inertia so the page swaps instead of
+        // Internal destinations go through the transport so the page swaps instead of
         // reloading; a raw anchor threw away the whole document — and with it the
         // scroll position and every bit of client state — to move one link away.
-        // External ones stay anchors: Inertia would try to render the response as
+        // External ones stay anchors: the transport would try to render the response as
         // a page.
         const Anchor = item.external ? "a" : Link;
         return (

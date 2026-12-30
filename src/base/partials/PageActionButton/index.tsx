@@ -3,7 +3,7 @@
  *
  * Replaces inline ActionButton in PageHeader with full v2 support:
  * - GET → Link navigation (existing)
- * - POST/PUT/PATCH/DELETE → Inertia in-place with preserveState
+ * - POST/PUT/PATCH/DELETE → in place with preserveState
  * - confirmation → ConfirmationDialog before executing
  * - loading state while request in-flight
  *
@@ -16,8 +16,6 @@
 
 import { useCallback, useState, type ReactElement } from "react";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
-import { router } from "@inertiajs/core";
-import { Link } from "@inertiajs/react";
 
 import { useEditablePanel } from "@/base/context/EditablePanelContext";
 import { ConfirmationDialog } from "@/base/partials/ConfirmationDialog";
@@ -31,6 +29,8 @@ import { panelRecordOf } from "@/lib/actions/panel-record";
 import { resolveActionTarget } from "@/lib/actions/resolve-action-target";
 import { warnUnsupportedActionTarget } from "@/lib/actions/unsupported-target";
 import { actionTestId } from "@/lib/test-ids";
+import { router } from "@/lib/transport";
+import { Link } from "@/lib/transport-react";
 import { Button } from "@/primitives/reui/button";
 
 export function PageActionButton({ action }: { action: PageAction }): ReactElement {

@@ -2,11 +2,11 @@
  * FormPanelBlock — schema-driven form rendering with react-hook-form + Zod validation.
  *
  * Receives form schema from server, renders fields via FormField router,
- * validates client-side via Zod (generated from schema), and submits via Inertia.
+ * validates client-side via Zod (generated from schema), and submits through the transport.
  *
  * Validation modes (meta.validation):
  *   - 'both' (default): client + server validation
- *   - 'client': client-only (no Inertia error handling)
+ *   - 'client': client-only (no server error handling)
  *   - 'server': server-only (legacy, no Zod schema)
  *
  * Heavy deps (react-hook-form + zod) are isolated to this module so the engine
@@ -18,7 +18,6 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } 
 import { useForm, useWatch } from "react-hook-form";
 import type { FieldValues, Resolver, ResolverOptions } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { router } from "@inertiajs/core";
 
 import { buildFormSchema } from "@/base/form/form-schema-builder";
 import { extractFields, isFieldRequired, isFieldVisible } from "@/base/form/form-utils";
@@ -37,6 +36,7 @@ import { renderLabel } from "@/i18n/render-label";
 import { resolveFieldError } from "@/i18n/resolve-field-error";
 import { useTranslation } from "@/i18n/useTranslation";
 import { TEST_IDS } from "@/lib/test-ids";
+import { router } from "@/lib/transport";
 import { cn } from "@/lib/utils";
 import { Alert, AlertDescription, AlertTitle } from "@/primitives/reui/alert";
 import { Button } from "@/primitives/reui/button";
@@ -266,16 +266,16 @@ export function FormPanelBlock({ block, headingLevel }: FormPanelBlockProps): Re
     uploadProgress !== null
       ? `${t("middag.ui.form.saving")} ${formatPercent(uploadProgress)}`
       : t("middag.ui.form.saving");
-  // Non-field server errors captured at submit time (Inertia onError). Kept out
+  // Non-field server errors captured at submit time (onError). Kept out
   // of RHF so dotted keys are not interpreted as nested paths and lost.
   const [submitFormErrors, setSubmitFormErrors] = useState<FormErrors>({});
 
-  // Reset the form when the server sends new initial values (e.g. an Inertia
+  // Reset the form when the server sends new initial values (e.g. a
   // partial reload that normalizes data). Without this, useForm keeps the
   // mount-time defaults and the UI can submit stale input.
   //
   // Keyed on the serialized values: a new prop object with identical content
-  // (common with Inertia) produces the same key and skips the reset, so
+  // (common with a partial reload) produces the same key and skips the reset, so
   // in-progress edits are not clobbered and no render loop forms. The first
   // run is skipped because useForm already initialized with these defaults.
   // reset() clears the dirty flag, so this never marks the form dirty.
@@ -349,7 +349,7 @@ export function FormPanelBlock({ block, headingLevel }: FormPanelBlockProps): Re
         }),
       );
 
-      // Force multipart encoding when any value is a File so Inertia streams
+      // Force multipart encoding when any value is a File so the transport streams
       // the upload (and onProgress reports real bytes-sent percentages).
       const hasFile = Object.values(visiblePayload).some(
         (v) => v instanceof File || (Array.isArray(v) && v.some((item) => item instanceof File)),
@@ -372,7 +372,7 @@ export function FormPanelBlock({ block, headingLevel }: FormPanelBlockProps): Re
             }
           },
           onError: (errors) => {
-            // Inertia types the errors as flat strings; the wire may carry rich
+            // The transport types the errors as flat strings; the wire may carry rich
             // messages, which 'resolveFieldError' handles.
             const nonField: FormErrors = {};
             for (const [field, err] of Object.entries(errors as FormErrors)) {

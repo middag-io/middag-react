@@ -5,13 +5,13 @@
 import type { ReactElement } from "react";
 import { ArrowDown01Icon, ArrowUp01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Link } from "@inertiajs/react";
 
 import { getIcon } from "@/base/utils/icons";
 import { knownValue } from "@/base/utils/php-wire";
 import type { MetricCardBlockData } from "@/contracts/block-data";
 import type { BlockProps } from "@/engine/registries";
 import { useTranslation } from "@/i18n/useTranslation";
+import { Link } from "@/lib/transport-react";
 import { cn } from "@/lib/utils";
 import { Card, CardContent, CardHeader } from "@/primitives/reui/card";
 import { Skeleton } from "@/primitives/reui/skeleton";

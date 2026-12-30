@@ -1,7 +1,7 @@
 /**
- * InertiaErrorReporter — routes Inertia transport failures to telemetry + UX.
+ * TransportErrorReporter — routes the failures of the transport to telemetry + UX.
  *
- * Inertia v3 emits `httpException` (the server returned an error response) and
+ * The transport emits `httpException` (the server returned an error response) and
  * `networkError` (the request never completed). With no handler wired, both
  * vanish silently. This headless, pass-through component forwards them to the
  * injected {@link ErrorReporter} (telemetry) and surfaces a toast so the user
@@ -13,30 +13,30 @@
  * @example
  * <ErrorReporterProvider reporter={sentryReporter}>
  *   <I18nProvider>
- *     <InertiaErrorReporter>
+ *     <TransportErrorReporter>
  *       <App />
- *     </InertiaErrorReporter>
+ *     </TransportErrorReporter>
  *   </I18nProvider>
  * </ErrorReporterProvider>
  */
 
 import { useEffect, type ReactNode } from "react";
-import { router } from "@inertiajs/core";
 import { toast } from "sonner";
 
 import { useTranslation } from "@/i18n/useTranslation";
+import { router } from "@/lib/transport";
 
 import { useErrorReporter } from "./error-reporter";
 
-export function InertiaErrorReporter({ children }: { children: ReactNode }) {
+export function TransportErrorReporter({ children }: { children: ReactNode }) {
   const reporter = useErrorReporter();
   const { t } = useTranslation();
 
   useEffect(() => {
     const offHttp = router.on("httpException", (event) => {
-      const { status } = event.detail.response;
-      reporter.captureError(new Error(`Inertia HTTP exception (${status})`), {
-        component: "inertia",
+      const { status } = event;
+      reporter.captureError(new Error(`HTTP exception (${status})`), {
+        component: "transport",
         action: "httpException",
         status,
       });
@@ -44,8 +44,8 @@ export function InertiaErrorReporter({ children }: { children: ReactNode }) {
     });
 
     const offNetwork = router.on("networkError", (event) => {
-      reporter.captureError(event.detail.error, {
-        component: "inertia",
+      reporter.captureError(event.error, {
+        component: "transport",
         action: "networkError",
       });
       toast.error(t("middag.ui.errors.network"));

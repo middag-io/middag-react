@@ -49,8 +49,6 @@ export default defineConfig({
         "react",
         "react-dom",
         "react/jsx-runtime",
-        "@inertiajs/react",
-        "@inertiajs/core",
         "i18next",
         "react-i18next",
         "i18next-browser-languagedetector",
@@ -59,8 +57,6 @@ export default defineConfig({
         globals: {
           react: "React",
           "react-dom": "ReactDOM",
-          "@inertiajs/react": "InertiaReact",
-          "@inertiajs/core": "InertiaCore",
         },
       },
     },

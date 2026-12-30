@@ -14,7 +14,7 @@ The TypeScript types and Zod schemas are generated from the published JSON Schem
 - `SharedProps` (with `theme`, `auth`, `navigation`, `flash`) is exported from `@middag-io/react` as well.
 - The generated files are not edited by hand; they are refreshed from the schemas.
 
-The contract is read-only once it reaches the client. Every change happens on the backend, which sends a new contract through an Inertia visit or partial reload.
+The contract is read-only once it reaches the client. Every change happens on the backend, which sends a new contract through a visit or a partial reload.
 
 ## Rendering flow {#rendering}
 

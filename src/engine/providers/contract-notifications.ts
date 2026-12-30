@@ -1,11 +1,11 @@
 import { useEffect, useRef } from "react";
-import { router } from "@inertiajs/react";
 import { toast } from "sonner";
 
 import { browserUrlTarget } from "@/base/utils/url-target";
 import type { Notification } from "@/contracts/generated";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
+import { router } from "@/lib/transport";
 
 /**
  * Show the notifications of a page contract (`PageContract.notifications`)

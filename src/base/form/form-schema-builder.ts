@@ -5,7 +5,7 @@
  * from field type + validation props. Used by FormPanelBlock with zodResolver for
  * react-hook-form client-side validation.
  *
- * The same form is always re-validated server-side via Inertia — this is an additive
+ * The same form is always re-validated server-side — this is an additive
  * UX improvement, not a replacement for server validation.
  */
 

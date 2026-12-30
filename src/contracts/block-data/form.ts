@@ -150,7 +150,7 @@ export type FormValidationMode = "client" | "server" | "both";
  *
  * The backend sends a form schema (FormSchemaNode tree), initial values, server
  * errors and submission metadata. FormPanelBlock renders the schema via FormField,
- * validates client-side (Zod, additive to server validation) and submits via Inertia.
+ * validates client-side (Zod, additive to server validation) and submits through the transport.
  */
 export interface FormPanelBlockData {
   /** Submission endpoint URL. */

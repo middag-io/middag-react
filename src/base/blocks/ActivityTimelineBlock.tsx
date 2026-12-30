@@ -1,14 +1,12 @@
 /**
  * ActivityTimelineBlock — grouped activity timeline.
  *
- * Renders timeline entries grouped by date. Supports load more via Inertia partial reload.
+ * Renders timeline entries grouped by date. Supports load more with a partial reload.
  * Stub implementation until TimelineList partial is available.
  */
 
 import { useState, type ReactElement } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { router } from "@inertiajs/core";
-import { usePage } from "@inertiajs/react";
 
 import { EmptyPlaceholder } from "@/base/partials/EmptyPlaceholder";
 import { useHeadingLevel } from "@/base/utils/heading-level";
@@ -18,6 +16,8 @@ import { toneStyle } from "@/base/utils/tone";
 import type { ActivityTimelineBlockData } from "@/contracts/block-data";
 import type { BlockProps } from "@/engine/registries";
 import { useTranslation } from "@/i18n/useTranslation";
+import { router } from "@/lib/transport";
+import { usePage } from "@/lib/transport-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/primitives/reui/button";
 import { Skeleton } from "@/primitives/reui/skeleton";

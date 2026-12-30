@@ -1,17 +1,16 @@
 /**
  * FREE demo app — client-side routing over Community PageContracts.
  *
- * Each route wraps a static PageContract in the mock Inertia PageProvider,
+ * Each route wraps a static PageContract in a TransportProvider,
  * mirroring what a real host sends over the wire (contract JSON with
  * backend-resolved strings). No react-pro, no host-sim chrome.
  */
 import { useEffect } from "react";
 import { BrowserRouter, Route, Routes, useNavigate } from "react-router";
-import { ContractPage, I18nProvider } from "@middag-io/react";
+import { ContractPage, I18nProvider, TransportProvider } from "@middag-io/react";
 import type { PageContract } from "@middag-io/react";
 
-import { setMockNavigate } from "./adapters/inertia-core";
-import { PageProvider } from "./adapters/inertia-react";
+import { demoTransport, setNavigate } from "./adapters/transport";
 import { loginContract } from "./pages/login";
 import { taskDetailContract, taskDetailEditablePanel } from "./pages/task-detail";
 import { editTaskContract, newTaskContract } from "./pages/task-form";
@@ -20,7 +19,7 @@ import { tasksContract, tasksEditablePanel } from "./pages/tasks";
 function NavigateBridge() {
   const navigate = useNavigate();
   useEffect(() => {
-    setMockNavigate((to: string) => navigate(to));
+    setNavigate((to: string) => navigate(to));
   }, [navigate]);
   return null;
 }
@@ -61,21 +60,23 @@ function MockRoute({
   pageProps?: Record<string, unknown>;
 }) {
   return (
-    <PageProvider
-      value={{
+    <TransportProvider
+      transport={demoTransport}
+      page={{
         props: { ...sharedProps, ...pageProps, contract, navigation: buildNavigation(activeKey) },
         url: window.location.pathname,
       }}
     >
       <ContractPage contract={contract} />
-    </PageProvider>
+    </TransportProvider>
   );
 }
 
 export function App() {
   return (
-    <PageProvider
-      value={{
+    <TransportProvider
+      transport={demoTransport}
+      page={{
         props: { ...sharedProps, contract: null, navigation: buildNavigation("") },
         url: "/",
       }}
@@ -116,6 +117,6 @@ export function App() {
           </Routes>
         </BrowserRouter>
       </I18nProvider>
-    </PageProvider>
+    </TransportProvider>
   );
 }

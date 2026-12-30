@@ -5,7 +5,7 @@
  * for it: Moodle's `M.util.js_pending` / `js_complete` is what its Behat
  * acceptance tests wait on after every step. The engine does not know any host,
  * so the host injects a tracker and the engine only calls it around the raw
- * `fetch` side-calls that bypass the Inertia router (router visits are the
+ * `fetch` side-calls that bypass the transport (router visits are the
  * host's to track through the router's own events).
  *
  * No tracker registered (WordPress, the demo, tests) makes every call a no-op.

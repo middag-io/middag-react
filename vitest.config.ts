@@ -42,6 +42,10 @@ export default defineConfig({
         find: /^@middag-io\/react\/schemas\/(.*)$/,
         replacement: path.resolve(__dirname, "./docs/public/schemas/$1"),
       },
+      {
+        find: /^@middag-io\/react-inertia\/(.*)$/,
+        replacement: path.resolve(__dirname, "./packages/react-inertia/src/$1"),
+      },
       { find: /^@middag-io\/react$/, replacement: path.resolve(__dirname, "./src/index.ts") },
       { find: /^@\/(.*)$/, replacement: path.resolve(__dirname, "./src/$1") },
     ],
@@ -70,18 +74,18 @@ export default defineConfig({
         test: {
           name: "utc",
           include: ["tests/**/*.test.{ts,tsx}"],
-          exclude: ["tests/css/host-isolation.test.ts"],
+          exclude: ["tests/css/host-isolation.test.ts", "tests/browser/**"],
         },
       },
-      // The host-isolation suite drives three real browser engines. Run it in
-      // a project of its own, one file at a time: sharing the worker pool with
+      // The host-isolation and transport suites drive three real browser engines.
+      // Run them in a project of its own, one file at a time: sharing the worker pool with
       // the jsdom files starved them of CPU and tests with a 5s timeout began
       // to fail on load alone, with nothing wrong in them.
       {
         extends: true,
         test: {
           name: "browsers",
-          include: ["tests/css/host-isolation.test.ts"],
+          include: ["tests/css/host-isolation.test.ts", "tests/browser/**/*.test.ts"],
           fileParallelism: false,
           testTimeout: 30_000,
         },

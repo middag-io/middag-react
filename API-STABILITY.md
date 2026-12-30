@@ -5,12 +5,13 @@ repository publishes, from `2.0.0`, so the host plugins that render MIDDAG
 pages — `moodle-local_middag` and `wp-plugin-middag` — and any other consumer
 can depend on them without guessing.
 
-Two packages here are in the MIDDAG library **version family** and share its
+Three packages here are in the MIDDAG library **version family** and share its
 MAJOR with the PHP libraries:
 
 | Package | In the family | Supported from |
 |---|---|---|
 | `@middag-io/react` | yes | `2.0.0` |
+| `@middag-io/react-inertia` | yes, with the version of `@middag-io/react` | `2.0.0` |
 | `@middag-io/ui-contracts` | yes | `2.0.0` |
 | `@middag-io/ui-contracts-codegen` | no — build tool, own version line | — |
 
@@ -18,14 +19,14 @@ MAJOR with the PHP libraries:
 its own line. The family rules (what each part of a version may carry,
 deprecation, the previous-MAJOR security line, the compatibility matrix) are on
 the hub page [Versioning and compatibility](https://docs.middag.dev/libraries/reference/versioning-and-compatibility).
-This file lists the public surface of the two packages that follow them.
+This file lists the public surface of the three packages that follow them.
 
 ## Lifecycle
 
 - **`2.0.0` is the first supported release.** Support starts there.
 - The `0.x` line is pre-stable: it carried breaking changes in MINOR releases
   and there is no upgrade path from it. The cut is clean.
-- Until `2.0.0` the two packages are on the `2.0.0-rc.N` prerelease line.
+- Until `2.0.0` the three packages are on the `2.0.0-rc.N` prerelease line.
   Breaking work lands inside that interval; after the cut a break waits for
   the next MAJOR of the family.
 
@@ -110,6 +111,17 @@ scoped to its own root (decided in #212, built in #252):
   element. Without it, the only scoped root on the page is used; with several,
   the first one, and a warning in development names the fix.
 
+### `@middag-io/react-inertia`
+
+| Entry | What it is |
+|---|---|
+| `@middag-io/react-inertia/moodle` | the Inertia connector inside Moodle: `connect()`, `InertiaProvider`, `inertiaTransport` |
+| `@middag-io/react-inertia/wordpress` | the same inside WordPress |
+
+It asks for the exact version of `@middag-io/react` it was built with. The port it
+implements (`Transport` and its types, `router`, `TransportProvider`, `usePage`,
+`Link`) is part of the surface of `@middag-io/react`.
+
 ### `@middag-io/ui-contracts`
 
 | Entry | What it is |
@@ -160,7 +172,7 @@ deprecated in place ships in a MAJOR, with an entry in `UPGRADING.md`, which
 starts at `2.0.0`.
 
 Peer dependencies are part of the contract: the lowest supported React,
-`@inertiajs/react` or Node version rises only in a MAJOR; support for a newer
+`@inertiajs/react` (of `@middag-io/react-inertia`) or Node version rises only in a MAJOR; support for a newer
 one is added in a MINOR.
 
 ## The gate

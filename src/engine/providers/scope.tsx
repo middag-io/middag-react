@@ -1,16 +1,16 @@
 /**
  * ScopeProvider — React context for global scope data.
  *
- * Reads the `scope` Inertia shared prop serialized by http_kernel from
+ * Reads the `scope` shared prop serialized by http_kernel from
  * global_scope_manager. Extensions add their scope data during boot().
  *
  * @see classes/framework/kernel/manager/global_scope_manager.php
  */
 
 import { createContext, useContext, useMemo, type ReactNode } from "react";
-import { usePage } from "@inertiajs/react";
 
 import type { SharedProps } from "@/contracts/shared-props";
+import { usePage } from "@/lib/transport-react";
 
 /** Scope context value — dynamic keys registered by PHP extensions via boot() */
 export type ScopeContextValue = Record<string, unknown>;

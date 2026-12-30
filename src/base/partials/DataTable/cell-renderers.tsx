@@ -11,7 +11,6 @@
 import { useMemo, type ReactElement } from "react";
 import { Cancel01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
-import { router } from "@inertiajs/core";
 
 import { getIcon } from "@/base/utils/icons";
 import { formatTimestamp } from "@/base/utils/time";
@@ -24,6 +23,7 @@ import type {
 } from "@/contracts/block-data";
 import { EntityLink } from "@/engine/EntityRoutes";
 import { useTranslation } from "@/i18n/useTranslation";
+import { router } from "@/lib/transport";
 import { cn } from "@/lib/utils";
 import { Button } from "@/primitives/reui/button";
 

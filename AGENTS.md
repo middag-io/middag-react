@@ -1,6 +1,6 @@
 # AGENTS.md — middag-react
 
-`@middag-io/react` — shared React UI library for the MIDDAG ecosystem, consumed by Moodle (`local_middag`) and WordPress host plugins via Inertia.js. React 19 + TypeScript + Tailwind CSS v4, ReUI (Radix-based) components. Live demo at <https://ui-demo.middag.io>, docs at <https://ui-docs.middag.io>.
+`@middag-io/react` — shared React UI library for the MIDDAG ecosystem, consumed by Moodle (`local_middag`) and WordPress host plugins. `packages/react-inertia` (`@middag-io/react-inertia`, same version) is the only code that imports Inertia; `lint:layers` refuses it in `src/`. React 19 + TypeScript + Tailwind CSS v4, ReUI (Radix-based) components. Live demo at <https://ui-demo.middag.io>, docs at <https://ui-docs.middag.io>.
 
 **What this repo is NOT:**
 

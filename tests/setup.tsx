@@ -2,8 +2,7 @@
  * Shared test setup for block/integration tests.
  *
  * Provides common mocks that almost every block component needs:
- * - @inertiajs/react (usePage, Link, router)
- * - @inertiajs/core (router)
+ * - the transport (router, usePage, Link)
  * - matchMedia (needed by Radix UI / Sonner)
  * - IntersectionObserver (needed by some UI components)
  * - ResizeObserver (needed by Radix UI)
@@ -54,7 +53,7 @@ if (!globalThis.ResizeObserver) {
   } as unknown as typeof globalThis.ResizeObserver;
 }
 
-// ── Inertia mocks ───────────────────────────────────────────────────────
+// ── Transport mocks ───────────────────────────────────────────────────────
 export const mockRouter = {
   get: vi.fn(),
   post: vi.fn(),
@@ -78,9 +77,8 @@ export const mockUsePage = vi.fn().mockReturnValue({
   url: "/test",
 });
 
-vi.mock("@inertiajs/react", () => ({
+vi.mock("@/lib/transport-react", () => ({
   usePage: () => mockUsePage(),
-  router: mockRouter,
   Link: ({ children, href, ...props }: Record<string, unknown>) => (
     <a href={href as string} {...props}>
       {children as string}
@@ -92,7 +90,8 @@ vi.mock("@inertiajs/react", () => ({
   WhenVisible: ({ children }: Record<string, unknown>) => children as ReactNode,
 }));
 
-vi.mock("@inertiajs/core", () => ({
+vi.mock("@/lib/transport", async (original) => ({
+  ...(await original<typeof import("@/lib/transport")>()),
   router: mockRouter,
 }));
 

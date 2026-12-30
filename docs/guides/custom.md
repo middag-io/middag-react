@@ -1,12 +1,12 @@
 # Custom Host Integration
 
-Integrate MIDDAG React UI into any application that supports Inertia.js — beyond Moodle and WordPress.
+Integrate MIDDAG React UI into any application, beyond Moodle and WordPress. With Inertia.js the connector is ready; without it you give [one of your own](/guides/transport#custom).
 
 ## Overview
 
 MIDDAG React UI is host-agnostic by design. The contract-driven architecture means the frontend does not care where the `PageContract` JSON comes from. Any backend that can:
 
-1. Serve an Inertia.js response
+1. Serve a page as JSON, with Inertia.js or [another connector](/guides/transport#custom)
 2. Build a `PageContract` JSON object
 3. Provide shared props (navigation, auth, theme)
 
@@ -17,7 +17,7 @@ MIDDAG React UI is host-agnostic by design. The contract-driven architecture mea
 ### 1. Install
 
 ```bash
-npm install @middag-io/react react react-dom @inertiajs/react @inertiajs/core
+npm install @middag-io/react @middag-io/react-inertia react react-dom @inertiajs/react @inertiajs/core
 ```
 
 ### 2. Entry Point
@@ -29,6 +29,8 @@ import { I18nProvider } from '@middag-io/react';
 import '@middag-io/react/style.css';
 
 registerDefaults();
+// Then connect Inertia: /guides/transport#inertia. Call describeHostPage() after
+// connect() to say where the top bar of your application is.
 
 // Your custom i18n resolver
 const myResolver = async (key: string) => {
@@ -61,7 +63,7 @@ If your application has no fixed chrome, set both to `0px` and MIDDAG will occup
 
 ## Shared Props Contract
 
-MIDDAG expects these Inertia shared props on every request:
+MIDDAG expects these shared props on every page:
 
 ```ts
 interface SharedProps {
@@ -93,7 +95,7 @@ interface SharedProps {
 
 ## Custom Providers
 
-If you are not using Inertia.js, you can still use MIDDAG's components by providing your own data through the provider stack:
+If you are not using Inertia.js, `TransportProvider` gives the page to the provider stack, over [a connector of your own](/guides/transport#custom):
 
 ```tsx
 import {
@@ -102,21 +104,24 @@ import {
     FlashProvider,
     ScopeProvider,
     ProgressProvider,
+    TransportProvider,
 } from '@middag-io/react';
 
-function App({ children }) {
+function App({ page, children }) {
     return (
-        <I18nProvider asyncResolver={resolver}>
-            <AuthProvider>
-                <ScopeProvider>
-                    <FlashProvider>
-                        <ProgressProvider>
-                            {children}
-                        </ProgressProvider>
-                    </FlashProvider>
-                </ScopeProvider>
-            </AuthProvider>
-        </I18nProvider>
+        <TransportProvider transport={transport} page={page}>
+            <I18nProvider asyncResolver={resolver}>
+                <AuthProvider>
+                    <ScopeProvider>
+                        <FlashProvider>
+                            <ProgressProvider>
+                                {children}
+                            </ProgressProvider>
+                        </FlashProvider>
+                    </ScopeProvider>
+                </AuthProvider>
+            </I18nProvider>
+        </TransportProvider>
     );
 }
 ```

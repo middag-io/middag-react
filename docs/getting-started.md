@@ -53,7 +53,7 @@ If you prefer to set things up yourself instead of using the wizard:
 
 ```bash
 # Install the compiled package directly from npm
-npm install @middag-io/react react react-dom @inertiajs/react @inertiajs/core
+npm install @middag-io/react @middag-io/react-inertia react react-dom @inertiajs/react @inertiajs/core
 ```
 
 ### Option B: GitHub Packages (includes TypeScript source)
@@ -64,7 +64,7 @@ echo "@middag-io:registry=https://npm.pkg.github.com" >> ~/.npmrc
 echo "//npm.pkg.github.com/:_authToken=YOUR_GITHUB_TOKEN" >> ~/.npmrc
 
 # Install the package with full source
-npm install @middag-io/react react react-dom @inertiajs/react @inertiajs/core
+npm install @middag-io/react @middag-io/react-inertia react react-dom @inertiajs/react @inertiajs/core
 ```
 
 Create a token at [github.com/settings/tokens](https://github.com/settings/tokens) with the `read:packages` scope. See [Authentication](/authentication) for details.
@@ -75,7 +75,7 @@ Create a token at [github.com/settings/tokens](https://github.com/settings/token
 :::
 
 ::: tip Peer dependencies
-`react` >= 19, `react-dom` >= 19, `@inertiajs/react` >= 2, and `@inertiajs/core` >= 2 are required. If you're already using Inertia.js, these are included.
+`react` >= 19 and `react-dom` >= 19 are required. `@middag-io/react-inertia` also needs `@inertiajs/react` and `@inertiajs/core` >= 3. A host that does not use Inertia leaves these three packages out and gives [a connector of its own](/guides/transport#custom).
 :::
 
 ## Import & Register {#register}
@@ -115,8 +115,8 @@ function App({ children }) {
 }
 ```
 
-::: info Inertia integration
-When using Inertia.js, the providers are typically set up in your `app.tsx` boot file. The shared props from the backend automatically feed navigation, auth, and flash data.
+::: info Connect the host
+The providers read the page from a connector. With Inertia.js, call `connect()` and put `<InertiaProvider>` around them in the entry file: see [The Connector](/guides/transport#inertia). The shared props from the backend automatically feed navigation, auth, and flash data.
 :::
 
 ## Render ContractPage {#contract-page}

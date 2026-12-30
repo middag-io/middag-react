@@ -1,5 +1,6 @@
 /**
- * Host theme detector — detects dark/light mode from the host page (Moodle, WordPress, etc.)
+ * Host theme detector — detects dark/light mode from the host page. What only one host uses comes from
+ * its connector (`describeHostPage`)
  *
  * Designed to be defensive: each host CMS/theme may implement dark mode differently.
  * Detection is read-only — never modifies the host's DOM, classes, or localStorage.
@@ -11,6 +12,8 @@
  *
  * CSS isolation via .middag-root
  */
+
+import { hostPage } from "@/base/theme/host-page";
 
 export type DetectedTheme = "dark" | "light" | "auto";
 
@@ -24,7 +27,6 @@ const DARK_CLASS_PATTERNS = [
   "darkmode",
   "is-dark",
   "night",
-  "bp-dark", // Boost Plus
 ] as const;
 
 /** data-* attributes checked on <html> and <body> */
@@ -33,18 +35,20 @@ const DARK_ATTRIBUTE_CHECKS: { attr: string; value: string }[] = [
   { attr: "data-bs-theme", value: "dark" }, // Bootstrap 5.3+
   { attr: "data-color-scheme", value: "dark" },
   { attr: "data-color-mode", value: "dark" }, // GitHub-style
-  { attr: "data-moodle-theme-mode", value: "dark" },
-  { attr: "data-wp-dark", value: "true" }, // WP dark mode plugins
 ];
 
 /** Scan element for dark mode indicators */
 function elementHasDarkIndicator(el: Element): boolean {
   const classes = el.classList;
-  for (const pattern of DARK_CLASS_PATTERNS) {
+  const host = hostPage().dark;
+  for (const pattern of [...DARK_CLASS_PATTERNS, ...(host?.classes ?? [])]) {
     if (classes.contains(pattern)) return true;
   }
 
   for (const { attr, value } of DARK_ATTRIBUTE_CHECKS) {
+    if (el.getAttribute(attr) === value) return true;
+  }
+  for (const [attr, value] of Object.entries(host?.attributes ?? {})) {
     if (el.getAttribute(attr) === value) return true;
   }
 
@@ -57,29 +61,24 @@ function elementHasDarkIndicator(el: Element): boolean {
 // ── localStorage patterns ───────────────────────────────────────────────────
 
 /**
- * Known localStorage keys that CMS/theme plugins use for dark mode.
+ * localStorage keys that many pages use for dark mode.
  * Scanned defensively — no single key is assumed to exist.
  */
-const LOCALSTORAGE_DARK_INDICATORS: { key: string; darkValues: string[] }[] = [
-  // Moodle themes
-  { key: "theme-dark-mode", darkValues: ["true", "1", "dark"] },
-  { key: "darkmode", darkValues: ["true", "1", "dark", "enabled"] },
-  { key: "dark-mode", darkValues: ["true", "1", "dark"] },
-  { key: "moodle-theme-mode", darkValues: ["dark"] },
-  { key: "boost-dark-mode", darkValues: ["true", "1"] },
-  { key: "moove-dark-mode", darkValues: ["true", "1"] },
-  // WordPress
-  { key: "wp-dark-mode", darkValues: ["true", "1", "dark"] },
-  { key: "flavor", darkValues: ["dark"] },
-  // Generic
-  { key: "theme", darkValues: ["dark"] },
-  { key: "color-scheme", darkValues: ["dark"] },
-  { key: "color-mode", darkValues: ["dark"] },
-];
+const STORAGE_DARK_INDICATORS: Readonly<Record<string, readonly string[]>> = {
+  "theme-dark-mode": ["true", "1", "dark"],
+  darkmode: ["true", "1", "dark", "enabled"],
+  "dark-mode": ["true", "1", "dark"],
+  theme: ["dark"],
+  "color-scheme": ["dark"],
+  "color-mode": ["dark"],
+};
 
 function localStorageIndicatesDark(): boolean | null {
   try {
-    for (const { key, darkValues } of LOCALSTORAGE_DARK_INDICATORS) {
+    for (const [key, darkValues] of [
+      ...Object.entries(STORAGE_DARK_INDICATORS),
+      ...Object.entries(hostPage().dark?.storage ?? {}),
+    ]) {
       const stored = localStorage.getItem(key);
       if (stored !== null && darkValues.includes(stored.toLowerCase())) {
         return true;
@@ -134,13 +133,9 @@ export function detectHostTheme(): DetectedTheme {
 
 // ── Attributes to observe for MutationObserver ──────────────────────────────
 
-export const OBSERVED_ATTRIBUTES = [
+export const observedAttributes = (): string[] => [
   "class",
-  "data-theme",
-  "data-bs-theme",
-  "data-color-scheme",
-  "data-color-mode",
-  "data-moodle-theme-mode",
-  "data-wp-dark",
   "style",
+  ...DARK_ATTRIBUTE_CHECKS.map(({ attr }) => attr),
+  ...Object.keys(hostPage().dark?.attributes ?? {}),
 ];

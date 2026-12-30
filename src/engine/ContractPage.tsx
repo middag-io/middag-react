@@ -114,7 +114,7 @@ export function ContractPage({
         );
       }
 
-      // Lazy blocks fetch data via Inertia partial reload on mount
+      // Lazy blocks fetch data with a partial reload on mount
       if (isLazyBlock(block)) {
         return (
           <NavErrorBoundary key={block.key}>

@@ -16,7 +16,7 @@ import { useTranslation } from "@/i18n/useTranslation";
 
 // Mock Inertia usePage — server preloads one override for a bundled key plus a
 // brand-new key, and sends a pt-BR locale.
-vi.mock("@inertiajs/react", () => ({
+vi.mock("@/lib/transport-react", () => ({
   usePage: () => ({
     props: {
       theme: {
@@ -30,7 +30,6 @@ vi.mock("@inertiajs/react", () => ({
     },
     url: "/",
   }),
-  router: { on: () => () => {} },
 }));
 
 /** Test component that displays translated text */

@@ -8,21 +8,14 @@
  * Detection is read-only -- never modifies the host's DOM.
  * Re-measures on window resize and DOM mutations (admin notices, etc.).
  *
- * Known host headers:
- *   - Moodle Boost: nav.navbar, [data-region="navbar"]
- *   - WordPress:    #wpadminbar
- *   - Generic:      [data-host-header], header:first-child
+ * The connector of the host says where its top bar is (`describeHostPage`); any
+ * page may mark one with `data-host-header`.
  */
 
-const HOST_HEADER_SELECTORS = [
-  // WordPress admin bar
-  "#wpadminbar",
-  // Moodle Boost navbar
-  "nav.navbar",
-  '[data-region="navbar"]',
-  // Explicit opt-in from any host
-  "[data-host-header]",
-] as const;
+import { hostPage } from "@/base/theme/host-page";
+
+/** Any host may mark its top bar. */
+const GENERIC_SELECTOR = "[data-host-header]";
 
 let _observer: MutationObserver | null = null;
 let _resizeHandler: (() => void) | null = null;
@@ -34,7 +27,7 @@ let _resizeHandler: (() => void) | null = null;
 function measureHostHeaderHeight(): number {
   if (typeof document === "undefined") return 0;
 
-  for (const selector of HOST_HEADER_SELECTORS) {
+  for (const selector of [...(hostPage().header ?? []), GENERIC_SELECTOR]) {
     const el = document.querySelector<HTMLElement>(selector);
     if (el) {
       // getBoundingClientRect is more accurate for fixed/sticky elements

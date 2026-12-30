@@ -15,7 +15,7 @@ Navigate to your plugin's UI directory and install the package:
 
 ```bash
 cd /path/to/moodle/local/your_plugin/ui
-npm install @middag-io/react
+npm install @middag-io/react @middag-io/react-inertia @inertiajs/react @inertiajs/core react react-dom
 ```
 
 ::: tip Monorepo setup
@@ -57,9 +57,11 @@ Create your app entry point. Call `registerDefaults()` to populate registries, t
 // main.tsx
 import { ContractPage, registerDefaults } from '@middag-io/react';
 import { I18nProvider } from '@middag-io/react';
+import { connect } from '@middag-io/react-inertia/moodle';
 import '@middag-io/react/style.css';
 
 registerDefaults();
+connect(); // before createInertiaApp()
 
 // Moodle string resolver via core/str
 const moodleResolver = async (key: string, component?: string) => {
@@ -75,6 +77,8 @@ export function MoodlePage({ contract, help }) {
     );
 }
 ```
+
+`MoodlePage` is rendered inside `<InertiaProvider>`, in the `setup` of `createInertiaApp()`. The whole entry file is in [The Connector](/guides/transport#inertia).
 
 ::: tip Pre-loaded strings
 For performance, pre-load frequently used strings via Inertia shared props (`theme.strings`). The async resolver is a fallback for keys not included in the initial payload.

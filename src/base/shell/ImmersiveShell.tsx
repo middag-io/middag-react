@@ -13,7 +13,6 @@
  */
 
 import { useCallback, type ReactElement } from "react";
-import { router, usePage } from "@inertiajs/react";
 
 import { TruncatedText } from "@/base/partials/TruncatedText";
 import { useDeclaredAppearance } from "@/base/theme/useDeclaredAppearance";
@@ -22,6 +21,8 @@ import type { SharedProps } from "@/contracts/shared-props";
 import type { ShellProps } from "@/engine/registries";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
+import { router } from "@/lib/transport";
+import { usePage } from "@/lib/transport-react";
 import { Toaster } from "@/primitives/reui/sonner";
 
 export interface ImmersiveShellProps extends ShellProps {

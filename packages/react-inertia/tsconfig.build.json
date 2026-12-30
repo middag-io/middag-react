@@ -1,0 +1,14 @@
+{
+  // The declarations. They name @middag-io/react, so they read its built types.
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "rootDir": "src",
+    "outDir": "dist",
+    "paths": { "@middag-io/react": ["../../dist-lib/index.d.ts"] }
+  },
+  "include": ["src"],
+  "exclude": []
+}

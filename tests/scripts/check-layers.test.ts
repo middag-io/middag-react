@@ -10,7 +10,14 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { layerOf, LAYERS, resolveIn, scanLayers, scanTree } from "../../scripts/check-layers.mjs";
+import {
+  connectorsAsked,
+  layerOf,
+  LAYERS,
+  resolveIn,
+  scanLayers,
+  scanTree,
+} from "../../scripts/check-layers.mjs";
 
 const SRC = path.resolve(import.meta.dirname, "../../src");
 
@@ -52,6 +59,35 @@ describe("check-layers", () => {
         "partials imports base/shell/B.ts, of a layer above (shells)",
       ]);
     }
+  });
+
+  it("flags a connector in the main package, in every form and in every folder", () => {
+    for (const line of [
+      `import { router } from "@inertiajs/core";`,
+      `import type { Page } from "@inertiajs/core";`,
+      `export { Link } from "@inertiajs/react";`,
+      `const inertia = () => import("@inertiajs/react");`,
+      `import { connect } from "@middag-io/react-inertia/moodle";`,
+    ]) {
+      expect(scan("base/partials/A.tsx", line), line).toEqual([
+        expect.stringContaining("only a connector knows who carries the visits"),
+      ]);
+    }
+    expect(scan("lib/a.ts", `import x from "@inertiajs-like/core";`)).toEqual([]);
+  });
+
+  it("flags a manifest that asks for a connector", () => {
+    expect(
+      connectorsAsked({
+        dependencies: { react: "1" },
+        peerDependencies: { "@inertiajs/react": "3" },
+        optionalDependencies: { "@middag-io/react-inertia": "2" },
+        devDependencies: { "@inertiajs/core": "3" },
+      }),
+    ).toEqual([
+      "peerDependencies: @inertiajs/react",
+      "optionalDependencies: @middag-io/react-inertia",
+    ]);
   });
 
   it("keeps the assembly of the engine above the blocks, and its base below", () => {

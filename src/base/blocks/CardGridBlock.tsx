@@ -14,8 +14,6 @@
 
 import { useCallback, useMemo, useState, type ReactElement } from "react";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
-import { router } from "@inertiajs/core";
-import { Link } from "@inertiajs/react";
 
 import { useEditablePanel } from "@/base/context/EditablePanelContext";
 import { useInspector } from "@/base/context/InspectorContext";
@@ -43,6 +41,8 @@ import { allowedByCapability } from "@/lib/actions/capability";
 import { panelRecordOf } from "@/lib/actions/panel-record";
 import { resolveActionTarget } from "@/lib/actions/resolve-action-target";
 import { warnUnsupportedActionTarget } from "@/lib/actions/unsupported-target";
+import { router } from "@/lib/transport";
+import { Link } from "@/lib/transport-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/primitives/reui/button";
 import {

@@ -1,7 +1,7 @@
 /**
  * LazyBlock — strategy dispatch tests.
  *
- * Mocks @inertiajs/react locally (not ../setup) so each strategy can be driven
+ * Mocks the primitives of the transport locally (not ../setup) so each strategy can be driven
  * in isolation: <Deferred>/<WhenVisible> stubs expose their props via testids
  * and render children eagerly; usePage feeds the resolved lazy prop.
  */
@@ -18,7 +18,7 @@ const h = vi.hoisted(() => ({
   pageProps: { current: {} as Record<string, unknown> },
 }));
 
-vi.mock("@inertiajs/react", () => ({
+vi.mock("@/lib/transport-react", () => ({
   usePage: () => ({ props: h.pageProps.current }),
   Deferred: ({ data, children }: Record<string, unknown>) => (
     <div data-testid="deferred" data-prop={String(data)}>

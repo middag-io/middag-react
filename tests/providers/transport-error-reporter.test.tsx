@@ -1,8 +1,8 @@
-import { router } from "@inertiajs/core";
 import { render } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { InertiaErrorReporter } from "@/engine/providers/inertia-error-reporter";
+import { TransportErrorReporter } from "@/engine/providers/transport-error-reporter";
+import { router } from "@/lib/transport";
 
 const { captureError, toastError } = vi.hoisted(() => ({
   captureError: vi.fn(),
@@ -17,7 +17,7 @@ vi.mock("@/i18n/useTranslation", () => ({
 }));
 vi.mock("sonner", () => ({ toast: { error: toastError } }));
 
-type Handler = (event: { detail: Record<string, unknown> }) => void;
+type Handler = (event: Record<string, unknown>) => void;
 
 function mount() {
   const handlers: Record<string, Handler> = {};
@@ -28,21 +28,21 @@ function mount() {
     };
   }) as unknown as typeof router.on);
   render(
-    <InertiaErrorReporter>
+    <TransportErrorReporter>
       <div />
-    </InertiaErrorReporter>,
+    </TransportErrorReporter>,
   );
   return handlers;
 }
 
-describe("InertiaErrorReporter", () => {
+describe("TransportErrorReporter", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
   it("reports and toasts on httpException", () => {
     const handlers = mount();
-    handlers.httpException({ detail: { response: { status: 500 } } });
+    handlers.httpException({ status: 500 });
 
     expect(captureError).toHaveBeenCalledWith(
       expect.any(Error),
@@ -54,7 +54,7 @@ describe("InertiaErrorReporter", () => {
   it("reports and toasts on networkError", () => {
     const handlers = mount();
     const error = new Error("boom");
-    handlers.networkError({ detail: { error } });
+    handlers.networkError({ error });
 
     expect(captureError).toHaveBeenCalledWith(
       error,
@@ -67,9 +67,9 @@ describe("InertiaErrorReporter", () => {
     const off = vi.fn();
     vi.spyOn(router, "on").mockReturnValue(off as unknown as VoidFunction);
     const { unmount } = render(
-      <InertiaErrorReporter>
+      <TransportErrorReporter>
         <div />
-      </InertiaErrorReporter>,
+      </TransportErrorReporter>,
     );
     unmount();
     expect(off).toHaveBeenCalledTimes(2);

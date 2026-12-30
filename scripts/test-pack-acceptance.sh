@@ -30,9 +30,7 @@ cat > "$TEMP_DIR/package.json" << 'PKGJSON'
   "private": true,
   "dependencies": {
     "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "@inertiajs/react": "^2.0.0",
-    "@inertiajs/core": "^2.0.0"
+    "react-dom": "^19.0.0"
   },
   "devDependencies": {
     "typescript": "^5.6.0",

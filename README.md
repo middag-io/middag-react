@@ -1,13 +1,13 @@
 # @middag-io/react
 
-Shared React UI library for the MIDDAG ecosystem. Consumed by Moodle (`local_middag`) and WordPress host plugins via Inertia.js.
+Shared React UI library for the MIDDAG ecosystem. Consumed by Moodle (`local_middag`) and WordPress host plugins. The way pages are opened and sent is a connector of its own: `@middag-io/react-inertia` for hosts with Inertia.js.
 
 **[Live Demo](https://ui-demo.middag.io)** | **[Documentation](https://ui-docs.middag.io)**
 
 ## Stack
 
 - React 19, TypeScript, Tailwind CSS v4
-- Inertia.js (peer dependency — all hosts use Inertia)
+- No Inertia.js in the main package: it is in [`@middag-io/react-inertia`](packages/react-inertia), with one entry for Moodle and one for WordPress. [Any other connector](docs/guides/transport.md) works too
 - ReUI components (Radix-based)
 - TanStack Table, @xyflow/react, @dnd-kit
 
@@ -26,7 +26,7 @@ The wizard detects your host platform (Moodle/WordPress), configures authenticat
 **npm public (no auth needed):**
 
 ```bash
-npm install @middag-io/react react react-dom @inertiajs/react @inertiajs/core
+npm install @middag-io/react @middag-io/react-inertia react react-dom @inertiajs/react @inertiajs/core
 ```
 
 **GitHub Packages (optional; adds the TypeScript source for IDE navigation, needs a token):**
@@ -36,7 +36,7 @@ npm install @middag-io/react react react-dom @inertiajs/react @inertiajs/core
 echo "@middag-io:registry=https://npm.pkg.github.com" >> ~/.npmrc
 echo "//npm.pkg.github.com/:_authToken=YOUR_GITHUB_TOKEN" >> ~/.npmrc
 
-npm install @middag-io/react react react-dom @inertiajs/react @inertiajs/core
+npm install @middag-io/react @middag-io/react-inertia react react-dom @inertiajs/react @inertiajs/core
 ```
 
 Create a token at [github.com/settings/tokens](https://github.com/settings/tokens) with `read:packages` scope. See [Authentication](https://ui-docs.middag.io/authentication) for details.
@@ -131,7 +131,7 @@ Blocks can defer data loading until they mount (useful for tabbed pages):
   meta: { lazyProp: 'invoices' }
 }
 
-// PHP also sends a top-level Inertia prop (initially null):
+// PHP also sends a top-level page prop (initially null):
 // 'invoices' => null
 
 // When the block mounts, it auto-fetches via router.reload({ only: ['invoices'] })
@@ -204,6 +204,7 @@ src/
   index.ts       # Barrel export
 demo/            # Demo harness (standalone SPA — `npm run dev`)
 docs/            # Guides, reference and the public JSON schemas
+examples/        # A connector that is not Inertia, with a table and a form
 scripts/         # Tooling (contracts codegen, docs payload, sync, doctor)
 .githooks/       # Git hooks (pre-commit, commit-msg, pre-push)
 ```
@@ -241,7 +242,7 @@ npm test
 npm run build
 ```
 
-The demo harness consumes the engine from `src/` via Vite aliases (instant HMR), mocks `@inertiajs/*` with self-contained adapters in `demo/adapters/`, and renders `PageContract`s end to end.
+The demo harness consumes the engine from `src/` via Vite aliases (instant HMR), opens its pages through a small connector of its own in `demo/adapters/`, and renders `PageContract`s end to end.
 
 ### ReUI component examples
 
@@ -311,8 +312,8 @@ The package includes a CLI for bootstrapping and maintaining the UI layer in con
 
 - `react` ^19.0.0
 - `react-dom` ^19.0.0
-- `@inertiajs/react` ^3.0.0
-- `@inertiajs/core` ^3.0.0
+
+With `@middag-io/react-inertia`: `@inertiajs/react` ^3.0.0, `@inertiajs/core` ^3.0.0 and the same version of `@middag-io/react`.
 
 ## CI/CD
 

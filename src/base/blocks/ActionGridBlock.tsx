@@ -3,7 +3,7 @@
  *
  * Each card displays an icon, title, description, and an action button.
  * When confirmText is present, an AlertDialog gates the action.
- * Actions execute via Inertia router.post/delete.
+ * Actions execute via router.post/delete.
  */
 
 "use client";
@@ -11,7 +11,6 @@
 import { useCallback, useState, type ReactElement } from "react";
 import { AlertCircleIcon, CheckmarkCircle01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { router } from "@inertiajs/core";
 
 import { useEditablePanel } from "@/base/context/EditablePanelContext";
 import { ConfirmationDialog } from "@/base/partials/ConfirmationDialog";
@@ -28,6 +27,7 @@ import { allowedByCapability } from "@/lib/actions/capability";
 import { panelRecordOf } from "@/lib/actions/panel-record";
 import { resolveActionTarget } from "@/lib/actions/resolve-action-target";
 import { warnUnsupportedActionTarget } from "@/lib/actions/unsupported-target";
+import { router } from "@/lib/transport";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/primitives/reui/alert";
 import { Badge } from "@/primitives/reui/badge";
 import { Button } from "@/primitives/reui/button";

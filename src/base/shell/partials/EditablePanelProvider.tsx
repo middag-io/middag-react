@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { router } from "@inertiajs/core";
 
 import {
   EditablePanelContext,
@@ -14,6 +13,7 @@ import type { Size } from "@/contracts/generated";
 import type { PanelRecord } from "@/lib/actions/panel-record";
 import type { PanelSource } from "@/lib/actions/resolve-action-target";
 import { trackedFetch } from "@/lib/host-pending";
+import { router } from "@/lib/transport";
 
 interface EditablePanelProviderProps {
   config: EditablePanelConfig;
@@ -61,7 +61,7 @@ function nameOf(record: PanelRecord | null): string {
  * own `endpoint`, `submitEndpoint` and `submitMethod`, and then the page config
  * gives only its `width`; otherwise the page config is the source, hybrid as
  * before (D-02): an inline `descriptor` is used verbatim, else the descriptor is
- * fetched from `endpoint`. Submission goes through the Inertia router (same
+ * fetched from `endpoint`. Submission goes through the transport (same
  * transport as the form_panel block), so hosts get server-driven refresh +
  * validation errors for free.
  *

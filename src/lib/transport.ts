@@ -1,0 +1,163 @@
+/**
+ * The transport port: the way out of a page. Every component asks here to open,
+ * send or load again, and never knows who carries it.
+ *
+ * A connector is an object with the shape of {@link Transport}. This file is
+ * plain TypeScript with no React in it, so a connector needs none either; what
+ * React needs from the port is in `transport-react.tsx`.
+ */
+
+export type VisitMethod = "get" | "post" | "put" | "patch" | "delete";
+
+export type VisitData = object | FormData | null | undefined;
+
+export interface VisitProgress {
+  /** From 0 to 100; absent when the total is not known. */
+  percentage?: number;
+}
+
+export interface VisitOptions {
+  method?: VisitMethod;
+  data?: VisitData;
+  /** Load only these page props again, and keep the rest of the page. */
+  only?: string[];
+  /** Take the place of the current history entry. */
+  replace?: boolean;
+  /**
+   * Keep the page mounted when the answer is the same page. `router.post`,
+   * `put`, `patch` and `delete` ask for it by default, so a refused save never
+   * loses what was typed.
+   */
+  preserveState?: boolean;
+  preserveScroll?: boolean;
+  /** Keep the validation errors of the page: a part that loads by itself says nothing about them. */
+  preserveErrors?: boolean;
+  /** Send as multipart, as a file needs. */
+  forceFormData?: boolean;
+  headers?: Record<string, string>;
+  /** Stops the visit when it is aborted. */
+  signal?: AbortSignal;
+  onSuccess?: () => void;
+  /** The server refused the values, by field. */
+  onError?: (errors: Record<string, string>) => void;
+  /** Another visit took its place, or `signal` stopped it. */
+  onCancel?: () => void;
+  onProgress?: (progress?: VisitProgress) => void;
+  /** Always the last one, whatever the outcome. */
+  onFinish?: () => void;
+}
+
+export interface TransportEvents {
+  /**
+   * The page is about to be left, or a part of it to load again (`partial`). It
+   * covers the back and forward buttons too, as a `get`. A listener that
+   * returns `false` stops it. A prefetch is not announced.
+   */
+  before: { url: string; method: VisitMethod; partial: boolean };
+  start: Record<string, never>;
+  finish: { outcome: "completed" | "interrupted" | "failed" };
+  /** Another page is on the screen. */
+  navigate: Record<string, never>;
+  /** The server answered with an error that is no page. */
+  httpException: { status: number };
+  /** The request never completed. */
+  networkError: { error: Error };
+}
+
+export type TransportListener<K extends keyof TransportEvents> = (
+  detail: TransportEvents[K],
+) => boolean | void;
+
+/** What the server sent for the page on the screen. */
+export interface TransportPage {
+  props: Record<string, unknown>;
+  url: string;
+}
+
+export interface Transport {
+  visit(url: string, options?: VisitOptions): void;
+  /** Loads the current page again; the page stays mounted, and other visits go on. */
+  reload(options?: VisitOptions): void;
+  /** Returns the function that removes the listener. */
+  on<K extends keyof TransportEvents>(event: K, listener: TransportListener<K>): () => void;
+  /** Loads a page before somebody asks for it. */
+  prefetch?(url: string): void;
+  /** Keeps a value with the current history entry. */
+  remember?(key: string, value: unknown): void;
+  restore?(key: string): unknown;
+}
+
+let current: Transport | null = null;
+
+/** Sets who carries the visits of this copy of the library. */
+export function setTransport(transport: Transport | null): void {
+  current = transport;
+}
+
+export function getTransport(): Transport {
+  if (!current) {
+    throw new Error(
+      "[@middag-io/react] No transport. Call connect() of @middag-io/react-inertia/moodle or /wordpress in the entry file, or setTransport() with a connector of your own.",
+    );
+  }
+  return current;
+}
+
+export interface PollOptions {
+  /** Go on at full speed while the tab is hidden. */
+  keepAlive?: boolean;
+}
+
+export interface PollHandle {
+  stop: () => void;
+}
+
+/** While the tab is hidden, one poll in this many goes out. */
+const HIDDEN_EVERY = 10;
+
+export const router = {
+  visit: (url: string, options?: VisitOptions) => getTransport().visit(url, options),
+  get: (url: string, data?: VisitData, options?: VisitOptions) =>
+    getTransport().visit(url, { ...options, method: "get", data }),
+  post: (url: string, data?: VisitData, options?: VisitOptions) =>
+    getTransport().visit(url, { preserveState: true, ...options, method: "post", data }),
+  put: (url: string, data?: VisitData, options?: VisitOptions) =>
+    getTransport().visit(url, { preserveState: true, ...options, method: "put", data }),
+  patch: (url: string, data?: VisitData, options?: VisitOptions) =>
+    getTransport().visit(url, { preserveState: true, ...options, method: "patch", data }),
+  delete: (url: string, options?: VisitOptions) =>
+    getTransport().visit(url, { preserveState: true, ...options, method: "delete" }),
+  reload: (options?: VisitOptions) => getTransport().reload(options),
+  on: <K extends keyof TransportEvents>(event: K, listener: TransportListener<K>) =>
+    getTransport().on(event, listener),
+
+  /**
+   * Reloads at an interval. A request still running when the next one is due is
+   * stopped, so a server that hangs never ends the polling.
+   */
+  poll(
+    intervalMs: number,
+    options: Omit<VisitOptions, "signal"> = {},
+    { keepAlive = false }: PollOptions = {},
+  ): PollHandle {
+    let running: AbortController | null = null;
+    let hidden = 0;
+    const timer = setInterval(() => {
+      hidden = document.hidden && !keepAlive ? hidden + 1 : 0;
+      if (hidden > 0 && hidden % HIDDEN_EVERY !== 1) return;
+      running?.abort();
+      const mine = new AbortController();
+      running = mine;
+      getTransport().reload({
+        preserveErrors: true,
+        ...options,
+        signal: mine.signal,
+        onFinish: () => {
+          if (running === mine) running = null;
+          options.onFinish?.();
+        },
+      });
+    }, intervalMs);
+    return { stop: () => clearInterval(timer) };
+  },
+};

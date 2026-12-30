@@ -15,8 +15,6 @@
 
 import { type ReactElement } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { router } from "@inertiajs/core";
-import { Link, usePage } from "@inertiajs/react";
 
 import type { EditablePanelConfig } from "@/base/context/EditablePanelContext";
 import { useIsDark } from "@/base/hooks/useIsDark";
@@ -42,6 +40,8 @@ import type { ShellProps } from "@/engine/registries";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
 import { allowedByCapability } from "@/lib/actions/capability";
+import { router } from "@/lib/transport";
+import { Link, usePage } from "@/lib/transport-react";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/primitives/reui/avatar";
 import {
@@ -70,7 +70,7 @@ import { Toaster } from "@/primitives/reui/sonner";
 
 const EMPTY_NAV: NavigationTree = { tree: [], footer: [], activeKey: "" };
 
-/** An absolute http(s) URL leaves the app, so Inertia must not handle it. */
+/** An absolute http(s) URL leaves the app, so the transport must not handle it. */
 function isExternalHref(href: string): boolean {
   return /^https?:\/\//i.test(href);
 }

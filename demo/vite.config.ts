@@ -47,14 +47,6 @@ export default defineConfig({
       },
       { find: /^@middag-io\/react$/, replacement: path.join(REPO, "src/index.ts") },
       { find: /^@\/(.*)$/, replacement: path.join(REPO, "src/$1") },
-      {
-        find: /^@inertiajs\/react$/,
-        replacement: path.resolve(__dirname, "adapters/inertia-react.ts"),
-      },
-      {
-        find: /^@inertiajs\/core$/,
-        replacement: path.resolve(__dirname, "adapters/inertia-core.ts"),
-      },
     ],
   },
   root: __dirname,
