@@ -17,15 +17,17 @@ import {
 
 import { useEditablePanel } from "@/base/context/EditablePanelContext";
 import { useInspector } from "@/base/context/InspectorContext";
+import { useMayStillRun } from "@/base/hooks/useMayStillRun";
 import { usePolling } from "@/base/hooks/usePolling";
 import { ConfirmationDialog } from "@/base/partials/ConfirmationDialog";
 import { ContentDialog } from "@/base/partials/ContentDialog";
 import { DataTable } from "@/base/partials/DataTable";
 import type { DataTableParamChange } from "@/base/partials/DataTable/types";
+import { actionStateOf } from "@/base/utils/action-state";
 import { formatColumnValue, isColumnFormat } from "@/base/utils/column-format";
-import { evaluateCondition } from "@/base/utils/conditions";
 import { interpolate } from "@/base/utils/interpolate";
 import { knownValue, mapOrUndefined, normalizeFilters, normalizeRows } from "@/base/utils/php-wire";
+import { questionOf } from "@/base/utils/question-of";
 import {
   readTableSearch,
   tableHref,
@@ -35,9 +37,10 @@ import {
 import type { ActionConfirmation, DenseTableBlockData } from "@/contracts/block-data";
 import type { ActionTarget } from "@/contracts/generated";
 import type { BlockDescriptor } from "@/contracts/page-contract";
+import { usePageLinks } from "@/engine/PageLinks";
 import { useCapabilityCheck } from "@/engine/providers/auth";
 import type { BlockProps } from "@/engine/registries";
-import { renderLabel } from "@/i18n/render-label";
+import { renderLabel, translateOptions } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
 import { allowedByCapability } from "@/lib/actions/capability";
 import { panelRecordOf, panelSourceForRow } from "@/lib/actions/panel-record";
@@ -99,6 +102,15 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
   // PHP sends an empty map as `[]`: normalise rows and filters once, here.
   const rows = useMemo(() => normalizeRows(data.rows), [data.rows]);
   const filters = useMemo(() => normalizeFilters(data.filters), [data.filters]);
+  const availableFilters = useMemo(
+    () =>
+      filters?.available?.map((filter) => ({
+        ...filter,
+        label: renderLabel(filter.label, t),
+        options: translateOptions(filter.options, t),
+      })),
+    [filters?.available, t],
+  );
   const isLoading = meta?.loading === true;
   const clientSide = (meta as Record<string, unknown> | undefined)?.clientSide === true;
   const rowKeyField = (meta?.rowKey as string) ?? "id";
@@ -135,11 +147,14 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
   const { open: openPanel, enabled: panelEnabled } = useEditablePanel();
 
   usePolling(block.poll);
+  const mayStillRun = useMayStillRun();
+  const links = usePageLinks();
 
   // Confirmation dialog state
   const [confirmDialog, setConfirmDialog] = useState<{
     open: boolean;
     confirmation: ActionConfirmation;
+    actionId: string;
     row: Record<string, unknown>;
     href?: string;
     method?: string;
@@ -162,9 +177,11 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
   // A row that does not carry the field the template names interpolates to "",
   // and visiting "" reloads the page the reader is already on: no address then.
   const rowHref = useCallback(
-    (row: Record<string, unknown>) =>
-      data.rowHref ? interpolate(data.rowHref, row) || undefined : undefined,
-    [data.rowHref],
+    (row: Record<string, unknown>) => {
+      const href = data.rowHref ? interpolate(data.rowHref, row) : undefined;
+      return links.placeOf(href) ? href : undefined;
+    },
+    [data.rowHref, links],
   );
 
   const handleRowClick = useCallback(
@@ -174,10 +191,9 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
         if (id != null) select(id as string | number);
         return;
       }
-      const href = rowHref(row);
-      if (href) router.visit(href);
+      links.open(rowHref(row));
     },
-    [inspectorEnabled, rowKeyField, select, rowHref],
+    [inspectorEnabled, rowKeyField, select, rowHref, links],
   );
 
   // Auto-select first row once, when the inspector is enabled and the page
@@ -301,7 +317,7 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
       setModalTarget(action.target as ModalActionTarget);
       return;
     }
-    if (target.kind === "panel" || !target.url) {
+    if (target.kind === "panel" || !links.placeOf(target.url)) {
       warnUnsupportedActionTarget(target, {
         actionId: action.id,
         surface: "a table save-view action",
@@ -315,7 +331,7 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
     }
 
     if (target.kind === "link") {
-      router.visit(target.url, { preserveState: true, preserveScroll: true });
+      links.open(target.url, { preserveState: true, preserveScroll: true });
       return;
     }
     router.visit(target.url, {
@@ -323,7 +339,7 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
       preserveState: true,
       preserveScroll: true,
     });
-  }, [data.saveViewAction]);
+  }, [data.saveViewAction, links]);
 
   const handleBulkAction = useCallback(
     (actionId: string, selectedKeys: string[]) => {
@@ -340,7 +356,7 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
         setModalTarget(action.target as ModalActionTarget);
         return;
       }
-      if (target.kind === "panel" || !target.url) {
+      if (target.kind === "panel" || !links.placeOf(target.url)) {
         warnUnsupportedActionTarget(target, {
           actionId: action.id,
           surface: "a table bulk action",
@@ -365,6 +381,7 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
         setConfirmDialog({
           open: true,
           confirmation: action.confirmation,
+          actionId: action.id,
           row: { count: selectedKeys.length },
           href: target.url,
           method,
@@ -383,7 +400,7 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
         only: actionReloadKeys,
       });
     },
-    [actionReloadKeys, data.bulkActions],
+    [actionReloadKeys, data.bulkActions, links],
   );
 
   // Map block columns to DataTable columns
@@ -443,7 +460,7 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
         // The action is already disabled for this row; this is the second lock,
         // for a table renderer that draws the control anyway. Navigating to ""
         // reloads the current page, which reads as "the click did nothing".
-        if (needsHref(target.kind) && resolvedHref === "") return;
+        if (needsHref(target.kind) && !links.placeOf(resolvedHref)) return;
 
         // Editable panel: open the side drawer for this row (data resolved from
         // the page-level `editablePanel` config). No navigation, no confirmation.
@@ -475,6 +492,7 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
           setConfirmDialog({
             open: true,
             confirmation: action.confirmation,
+            actionId: action.id,
             row,
             href: resolvedHref,
             method: target.method,
@@ -486,7 +504,7 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
 
         // Execute directly (no confirmation)
         if (target.kind === "link") {
-          router.visit(resolvedHref);
+          links.open(resolvedHref, { newTab: target.external });
         } else if (target.method === "delete") {
           router.delete(resolvedHref, {
             preserveState: true,
@@ -500,30 +518,15 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
           });
         }
       },
-      hidden: (row: Record<string, unknown>) => {
-        if (action.visibleWhen) {
-          return !evaluateCondition(action.visibleWhen, row);
-        }
-        return false;
-      },
-      disabled: (row: Record<string, unknown>) => {
-        if (action.loadingWhen && evaluateCondition(action.loadingWhen, row)) return true;
-        if (action.disabledWhen && evaluateCondition(action.disabledWhen, row)) return true;
-        // The host resolves a route to a URL per row, so a row whose URL field
-        // is missing has nowhere to send the reader: draw the action dead
-        // rather than let the click resolve to "".
-        if (needsHref(target.kind) && interpolate(target.url, row) === "") return true;
-        return false;
-      },
-      loading: (row: Record<string, unknown>) => {
-        if (action.loadingWhen) return evaluateCondition(action.loadingWhen, row);
-        return false;
-      },
-      disabledReason: (row: Record<string, unknown>) => {
-        if (action.disabledReasonField)
-          return String(row[action.disabledReasonField] ?? "") || undefined;
-        return undefined;
-      },
+      hidden: (row: Record<string, unknown>) => actionStateOf(action, row).hidden,
+      // The host resolves a route to a URL per row, so a row whose URL field is
+      // missing, or not one that the page allows, has nowhere to send the
+      // reader: draw the action dead rather than let the click resolve to "".
+      disabled: (row: Record<string, unknown>) =>
+        actionStateOf(action, row).disabled ||
+        (needsHref(target.kind) && !links.placeOf(interpolate(target.url, row))),
+      loading: (row: Record<string, unknown>) => actionStateOf(action, row).loading,
+      disabledReason: (row: Record<string, unknown>) => actionStateOf(action, row).reason,
     };
   });
 
@@ -531,6 +534,21 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
   const handleConfirm = useCallback(() => {
     if (!confirmDialog) return;
     const { href, method, isNavigation, confirmation, payload } = confirmDialog;
+
+    const { actionId, row: asked } = confirmDialog;
+    const rowKey = asked[rowKeyField];
+    const isAsked = ({ id }: { id: string }) => id === actionId;
+    const mayRun = payload
+      ? mayStillRun(bulkActions.find(isAsked), {})
+      : mayStillRun(
+          allowedByCapability(data.rowActions, can).find(isAsked),
+          // A row with no key cannot be found again.
+          rowKey === undefined ? asked : rows.find((row) => row[rowKeyField] === rowKey),
+        );
+    if (!mayRun) {
+      setConfirmDialog(null);
+      return;
+    }
 
     if (confirmation.waitForPolling) {
       setConfirmDialog((prev) => (prev ? { ...prev, waiting: true } : null));
@@ -540,7 +558,7 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
 
     if (href) {
       if (isNavigation) {
-        router.visit(href);
+        links.open(href);
       } else if (method === "delete") {
         // payload carries the bulk { ids } body, if any; row deletes have none.
         router.delete(href, {
@@ -556,7 +574,17 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
         });
       }
     }
-  }, [confirmDialog, actionReloadKeys]);
+  }, [
+    confirmDialog,
+    actionReloadKeys,
+    bulkActions,
+    can,
+    data.rowActions,
+    links,
+    mayStillRun,
+    rowKeyField,
+    rows,
+  ]);
 
   const handleCloseConfirm = useCallback(() => {
     setConfirmDialog(null);
@@ -577,7 +605,7 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
             : undefined
         }
         sort={sort}
-        filters={filters?.available}
+        filters={availableFilters}
         appliedFilters={filters?.applied}
         rowActions={rowActions}
         actionsAlwaysVisible={meta?.actionsAlwaysVisible === true}
@@ -589,14 +617,14 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
         // The table says whether it offers a search box; no options means it does.
         searchable={data.options?.searchable ?? true}
         searchValue={urlSearch}
-        searchPlaceholder={data.searchPlaceholder}
+        searchPlaceholder={renderLabel(data.searchPlaceholder, t) || undefined}
         emptyStateIcon={data.emptyState?.icon}
-        emptyStateTitle={data.emptyState?.title}
-        emptyStateDescription={data.emptyState?.description}
+        emptyStateTitle={renderLabel(data.emptyState?.title, t) || undefined}
+        emptyStateDescription={renderLabel(data.emptyState?.description, t) || undefined}
         emptyStateCTA={
           data.emptyState?.cta
             ? {
-                label: data.emptyState.cta.label,
+                label: renderLabel(data.emptyState.cta.label, t),
                 href: data.emptyState.cta.href,
               }
             : undefined
@@ -617,16 +645,8 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
           open={confirmDialog.open}
           onClose={handleCloseConfirm}
           onConfirm={handleConfirm}
-          title={renderLabel(confirmDialog.confirmation.title, t)}
-          message={interpolate(
-            renderLabel(confirmDialog.confirmation.message, t),
-            confirmDialog.row,
-          )}
-          intent={confirmDialog.confirmation.intent}
-          confirmLabel={renderLabel(confirmDialog.confirmation.confirmLabel, t) || undefined}
-          cancelLabel={renderLabel(confirmDialog.confirmation.cancelLabel, t) || undefined}
+          {...questionOf(confirmDialog.confirmation, t, confirmDialog.row)}
           waiting={confirmDialog.waiting}
-          waitingMessage={confirmDialog.confirmation.waitingMessage}
         />
       )}
 

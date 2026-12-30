@@ -11,11 +11,13 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import type { TFunction } from "i18next";
 
 import { useEditablePanel } from "@/base/context/EditablePanelContext";
+import { useMayStillRun } from "@/base/hooks/useMayStillRun";
 import { ConfirmationDialog } from "@/base/partials/ConfirmationDialog";
 import { ContentDialog } from "@/base/partials/ContentDialog";
 import { buttonPropsForIntent } from "@/base/utils/action-intent";
 import { useHeadingLevel } from "@/base/utils/heading-level";
 import { getIcon } from "@/base/utils/icons";
+import { questionOf } from "@/base/utils/question-of";
 import type {
   DetailPanelBlockData,
   DetailPanelFieldDef,
@@ -23,6 +25,7 @@ import type {
 } from "@/contracts/block-data";
 import type { BlockDescriptor } from "@/contracts/page-contract";
 import { EntityLink } from "@/engine/EntityRoutes";
+import { PageLink, usePageLinks } from "@/engine/PageLinks";
 import { useCapabilityCheck } from "@/engine/providers/auth";
 import type { BlockProps } from "@/engine/registries";
 import { renderLabel } from "@/i18n/render-label";
@@ -34,6 +37,7 @@ import { warnUnsupportedActionTarget } from "@/lib/actions/unsupported-target";
 import { router } from "@/lib/transport";
 import { Button } from "@/primitives/reui/button";
 import { Skeleton } from "@/primitives/reui/skeleton";
+import { Spinner } from "@/primitives/reui/spinner";
 
 export function DetailPanelBlock({ block }: BlockProps<DetailPanelBlockData>): ReactElement {
   const { t } = useTranslation();
@@ -101,6 +105,9 @@ function SectionActionButton({ action }: { action: ExecutableAction }): ReactEle
   const Icon = action.icon ? getIcon(action.icon) : undefined;
   const { open: openPanel, enabled: panelEnabled } = useEditablePanel();
 
+  const links = usePageLinks();
+  const mayStillRun = useMayStillRun();
+
   const executeAction = useCallback(() => {
     const target = resolveActionTarget(action);
     // Nowhere to navigate: the body travels on the target and opens here.
@@ -129,7 +136,7 @@ function SectionActionButton({ action }: { action: ExecutableAction }): ReactEle
 
     // No destination: an unknown kind resolves to an empty link, and
     // navigating to "" would reload the page.
-    if (!target.url) {
+    if (!links.placeOf(target.url)) {
       warnUnsupportedActionTarget(target, {
         actionId: action.id,
         surface: "a detail panel action",
@@ -139,14 +146,14 @@ function SectionActionButton({ action }: { action: ExecutableAction }): ReactEle
     }
 
     if (target.kind === "link") {
-      router.visit(target.url);
+      links.open(target.url, { newTab: target.external });
     } else if (target.method === "delete") {
       router.delete(target.url, { preserveState: true });
     } else {
       const method = target.method as "post" | "put" | "patch";
       router[method](target.url, {} as never, { preserveState: true });
     }
-  }, [action, openPanel, panelEnabled]);
+  }, [action, links, openPanel, panelEnabled]);
 
   const handleClick = useCallback(() => {
     if (action.confirmation) {
@@ -164,9 +171,13 @@ function SectionActionButton({ action }: { action: ExecutableAction }): ReactEle
         {...buttonPropsForIntent(action.intent, "outline")}
         size="sm"
         onClick={handleClick}
-        disabled={action.disabled}
+        disabled={action.disabled || action.loading}
       >
-        {Icon && <HugeiconsIcon icon={Icon} className="icon-sm mr-1.5" />}
+        {action.loading ? (
+          <Spinner className="icon-sm mr-1.5" />
+        ) : (
+          Icon && <HugeiconsIcon icon={Icon} className="icon-sm mr-1.5" />
+        )}
         {renderLabel(action.label, t)}
       </Button>
       {action.target?.kind === "modal" && (
@@ -183,18 +194,10 @@ function SectionActionButton({ action }: { action: ExecutableAction }): ReactEle
           open={showConfirm}
           onClose={() => setShowConfirm(false)}
           onConfirm={() => {
-            executeAction();
+            if (mayStillRun(action, {})) executeAction();
             setShowConfirm(false);
           }}
-          title={renderLabel(confirmation.title, t)}
-          message={renderLabel(confirmation.message, t)}
-          intent={confirmation.intent}
-          confirmLabel={
-            confirmation.confirmLabel ? renderLabel(confirmation.confirmLabel, t) : undefined
-          }
-          cancelLabel={
-            confirmation.cancelLabel ? renderLabel(confirmation.cancelLabel, t) : undefined
-          }
+          {...questionOf(confirmation, t)}
         />
       )}
     </>
@@ -217,7 +220,15 @@ function FieldValue({ field, t }: { field: DetailPanelFieldDef; t: TFunction }):
       </EntityLink>
     );
   }
-  return <>{text}</>;
+  const href = field.href || (field.kind === "email" ? `mailto:${text}` : undefined);
+  const address = href ?? (field.kind === "link" ? text : undefined);
+  return address ? (
+    <PageLink href={address} className="text-primary hover:underline">
+      {text}
+    </PageLink>
+  ) : (
+    <>{text}</>
+  );
 }
 
 function CopyReportButton({ text }: { text: string }): ReactElement {

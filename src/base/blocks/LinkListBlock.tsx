@@ -1,8 +1,9 @@
 /**
  * LinkListBlock — vertical list of links with icon, label, and description.
  *
- * Items with href: null are hidden. Internal destinations navigate through
- * the transport; external links stay plain anchors and open in a new tab.
+ * Items with href: null are hidden. An address of the app opens without leaving
+ * it, one marked as external opens in a new tab, and one that the page does not
+ * allow is only text.
  */
 
 import type { ReactElement } from "react";
@@ -12,11 +13,15 @@ import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { TruncatedText } from "@/base/partials/TruncatedText";
 import { getIcon } from "@/base/utils/icons";
 import type { LinkListBlockData } from "@/contracts/block-data";
+import { PageLink, usePageLinks } from "@/engine/PageLinks";
 import type { BlockProps } from "@/engine/registries";
-import { Link } from "@/lib/transport-react";
+import { renderLabel } from "@/i18n/render-label";
+import { useTranslation } from "@/i18n/useTranslation";
 import { cn } from "@/lib/utils";
 
 export function LinkListBlock({ block }: BlockProps<LinkListBlockData>): ReactElement {
+  const { t } = useTranslation();
+  const { placeOf } = usePageLinks();
   const { items } = block.data;
   const { meta } = block;
   const borderless = (meta as Record<string, unknown> | undefined)?.borderless === true;
@@ -39,28 +44,22 @@ export function LinkListBlock({ block }: BlockProps<LinkListBlockData>): ReactEl
       className={cn(borderless ? "space-y-0.5" : "divide-border rounded-medium divide-y border")}
     >
       {visible.map((item, index) => {
-        // Internal destinations go through the transport so the page swaps instead of
-        // reloading; a raw anchor threw away the whole document — and with it the
-        // scroll position and every bit of client state — to move one link away.
-        // External ones stay anchors: the transport would try to render the response as
-        // a page.
-        const Anchor = item.external ? "a" : Link;
-        return (
-          <Anchor
-            key={`${item.href}-${index}`}
-            href={item.href!}
-            target={item.external ? "_blank" : undefined}
-            rel={item.external ? "noopener noreferrer" : undefined}
-            className={cn(
-              "flex gap-3 transition-colors",
-              // Centred while dense: with one line of text the row reads as a
-              // control, and top-alignment leaves the count sitting high.
-              dense ? "items-center px-3 py-1.5" : "items-start px-4 py-3",
-              borderless ? "hover:bg-accent/50 rounded-small" : "hover:bg-accent/50",
-              item.active && "bg-accent text-accent-foreground font-medium",
-            )}
-            aria-current={item.active ? "true" : undefined}
-          >
+        const opens = placeOf(item.href) !== null;
+        const key = `${item.href}-${index}`;
+        const row = {
+          className: cn(
+            "flex gap-3 transition-colors",
+            // Centred while dense: with one line of text the row reads as a
+            // control, and top-alignment leaves the count sitting high.
+            dense ? "items-center px-3 py-1.5" : "items-start px-4 py-3",
+            opens && "hover:bg-accent/50",
+            borderless && "rounded-small",
+            item.active && "bg-accent text-accent-foreground font-medium",
+          ),
+          "aria-current": item.active ? ("true" as const) : undefined,
+        };
+        const content = (
+          <>
             {item.icon && (
               <HugeiconsIcon
                 icon={getIcon(item.icon) as unknown as IconSvgElement}
@@ -69,10 +68,12 @@ export function LinkListBlock({ block }: BlockProps<LinkListBlockData>): ReactEl
             )}
             <div className="min-w-0 flex-1">
               <TruncatedText className={cn("type-body block", !dense && "font-medium")}>
-                {item.label}
+                {renderLabel(item.label, t)}
               </TruncatedText>
               {item.description && (
-                <p className="text-muted-foreground type-body-sm">{item.description}</p>
+                <p className="text-muted-foreground type-body-sm">
+                  {renderLabel(item.description, t)}
+                </p>
               )}
             </div>
             {/* Pinned right, muted, and never squeezed — the label truncates first. */}
@@ -81,13 +82,27 @@ export function LinkListBlock({ block }: BlockProps<LinkListBlockData>): ReactEl
                 {item.trailing}
               </span>
             )}
-            {item.external && (
+            {item.external && opens && (
               <HugeiconsIcon
                 icon={ArrowUpRight01Icon as unknown as IconSvgElement}
                 className="text-muted-foreground icon-xs mt-0.5"
               />
             )}
-          </Anchor>
+          </>
+        );
+        return opens ? (
+          <PageLink
+            key={key}
+            href={item.href}
+            target={item.external ? "_blank" : undefined}
+            {...row}
+          >
+            {content}
+          </PageLink>
+        ) : (
+          <div key={key} {...row}>
+            {content}
+          </div>
         );
       })}
     </div>

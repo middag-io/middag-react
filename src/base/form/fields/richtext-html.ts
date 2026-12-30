@@ -2,7 +2,7 @@
  * HTML in and out of the `richtext` editor.
  *
  * Value format: an HTML fragment made of p, br, strong, b, em, i, a[href]
- * (http, https, mailto or a relative URL), ul, ol and li; an empty editor is
+ * (http, https, mailto, tel or a relative URL), ul, ol and li; an empty editor is
  * ''. A string without tags is read as plain-text paragraphs, one per line.
  *
  * Every value goes through one allowlist (`RICHTEXT_SCHEMA`) on the way in and
@@ -57,7 +57,7 @@ export const RICHTEXT_NODES: ReadonlyArray<Klass<LexicalNode>> = [ListNode, List
 export const RICHTEXT_SCHEMA: Schema = {
   tagNames: ["p", "br", "strong", "b", "em", "i", "a", "ul", "ol", "li"],
   attributes: { a: ["href"] },
-  protocols: { href: ["http", "https", "mailto"] },
+  protocols: { href: ["http", "https", "mailto", "tel"] },
   ancestors: { li: ["ul", "ol"] },
   strip: ["script", "style"],
   allowComments: false,
@@ -65,7 +65,8 @@ export const RICHTEXT_SCHEMA: Schema = {
 };
 
 /**
- * Whether a link target is allowed: http, https, mailto or a relative URL.
+ * Whether the value may hold a link target: http, https, mailto, tel or a
+ * relative URL. Which of them opens is of the page.
  * Protocol-relative targets ("//host", and a slash or backslash a browser
  * reads as one) are refused, as is anything with another scheme.
  */
@@ -81,7 +82,7 @@ export function isAllowedRichtextHref(href: unknown): boolean {
 
   try {
     const { protocol } = new URL(url);
-    return protocol === "http:" || protocol === "https:" || protocol === "mailto:";
+    return ["http:", "https:", "mailto:", "tel:"].includes(protocol);
   } catch {
     // No scheme: a relative reference.
     return !/^[a-z][a-z0-9+.-]*:/i.test(url);
@@ -147,16 +148,20 @@ function blocksToParagraphs(parent: Root | Element, insideTextBlock: boolean): v
   }
 }
 
+/** Says whether a link target stays. */
+export type AllowHref = (href: string) => boolean;
+
 /** Unwraps links with a refused target and collapses `<b><strong>` and `<i><em>`. */
-function tidy(parent: Root | Element): void {
+function tidy(parent: Root | Element, allow: AllowHref): void {
   const next: Array<RootContent | ElementContent> = [];
   for (const child of parent.children) {
     if (child.type !== "element") {
       next.push(child);
       continue;
     }
-    tidy(child);
-    if (child.tagName === "a" && !isAllowedRichtextHref(child.properties.href)) {
+    tidy(child, allow);
+    const { href } = child.properties;
+    if (child.tagName === "a" && !(isAllowedRichtextHref(href) && allow(String(href)))) {
       next.push(...child.children);
       continue;
     }
@@ -175,11 +180,11 @@ function tidy(parent: Root | Element): void {
 }
 
 /** Reduces an HTML string to the richtext allowlist. */
-export function sanitizeRichtextHtml(html: string): string {
+export function sanitizeRichtextHtml(html: string, allow: AllowHref = () => true): string {
   const tree = fromHtml(html, { fragment: true });
   blocksToParagraphs(tree, false);
   const clean = sanitize(tree, RICHTEXT_SCHEMA) as Root;
-  tidy(clean);
+  tidy(clean, allow);
   return toHtml(clean);
 }
 
@@ -212,7 +217,7 @@ function $wrapInline(nodes: LexicalNode[]): LexicalNode[] {
  * Replaces the editor content with a richtext value. Call inside
  * `editor.update()`.
  */
-export function $importRichtext(editor: LexicalEditor, value: unknown): void {
+export function $importRichtext(editor: LexicalEditor, value: unknown, allow?: AllowHref): void {
   const text = typeof value === "string" ? value : "";
   let blocks: LexicalNode[] = [];
 
@@ -225,7 +230,7 @@ export function $importRichtext(editor: LexicalEditor, value: unknown): void {
       return paragraph;
     });
   } else {
-    const dom = new DOMParser().parseFromString(sanitizeRichtextHtml(text), "text/html");
+    const dom = new DOMParser().parseFromString(sanitizeRichtextHtml(text, allow), "text/html");
     blocks = $wrapInline($generateNodesFromDOM(editor, dom));
   }
 
@@ -256,9 +261,12 @@ const ALLOWED_FORMAT = IS_BOLD | IS_ITALIC;
  *
  * Returns the function that removes the rules.
  */
-export function registerRichtextRules(editor: LexicalEditor): () => void {
+export function registerRichtextRules(
+  editor: LexicalEditor,
+  allow: AllowHref = () => true,
+): () => void {
   const removeLink = editor.registerNodeTransform(LinkNode, (node) => {
-    if (isAllowedRichtextHref(node.getURL())) return;
+    if (isAllowedRichtextHref(node.getURL()) && allow(node.getURL())) return;
     for (const child of node.getChildren()) node.insertBefore(child);
     node.remove();
   });

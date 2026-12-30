@@ -20,6 +20,8 @@ import {
 } from "@/base/blocks/chart-series-style";
 import type { ChartBlockData } from "@/contracts/block-data";
 import type { BlockProps } from "@/engine/registries";
+import { renderLabel } from "@/i18n/render-label";
+import { useTranslation } from "@/i18n/useTranslation";
 import {
   ChartContainer,
   ChartLegend,
@@ -69,6 +71,7 @@ function TexturePatterns({
 }
 
 export function ChartBlock({ block }: BlockProps<ChartBlockData>): ReactElement {
+  const { t } = useTranslation();
   const { chartType, categoryKey, series, data, options } = block.data;
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const patternId = (key: string) => `chart-${uid}-${key}`;
@@ -83,7 +86,7 @@ export function ChartBlock({ block }: BlockProps<ChartBlockData>): ReactElement 
     styled.map((s) => [
       s.key,
       {
-        label: s.label,
+        label: renderLabel(s.label, t),
         color: s.color ?? `var(--chart-${s.style.color})`,
         // The legend swatch repeats the series texture or dash.
         icon: () =>

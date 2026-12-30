@@ -16,6 +16,7 @@ import type { DocumentScope, DocumentType } from "@/base/form/fields/document-va
 import { extractFields, isFieldRequired, isFieldVisible } from "@/base/form/form-utils";
 import { richtextPlainText } from "@/base/form/richtext-text";
 import type { FormFieldNode, FormSchemaNode } from "@/contracts/block-data";
+import { renderLabel } from "@/i18n/render-label";
 
 type TranslateFn = TFunction;
 
@@ -75,7 +76,7 @@ function buildFieldSchema(
       if (v?.pattern)
         s = s.regex(
           new RegExp(`^(?:${v.pattern})$`),
-          v.patternMessage ?? t("middag.ui.validation.pattern"),
+          renderLabel(v.patternMessage, t) || t("middag.ui.validation.pattern"),
         );
       return req ? s : s.or(z.literal(""));
     }

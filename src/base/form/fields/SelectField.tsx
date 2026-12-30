@@ -18,6 +18,8 @@ import {
 export interface SelectOption {
   value: string;
   label: string;
+  /** False for the one that the record holds and that may not be chosen again. */
+  allowed?: boolean;
 }
 
 export interface SelectFieldProps {
@@ -66,7 +68,7 @@ export function SelectField({
           overlay. A form field should drop its options below itself. */}
       <SelectContent position="popper" sideOffset={4} align="start" className="w-full">
         {options.map((opt) => (
-          <SelectItem key={opt.value} value={opt.value}>
+          <SelectItem key={opt.value} value={opt.value} disabled={opt.allowed === false}>
             {opt.label}
           </SelectItem>
         ))}

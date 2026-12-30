@@ -33,6 +33,7 @@ export type {
   EmptyStateBlockData,
   EmptyStateVariant,
   LinkGroupItem,
+  LinkStatusItem,
   LinkListBlockData,
   LinkListItem,
   MarkdownPanelBlockData,

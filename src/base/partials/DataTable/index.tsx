@@ -41,10 +41,10 @@ import { EmptyPlaceholder } from "@/base/partials/EmptyPlaceholder";
 import { FilterBar } from "@/base/partials/FilterBar";
 import { buttonPropsForIntent, isDangerIntent } from "@/base/utils/action-intent";
 import { getIcon } from "@/base/utils/icons";
+import { PageLink } from "@/engine/PageLinks";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
 import { rowActionTestId, rowTestId, TEST_IDS } from "@/lib/test-ids";
-import { Link } from "@/lib/transport-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/primitives/reui/button";
 import { Checkbox } from "@/primitives/reui/checkbox";
@@ -58,6 +58,7 @@ import {
   DropdownMenuTrigger,
 } from "@/primitives/reui/dropdown-menu";
 import { Skeleton } from "@/primitives/reui/skeleton";
+import { Spinner } from "@/primitives/reui/spinner";
 import {
   Tooltip,
   TooltipContent,
@@ -292,9 +293,9 @@ function RowOpenControl<TData>({
       )}
     >
       {href ? (
-        <Link {...shared} href={href} onClick={(e) => e.stopPropagation()}>
+        <PageLink {...shared} href={href} onClick={(e) => e.stopPropagation()}>
           {content}
-        </Link>
+        </PageLink>
       ) : (
         <button
           {...shared}
@@ -1118,8 +1119,11 @@ export function DataTable<TData extends object>({
             <button
               key={action.id}
               onClick={() => handleBulkAction(action.id)}
-              className="rounded-small type-body-sm bg-primary-foreground/10 hover:bg-primary-foreground/20 focus-visible:bg-primary-foreground/20 focus-visible:ring-primary-foreground/70 px-3 py-1 font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none"
+              disabled={action.disabled || action.loading}
+              aria-busy={action.loading || undefined}
+              className="rounded-small type-body-sm bg-primary-foreground/10 hover:bg-primary-foreground/20 focus-visible:bg-primary-foreground/20 focus-visible:ring-primary-foreground/70 inline-flex items-center px-3 py-1 font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-60"
             >
+              {action.loading && <Spinner className="icon-sm mr-2" />}
               {renderLabel(action.label, t)}
             </button>
           ))}

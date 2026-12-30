@@ -10,6 +10,7 @@ import type { ReactElement } from "react";
 import { StatusBar, type StatusBarItem } from "@/base/partials/StatusBar";
 import type { StatusStripBlockData, Tone } from "@/contracts/block-data";
 import type { BlockProps } from "@/engine/registries";
+import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
 
 function scoreToTone(score: number): Tone {
@@ -34,7 +35,13 @@ export function StatusStripBlock({ block }: BlockProps<StatusStripBlockData>): R
     });
   }
 
-  items.push(...data.items);
+  items.push(
+    ...data.items.map((item) => ({
+      ...item,
+      label: renderLabel(item.label, t),
+      tooltip: renderLabel(item.tooltip, t) || undefined,
+    })),
+  );
 
   if (items.length === 0 && !isLoading) return null;
 

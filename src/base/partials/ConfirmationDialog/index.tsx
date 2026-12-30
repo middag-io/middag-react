@@ -10,7 +10,7 @@
  * @see Page Builder v2 spec §Confirmation Dialogs
  */
 
-import { type ReactElement } from "react";
+import { useRef, type ReactElement } from "react";
 
 import { useReturnFocus } from "@/base/hooks/useReturnFocus";
 import { DialogBody } from "@/base/partials/DialogBody";
@@ -80,6 +80,7 @@ export function ConfirmationDialog({
   const { t } = useTranslation();
   const confirmProps = buttonPropsForIntent(intent, "default");
   const returnFocus = useReturnFocus(open);
+  const cancelRef = useRef<HTMLButtonElement>(null);
 
   return (
     <Dialog
@@ -91,6 +92,11 @@ export function ConfirmationDialog({
       <DialogContent
         data-testid={TEST_IDS.confirmDialog}
         className="flex max-h-[85vh] flex-col"
+        // Enter, pressed without reading, is never the answer that acts.
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          cancelRef.current?.focus();
+        }}
         onCloseAutoFocus={returnFocus}
       >
         <DialogHeader>
@@ -122,6 +128,7 @@ export function ConfirmationDialog({
 
         <DialogFooter>
           <Button
+            ref={cancelRef}
             type="button"
             variant="outline"
             onClick={onClose}

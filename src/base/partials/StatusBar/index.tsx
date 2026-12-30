@@ -6,6 +6,7 @@ import type { ReactElement } from "react";
 
 import { resolveTone, toneStyle } from "@/base/utils/tone";
 import type { Tone } from "@/contracts/generated";
+import { PageLink, usePageLinks } from "@/engine/PageLinks";
 import { useTranslation } from "@/i18n/useTranslation";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/primitives/reui/skeleton";
@@ -36,6 +37,7 @@ export interface StatusBarProps {
 function StatusBarItemComponent({ item }: { item: StatusBarItem }): ReactElement {
   const { t } = useTranslation();
   const tone = resolveTone(item.tone);
+  const opens = usePageLinks().placeOf(item.href) !== null;
   const content = (
     <span
       className="flex items-center gap-2"
@@ -59,13 +61,13 @@ function StatusBarItemComponent({ item }: { item: StatusBarItem }): ReactElement
       <TooltipProvider>
         <Tooltip>
           <TooltipTrigger asChild>
-            {item.href ? (
-              <a
+            {opens ? (
+              <PageLink
                 href={item.href}
                 className="hover:bg-accent/50 rounded-small px-2 py-1 transition-colors"
               >
                 {content}
-              </a>
+              </PageLink>
             ) : (
               <span className="px-2 py-1">{content}</span>
             )}
@@ -76,11 +78,14 @@ function StatusBarItemComponent({ item }: { item: StatusBarItem }): ReactElement
     );
   }
 
-  if (item.href) {
+  if (opens) {
     return (
-      <a href={item.href} className="hover:bg-accent/50 rounded-small px-2 py-1 transition-colors">
+      <PageLink
+        href={item.href}
+        className="hover:bg-accent/50 rounded-small px-2 py-1 transition-colors"
+      >
         {content}
-      </a>
+      </PageLink>
     );
   }
 

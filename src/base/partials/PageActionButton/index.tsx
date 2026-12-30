@@ -18,11 +18,14 @@ import { useCallback, useState, type ReactElement } from "react";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 
 import { useEditablePanel } from "@/base/context/EditablePanelContext";
+import { useMayStillRun } from "@/base/hooks/useMayStillRun";
 import { ConfirmationDialog } from "@/base/partials/ConfirmationDialog";
 import { ContentDialog } from "@/base/partials/ContentDialog";
 import { buttonPropsForIntent } from "@/base/utils/action-intent";
 import { getIcon, hasIcon } from "@/base/utils/icons";
+import { questionOf } from "@/base/utils/question-of";
 import type { BlockDescriptor, PageAction } from "@/contracts/page-contract";
+import { PageLink, usePageLinks } from "@/engine/PageLinks";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
 import { panelRecordOf } from "@/lib/actions/panel-record";
@@ -30,7 +33,6 @@ import { resolveActionTarget } from "@/lib/actions/resolve-action-target";
 import { warnUnsupportedActionTarget } from "@/lib/actions/unsupported-target";
 import { actionTestId } from "@/lib/test-ids";
 import { router } from "@/lib/transport";
-import { Link } from "@/lib/transport-react";
 import { Button } from "@/primitives/reui/button";
 
 export function PageActionButton({ action }: { action: PageAction }): ReactElement {
@@ -46,6 +48,9 @@ export function PageActionButton({ action }: { action: PageAction }): ReactEleme
   const isNavigation = target.kind === "link";
   // External loading (server-driven via action.loading) merges with local in-flight state
   const effectiveLoading = isLoading || action.loading === true;
+
+  const links = usePageLinks();
+  const mayStillRun = useMayStillRun();
 
   const executeAction = useCallback(() => {
     // A page action has no record of its own, so the panel opens on the record
@@ -72,7 +77,7 @@ export function PageActionButton({ action }: { action: PageAction }): ReactEleme
       return;
     }
 
-    if (!target.url) {
+    if (!links.placeOf(target.url)) {
       warnUnsupportedActionTarget(target, {
         actionId: action.id,
         surface: "a page action",
@@ -82,7 +87,7 @@ export function PageActionButton({ action }: { action: PageAction }): ReactEleme
     }
 
     if (isNavigation) {
-      router.visit(target.url);
+      links.open(target.url, { newTab: target.external });
       return;
     }
 
@@ -108,7 +113,7 @@ export function PageActionButton({ action }: { action: PageAction }): ReactEleme
     if (action.confirmation?.waitForPolling) {
       setIsWaiting(true);
     }
-  }, [action, target, isNavigation, openPanel, panelEnabled]);
+  }, [action, target, isNavigation, links, openPanel, panelEnabled]);
 
   const confirmation = action.confirmation;
 
@@ -121,12 +126,16 @@ export function PageActionButton({ action }: { action: PageAction }): ReactEleme
   }, [confirmation, executeAction]);
 
   const handleConfirm = useCallback(() => {
+    if (!mayStillRun(action, {})) {
+      setShowConfirm(false);
+      return;
+    }
     // Execute FIRST, then close — avoids onOpenChange race condition
     executeAction();
     if (!action.confirmation?.waitForPolling) {
       setShowConfirm(false);
     }
-  }, [action, executeAction]);
+  }, [action, executeAction, mayStillRun]);
 
   const handleCloseConfirm = useCallback(() => {
     setShowConfirm(false);
@@ -156,13 +165,19 @@ export function PageActionButton({ action }: { action: PageAction }): ReactEleme
   // Simple navigation link (GET, no confirmation). A disabled action never renders
   // as an anchor: an <a> keeps its href and ignores `disabled`, so it would stay
   // navigable and look enabled. It falls through to the locked <button> below.
-  if (isNavigation && target.url && !confirmation && !action.loading && !action.disabled) {
+  if (
+    isNavigation &&
+    links.placeOf(target.url) &&
+    !confirmation &&
+    !action.loading &&
+    !action.disabled
+  ) {
     return (
       <Button data-testid={actionTestId(action.id)} {...intentProps} size="sm" asChild>
-        <Link href={target.url}>
+        <PageLink href={target.url} target={target.external ? "_blank" : undefined}>
           {icon}
           {label}
-        </Link>
+        </PageLink>
       </Button>
     );
   }
@@ -219,19 +234,8 @@ export function PageActionButton({ action }: { action: PageAction }): ReactEleme
           open={showConfirm}
           onClose={handleCloseConfirm}
           onConfirm={handleConfirm}
-          title={renderLabel(confirmation.title, t)}
-          message={renderLabel(confirmation.message, t)}
-          intent={confirmation.intent}
-          confirmLabel={
-            confirmation.confirmLabel ? renderLabel(confirmation.confirmLabel, t) : undefined
-          }
-          cancelLabel={
-            confirmation.cancelLabel ? renderLabel(confirmation.cancelLabel, t) : undefined
-          }
+          {...questionOf(confirmation, t)}
           waiting={isWaiting}
-          waitingMessage={
-            confirmation.waitingMessage ? renderLabel(confirmation.waitingMessage, t) : undefined
-          }
         />
       )}
     </>

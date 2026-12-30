@@ -23,6 +23,12 @@ describe("renderLabel (i18next)", () => {
       "Hi Ana",
     );
   });
+  it("resolves a param that is a label too", () => {
+    const entity = { key: "x.greeting", domain: "", params: { name: "Ana" } };
+    expect(renderLabel({ key: "x.greeting", domain: "", params: { name: entity } }, t)).toBe(
+      "Hi Hi Ana",
+    );
+  });
   it("passes domain as namespace and key as defaultValue", () => {
     expect(renderLabel({ key: "x.has_default", domain: "ui" }, t)).toBe("x.has_default");
   });

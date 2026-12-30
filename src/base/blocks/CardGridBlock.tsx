@@ -17,14 +17,17 @@ import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 
 import { useEditablePanel } from "@/base/context/EditablePanelContext";
 import { useInspector } from "@/base/context/InspectorContext";
+import { useMayStillRun } from "@/base/hooks/useMayStillRun";
 import { ConfirmationDialog } from "@/base/partials/ConfirmationDialog";
 import { ContentDialog } from "@/base/partials/ContentDialog";
 import { TruncatedText } from "@/base/partials/TruncatedText";
 import { isDangerIntent } from "@/base/utils/action-intent";
+import { actionStateOf } from "@/base/utils/action-state";
 import { useHeadingLevel } from "@/base/utils/heading-level";
 import { getIcon } from "@/base/utils/icons";
 import { interpolate } from "@/base/utils/interpolate";
 import { normalizeRows } from "@/base/utils/php-wire";
+import { questionOf } from "@/base/utils/question-of";
 import { toneStyle } from "@/base/utils/tone";
 import type {
   ActionConfirmation,
@@ -33,6 +36,7 @@ import type {
 } from "@/contracts/block-data";
 import type { ActionTarget } from "@/contracts/generated";
 import type { BlockDescriptor } from "@/contracts/page-contract";
+import { PageLink, usePageLinks } from "@/engine/PageLinks";
 import { useCapabilityCheck } from "@/engine/providers/auth";
 import type { BlockProps } from "@/engine/registries";
 import { renderLabel } from "@/i18n/render-label";
@@ -42,9 +46,9 @@ import { panelRecordOf } from "@/lib/actions/panel-record";
 import { resolveActionTarget } from "@/lib/actions/resolve-action-target";
 import { warnUnsupportedActionTarget } from "@/lib/actions/unsupported-target";
 import { router } from "@/lib/transport";
-import { Link } from "@/lib/transport-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/primitives/reui/button";
+import { Spinner } from "@/primitives/reui/spinner";
 import {
   Tooltip,
   TooltipContent,
@@ -73,27 +77,41 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
   const [confirmDialog, setConfirmDialog] = useState<{
     open: boolean;
     confirmation: ActionConfirmation;
+    actionId: string;
     row: Record<string, unknown>;
     href?: string;
     method?: string;
     isNavigation?: boolean;
   } | null>(null);
 
+  const links = usePageLinks();
+  const mayStillRun = useMayStillRun();
+
   const handleConfirm = useCallback(() => {
     if (!confirmDialog) return;
     const { href, method, isNavigation } = confirmDialog;
     setConfirmDialog(null);
 
+    const { actionId, row: asked } = confirmDialog;
+    const now = asked.id == null ? asked : rows.find(({ id }) => id === asked.id);
+    if (
+      !mayStillRun(
+        visibleRowActions.find(({ id }) => id === actionId),
+        now,
+      )
+    )
+      return;
+
     if (!href) return;
     if (isNavigation) {
-      router.visit(href);
+      links.open(href);
     } else if (method === "delete") {
       router.delete(href, { preserveState: true, only: [reloadKey] });
     } else {
       const reqMethod = (method ?? "post") as "post" | "put" | "patch";
       router[reqMethod](href, {} as never, { preserveState: true, only: [reloadKey] });
     }
-  }, [confirmDialog, reloadKey]);
+  }, [confirmDialog, links, mayStillRun, reloadKey, rows, visibleRowActions]);
 
   const handleCloseConfirm = useCallback(() => setConfirmDialog(null), []);
 
@@ -126,11 +144,20 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
         return;
       }
       const resolvedHref = interpolate(target.url, row);
+      if (!links.placeOf(resolvedHref)) {
+        warnUnsupportedActionTarget(target, {
+          actionId: action.id,
+          surface: "a card action",
+          requestedKind: action.target?.kind,
+        });
+        return;
+      }
 
       if (action.confirmation) {
         setConfirmDialog({
           open: true,
           confirmation: action.confirmation,
+          actionId: action.id,
           row,
           href: resolvedHref,
           method: target.method,
@@ -140,7 +167,7 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
       }
 
       if (target.kind === "link") {
-        router.visit(resolvedHref);
+        links.open(resolvedHref, { newTab: target.external });
       } else if (target.method === "delete") {
         router.delete(resolvedHref, { preserveState: true, only: [reloadKey] });
       } else {
@@ -148,25 +175,27 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
         router[method](resolvedHref, {} as never, { preserveState: true, only: [reloadKey] });
       }
     },
-    [reloadKey, openPanel, panelEnabled],
+    [reloadKey, links, openPanel, panelEnabled],
   );
 
   if (rows.length === 0 && data.emptyState) {
     return (
       <div className="rounded-medium flex flex-col items-center justify-center border border-dashed p-12 text-center">
         {data.emptyState.title && (
-          <Heading className="type-heading-md">{data.emptyState.title}</Heading>
+          <Heading className="type-heading-md">{renderLabel(data.emptyState.title, t)}</Heading>
         )}
         {data.emptyState.description && (
-          <p className="text-muted-foreground type-body mt-1">{data.emptyState.description}</p>
+          <p className="text-muted-foreground type-body mt-1">
+            {renderLabel(data.emptyState.description, t)}
+          </p>
         )}
         {data.emptyState.cta && (
-          <Link
+          <PageLink
             href={data.emptyState.cta.href}
             className="bg-primary text-primary-foreground rounded-small type-body mt-4 inline-flex items-center px-4 py-2 font-medium"
           >
-            {data.emptyState.cta.label}
-          </Link>
+            {renderLabel(data.emptyState.cta.label, t)}
+          </PageLink>
         )}
       </div>
     );
@@ -184,8 +213,12 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
         const isSelected = enabled && id != null && selectedId === id;
 
         const canSelect = enabled && id != null;
-        const editHref = data.editHref ? interpolate(data.editHref, row) : undefined;
-        const hasActions = editHref != null || visibleRowActions.length > 0;
+        const editAddress = data.editHref ? interpolate(data.editHref, row) : undefined;
+        const editHref = links.placeOf(editAddress) ? editAddress : undefined;
+        const rowActions = visibleRowActions
+          .map((action) => ({ action, state: actionStateOf(action, row) }))
+          .filter(({ state }) => !state.hidden);
+        const hasActions = editHref != null || rowActions.length > 0;
 
         return (
           <div
@@ -230,18 +263,18 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
                           aria-label={t("middag.ui.card.edit")}
                           aria-describedby={undefined}
                         >
-                          <Link href={editHref}>
+                          <PageLink href={editHref}>
                             <HugeiconsIcon
                               icon={getIcon("edit") as unknown as IconSvgElement}
                               className="icon-sm"
                             />
-                          </Link>
+                          </PageLink>
                         </Button>
                       </TooltipTrigger>
                       <TooltipContent>{t("middag.ui.card.edit")}</TooltipContent>
                     </Tooltip>
                   )}
-                  {visibleRowActions.map((action) => {
+                  {rowActions.map(({ action, state }) => {
                     const label = renderLabel(action.label, t);
                     const button = (
                       <Button
@@ -260,8 +293,16 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
                         aria-label={action.icon ? label : undefined}
                         {...(action.icon ? { "aria-describedby": undefined } : {})}
                         onClick={() => runRowAction(action, row)}
+                        disabled={state.disabled}
+                        // A disabled button has no tooltip, so its reason is a title.
+                        title={state.disabled ? state.reason : undefined}
                       >
-                        {action.icon ? (
+                        {state.loading ? (
+                          <>
+                            <Spinner className="icon-sm" />
+                            {!action.icon && <span className="type-body-sm">{label}</span>}
+                          </>
+                        ) : action.icon ? (
                           <HugeiconsIcon
                             icon={getIcon(action.icon) as unknown as IconSvgElement}
                             className="icon-sm"
@@ -271,7 +312,7 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
                         )}
                       </Button>
                     );
-                    if (!action.icon) return button;
+                    if (!action.icon || state.disabled) return button;
                     return (
                       <Tooltip key={action.id}>
                         <TooltipTrigger asChild>{button}</TooltipTrigger>
@@ -291,14 +332,7 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
           open={confirmDialog.open}
           onClose={handleCloseConfirm}
           onConfirm={handleConfirm}
-          title={renderLabel(confirmDialog.confirmation.title, t)}
-          message={interpolate(
-            renderLabel(confirmDialog.confirmation.message, t),
-            confirmDialog.row,
-          )}
-          intent={confirmDialog.confirmation.intent}
-          confirmLabel={renderLabel(confirmDialog.confirmation.confirmLabel, t) || undefined}
-          cancelLabel={renderLabel(confirmDialog.confirmation.cancelLabel, t) || undefined}
+          {...questionOf(confirmDialog.confirmation, t, confirmDialog.row)}
         />
       )}
 
@@ -327,6 +361,7 @@ function CardContent({
   variant: string;
 }): ReactElement {
   const Heading = `h${useHeadingLevel()}` as const;
+  const { t } = useTranslation();
   if (variant === "store") {
     return <StoreCard row={row} />;
   }
@@ -343,7 +378,7 @@ function CardContent({
         .filter((col) => col.key !== "id" && col.key !== "fullname")
         .map((col) => (
           <div key={col.key} className="type-body flex items-center justify-between">
-            <span className="text-muted-foreground">{col.label}</span>
+            <span className="text-muted-foreground">{renderLabel(col.label, t)}</span>
             <span className="font-medium">{formatValue(row[col.key], col.kind)}</span>
           </div>
         ))}

@@ -7,7 +7,7 @@
 
 import { createContext, useContext, type ReactElement, type ReactNode } from "react";
 
-import { router } from "@/lib/transport";
+import { PageLink } from "@/engine/PageLinks";
 
 type EntityRoutes = Record<string, string>;
 
@@ -58,16 +58,12 @@ export function EntityLink({
   if (!href) return <>{children}</>;
 
   return (
-    <a
+    <PageLink
       href={href}
-      onClick={(e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        router.visit(href);
-      }}
+      onClick={(event) => event.stopPropagation()}
       className="text-primary hover:underline"
     >
       {children}
-    </a>
+    </PageLink>
   );
 }

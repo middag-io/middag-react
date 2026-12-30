@@ -28,7 +28,12 @@ import type { FieldValues, Resolver, ResolverOptions } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { buildFormSchema } from "@/base/form/form-schema-builder";
-import { extractFields, isFieldRequired, isFieldVisible } from "@/base/form/form-utils";
+import {
+  extractFields,
+  isFieldFixed,
+  isFieldRequired,
+  isFieldVisible,
+} from "@/base/form/form-utils";
 import { FormField } from "@/base/form/FormField";
 import { useUnsavedChanges } from "@/base/hooks/useUnsavedChanges";
 import { EmptyPlaceholder } from "@/base/partials/EmptyPlaceholder";
@@ -41,6 +46,7 @@ import {
   type HeadingLevel,
 } from "@/base/utils/heading-level";
 import type { FormErrors, FormPanelBlockData, FormSchemaNode } from "@/contracts/block-data";
+import { usePageLinks } from "@/engine/PageLinks";
 import type { BlockProps } from "@/engine/registries";
 import { renderLabel } from "@/i18n/render-label";
 import { resolveFieldError } from "@/i18n/resolve-field-error";
@@ -162,7 +168,9 @@ function SchemaRenderer({
             return (
               <div key={`header-${index}`} className="space-y-2">
                 <Separator />
-                <Heading className="text-foreground type-heading-sm">{node.label}</Heading>
+                <Heading className="text-foreground type-heading-sm">
+                  {renderLabel(node.label, t)}
+                </Heading>
               </div>
             );
           default:
@@ -179,6 +187,17 @@ function fieldAt(element: Element | null): string | undefined {
 }
 
 // ── FormPanelBlock ───────────────────────────────────────────────────────────
+
+/** Whether a saved value is nothing that the person would miss. */
+function isEmptyValue(value: unknown): boolean {
+  return (
+    value === null ||
+    value === undefined ||
+    value === "" ||
+    value === false ||
+    (Array.isArray(value) && value.length === 0)
+  );
+}
 
 export interface FormPanelBlockProps extends BlockProps<FormPanelBlockData> {
   /**
@@ -385,6 +404,7 @@ export function FormPanelBlock({ block, headingLevel }: FormPanelBlockProps): Re
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [serverErrorRef]);
 
+  const links = usePageLinks();
   const unsaved = useUnsavedChanges(isDirty);
 
   // ── Handlers ───────────────────────────────────────────────────────────
@@ -476,8 +496,10 @@ export function FormPanelBlock({ block, headingLevel }: FormPanelBlockProps): Re
 
   const handleCancel = useCallback(() => {
     const { cancelHref } = data.meta;
-    unsaved.leave(() => (cancelHref ? router.visit(cancelHref) : window.history.back()));
-  }, [unsaved, data.meta]);
+    unsaved.leave(() => {
+      if (!links.open(cancelHref)) window.history.back();
+    });
+  }, [unsaved, data.meta, links]);
 
   // Derive errors from react-hook-form state for SchemaRenderer
   // react-hook-form writes in the same object, so a memo keyed on it is old.
@@ -503,6 +525,15 @@ export function FormPanelBlock({ block, headingLevel }: FormPanelBlockProps): Re
     collect(submitFormErrors);
     return Array.from(byKey, ([key, message]) => ({ key, message }));
   }, [data.errors, submitFormErrors, fieldKeys, t]);
+
+  // What the record holds in a field that is hidden now. The server empties it
+  // when the form says so, and only when it is saved.
+  const emptied = allFields.filter(
+    (f) =>
+      !isFieldVisible(f, currentValues) &&
+      !isFieldFixed(f) &&
+      !isEmptyValue((data.values as DynamicFormValues)[f.key]),
+  );
 
   // No visible fields
   const visibleFields = allFields.filter((f) => isFieldVisible(f, currentValues));
@@ -549,6 +580,25 @@ export function FormPanelBlock({ block, headingLevel }: FormPanelBlockProps): Re
             sourceValues={currentValues}
           />
         </HeadingLevelProvider>
+
+        {/* It is there from the start, so that a screen reader says what comes into it. */}
+        {data.meta.clearsHiddenFields === true && (
+          <div aria-live="polite">
+            {emptied.length > 0 && (
+              <Alert variant="warning">
+                <AlertTitle>{t("middag.ui.form.emptied_title")}</AlertTitle>
+                <AlertDescription>
+                  <p>{t("middag.ui.form.emptied_text")}</p>
+                  <ul className="list-disc ps-4">
+                    {emptied.map((f) => (
+                      <li key={f.key}>{renderLabel(f.props.label, t)}</li>
+                    ))}
+                  </ul>
+                </AlertDescription>
+              </Alert>
+            )}
+          </div>
+        )}
 
         {/* Actions */}
         <div className="flex gap-3 pt-4">

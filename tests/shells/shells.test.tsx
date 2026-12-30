@@ -29,6 +29,7 @@ Object.defineProperty(window, "matchMedia", {
 const mockUsePage = vi.fn();
 vi.mock("@/lib/transport-react", () => ({
   usePage: () => mockUsePage(),
+  usePageOrNull: () => mockUsePage(),
   Link: ({ children, ...props }: Record<string, unknown>) => (
     <a href={props.href as string}>{children as string}</a>
   ),

@@ -13,6 +13,7 @@ import {
   HtmlCell,
   LinkCell,
   LinkGroupCell,
+  LinkStatusCell,
   ProgressCell,
   RichStatusCell,
   StatusCell,
@@ -32,6 +33,7 @@ export function registerDefaultCells(): void {
   registerCellRenderer("rich_status", RichStatusCell);
   registerCellRenderer("html", HtmlCell);
   registerCellRenderer("link_group", LinkGroupCell);
+  registerCellRenderer("link_status", LinkStatusCell);
   registerCellRenderer("annotated", AnnotatedCell);
   registerCellRenderer("progress", ProgressCell);
 }

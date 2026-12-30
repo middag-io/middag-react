@@ -18,10 +18,10 @@ import { TruncatedText } from "@/base/partials/TruncatedText";
 import { useDeclaredAppearance } from "@/base/theme/useDeclaredAppearance";
 import type { PageMeta } from "@/contracts/page-contract";
 import type { SharedProps } from "@/contracts/shared-props";
+import { usePageLinks } from "@/engine/PageLinks";
 import type { ShellProps } from "@/engine/registries";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
-import { router } from "@/lib/transport";
 import { usePage } from "@/lib/transport-react";
 import { Toaster } from "@/primitives/reui/sonner";
 
@@ -45,13 +45,10 @@ export function ImmersiveShell({ children, skipLink = true }: ImmersiveShellProp
 
   const backHref = page.breadcrumbs?.[page.breadcrumbs.length - 1]?.href;
 
+  const links = usePageLinks();
   const handleClose = useCallback(() => {
-    if (backHref) {
-      router.visit(backHref);
-    } else {
-      window.history.back();
-    }
-  }, [backHref]);
+    if (!links.open(backHref)) window.history.back();
+  }, [backHref, links]);
 
   return (
     <div className="bg-background text-foreground relative flex min-h-screen flex-col">

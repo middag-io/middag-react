@@ -163,7 +163,7 @@ describe("richtext field", () => {
       fireEvent.click(screen.getByRole("button", { name: "Apply" }));
     });
     expect(
-      screen.getByText("Use an http, https or mailto address, or a relative path"),
+      screen.getByText("This address does not open here. Use an https one, or a path of this site"),
     ).toBeDefined();
     expect(input.getAttribute("aria-invalid")).toBe("true");
   });
@@ -179,9 +179,43 @@ describe("richtext field", () => {
       fireEvent.click(screen.getByRole("button", { name: "Apply" }));
     });
     expect(
-      screen.getByText("Use an http, https or mailto address, or a relative path"),
+      screen.getByText("This address does not open here. Use an https one, or a path of this site"),
     ).toBeDefined();
     expect(editor.querySelector("a")).toBeNull();
     expect(onChange).not.toHaveBeenCalled();
+  });
+
+  describe("with links that the page does not allow", () => {
+    const VALUE =
+      '<p><a href="mailto:office@example.org">Office</a> <a href="https://a.example">Site</a></p>';
+    const links = (editor: HTMLElement) =>
+      [...editor.querySelectorAll("a")].map((a) => a.textContent);
+
+    it("keeps the ones that were saved while the field is edited", async () => {
+      const { editor, onChange } = await renderRichtext(VALUE);
+      await waitFor(() => expect(links(editor)).toEqual(["Office", "Site"]));
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it("draws them as text when the field is only shown, and says no change", async () => {
+      const { editor, onChange, rerender } = await renderRichtext(VALUE, { readOnly: true });
+      await waitFor(() => expect(links(editor)).toEqual(["Site"]));
+      expect(editor.textContent).toBe("Office Site");
+
+      rerender(ui(VALUE, onChange));
+      await waitFor(() => expect(links(editor)).toEqual(["Office", "Site"]));
+      rerender(ui(VALUE, onChange, { readOnly: true }));
+      await waitFor(() => expect(links(editor)).toEqual(["Site"]));
+      expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it("refuses a new one", async () => {
+      await renderRichtext("<p>text</p>");
+      fireEvent.click(screen.getByRole("button", { name: "Link" }));
+      const address = await screen.findByLabelText("Link address");
+      fireEvent.change(address, { target: { value: "mailto:office@example.org" } });
+      fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+      expect(address).toHaveAttribute("aria-invalid", "true");
+    });
   });
 });

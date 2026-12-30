@@ -7,13 +7,16 @@
 
 import { useState, type ReactElement } from "react";
 
+import { useMayStillRun } from "@/base/hooks/useMayStillRun";
 import { ConfirmationDialog } from "@/base/partials/ConfirmationDialog";
 import { buttonPropsForIntent } from "@/base/utils/action-intent";
+import { questionOf } from "@/base/utils/question-of";
 import type { ExecutableAction } from "@/contracts/block-data";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
 import { actionTestId } from "@/lib/test-ids";
 import { Button } from "@/primitives/reui/button";
+import { Spinner } from "@/primitives/reui/spinner";
 
 export interface ActionBarProps {
   selectedCount: number;
@@ -33,6 +36,7 @@ export function ActionBar({
   isLoading,
 }: ActionBarProps): ReactElement {
   const { t } = useTranslation();
+  const mayStillRun = useMayStillRun();
   const [confirmAction, setConfirmAction] = useState<ExecutableAction | null>(null);
 
   const handleAction = (action: ExecutableAction) => {
@@ -43,8 +47,11 @@ export function ActionBar({
     }
   };
 
+  const question = confirmAction?.confirmation
+    ? questionOf(confirmAction.confirmation, t, { count: selectedCount })
+    : undefined;
   const bulkMessage = confirmAction
-    ? renderLabel(confirmAction.confirmation?.message, t) ||
+    ? question?.message ||
       t("middag.ui.actionbar.confirm_bulk", {
         label: renderLabel(confirmAction.label, t),
         total: selectedCount,
@@ -76,8 +83,9 @@ export function ActionBar({
             {...buttonPropsForIntent(action.intent, "outline")}
             size="sm"
             onClick={() => handleAction(action)}
-            disabled={isLoading}
+            disabled={isLoading || action.disabled || action.loading}
           >
+            {action.loading && <Spinner className="icon-sm mr-1.5" />}
             {renderLabel(action.label, t)}
           </Button>
         ))}
@@ -88,23 +96,14 @@ export function ActionBar({
           open={!!confirmAction}
           onClose={() => setConfirmAction(null)}
           onConfirm={() => {
-            onAction(confirmAction.id);
+            const now = actions.find(({ id }) => id === confirmAction.id);
+            if (mayStillRun(now, {})) onAction(confirmAction.id);
             setConfirmAction(null);
           }}
-          title={renderLabel(confirmAction.confirmation?.title ?? confirmAction.label, t)}
-          message={bulkMessage}
           // Absent confirmation intent: a neutral dialog, as everywhere else.
-          intent={confirmAction.confirmation?.intent}
-          confirmLabel={
-            confirmAction.confirmation?.confirmLabel
-              ? renderLabel(confirmAction.confirmation.confirmLabel, t)
-              : undefined
-          }
-          cancelLabel={
-            confirmAction.confirmation?.cancelLabel
-              ? renderLabel(confirmAction.confirmation.cancelLabel, t)
-              : undefined
-          }
+          {...question}
+          title={question?.title || renderLabel(confirmAction.label, t)}
+          message={bulkMessage}
         />
       )}
     </>

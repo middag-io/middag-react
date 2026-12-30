@@ -1,11 +1,10 @@
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 
-import { browserUrlTarget } from "@/base/utils/url-target";
-import type { Notification } from "@/contracts/generated";
+import type { AllowedLinks, Notification } from "@/contracts/generated";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
-import { router } from "@/lib/transport";
+import { openLink, placeOf } from "@/lib/links";
 
 /**
  * Show the notifications of a page contract (`PageContract.notifications`)
@@ -15,7 +14,7 @@ import { router } from "@/lib/transport";
  * `timeout` (milliseconds) and `dismissible`. With a title, the title is the
  * toast heading and the message is the description line. A `timeout` of 0 or
  * less keeps the toast until it is dismissed. An action with a link target
- * (http, https or a relative URL) becomes the toast action; other action kinds
+ * that the page allows becomes the toast action; other action kinds
  * are not rendered by the Community client.
  *
  * The toasts fire once per page: the notifications are compared by content,
@@ -29,6 +28,7 @@ import { router } from "@/lib/transport";
 export function useContractNotifications(
   notifications: Notification[] | undefined,
   pageKey?: string,
+  allowedLinks?: AllowedLinks,
 ): void {
   const { t } = useTranslation();
   const lastRef = useRef<string | undefined>(undefined);
@@ -59,21 +59,15 @@ export function useContractNotifications(
         dismissible: notification.dismissible,
         closeButton: notification.dismissible,
         action:
-          notification.action && target?.kind === "link" && isSafeHref(target.href)
+          notification.action && target?.kind === "link" && placeOf(target.href, allowedLinks)
             ? {
                 label: renderLabel(notification.action.label, t),
-                onClick: () => {
-                  if (target.external) {
-                    window.open(target.href, "_blank", "noopener");
-                  } else {
-                    router.visit(target.href);
-                  }
-                },
+                onClick: () => openLink(target.href, allowedLinks, { newTab: target.external }),
               }
             : undefined,
       });
     }
-  }, [notifications, pageKey, t]);
+  }, [notifications, pageKey, allowedLinks, t]);
 }
 
 /**
@@ -97,23 +91,4 @@ const TOAST_FOR_LEVEL: Readonly<Record<string, "success" | "info" | "warning" | 
 function durationOf(timeout: number | undefined): number | undefined {
   if (timeout === undefined) return undefined;
   return timeout <= 0 ? Infinity : timeout;
-}
-
-/** Only http(s) and relative URLs may become a toast action. */
-function isSafeHref(href: string): boolean {
-  // Read the target as a browser's URL parser does: tab, CR and LF are dropped
-  // anywhere, and C0 controls and spaces at either end. Otherwise "/\t/host"
-  // would pass as a relative URL and open as "//host".
-  const url = browserUrlTarget(href);
-  // "//host" and a slash or backslash read as a slash are protocol-relative for a browser.
-  if (url.startsWith("//") || url.startsWith("/\\") || url.startsWith("\\")) return false;
-  if (url.startsWith("/") || url.startsWith("?") || url.startsWith("#")) return true;
-
-  try {
-    const { protocol } = new URL(url);
-    return protocol === "http:" || protocol === "https:";
-  } catch {
-    // No scheme: a relative reference.
-    return url !== "" && !/^[a-z][a-z0-9+.-]*:/i.test(url);
-  }
 }

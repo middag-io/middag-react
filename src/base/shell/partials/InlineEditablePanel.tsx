@@ -94,7 +94,7 @@ function renderNodes(
       case "header":
         return (
           <Heading key={`header-${index}`} className="text-foreground type-heading-xs pt-2">
-            {node.label}
+            {renderLabel(node.label, t)}
           </Heading>
         );
       case "section": {

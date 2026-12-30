@@ -9,9 +9,10 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { getIcon } from "@/base/utils/icons";
 import { knownValue } from "@/base/utils/php-wire";
 import type { MetricCardBlockData } from "@/contracts/block-data";
+import { PageLink, usePageLinks } from "@/engine/PageLinks";
 import type { BlockProps } from "@/engine/registries";
+import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
-import { Link } from "@/lib/transport-react";
 import { cn } from "@/lib/utils";
 import { Card, CardContent, CardHeader } from "@/primitives/reui/card";
 import { Skeleton } from "@/primitives/reui/skeleton";
@@ -53,6 +54,8 @@ const DELTA_STYLES = {
 export function MetricCardBlock({ block }: BlockProps<MetricCardBlockData>): ReactElement {
   const { t } = useTranslation();
   const { data, meta } = block;
+  const opens = usePageLinks().placeOf(data.href) !== null;
+  const label = renderLabel(data.label, t);
   const isLoading = meta?.loading === true;
   const direction = inferDeltaDirection(
     data.delta,
@@ -80,7 +83,7 @@ export function MetricCardBlock({ block }: BlockProps<MetricCardBlockData>): Rea
     <Card
       className={cn(
         "duration-normal gap-3 py-4 transition-shadow",
-        data.href && "hover:bg-accent/50 hover:shadow-raised cursor-pointer",
+        opens && "hover:bg-accent/50 hover:shadow-raised cursor-pointer",
       )}
     >
       <CardHeader className="pb-0">
@@ -89,7 +92,7 @@ export function MetricCardBlock({ block }: BlockProps<MetricCardBlockData>): Rea
         )}
       </CardHeader>
       <CardContent>
-        <p className="text-muted-foreground type-body-sm">{data.label}</p>
+        <p className="text-muted-foreground type-body-sm">{label}</p>
         <p className="text-foreground type-metric-md">{formattedValue}</p>
         {data.delta && (
           <p className={cn("type-body-sm mt-1 flex items-center gap-1", DELTA_STYLES[direction])}>
@@ -104,24 +107,24 @@ export function MetricCardBlock({ block }: BlockProps<MetricCardBlockData>): Rea
     </Card>
   );
 
-  if (data.href) {
+  if (opens) {
     const ariaLabel =
       direction === "neutral"
-        ? t("middag.ui.metric.aria_value", { label: data.label, value: formattedValue })
+        ? t("middag.ui.metric.aria_value", { label, value: formattedValue })
         : t(
             direction === "positive"
               ? "middag.ui.metric.aria_increase"
               : "middag.ui.metric.aria_decrease",
-            { label: data.label, value: formattedValue, delta: data.delta },
+            { label, value: formattedValue, delta: data.delta },
           );
 
     return (
       <TooltipProvider>
         <Tooltip>
           <TooltipTrigger asChild>
-            <Link href={data.href} aria-label={ariaLabel}>
+            <PageLink href={data.href} aria-label={ariaLabel}>
               {cardContent}
-            </Link>
+            </PageLink>
           </TooltipTrigger>
           <TooltipContent>{t("middag.ui.metric.view_details")}</TooltipContent>
         </Tooltip>

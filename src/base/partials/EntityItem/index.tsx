@@ -15,7 +15,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 
 import { buttonPropsForIntent } from "@/base/utils/action-intent";
 import { getIcon } from "@/base/utils/icons";
-import { Link } from "@/lib/transport-react";
+import { PageLink } from "@/engine/PageLinks";
 import { Avatar, AvatarFallback, AvatarImage } from "@/primitives/reui/avatar";
 import { Button } from "@/primitives/reui/button";
 import {
@@ -88,9 +88,9 @@ export function EntityItem({
   ) : null;
 
   const titleNode = href ? (
-    <Link href={href} className="hover:text-primary hover:underline">
+    <PageLink href={href} className="hover:text-primary hover:underline">
       {title}
-    </Link>
+    </PageLink>
   ) : onClick ? (
     <button
       type="button"
@@ -128,7 +128,7 @@ export function EntityItem({
             const intentProps = buttonPropsForIntent(action.intent, "outline");
             return action.href ? (
               <Button key={action.id} {...intentProps} size="sm" disabled={action.disabled} asChild>
-                <Link href={action.href}>{content}</Link>
+                <PageLink href={action.href}>{content}</PageLink>
               </Button>
             ) : (
               <Button

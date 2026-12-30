@@ -18,12 +18,14 @@ import { resolveTone, toneStyle, type KnownTone } from "@/base/utils/tone";
 import type {
   AnnotatedValue,
   LinkGroupItem,
+  LinkStatusItem,
   ProgressValue,
   RichStatusValue,
 } from "@/contracts/block-data";
 import { EntityLink } from "@/engine/EntityRoutes";
+import { PageLink, usePageLinks } from "@/engine/PageLinks";
+import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
-import { router } from "@/lib/transport";
 import { cn } from "@/lib/utils";
 import { Button } from "@/primitives/reui/button";
 
@@ -168,17 +170,13 @@ export function LinkCell({ value, row, column }: CellRendererProps): ReactElemen
   if (column.href && row) {
     const resolved = column.href.replace(/\{(\w+)\}/g, (_, key: string) => String(row[key] ?? ""));
     return (
-      <a
+      <PageLink
         href={resolved}
-        onClick={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          router.visit(resolved);
-        }}
+        onClick={(event) => event.stopPropagation()}
         className="text-primary hover:underline"
       >
         {String(value)}
-      </a>
+      </PageLink>
     );
   }
 
@@ -190,6 +188,7 @@ export function LinkCell({ value, row, column }: CellRendererProps): ReactElemen
 // ---------------------------------------------------------------------------
 
 export function RichStatusCell({ value }: CellRendererProps): ReactElement {
+  const { t } = useTranslation();
   if (value == null) return <span className="text-muted-foreground">&mdash;</span>;
 
   const data = value as RichStatusValue;
@@ -202,16 +201,17 @@ export function RichStatusCell({ value }: CellRendererProps): ReactElement {
         pillClass,
       )}
     >
-      {data.label}
+      {renderLabel(data.label, t)}
     </span>
   );
 }
 
 export function HtmlCell({ value }: CellRendererProps): ReactElement {
+  const { placeOf } = usePageLinks();
   const isEmpty = value == null || value === "";
   const content = useMemo(
-    () => (isEmpty ? null : sanitizeHtmlToReact(String(value))),
-    [isEmpty, value],
+    () => (isEmpty ? null : sanitizeHtmlToReact(String(value), (href) => placeOf(href) !== null)),
+    [isEmpty, placeOf, value],
   );
 
   if (isEmpty) {
@@ -222,12 +222,14 @@ export function HtmlCell({ value }: CellRendererProps): ReactElement {
 }
 
 export function LinkGroupCell({ value }: CellRendererProps): ReactElement {
+  const { placeOf } = usePageLinks();
+  const { t } = useTranslation();
   if (!Array.isArray(value) || value.length === 0) {
     return <span className="text-muted-foreground">&mdash;</span>;
   }
 
   const items = value as LinkGroupItem[];
-  const visible = items.filter((item) => item.href != null);
+  const visible = items.filter((item) => placeOf(item.href) !== null);
 
   if (visible.length === 0) {
     return <span className="text-muted-foreground">&mdash;</span>;
@@ -235,25 +237,54 @@ export function LinkGroupCell({ value }: CellRendererProps): ReactElement {
 
   return (
     <div className="flex items-center justify-center gap-1">
-      {visible.map((item) => (
-        <Button key={item.label} variant="ghost" size="icon-xs" asChild title={item.label}>
-          <a
-            href={item.href!}
-            target={item.external ? "_blank" : undefined}
-            rel={item.external ? "noopener noreferrer" : undefined}
-          >
+      {visible.map((item, index) => (
+        <Button
+          key={index}
+          variant="ghost"
+          size="icon-xs"
+          asChild
+          title={renderLabel(item.label, t)}
+        >
+          <PageLink href={item.href} target={item.external ? "_blank" : undefined}>
             <HugeiconsIcon
               icon={getIcon(item.icon) as unknown as IconSvgElement}
               className="icon-sm"
             />
-          </a>
+          </PageLink>
         </Button>
       ))}
     </div>
   );
 }
 
+/** Links one under the other, each with how it is, in words. */
+export function LinkStatusCell(props: CellRendererProps): ReactElement {
+  const { value } = props;
+  const { t } = useTranslation();
+  if (!Array.isArray(value) || value.length === 0) {
+    return <span className="text-muted-foreground">&mdash;</span>;
+  }
+
+  return (
+    <ul className="space-y-1">
+      {(value as LinkStatusItem[]).map((item, index) => (
+        <li key={index} className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <PageLink
+            href={item.href}
+            onClick={(event) => event.stopPropagation()}
+            className="text-primary hover:underline"
+          >
+            {renderLabel(item.label, t)}
+          </PageLink>
+          {item.status && <RichStatusCell {...props} value={item.status} />}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function AnnotatedCell({ value }: CellRendererProps): ReactElement {
+  const { t } = useTranslation();
   if (value == null) return <span className="text-muted-foreground">&mdash;</span>;
 
   // Graceful fallback: plain string → render as text
@@ -277,7 +308,7 @@ export function AnnotatedCell({ value }: CellRendererProps): ReactElement {
             toneStyle(data.badge.tone).pill,
           )}
         >
-          {data.badge.label}
+          {renderLabel(data.badge.label, t)}
         </span>
       )}
       <div className="min-w-0">
@@ -298,6 +329,7 @@ export function AnnotatedCell({ value }: CellRendererProps): ReactElement {
 }
 
 export function ProgressCell({ value }: CellRendererProps): ReactElement {
+  const { t } = useTranslation();
   if (value == null) return <span className="text-muted-foreground">&mdash;</span>;
 
   // Accept either a structured ProgressValue or a bare number (treated as the value out of 100).
@@ -321,7 +353,7 @@ export function ProgressCell({ value }: CellRendererProps): ReactElement {
 
   const max = data.max != null && data.max > 0 ? data.max : 100;
   const pct = Math.max(0, Math.min(100, (data.value / max) * 100));
-  const label = data.label ?? `${Math.round(pct)}%`;
+  const label = renderLabel(data.label, t) || `${Math.round(pct)}%`;
   // A missing, unknown or neutral tone is the neutral state, which a progress
   // bar fills with the primary colour (a grey bar would read as disabled).
   // Any other known tone colours the bar.

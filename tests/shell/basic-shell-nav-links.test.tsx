@@ -1,7 +1,8 @@
 /**
  * BasicShell navigation links — an internal href goes through Inertia with
- * prefetch; an absolute http(s) href, or any node with a `target`, renders a
- * plain anchor with no prefetch and a safe 'rel'.
+ * prefetch; an https href of another site, or any node with a `target`, renders
+ * a plain anchor with no prefetch and a safe 'rel'. An http one opens only when
+ * the page allows its site.
  */
 
 import { cleanup, render, screen } from "@testing-library/react";
@@ -36,6 +37,39 @@ function renderNav(tree: NavigationNode[]) {
   );
 }
 
+describe("BasicShell breadcrumbs", () => {
+  afterEach(cleanup);
+
+  it("opens one marked as external in another tab, and only that one", () => {
+    mockUsePage.mockReturnValue({
+      props: {
+        contract: {
+          page: {
+            key: "p",
+            title: "Page",
+            breadcrumbs: [
+              { label: "Site", href: "https://example.com/", external: true },
+              { label: "Tasks", href: "/tasks" },
+              { label: "Refused", href: "http://example.com/", external: true },
+            ],
+          },
+        },
+      },
+      url: "/dashboard",
+    });
+    render(
+      <I18nProvider>
+        <BasicShell>content</BasicShell>
+      </I18nProvider>,
+    );
+    const site = screen.getByRole("link", { name: "Site" });
+    expect(site).toHaveAttribute("target", "_blank");
+    expect(site).toHaveAttribute("rel", "noopener noreferrer");
+    expect(screen.getByRole("link", { name: "Tasks" })).not.toHaveAttribute("target");
+    expect(screen.queryByRole("link", { name: "Refused" })).toBeNull();
+  });
+});
+
 describe("BasicShell navigation links", () => {
   afterEach(cleanup);
 
@@ -49,7 +83,6 @@ describe("BasicShell navigation links", () => {
 
   it.each([
     ["https://example.com/docs", "https absolute"],
-    ["http://example.com/docs", "http absolute"],
     ["HTTPS://example.com/docs", "uppercase scheme"],
   ])("renders %s (%s) as a plain anchor without prefetch", (href) => {
     renderNav([{ key: "ext", label: "Docs", href }]);
@@ -57,6 +90,12 @@ describe("BasicShell navigation links", () => {
     expect(link.getAttribute("href")).toBe(href);
     expect(link.getAttribute("prefetch")).toBeNull();
     expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+  });
+
+  it("renders an http address of another site as its text", () => {
+    renderNav([{ key: "ext", label: "Docs", href: "http://example.com/docs" }]);
+    expect(screen.getByText("Docs")).toBeVisible();
+    expect(screen.queryByRole("link", { name: "Docs" })).toBeNull();
   });
 
   it("renders an internal href with a target as a plain anchor opening in that target", () => {

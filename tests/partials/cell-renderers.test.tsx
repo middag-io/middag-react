@@ -1,5 +1,5 @@
-import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import "../setup";
 
@@ -9,6 +9,7 @@ import {
   HtmlCell,
   LinkCell,
   LinkGroupCell,
+  LinkStatusCell,
   ProgressCell,
   RichStatusCell,
   StatusCell,
@@ -359,6 +360,41 @@ describe("HtmlCell", () => {
       />,
     );
     expect(container.innerHTML).not.toContain("position:fixed");
+  });
+});
+
+describe("LinkStatusCell", () => {
+  afterEach(() => cleanup());
+
+  const cell = (value: unknown) => {
+    render(<LinkStatusCell value={value} row={{}} column={{ key: "copies" }} />);
+  };
+
+  it("lists each link with its state in words, and one with no address as text", () => {
+    cell([
+      { label: "School A", href: "/a", status: { label: "In place", tone: "success" } },
+      { label: "School B", href: null, status: { label: "Failed", tone: "danger" } },
+      { label: "School C", href: "javascript:alert(1)" },
+    ]);
+    expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+      "School AIn place",
+      "School BFailed",
+      "School C",
+    ]);
+    const links = screen.getAllByRole("link");
+    expect(links.map((link) => link.getAttribute("href"))).toEqual(["/a"]);
+
+    // The click is of the link, and not of the row.
+    const onRow = vi.fn();
+    document.addEventListener("click", onRow);
+    fireEvent.click(links[0]!);
+    document.removeEventListener("click", onRow);
+    expect(onRow).not.toHaveBeenCalled();
+  });
+
+  it.each([[null], [[]], ["text"]])("shows a dash for %j", (value) => {
+    cell(value);
+    expect(screen.getByText("—")).toBeInTheDocument();
   });
 });
 

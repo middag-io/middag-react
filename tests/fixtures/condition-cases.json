@@ -1,0 +1,461 @@
+{
+  "source": "middag-io/test-cases 0.2.0, cases/forms-cases.json",
+  "cases": [
+    {
+      "name": "c01 equal and different",
+      "steps": [
+        {
+          "op": "condition",
+          "field": "kind",
+          "is": "equals",
+          "value": "company",
+          "values": {
+            "kind": "company"
+          },
+          "expect": {
+            "holds": true
+          }
+        },
+        {
+          "op": "condition",
+          "field": "kind",
+          "is": "equals",
+          "value": "company",
+          "values": {
+            "kind": "person"
+          },
+          "expect": {
+            "holds": false
+          }
+        },
+        {
+          "op": "condition",
+          "field": "kind",
+          "is": "not_equals",
+          "value": "company",
+          "values": {
+            "kind": "person"
+          },
+          "expect": {
+            "holds": true
+          }
+        },
+        {
+          "op": "condition",
+          "field": "age",
+          "is": "equals",
+          "value": 18,
+          "values": {
+            "age": 18
+          },
+          "expect": {
+            "holds": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "c02 the number and its text are the same value",
+      "steps": [
+        {
+          "op": "condition",
+          "field": "age",
+          "is": "equals",
+          "value": "18",
+          "values": {
+            "age": 18
+          },
+          "expect": {
+            "holds": true
+          }
+        },
+        {
+          "op": "condition",
+          "field": "age",
+          "is": "not_equals",
+          "value": "18",
+          "values": {
+            "age": 18
+          },
+          "expect": {
+            "holds": false
+          }
+        },
+        {
+          "op": "condition",
+          "field": "age",
+          "is": "in",
+          "value": ["17", "18"],
+          "values": {
+            "age": 18
+          },
+          "expect": {
+            "holds": true
+          }
+        },
+        {
+          "op": "condition",
+          "field": "age",
+          "is": "not_in",
+          "value": ["17", "18"],
+          "values": {
+            "age": 18
+          },
+          "expect": {
+            "holds": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "c03 a comparison is of numbers, and nothing is not zero",
+      "steps": [
+        {
+          "op": "condition",
+          "field": "age",
+          "is": "lt",
+          "value": 18,
+          "values": {
+            "age": 9
+          },
+          "expect": {
+            "holds": true
+          }
+        },
+        {
+          "op": "condition",
+          "field": "age",
+          "is": "lt",
+          "value": "18",
+          "values": {
+            "age": "9"
+          },
+          "expect": {
+            "holds": true
+          }
+        },
+        {
+          "op": "condition",
+          "field": "age",
+          "is": "gte",
+          "value": 18,
+          "values": {
+            "age": 18
+          },
+          "expect": {
+            "holds": true
+          }
+        },
+        {
+          "op": "condition",
+          "field": "age",
+          "is": "lt",
+          "value": 18,
+          "values": {
+            "age": null
+          },
+          "expect": {
+            "holds": false
+          }
+        },
+        {
+          "op": "condition",
+          "field": "age",
+          "is": "lt",
+          "value": 18,
+          "values": {},
+          "expect": {
+            "holds": false
+          }
+        },
+        {
+          "op": "condition",
+          "field": "age",
+          "is": "gt",
+          "value": 18,
+          "values": {
+            "age": "abc"
+          },
+          "expect": {
+            "holds": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "c04 what counts as yes and as no",
+      "steps": [
+        {
+          "op": "condition",
+          "field": "x",
+          "is": "truthy",
+          "value": null,
+          "values": {
+            "x": true
+          },
+          "expect": {
+            "holds": true
+          }
+        },
+        {
+          "op": "condition",
+          "field": "x",
+          "is": "truthy",
+          "value": null,
+          "values": {
+            "x": 1
+          },
+          "expect": {
+            "holds": true
+          }
+        },
+        {
+          "op": "condition",
+          "field": "x",
+          "is": "truthy",
+          "value": null,
+          "values": {
+            "x": "a"
+          },
+          "expect": {
+            "holds": true
+          }
+        },
+        {
+          "op": "condition",
+          "field": "x",
+          "is": "truthy",
+          "value": null,
+          "values": {
+            "x": "0"
+          },
+          "expect": {
+            "holds": false
+          }
+        },
+        {
+          "op": "condition",
+          "field": "x",
+          "is": "truthy",
+          "value": null,
+          "values": {
+            "x": 0
+          },
+          "expect": {
+            "holds": false
+          }
+        },
+        {
+          "op": "condition",
+          "field": "x",
+          "is": "truthy",
+          "value": null,
+          "values": {
+            "x": ""
+          },
+          "expect": {
+            "holds": false
+          }
+        },
+        {
+          "op": "condition",
+          "field": "x",
+          "is": "truthy",
+          "value": null,
+          "values": {
+            "x": null
+          },
+          "expect": {
+            "holds": false
+          }
+        },
+        {
+          "op": "condition",
+          "field": "x",
+          "is": "truthy",
+          "value": null,
+          "values": {
+            "x": []
+          },
+          "expect": {
+            "holds": false
+          }
+        },
+        {
+          "op": "condition",
+          "field": "x",
+          "is": "falsy",
+          "value": null,
+          "values": {},
+          "expect": {
+            "holds": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "c05 empty is not the same as no",
+      "steps": [
+        {
+          "op": "condition",
+          "field": "x",
+          "is": "empty",
+          "value": null,
+          "values": {
+            "x": 0
+          },
+          "expect": {
+            "holds": false
+          }
+        },
+        {
+          "op": "condition",
+          "field": "x",
+          "is": "empty",
+          "value": null,
+          "values": {
+            "x": false
+          },
+          "expect": {
+            "holds": false
+          }
+        },
+        {
+          "op": "condition",
+          "field": "x",
+          "is": "empty",
+          "value": null,
+          "values": {
+            "x": "0"
+          },
+          "expect": {
+            "holds": false
+          }
+        },
+        {
+          "op": "condition",
+          "field": "x",
+          "is": "empty",
+          "value": null,
+          "values": {
+            "x": ""
+          },
+          "expect": {
+            "holds": true
+          }
+        },
+        {
+          "op": "condition",
+          "field": "x",
+          "is": "empty",
+          "value": null,
+          "values": {
+            "x": null
+          },
+          "expect": {
+            "holds": true
+          }
+        },
+        {
+          "op": "condition",
+          "field": "x",
+          "is": "empty",
+          "value": null,
+          "values": {
+            "x": []
+          },
+          "expect": {
+            "holds": true
+          }
+        },
+        {
+          "op": "condition",
+          "field": "x",
+          "is": "exists",
+          "value": null,
+          "values": {
+            "x": 0
+          },
+          "expect": {
+            "holds": true
+          }
+        },
+        {
+          "op": "condition",
+          "field": "x",
+          "is": "exists",
+          "value": null,
+          "values": {
+            "x": null
+          },
+          "expect": {
+            "holds": false
+          }
+        },
+        {
+          "op": "condition",
+          "field": "x",
+          "is": "exists",
+          "value": null,
+          "values": {},
+          "expect": {
+            "holds": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "c06 a pattern",
+      "steps": [
+        {
+          "op": "condition",
+          "field": "x",
+          "is": "matches",
+          "value": "^[a-z]+$",
+          "values": {
+            "x": "ana"
+          },
+          "expect": {
+            "holds": true
+          }
+        },
+        {
+          "op": "condition",
+          "field": "x",
+          "is": "matches",
+          "value": "^[a-z]+$",
+          "values": {
+            "x": "ana\n"
+          },
+          "expect": {
+            "holds": false
+          }
+        },
+        {
+          "op": "condition",
+          "field": "x",
+          "is": "matches",
+          "value": "^[a-z]+$",
+          "values": {
+            "x": 7
+          },
+          "expect": {
+            "holds": false
+          }
+        },
+        {
+          "op": "condition",
+          "field": "x",
+          "is": "matches",
+          "value": "([",
+          "values": {
+            "x": "a"
+          },
+          "expect": {
+            "holds": false
+          }
+        }
+      ]
+    }
+  ]
+}

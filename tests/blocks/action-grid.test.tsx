@@ -56,6 +56,30 @@ describe("ActionGridBlock", () => {
     expect(screen.getAllByText("Export CSV").length).toBeGreaterThan(0);
   });
 
+  it.each([
+    ["primary", "default", null],
+    ["secondary", "secondary", null],
+    ["danger", "destructive", null],
+    ["warning", "default", "warning"],
+    // One that this version does not know is drawn as the most careful.
+    ["erase_all", "destructive", null],
+  ])("draws the button of the intent %s", async (intent, variant, tone) => {
+    const { ActionGridBlock } = await import("@/base/blocks/ActionGridBlock");
+    const { I18nProvider } = await import("@/i18n/I18nProvider");
+    const { cn } = await import("@/lib/utils");
+    const { buttonVariants } = await import("@/primitives/reui/button");
+    const data = { items: [{ ...actionGridData().items[0]!, intent: intent as "primary" }] };
+    render(
+      <I18nProvider>
+        <ActionGridBlock block={block("action_grid", "intents", data)} />
+      </I18nProvider>,
+    );
+    const button = screen.getByRole("button", { name: "Sync Data" });
+    const look = cn(buttonVariants({ variant: variant as "default", size: "sm" })).split(" ");
+    expect(look.filter((name) => !button.classList.contains(name))).toEqual([]);
+    expect(button.getAttribute("data-intent")).toBe(tone);
+  });
+
   it("renders item descriptions", async () => {
     const { ActionGridBlock } = await import("@/base/blocks/ActionGridBlock");
     const { I18nProvider } = await import("@/i18n/I18nProvider");

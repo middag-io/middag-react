@@ -43,11 +43,11 @@ export function EmptyStateBlock({ block }: BlockProps<EmptyStateBlockData>): Rea
         icon={data.icon}
         lottieUrl={data.lottieUrl}
         title={renderLabel(title ?? defaultTitle(variant, t), t)}
-        description={data.description}
+        description={renderLabel(data.description, t) || undefined}
         cta={
           data.cta
             ? {
-                label: data.cta.label,
+                label: renderLabel(data.cta.label, t),
                 href: data.cta.method === "post" ? undefined : data.cta.href,
                 onClick:
                   data.cta.method === "post" && data.cta.href
@@ -56,7 +56,11 @@ export function EmptyStateBlock({ block }: BlockProps<EmptyStateBlockData>): Rea
               }
             : undefined
         }
-        ctaSecondary={data.ctaSecondary}
+        ctaSecondary={
+          data.ctaSecondary
+            ? { ...data.ctaSecondary, label: renderLabel(data.ctaSecondary.label, t) }
+            : undefined
+        }
       />
     </div>
   );

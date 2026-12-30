@@ -37,6 +37,7 @@ import {
 } from "@/engine/contract-version";
 import { EntityRoutesProvider } from "@/engine/EntityRoutes";
 import { isLazyBlock, LazyBlock } from "@/engine/LazyBlock";
+import { PageLinksProvider } from "@/engine/PageLinks";
 import { useContractNotifications } from "@/engine/providers/contract-notifications";
 import { tellNewVersion } from "@/engine/providers/new-version";
 import { resolveBlock, resolveLayout, resolveShell } from "@/engine/registries";
@@ -97,6 +98,7 @@ export function ContractPage({
   useContractNotifications(
     validationErrors ? undefined : contract?.notifications,
     contract?.page?.key,
+    contract?.allowedLinks,
   );
 
   const Shell = useMemo(
@@ -217,7 +219,9 @@ export function ContractPage({
   // content beneath it without remounting — and re-triggering — the sidebar.
   if (shellMode === "content-only") {
     const contentOnly = (
-      <EntityRoutesProvider entities={contract.entities ?? {}}>{layoutEl}</EntityRoutesProvider>
+      <PageLinksProvider allowed={contract.allowedLinks}>
+        <EntityRoutesProvider entities={contract.entities ?? {}}>{layoutEl}</EntityRoutesProvider>
+      </PageLinksProvider>
     );
     return overlay ? <OverlayScreen>{contentOnly}</OverlayScreen> : contentOnly;
   }
@@ -240,9 +244,11 @@ export function ContractPage({
   }
 
   const shellContent = (
-    <EntityRoutesProvider entities={contract.entities ?? {}}>
-      <Shell>{layoutEl}</Shell>
-    </EntityRoutesProvider>
+    <PageLinksProvider allowed={contract.allowedLinks}>
+      <EntityRoutesProvider entities={contract.entities ?? {}}>
+        <Shell>{layoutEl}</Shell>
+      </EntityRoutesProvider>
+    </PageLinksProvider>
   );
 
   if (overlay) {

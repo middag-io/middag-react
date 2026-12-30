@@ -13,12 +13,16 @@ import { AlertCircleIcon, CheckmarkCircle01Icon } from "@hugeicons/core-free-ico
 import { HugeiconsIcon } from "@hugeicons/react";
 
 import { useEditablePanel } from "@/base/context/EditablePanelContext";
+import { useMayStillRun } from "@/base/hooks/useMayStillRun";
 import { ConfirmationDialog } from "@/base/partials/ConfirmationDialog";
 import { ContentDialog } from "@/base/partials/ContentDialog";
+import { buttonPropsForIntent } from "@/base/utils/action-intent";
 import { useHeadingLevel } from "@/base/utils/heading-level";
 import { getIcon } from "@/base/utils/icons";
+import { questionOf } from "@/base/utils/question-of";
 import type { ActionGridBlockData } from "@/contracts/block-data";
 import type { BlockDescriptor } from "@/contracts/page-contract";
+import { usePageLinks } from "@/engine/PageLinks";
 import { useCapabilityCheck } from "@/engine/providers/auth";
 import type { BlockProps } from "@/engine/registries";
 import { renderLabel } from "@/i18n/render-label";
@@ -85,6 +89,9 @@ function ActionCard({ item }: { item: ActionGridBlockData["items"][number] }): R
   const [showContent, setShowContent] = useState(false);
   const { open: openPanel, enabled: panelEnabled } = useEditablePanel();
 
+  const links = usePageLinks();
+  const mayStillRun = useMayStillRun();
+
   const executeAction = useCallback(() => {
     const target = resolveActionTarget(item);
     // An action grid item has no record of its own, so the panel opens on the
@@ -104,15 +111,21 @@ function ActionCard({ item }: { item: ActionGridBlockData["items"][number] }): R
     if (target.kind === "modal") {
       // Nowhere to navigate: the body travels on the target and opens here.
       setShowContent(true);
+    } else if (!links.placeOf(target.url)) {
+      warnUnsupportedActionTarget(target, {
+        actionId: item.id,
+        surface: "an action grid item",
+        requestedKind: item.target?.kind,
+      });
     } else if (target.kind === "link") {
-      router.visit(target.url);
+      links.open(target.url, { newTab: target.external });
     } else if (target.method === "delete") {
       router.delete(target.url);
     } else {
       const method = target.method as "post" | "put" | "patch";
       router[method](target.url);
     }
-  }, [item, openPanel, panelEnabled]);
+  }, [item, links, openPanel, panelEnabled]);
 
   const handleClick = useCallback(() => {
     if (item.confirmation) {
@@ -131,9 +144,9 @@ function ActionCard({ item }: { item: ActionGridBlockData["items"][number] }): R
           </Badge>
           <div className="min-w-0">
             <CardTitle role="heading" aria-level={headingLevel} className="type-body">
-              {item.title}
+              {renderLabel(item.title, t)}
             </CardTitle>
-            <CardDescription className="mt-1">{item.description}</CardDescription>
+            <CardDescription className="mt-1">{renderLabel(item.description, t)}</CardDescription>
           </div>
         </div>
       </CardHeader>
@@ -144,7 +157,7 @@ function ActionCard({ item }: { item: ActionGridBlockData["items"][number] }): R
             `loading` implies disabled, because resubmitting during processing
             is what the flag exists to prevent. */}
         <Button
-          variant="outline"
+          {...buttonPropsForIntent(item.intent, "outline")}
           size="sm"
           className="w-full"
           onClick={handleClick}
@@ -167,22 +180,10 @@ function ActionCard({ item }: { item: ActionGridBlockData["items"][number] }): R
             open={showConfirm}
             onClose={() => setShowConfirm(false)}
             onConfirm={() => {
-              executeAction();
+              if (mayStillRun(item, {})) executeAction();
               setShowConfirm(false);
             }}
-            title={renderLabel(item.confirmation.title, t)}
-            message={renderLabel(item.confirmation.message, t)}
-            intent={item.confirmation.intent}
-            confirmLabel={
-              item.confirmation.confirmLabel
-                ? renderLabel(item.confirmation.confirmLabel, t)
-                : undefined
-            }
-            cancelLabel={
-              item.confirmation.cancelLabel
-                ? renderLabel(item.confirmation.cancelLabel, t)
-                : undefined
-            }
+            {...questionOf(item.confirmation, t)}
           />
         )}
       </CardContent>
