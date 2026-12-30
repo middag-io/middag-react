@@ -263,6 +263,23 @@ describe("the Inertia connector", () => {
       expect(await answer("/part", old)).toBe(false);
     });
 
+    it("lets a late answer that goes to another place through, as the login", async () => {
+      send("/other", { method: "get" });
+      expect(await answer("/part", { "x-inertia-location": `${here()}login` })).toBe(false);
+      expect(await answer("/part", { "x-inertia-location": "https://login.example/" })).toBe(false);
+      expect(await answer("/part", { "x-inertia-location": here() })).toBe(true);
+    });
+
+    it("knows its own answer when the data went in the address", async () => {
+      vi.spyOn(router, "visit").mockImplementation(() => {
+        fire("before", { visit: { ...post("/list?q=ana").visit, method: "get" } });
+      });
+      inertiaTransport.visit("/list", { data: { q: "ana" } });
+      const old = { "x-inertia-location": here() };
+      expect(await answer("/list?q=ana", old)).toBe(false);
+      expect(await answer("/list", old)).toBe(true);
+    });
+
     it("never says it of a page that was only opened", async () => {
       const onAccepted = vi.fn();
       send("/page", { method: "get", onAccepted });
