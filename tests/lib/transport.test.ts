@@ -87,14 +87,84 @@ describe("router.poll", () => {
     // The end of the one that was stopped says nothing of the one that runs.
     second?.onFinish?.();
     vi.advanceTimersByTime(1000);
+    expect(reload).toHaveBeenCalledTimes(3);
+    expect(reload.mock.calls[2]?.[0]?.signal?.aborted).toBe(false);
+    vi.advanceTimersByTime(1000);
     expect(reload.mock.calls[2]?.[0]?.signal?.aborted).toBe(true);
+    expect(reload).toHaveBeenCalledTimes(4);
 
+    // Nor does one that runs outlive the page that asked for it.
+    expect(reload.mock.calls[3]?.[0]?.signal?.aborted).toBe(false);
     stop();
-    vi.advanceTimersByTime(5000);
+    expect(reload.mock.calls[3]?.[0]?.signal?.aborted).toBe(true);
+    vi.advanceTimersByTime(50_000);
     expect(reload).toHaveBeenCalledTimes(4);
   });
 
+  /** A server that answers after this long, while nobody stops the request. */
+  const answersAfter = (ms: number) => {
+    const answered = vi.fn();
+    reload.mockImplementation((options) => {
+      const timer = setTimeout(() => {
+        answered();
+        options?.onFinish?.();
+      }, ms);
+      options?.signal?.addEventListener("abort", () => clearTimeout(timer));
+    });
+    return answered;
+  };
+
+  it.each([1500, 3500, 30_000])("gets the answers of a server that takes %i ms", (ms) => {
+    const answered = answersAfter(ms);
+    router.poll(1000);
+    vi.advanceTimersByTime(10 * ms);
+    expect(answered.mock.calls.length).toBeGreaterThanOrEqual(5);
+    // Nor does it send more than the server can take.
+    const stopped = reload.mock.calls.filter(([options]) => options?.signal?.aborted);
+    expect(stopped.length).toBeLessThanOrEqual(5);
+  });
+
+  it("goes on trying, at most each minute, while nothing is answered", () => {
+    reload.mockImplementation(() => {});
+    router.poll(1000);
+    vi.advanceTimersByTime(600_000);
+    const before = reload.mock.calls.length;
+    vi.advanceTimersByTime(600_000);
+    expect(reload.mock.calls.length - before).toBe(10);
+  });
+
+  it("goes back to one interval as soon as the server is fast again", () => {
+    reload.mockImplementation(() => {});
+    router.poll(1000);
+    vi.advanceTimersByTime(300_000);
+    answersAfter(10);
+    vi.advanceTimersByTime(120_000);
+    // It hangs once more: the next one goes out after one interval, and not after a minute.
+    reload.mockReset();
+    vi.advanceTimersByTime(1000);
+    expect(reload).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(1000);
+    expect(reload).toHaveBeenCalledTimes(2);
+  });
+
+  it("sends no more to a slow server while the tab is hidden", () => {
+    const answered = answersAfter(2500);
+    hidden = true;
+    router.poll(1000);
+    vi.advanceTimersByTime(40_000);
+    expect(reload).toHaveBeenCalledTimes(4);
+    expect(answered).toHaveBeenCalledTimes(4);
+  });
+
+  it("never stops one before its own interval, also when that is longer than a minute", () => {
+    const answered = answersAfter(80_000);
+    router.poll(90_000);
+    vi.advanceTimersByTime(900_000);
+    expect(answered.mock.calls.length).toBeGreaterThanOrEqual(9);
+  });
+
   it("sends one in ten while the tab is hidden, and all again after", () => {
+    answersAfter(0);
     hidden = true;
     router.poll(1000);
     vi.advanceTimersByTime(20_000);
@@ -105,6 +175,7 @@ describe("router.poll", () => {
   });
 
   it("does not slow down when it was told not to", () => {
+    answersAfter(0);
     hidden = true;
     router.poll(1000, {}, { keepAlive: true });
     vi.advanceTimersByTime(5000);

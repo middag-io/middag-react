@@ -144,6 +144,14 @@ Radix Tabs unmounts inactive tab content by default. Combined with lazy loading,
 }
 ```
 
+## Polling {#polling}
+
+With `poll` in its descriptor, a block asks the page again at an interval: `intervalMs`, and `stopAfterMs` to end after some time. In a hidden tab one in ten goes out, unless `pauseWhenHidden` is `false`.
+
+There is one request at a time. When the next one is due and the last one still has no answer, the last one is stopped, and the next one may take twice as long, up to one minute. So with a server slower than the interval, the block is updated as often as the server can, and not at each interval. When an answer comes, the time for the next one goes back to what that one needed.
+
+If a block is always slower than its interval, make the interval longer: each request that is stopped is work that the server did for nobody.
+
 ## Table State in the URL {#table-state-in-the-url}
 
 A server-mode `dense_table` (any `dense_table` whose `meta.clientSide` is not `true`) keeps its state in the query string under its block key, so it never collides with the host's own parameters (WordPress reads `page` for its admin screen) or with another table on the same page. For a block with `key: 'tickets'`:

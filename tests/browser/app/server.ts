@@ -135,6 +135,7 @@ PAGES.pay = (base) => {
 };
 
 PAGES.slow = PAGES.other!;
+PAGES["slow-poll"] = PAGES.poll!;
 
 const LAZY: Record<string, unknown> = {
   late: { label: "Late", value: "ARRIVED-LATE" },
@@ -196,6 +197,12 @@ function host(): Plugin {
       response.statusCode = 500;
       response.end("broken");
       return;
+    }
+    if (name === "slow-poll") {
+      if (only) ticks += 1;
+      else ticks = 0;
+      // More than the interval of the page.
+      if (only) await new Promise((done) => setTimeout(done, 700));
     }
     if (name === "slow") await new Promise((done) => setTimeout(done, 1000));
     const old = ask("x-inertia-version");
