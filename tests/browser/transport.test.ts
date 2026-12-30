@@ -496,6 +496,21 @@ describe.each(ENGINES)("in %s", (_engine, type) => {
       expect(errors).toEqual([]);
     });
 
+    it("gives twice the time to each request of a server that says nothing", async () => {
+      const sent: number[] = [];
+      context.on("request", (request) => {
+        if (request.url().endsWith("/silent-poll") && request.resourceType() !== "document") {
+          sent.push(Date.now());
+        }
+      });
+      await start(`${server.url}${base}/silent-poll`);
+      await expect.poll(() => sent.length, { timeout: 12_000 }).toBeGreaterThanOrEqual(5);
+      const given = sent.slice(1).map((at, index) => at - sent[index]!);
+      // One, two, four and eight intervals. One more each time would be 4 after 3.
+      expect(given[3]! / given[2]!).toBeGreaterThan(1.7);
+      expect(errors).toEqual([]);
+    });
+
     it("polls, also when one answer never comes, and stops with the page", async () => {
       await start(`${server.url}${base}/poll`);
       // The answer of one may come with the next one, so not every tick is on the screen.

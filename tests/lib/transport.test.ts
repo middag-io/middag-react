@@ -124,13 +124,23 @@ describe("router.poll", () => {
     expect(stopped.length).toBeLessThanOrEqual(5);
   });
 
-  it("goes on trying, at most each minute, while nothing is answered", () => {
-    reload.mockImplementation(() => {});
-    router.poll(1000);
-    vi.advanceTimersByTime(600_000);
-    const before = reload.mock.calls.length;
-    vi.advanceTimersByTime(600_000);
-    expect(reload.mock.calls.length - before).toBe(10);
+  // Inertia says that a request ended at the moment it is stopped, and fetch says so later.
+  it.each([
+    ["at the stop", (end: () => void) => end()],
+    ["after the stop", (end: () => void) => queueMicrotask(end)],
+    ["never", () => {}],
+  ])("doubles the time, up to a minute, when a stopped one ends %s", async (_when, tell) => {
+    const sent: number[] = [];
+    const start = Date.now();
+    reload.mockImplementation((options) => {
+      sent.push((Date.now() - start) / 1000);
+      options?.signal?.addEventListener("abort", () => tell(() => options.onFinish?.()));
+    });
+    router.poll(5000);
+    await vi.advanceTimersByTimeAsync(400_000);
+    const given = sent.slice(1).map((at, index) => at - sent[index]!);
+    expect(given.slice(0, 6)).toEqual([5, 10, 20, 40, 60, 60]);
+    expect(new Set(given.slice(4))).toEqual(new Set([60]));
   });
 
   it("goes back to one interval as soon as the server is fast again", () => {

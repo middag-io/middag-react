@@ -242,7 +242,8 @@ export const router = {
           if (running === mine) {
             running = null;
             // The next one gets the time that this one needed, and not the longest ever.
-            patience = taken + 1;
+            // One that was stopped needed more: some transports end it right here.
+            if (!mine.signal.aborted) patience = taken + 1;
           }
           options.onFinish?.();
         },
