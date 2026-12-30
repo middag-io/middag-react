@@ -66,7 +66,7 @@ it.each([["autocomplete"], ["entity_picker"]])(
   },
 );
 
-it("shows the name that came with the page in a picker that searches on the server", () => {
+it("shows the name that came with the page in a picker that searches on the server", async () => {
   const field = {
     kind: "field",
     key: "school",
@@ -79,16 +79,24 @@ it("shows the name that came with the page in a picker that searches on the serv
     </I18nProvider>,
   );
   expect(screen.getByRole("combobox")).toHaveValue(MARKED);
+
+  fireEvent.click(screen.getByRole("button", { name: "Show options" }));
+  expect(await screen.findByRole("option", { name: MARKED })).toBeVisible();
 });
 
 it.each([
   ["radio", "radio"],
+  ["select", "option"],
   ["native_select", "option"],
   ["autocomplete", "option"],
   ["entity_picker", "option"],
 ])("tells a screen reader that the one of a field %s is not a choice", async (component, role) => {
   render(<Field component={component} first="2" />);
-  if (role === "option" && component !== "native_select") {
+  if (component === "select") {
+    // The list of the primitive scrolls to the chosen one, and jsdom has no layout.
+    Element.prototype.scrollIntoView ??= () => {};
+    fireEvent.keyDown(screen.getByRole("combobox"), { key: "Enter" });
+  } else if (role === "option" && component !== "native_select") {
     fireEvent.click(screen.getByRole("button", { name: "Show options" }));
   }
   const marked = await screen.findByRole(role, { name: MARKED });

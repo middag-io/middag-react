@@ -18,14 +18,14 @@ import {
   sanitizeRichtextHtml,
 } from "@/base/form/fields/richtext-html";
 
-function makeEditor(): LexicalEditor {
+function makeEditor(allow?: (href: string) => boolean): LexicalEditor {
   const editor = createHeadlessEditor({
     nodes: [...RICHTEXT_NODES],
     onError: (error) => {
       throw error;
     },
   });
-  registerRichtextRules(editor);
+  registerRichtextRules(editor, allow);
   return editor;
 }
 
@@ -188,6 +188,24 @@ describe("richtext links", () => {
       { discrete: true },
     );
     expect(editor.read(() => $exportRichtext(editor))).toBe("<p>text</p>");
+  });
+
+  it("unwraps a new link that the page does not allow", () => {
+    const editor = makeEditor((href) => href.startsWith("https:"));
+    editor.update(
+      () => {
+        const [refused, kept] = ["mailto:a@example.org", "https://example.org"].map((href) =>
+          $createLinkNode(href).append($createTextNode("text")),
+        );
+        $getRoot()
+          .clear()
+          .append($createParagraphNode().append(refused!), $createParagraphNode().append(kept!));
+      },
+      { discrete: true },
+    );
+    expect(editor.read(() => $exportRichtext(editor))).toBe(
+      '<p>text</p><p><a href="https://example.org">text</a></p>',
+    );
   });
 });
 

@@ -37,12 +37,18 @@ const OPENS: [string, AllowedLinks | undefined, "here" | "elsewhere" | null][] =
   ["http://example.org/a", undefined, null],
   ["http://example.org/a", { origins: ["http://example.org"] }, "elsewhere"],
   ["http://example.org.other.test/", { origins: ["http://example.org"] }, null],
+  ["http://example.org:8080/a", { origins: ["http://example.org"] }, null],
+  ["http://example.org:8080/a", { origins: ["http://example.org:8080"] }, "elsewhere"],
   ["mailto:office@example.org", undefined, null],
   ["tel:+12025550123", undefined, null],
   ["mailto:office@example.org", { schemes: ["mailto", "tel"] }, "elsewhere"],
   ["tel:+12025550123", { schemes: ["mailto", "tel"] }, "elsewhere"],
   ["tel:+12025550123", { schemes: ["mailto"] }, null],
   ["javascript:alert(1)", { schemes: ["mailto", "tel"] }, null],
+  // No page may declare another scheme, whatever it sends.
+  ["javascript:alert(1)", { schemes: ["javascript"] as never }, null],
+  ["data:text/html,x", { schemes: ["data"] as never }, null],
+  ["ftp://example.org/a", { schemes: ["ftp", "mailto"] as never }, null],
   ["", undefined, null],
 ];
 
@@ -89,7 +95,7 @@ describe.each(OPENS)("%j with %j", (href, allowed, place) => {
   it("is so for a button", () => {
     const open = vi.spyOn(window, "open").mockReturnValue(null);
     expect(openLink(href, allowed, { newTab: true })).toBe(place !== null);
-    expect(open).toHaveBeenCalledTimes(place ? 1 : 0);
+    expect(open.mock.calls).toEqual(place ? [[href, "_blank", "noopener"]] : []);
   });
 });
 

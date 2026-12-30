@@ -16,6 +16,7 @@ import { DetailPanelBlock } from "@/base/blocks/DetailPanelBlock";
 import { ActionBar } from "@/base/partials/ActionBar";
 import { ConfirmationDialog } from "@/base/partials/ConfirmationDialog";
 import { PageActionButton } from "@/base/partials/PageActionButton";
+import { questionOf } from "@/base/utils/question-of";
 import { I18nProvider } from "@/i18n/I18nProvider";
 import { TEST_IDS } from "@/lib/test-ids";
 
@@ -85,6 +86,12 @@ describe("the question before an action", () => {
     draw(DenseTableBlock, { columns, rows: [row], rowActions: [action] });
     await press("Delete");
     expect(asked()).toEqual(OF_THE_ROW);
+  });
+
+  it("names it also while the person waits", () => {
+    const waits = { ...confirmation, waitingMessage: "Taking {name} out" };
+    const read = questionOf(waits as never, ((key: string) => key) as never, row);
+    expect(read.waitingMessage).toBe(`Taking ${row.name} out`);
   });
 
   it("names the card of a grid", async () => {
