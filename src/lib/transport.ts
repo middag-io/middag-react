@@ -74,6 +74,7 @@ export interface TransportPage {
   url: string;
 }
 
+/** The addresses it receives are of this site: see {@link visitElsewhere}. */
 export interface Transport {
   visit(url: string, options?: VisitOptions): void;
   /** Loads the current page again; the page stays mounted, and other visits go on. */
@@ -115,18 +116,71 @@ export interface PollHandle {
 /** While the tab is hidden, one poll in this many goes out. */
 const HIDDEN_EVERY = 10;
 
+/** Whether the address is of this site. Only those are for a connector. */
+export function isOwnAddress(url: string): boolean {
+  return addressOf(url)?.origin === window.location.origin;
+}
+
+/** What the browser may open by itself: never an address that is code. */
+export function isForBrowser(url: string): boolean {
+  return ["http:", "https:", "mailto:", "tel:"].includes(addressOf(url)?.protocol ?? "");
+}
+
+function addressOf(url: string): URL | null {
+  try {
+    return new URL(url, window.location.href);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * A request of a connector carries what is only for this site, so an address
+ * of another one never goes through it: the browser opens a `get`, and nothing
+ * is sent there. The port asks this before the connector, and a connector asks
+ * it again, for who calls it directly.
+ *
+ * @returns whether the address was of another site, and so nothing is left to do
+ *
+ * @throws Error for what would send something to another site
+ */
+export function visitElsewhere(url: string, options: VisitOptions = {}): boolean {
+  if (isOwnAddress(url)) return false;
+
+  const { method = "get", data, replace, onFinish } = options;
+  const target = addressOf(url);
+  if (method !== "get" || target === null || !isForBrowser(url)) {
+    onFinish?.();
+    throw new Error(
+      `[@middag-io/react] Refused to ${method === "get" ? "open" : `send a ${method} to`} an address that is not of this site: ${target?.origin ?? "it is not an address"}. Send it from the server.`,
+    );
+  }
+
+  for (const [name, value] of Object.entries(data ?? {})) {
+    target.searchParams.append(name, String(value));
+  }
+  if (replace) window.location.replace(target);
+  else window.location.assign(target);
+  onFinish?.();
+  return true;
+}
+
+function visit(url: string, options?: VisitOptions): void {
+  if (!visitElsewhere(url, options)) getTransport().visit(url, options);
+}
+
 export const router = {
-  visit: (url: string, options?: VisitOptions) => getTransport().visit(url, options),
+  visit: (url: string, options?: VisitOptions) => visit(url, options),
   get: (url: string, data?: VisitData, options?: VisitOptions) =>
-    getTransport().visit(url, { ...options, method: "get", data }),
+    visit(url, { ...options, method: "get", data }),
   post: (url: string, data?: VisitData, options?: VisitOptions) =>
-    getTransport().visit(url, { preserveState: true, ...options, method: "post", data }),
+    visit(url, { preserveState: true, ...options, method: "post", data }),
   put: (url: string, data?: VisitData, options?: VisitOptions) =>
-    getTransport().visit(url, { preserveState: true, ...options, method: "put", data }),
+    visit(url, { preserveState: true, ...options, method: "put", data }),
   patch: (url: string, data?: VisitData, options?: VisitOptions) =>
-    getTransport().visit(url, { preserveState: true, ...options, method: "patch", data }),
+    visit(url, { preserveState: true, ...options, method: "patch", data }),
   delete: (url: string, options?: VisitOptions) =>
-    getTransport().visit(url, { preserveState: true, ...options, method: "delete" }),
+    visit(url, { preserveState: true, ...options, method: "delete" }),
   reload: (options?: VisitOptions) => getTransport().reload(options),
   on: <K extends keyof TransportEvents>(event: K, listener: TransportListener<K>) =>
     getTransport().on(event, listener),

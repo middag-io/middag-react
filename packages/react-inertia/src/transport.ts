@@ -1,6 +1,12 @@
 /** The Inertia connector of the transport port of `@middag-io/react`. */
 import { router } from "@inertiajs/core";
-import type { Transport, TransportEvents, TransportListener, VisitOptions } from "@middag-io/react";
+import {
+  visitElsewhere,
+  type Transport,
+  type TransportEvents,
+  type TransportListener,
+  type VisitOptions,
+} from "@middag-io/react";
 
 type InertiaOptions = NonNullable<Parameters<typeof router.visit>[1]>;
 
@@ -64,10 +70,14 @@ const subscribe: Subscribe = {
 };
 
 export const inertiaTransport: Transport = {
-  visit: (url, options = {}) => void router.visit(url, toInertia(options)),
+  visit: (url, options = {}) => {
+    if (!visitElsewhere(url, options)) router.visit(url, toInertia(options));
+  },
   reload: (options = {}) => void router.reload(toInertia(options)),
   on: (event, listener) => subscribe[event](listener),
-  prefetch: (url) => void router.prefetch(url),
+  prefetch: (url) => {
+    if (new URL(url, window.location.href).origin === window.location.origin) router.prefetch(url);
+  },
   remember: (key, value) => router.remember(value, key),
   restore: (key) => router.restore(key),
 };

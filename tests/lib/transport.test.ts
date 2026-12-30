@@ -30,6 +30,29 @@ describe("router", () => {
     ]);
   });
 
+  it("sends nothing to another site, and says so", () => {
+    const onFinish = vi.fn();
+    const other = "https://other.example/x?secret=1";
+    for (const send of [
+      () => router.post(other, { a: 1 }, { onFinish }),
+      () => router.put(other, { a: 1 }, { onFinish }),
+      () => router.patch(other, { a: 1 }, { onFinish }),
+      () => router.delete(other, { onFinish }),
+      () => router.visit("javascript:alert(1)", { onFinish }),
+      () => router.visit("https://", { onFinish }),
+    ]) {
+      expect(send).toThrow(/not of this site/);
+    }
+    expect(() => router.delete(other)).toThrow(/https:\/\/other\.example\. /);
+    expect(onFinish).toHaveBeenCalledTimes(6);
+    expect(visit).not.toHaveBeenCalled();
+  });
+
+  it("knows its own site in every form of the address", () => {
+    for (const own of ["/x", "?a=1", "x", window.location.origin + "/x"]) router.visit(own);
+    expect(visit).toHaveBeenCalledTimes(4);
+  });
+
   it("says what to call when there is no transport", () => {
     setTransport(null);
     expect(() => router.visit("/x")).toThrow(/connect\(\)/);

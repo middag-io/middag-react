@@ -64,6 +64,19 @@ describe("Link", () => {
     expect(visit).not.toHaveBeenCalled();
   });
 
+  it.each([["https://other.example/x"], ["//other.example/x"], ["mailto:a@b.example"]])(
+    "leaves %s to the browser",
+    (href) => {
+      expect(click({}, { href })).toBe(true);
+      expect(visit).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([["data:text/html,x"], ["https://"]])("does not open %s", (href) => {
+    expect(click({}, { href })).toBe(false);
+    expect(visit).not.toHaveBeenCalled();
+  });
+
   it("does nothing when the caller stopped the click", () => {
     click({}, { onClick: (event: Event) => event.preventDefault() });
     expect(visit).not.toHaveBeenCalled();
@@ -77,9 +90,13 @@ describe("Link", () => {
           A
         </Link>
         <Link href="/b">B</Link>
+        <Link href="https://other.example/c" prefetch="hover">
+          C
+        </Link>
       </Page>,
     );
-    const [a, b] = screen.getAllByRole("link");
+    const [a, b, c] = screen.getAllByRole("link");
+    fireEvent.mouseEnter(c!);
     fireEvent.mouseEnter(a!);
     fireEvent.mouseLeave(a!);
     fireEvent.mouseEnter(b!);

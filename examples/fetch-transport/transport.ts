@@ -6,12 +6,13 @@
  * 422 that has `errors`. `fetch` does not say how much of a file was sent, so
  * this connector never calls `onProgress`.
  */
-import type {
-  Transport,
-  TransportEvents,
-  TransportListener,
-  TransportPage,
-  VisitOptions,
+import {
+  visitElsewhere,
+  type Transport,
+  type TransportEvents,
+  type TransportListener,
+  type TransportPage,
+  type VisitOptions,
 } from "@middag-io/react";
 
 export interface Page extends TransportPage {
@@ -111,6 +112,9 @@ export function createFetchTransport(first: Page) {
       }
       const response = await fetch(target, {
         method: method.toUpperCase(),
+        // What this connector sends is for this site only. The browser refuses
+        // another one, also when the server redirects there, before it asks.
+        mode: "same-origin",
         headers,
         body,
         signal: mine.signal,
@@ -178,7 +182,9 @@ export function createFetchTransport(first: Page) {
   });
 
   const transport: Transport = {
-    visit: (url, options = {}) => void open(url, options, options.replace ? "replace" : "push"),
+    visit: (url, options = {}) => {
+      if (!visitElsewhere(url, options)) open(url, options, options.replace ? "replace" : "push");
+    },
     reload: (options = {}) =>
       void open(window.location.href, { ...options, preserveState: true }, "none", true),
     on(event, listener) {

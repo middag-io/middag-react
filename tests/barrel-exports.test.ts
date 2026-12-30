@@ -308,6 +308,7 @@ const EXPECTED_EXPORTS = [
   "useThemeOverrides",
   "useTranslation",
   "validatePageContract",
+  "visitElsewhere",
 ];
 
 describe("barrel exports (@middag-io/react)", () => {

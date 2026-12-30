@@ -26,5 +26,7 @@ function App() {
   );
 }
 
+window.transport = app.transport;
+
 createRoot(document.getElementById("app")!).render(<App />);
 app.start();

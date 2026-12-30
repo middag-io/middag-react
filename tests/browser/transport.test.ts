@@ -22,7 +22,7 @@ import {
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { pages } from "../../examples/fetch-transport/server";
-import { serve } from "./app/server";
+import { serve, serveOther } from "./app/server";
 
 type Server = Awaited<ReturnType<typeof serve>>;
 
@@ -54,11 +54,16 @@ const settles = <T>(read: () => T | Promise<T>, expected: T) =>
   expect.poll(read, { timeout: 8000, interval: 50 }).toEqual(expected);
 
 let server: Server;
+let other: Awaited<ReturnType<typeof serveOther>>;
 
 beforeAll(async () => {
+  other = await serveOther();
   server = await serve();
 }, 60_000);
-afterAll(() => server.close());
+afterAll(async () => {
+  await server.close();
+  await other.close();
+});
 
 describe.each(ENGINES)("in %s", (_engine, type) => {
   let browser: Browser | null;
@@ -192,6 +197,135 @@ describe.each(ENGINES)("in %s", (_engine, type) => {
       expect(errors).toEqual([]);
     });
 
+    it("gives the errors of a refused save to who sent it", async () => {
+      await start(`${server.url}${base}/new`);
+      const errorsOf = page.evaluate(
+        (address) =>
+          new Promise<Record<string, string>>((resolve, reject) =>
+            window.router.post(
+              address,
+              { title: "bad" },
+              { onError: resolve, onFinish: () => setTimeout(() => reject("no onError"), 500) },
+            ),
+          ),
+        `${base}/save`,
+      );
+      expect(await errorsOf).toEqual({ title: "REFUSED" });
+    });
+
+    it("keeps what was typed when the same page comes back or a part loads again", async () => {
+      await start(`${server.url}${base}/new`);
+      const mark = () => title().evaluate((input) => input.setAttribute("data-same", "yes"));
+      const same = () => title().getAttribute("data-same");
+      const ends = (send: (address: string) => void) =>
+        page
+          .evaluate(`window.finished = []; (${send.toString()})(${JSON.stringify(base)})`)
+          .then(() => settles(() => page.evaluate(() => window.finished), ["completed"]));
+
+      await title().fill("my text");
+      await mark();
+      await ends(() => window.router.reload({ only: ["contract"] }));
+      expect([await title().inputValue(), await same()]).toEqual(["my text", "yes"]);
+
+      await ends((base) => window.router.post(`${base}/save`, { title: "again" }));
+      expect(at()).toBe(`${base}/new`);
+      expect([await title().inputValue(), await same()]).toEqual(["my text", "yes"]);
+
+      await ends((base) =>
+        window.router.post(`${base}/save`, { title: "again" }, { preserveState: false }),
+      );
+      await settles(same, null);
+      expect(errors).toEqual([]);
+    });
+
+    it("keeps the whole history when a button is refused, with the Navigation API", async (test) => {
+      await start(server.url + base);
+      if (!(await page.evaluate(() => "navigation" in window))) test.skip("this browser has none");
+      const entries = () =>
+        page.evaluate(() => {
+          const { navigation } = window as unknown as {
+            navigation: { entries(): { url: string }[]; currentEntry: { index: number } };
+          };
+          const paths = navigation.entries().map((entry) => new URL(entry.url).pathname);
+          return { paths: paths.slice(-3), at: navigation.currentEntry.index - paths.length + 3 };
+        });
+
+      await link("New").click();
+      await settles(heading, "Form page");
+      await link("Other").click();
+      await settles(heading, "Other page");
+      await page.evaluate(() => window.history.back());
+      await settles(heading, "Form page");
+      await title().fill("my text");
+
+      const before = { paths: [base, `${base}/new`, `${base}/other`], at: 1 };
+      for (const [times, step] of [1, -1, 1].entries()) {
+        await page.evaluate((n) => window.history.go(n), step);
+        await settles(async () => (await asked()).length, times + 1);
+        await settles(entries, before);
+        expect(await title().inputValue()).toBe("my text");
+      }
+
+      await page.evaluate(() => {
+        window.answer = true;
+        window.history.forward();
+      });
+      await settles(heading, "Other page");
+      expect(await entries()).toEqual({ ...before, at: 2 });
+      expect(errors).toEqual([]);
+    });
+
+    it("leaves a link of another site to the browser, with nothing of the connector", async () => {
+      for (const open of [
+        () => link("Elsewhere").click(),
+        () => page.evaluate((url) => window.router.visit(url), other.url),
+        () => page.evaluate((url) => window.transport.visit(url), other.url),
+      ]) {
+        await start(`${server.url}${base}/other`);
+        other.asked.length = 0;
+        await link("Elsewhere").hover();
+        await page.waitForTimeout(200);
+        expect(other.asked).toEqual([]);
+
+        await open();
+        await settles(heading, "Another site");
+        expect(other.asked.map(({ method, path }) => [method, path])).toEqual([["GET", "/there"]]);
+        const { headers } = other.asked[0]!;
+        expect(headers["sec-fetch-mode"] ?? "navigate").toBe("navigate");
+        expect(Object.keys(headers).filter((name) => /^x-|token/.test(name))).toEqual([]);
+        await page.close();
+      }
+    });
+
+    it("sends nothing to another site", async () => {
+      await start(`${server.url}${base}/other`);
+      other.asked.length = 0;
+      const said = await page.evaluate((url) => {
+        const { router, transport } = window;
+        const attempts = [
+          () => router.post(url, { a: 1 }),
+          () => router.put(url, { a: 1 }),
+          () => router.patch(url, { a: 1 }),
+          () => router.delete(url),
+          () => transport.visit(url, { method: "post", data: { a: 1 } }),
+        ];
+        transport.prefetch?.(url);
+        return attempts.map((attempt) => {
+          try {
+            attempt();
+            return "sent";
+          } catch (error) {
+            return (error as Error).message;
+          }
+        });
+      }, other.url);
+      expect(said).toHaveLength(5);
+      for (const message of said) expect(message).toContain("not of this site");
+      await page.waitForTimeout(300);
+      expect(other.asked).toEqual([]);
+      expect(at()).toBe(`${base}/other`);
+    });
+
     it("sends a file", async () => {
       await start(`${server.url}${base}/new`);
       await title().fill("good");
@@ -241,6 +375,15 @@ describe.each(ENGINES)("in %s", (_engine, type) => {
       expect(await log()).toEqual([]);
       expect(errors).toEqual([]);
     });
+  });
+
+  it("with fetch, does not follow the server to another site", async () => {
+    await start(`${server.url}/f/other`);
+    other.asked.length = 0;
+    await link("Away").click();
+    await page.locator("[data-sonner-toast]").first().waitFor();
+    expect(other.asked).toEqual([]);
+    expect(await heading()).toBe("Other page");
   });
 
   it("with Inertia, a link that was loaded on hover opens with no other request", async () => {

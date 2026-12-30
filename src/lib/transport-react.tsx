@@ -15,7 +15,14 @@ import {
   type SetStateAction,
 } from "react";
 
-import { getTransport, setTransport, type Transport, type TransportPage } from "@/lib/transport";
+import {
+  getTransport,
+  isForBrowser,
+  isOwnAddress,
+  setTransport,
+  type Transport,
+  type TransportPage,
+} from "@/lib/transport";
 
 const PageContext = createContext<TransportPage | null>(null);
 
@@ -67,7 +74,7 @@ export interface LinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
   prefetch?: "hover";
 }
 
-/** A link that opens the page without leaving the app. */
+/** A link that opens the page without leaving the app. The browser opens one of another site. */
 export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
   { href, prefetch, onClick, onMouseEnter, onMouseLeave, children, ...rest },
   ref,
@@ -82,7 +89,7 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
       href={href}
       onMouseEnter={(event) => {
         onMouseEnter?.(event);
-        if (prefetch) {
+        if (prefetch && isOwnAddress(href)) {
           resting.current = setTimeout(() => getTransport().prefetch?.(href), HOVER_MS);
         }
       }}
@@ -93,8 +100,11 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
       onClick={(event) => {
         onClick?.(event);
         if (!isPlainClick(event)) return;
+        const own = isOwnAddress(href);
+        if (!own && isForBrowser(href)) return;
         event.preventDefault();
         clearTimeout(resting.current);
+        if (!own) return;
         getTransport().visit(href);
       }}
     >

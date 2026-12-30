@@ -270,6 +270,7 @@ export { TransportErrorReporter } from "@/engine/providers/transport-error-repor
 export {
   setTransport,
   router,
+  visitElsewhere,
   type PollHandle,
   type PollOptions,
   type Transport,

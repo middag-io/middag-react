@@ -2052,6 +2052,10 @@
               "kind": "type",
               "signature": "object | FormData | null | undefined"
             },
+            "visitElsewhere": {
+              "kind": "function",
+              "signature": "(url: string, options?: VisitOptions): boolean"
+            },
             "VisitMethod": {
               "kind": "type",
               "signature": "\"get\" | \"post\" | \"put\" | \"patch\" | \"delete\""

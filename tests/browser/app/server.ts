@@ -3,7 +3,13 @@
  * for Inertia and `/f` for the connector of examples/fetch-transport. What each
  * test needs to know of the requests is at `/log`.
  */
-import type { IncomingMessage, ServerResponse } from "node:http";
+import {
+  createServer as createHttpServer,
+  type IncomingHttpHeaders,
+  type IncomingMessage,
+  type ServerResponse,
+} from "node:http";
+import type { AddressInfo } from "node:net";
 import path from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
@@ -35,6 +41,9 @@ const metric = (key: string, more: Block = {}): Block => ({
   ...more,
 });
 
+/** The address of the other site, when a test has one. */
+let elsewhere = "https://other.example/";
+
 const PAGES: Record<string, (base: string, ticks: number) => unknown> = {
   "": (base) =>
     contract("list", "List page", [
@@ -48,7 +57,14 @@ const PAGES: Record<string, (base: string, ticks: number) => unknown> = {
     ]),
   other: (base) =>
     contract("other", "Other page", [
-      links("menu", ["New", `${base}/new`], ["Broken", `${base}/broken`], ["Lost", `${base}/lost`]),
+      links(
+        "menu",
+        ["New", `${base}/new`],
+        ["Broken", `${base}/broken`],
+        ["Lost", `${base}/lost`],
+        ["Away", `${base}/away`],
+      ),
+      links("elsewhere", ["Elsewhere", elsewhere]),
     ]),
   poll: (_, ticks) =>
     contract("poll", "Poll page", [
@@ -141,8 +157,15 @@ function host(): Plugin {
       response.end("broken");
       return;
     }
+    if (name === "away") {
+      response.statusCode = 303;
+      response.setHeader("Location", elsewhere);
+      response.end();
+      return;
+    }
     if (name === "save") {
-      const bad = titleOf(body) !== "good";
+      const stays = titleOf(body) === "again";
+      const bad = !stays && titleOf(body) !== "good";
       if (bad && kind === "f") {
         response.statusCode = 422;
         response.end(JSON.stringify({ errors: { title: "REFUSED" } }));
@@ -150,7 +173,7 @@ function host(): Plugin {
       }
       refused = bad ? { title: "REFUSED" } : null;
       response.statusCode = 303;
-      response.setHeader("Location", bad ? `${base}/new` : base);
+      response.setHeader("Location", bad || stays ? `${base}/new` : base);
       response.end();
       return;
     }
@@ -225,6 +248,49 @@ function host(): Plugin {
       });
     },
   };
+}
+
+/**
+ * Another site, that lets every page ask it anything, and says what it was asked.
+ * It is the one of the link "Elsewhere".
+ */
+export async function serveOther(): Promise<{
+  url: string;
+  asked: Asked[];
+  close: () => Promise<void>;
+}> {
+  const asked: Asked[] = [];
+  const server = createHttpServer((request, response) => {
+    if (request.url !== "/favicon.ico") {
+      asked.push({
+        method: request.method ?? "",
+        path: request.url ?? "",
+        headers: request.headers,
+      });
+    }
+    response.setHeader("Access-Control-Allow-Origin", request.headers.origin ?? "*");
+    response.setHeader("Access-Control-Allow-Credentials", "true");
+    response.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE");
+    response.setHeader(
+      "Access-Control-Allow-Headers",
+      request.headers["access-control-request-headers"] ?? "*",
+    );
+    response.setHeader("Content-Type", "text/html");
+    response.end("<h1>Another site</h1>");
+  });
+  await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+  elsewhere = `http://127.0.0.1:${(server.address() as AddressInfo).port}/there`;
+  return {
+    url: elsewhere,
+    asked,
+    close: () => new Promise((done) => server.close(() => done())),
+  };
+}
+
+export interface Asked {
+  method: string;
+  path: string;
+  headers: IncomingHttpHeaders;
 }
 
 /** Starts the pages, or the example of the repository, on a free port. */

@@ -71,11 +71,24 @@ useEffect(
 );
 ```
 
-A listener that returns `false` stops the visit. It is asked for a link, for `router.visit()` and for the back and forward buttons. A prefetch does not ask. `partial` is true when only a part of the page loads again.
+A listener that returns `false` stops the visit. It is asked for a link, for `router.visit()` and for the back and forward buttons, by the Inertia connector and by any other. A prefetch does not ask. `partial` is true when only a part of the page loads again.
 
-When the back button is refused, the page stays with what was typed. A browser that has the [Navigation API](https://developer.mozilla.org/docs/Web/API/Navigation_API) keeps its history as it was. An older browser cannot say which way the button went, so the page that stayed becomes a new entry: the back button works as before, and the pages ahead, that the forward button would open, are gone.
+When the back button is refused, the page stays with what was typed. A browser that has the [Navigation API](https://developer.mozilla.org/docs/Web/API/Navigation_API) keeps its history as it was. An older browser cannot say which way the button went, so with Inertia the page that stayed becomes a new entry, and the pages ahead of it are gone:
 
-Closing the tab or following a link of the host is not a visit: use `beforeunload` for them.
+- after a **back** that was refused, the back button works as before;
+- after a **forward** that was refused, the back button opens the page that was ahead, and the page before is one step further.
+
+Closing the tab, or following a link of the host or of another site, is not a visit: use `beforeunload` for them.
+
+## Addresses of another site {#other-sites}
+
+A request of a connector carries what is only for your site. So an address of another one never goes through it, with any connector:
+
+- **a link and a `get`** are opened by the browser, as a common link is. An address that is code, such as `javascript:`, is not opened;
+- **a `post`, `put`, `patch` or `delete`** throws an error, and nothing is sent. Send it from the server;
+- **a prefetch** does nothing.
+
+`external: true` in an action still says that it opens in another tab.
 
 ## A connector of your own {#custom}
 
@@ -105,12 +118,16 @@ export const transport: Transport = {
 </TransportProvider>
 ```
 
+There is one connector for each copy of the library: two apps on the same page that share the copy use the one that was given last. When each has its own connector, give each its own copy.
+
 What the components expect of it:
 
 - **`preserveState`** keeps the page mounted. `router.post`, `put`, `patch` and `delete` ask for it by default, so a refused save never loses what was typed.
 - **`onError`** gets the errors by field when the server refuses the values, and **`onFinish`** is always the last call.
 - **`reload` with `only`** puts the new props in the page, keeps it mounted, and does not stop another visit.
 - **`signal`** stops the visit when it is aborted. The polling of a block needs it.
+- **an address of another site** never arrives through the components. Call `visitElsewhere(url, options)` at the start of `visit`, for who calls the connector directly, and refuse an answer that comes from another site, also after a redirect: `fetch` does it with `mode: 'same-origin'`.
+- **the history is the work of the connector.** It writes the entry of each page, and listens to `popstate` to open the page of the back and forward buttons. It asks the listeners of `before` there too, with method `get`, and puts the address back when one returns `false`.
 - **the events** are `before`, `start`, `finish`, `navigate`, `httpException` and `networkError`. The types say what each one carries.
 - **props left for later** (`block.deferred`) are loaded by the connector right after the page. The components wait until they are there.
 
