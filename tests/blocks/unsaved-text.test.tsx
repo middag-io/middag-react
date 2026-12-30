@@ -305,3 +305,89 @@ describe("the side panel", () => {
     expect(valueOf("Name")).toBe("Bia");
   });
 });
+
+describe("new values from the server", () => {
+  it("keeps what was typed and takes the others", () => {
+    const { rerender } = render(form({ name: "Ana", city: "Rio" }));
+    type("Name", "Bia");
+    rerender(form({ name: "Eva", city: "Natal" }));
+    expect([valueOf("Name"), valueOf("City")]).toEqual(["Bia", "Natal"]);
+    expect(closeThePage()).toBe(true);
+
+    // What the server has now is what "nothing typed" means.
+    type("Name", "Eva");
+    expect(closeThePage()).toBe(false);
+  });
+
+  it("changes nothing in the field that has the cursor until the person leaves it", () => {
+    const { rerender } = render(form({ name: "Ana", city: "Rio" }));
+    act(() => screen.getByLabelText("Name").focus());
+    rerender(form({ name: "Eva", city: "Natal" }));
+    expect([valueOf("Name"), valueOf("City")]).toEqual(["Ana", "Natal"]);
+    expect(closeThePage()).toBe(false);
+    act(() => screen.getByLabelText("City").focus());
+    expect(valueOf("Name")).toBe("Eva");
+    expect(closeThePage()).toBe(false);
+
+    // Typed after the value came: the text stays, and it is still not saved.
+    rerender(form({ name: "Eva", city: "Recife" }));
+    type("City", "Olinda");
+    act(() => screen.getByLabelText("Name").focus());
+    expect(valueOf("City")).toBe("Olinda");
+    type("City", "Recife");
+    expect(closeThePage()).toBe(false);
+  });
+
+  it("takes all of them after a save, also when they are the ones of before", async () => {
+    render(form({ name: "Ana" }));
+    type("Name", "ana ");
+    const { onSuccess, onFinish } = await save();
+    expect(question()).toBeNull();
+    act(() => {
+      onSuccess?.();
+      onFinish?.();
+    });
+    await waitFor(() => expect(valueOf("Name")).toBe("Ana"));
+    expect(closeThePage()).toBe(false);
+  });
+
+  it("keeps what was typed while the save was on its way", async () => {
+    const { rerender } = render(form({ name: "Ana", city: "Rio" }));
+    type("Name", "bia");
+    const { onSuccess, onFinish } = await save();
+    type("City", "Natal");
+    act(() => {
+      rerender(form({ name: "Bia", city: "Rio" }));
+      onSuccess?.();
+      onFinish?.();
+    });
+    await waitFor(() => expect(valueOf("Name")).toBe("Bia"));
+    expect(valueOf("City")).toBe("Natal");
+    expect(closeThePage()).toBe(true);
+  });
+
+  it("compares with the server again after a save that never arrived", async () => {
+    const { rerender } = render(form({ name: "Ana" }));
+    type("Name", "Bia");
+    const { onFinish } = await save();
+    act(() => onFinish?.());
+    // Somebody else saved the same name.
+    rerender(form({ name: "Bia" }));
+    expect(closeThePage()).toBe(false);
+  });
+
+  it("still asks when the server refused the save and sent the text back", async () => {
+    const { rerender } = render(form({ name: "Ana" }));
+    type("Name", "Bia");
+    const { onSuccess, onFinish } = await save();
+    act(() => {
+      rerender(form({ name: "Bia" }, { name: "TAKEN" }));
+      // The page came with its errors, so for the transport it is a success.
+      onSuccess?.();
+      onFinish?.();
+    });
+    expect(await screen.findByText("TAKEN")).toBeVisible();
+    expect(valueOf("Name")).toBe("Bia");
+    expect(closeThePage()).toBe(true);
+  });
+});

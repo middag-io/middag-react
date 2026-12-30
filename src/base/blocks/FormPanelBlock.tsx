@@ -14,7 +14,15 @@
  * wrapper in FormPanelBlock.lazy.tsx, which is what register-defaults registers.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FocusEvent,
+  type ReactElement,
+} from "react";
 import { useForm, useWatch } from "react-hook-form";
 import type { FieldValues, Resolver, ResolverOptions } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -165,6 +173,11 @@ function SchemaRenderer({
   );
 }
 
+/** The field that has the focus, or that `element` is in. */
+function fieldAt(element: Element | null): string | undefined {
+  return element?.closest<HTMLElement>("[data-field]")?.dataset.field;
+}
+
 // ── FormPanelBlock ───────────────────────────────────────────────────────────
 
 export interface FormPanelBlockProps extends BlockProps<FormPanelBlockData> {
@@ -263,15 +276,39 @@ export function FormPanelBlock({ block, headingLevel }: FormPanelBlockProps): Re
   // of RHF so dotted keys are not interpreted as nested paths and lost.
   const [submitFormErrors, setSubmitFormErrors] = useState<FormErrors>({});
 
-  // Reset the form when the server sends new initial values (e.g. a
-  // partial reload that normalizes data). Without this, useForm keeps the
-  // mount-time defaults and the UI can submit stale input.
+  // What the form is compared with to know that something was typed.
+  const savedValues = useRef<DynamicFormValues>(defaultValues);
+  // The values of the save that is on its way, as they were when it was sent.
+  const sentValues = useRef<DynamicFormValues | null>(null);
+  // What came for a field while the cursor was in it.
+  const postponed = useRef(new Map<string, unknown>());
+  const formElement = useRef<HTMLFormElement>(null);
+  // One more for each save that the server took.
+  const [saves, setSaves] = useState(0);
+  const refused = Object.keys(data.errors).length > 0;
+  const { isDirty, isSubmitting, dirtyFields } = form.formState;
+
+  /** Takes the values of the server, and keeps what is in the fields `kept`. */
+  const takeServerValues = (kept: string[], base: DynamicFormValues) => {
+    const typed = form.getValues();
+    const keeps = kept.filter((key) => fieldKeys.has(key));
+    form.reset(base, { keepErrors: keeps.length > 0 });
+    savedValues.current = base;
+    for (const key of keeps) form.setValue(key, typed[key], { shouldDirty: true });
+    // reset() clears errors — re-apply any server errors that survive the reload.
+    for (const [field, err] of Object.entries(data.errors)) {
+      if (!fieldKeys.has(field)) continue; // non-field/dotted -> formLevelErrors
+      form.setError(field, { type: "server", message: resolveFieldError(err, t) });
+    }
+  };
+
+  // The server sent new values (a partial reload that normalizes data, a block
+  // that updates by itself): the fields that the person changed keep what was
+  // typed, and the others take the new value.
   //
   // Keyed on the serialized values: a new prop object with identical content
-  // (common with a partial reload) produces the same key and skips the reset, so
-  // in-progress edits are not clobbered and no render loop forms. The first
-  // run is skipped because useForm already initialized with these defaults.
-  // reset() clears the dirty flag, so this never marks the form dirty.
+  // (common with a partial reload) produces the same key and changes nothing. The
+  // first run is skipped because useForm already initialized with these defaults.
   const initialValuesKey = JSON.stringify(data.values);
   const isFirstValuesSync = useRef(true);
   useEffect(() => {
@@ -279,14 +316,45 @@ export function FormPanelBlock({ block, headingLevel }: FormPanelBlockProps): Re
       isFirstValuesSync.current = false;
       return;
     }
-    form.reset(defaultValues);
-    // reset() clears errors — re-apply any server errors that survive the reload.
-    for (const [field, err] of Object.entries(data.errors)) {
-      if (!fieldKeys.has(field)) continue; // non-field/dotted -> formLevelErrors
-      form.setError(field, { type: "server", message: resolveFieldError(err, t) });
+    const typed = Object.keys(dirtyFields);
+    // A save that was refused sends back what was typed: it is still not saved.
+    const unsettled = refused || sentValues.current !== null;
+    const before = unsettled ? typed.map((key) => [key, savedValues.current[key]]) : [];
+    const base = { ...defaultValues, ...Object.fromEntries(before) };
+    // Nothing changes under the cursor, also before the person types: the value
+    // waits until they leave the field.
+    const editing = formElement.current?.contains(document.activeElement)
+      ? fieldAt(document.activeElement)
+      : undefined;
+    postponed.current.clear();
+    if (editing && !typed.includes(editing) && fieldKeys.has(editing)) {
+      postponed.current.set(editing, base[editing]);
+      base[editing] = savedValues.current[editing];
     }
+    takeServerValues(typed, base);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on initialValuesKey only
   }, [initialValuesKey]);
+
+  const handleBlur = (event: FocusEvent<HTMLFormElement>) => {
+    const left = fieldAt(event.target);
+    if (!left || !postponed.current.has(left) || fieldAt(event.relatedTarget) === left) return;
+    const value = postponed.current.get(left);
+    postponed.current.delete(left);
+    takeServerValues(Object.keys(dirtyFields), { ...savedValues.current, [left]: value });
+  };
+
+  // The server took the save: the form takes all its values, except what the
+  // person typed after pressing the button.
+  useEffect(() => {
+    const sent = sentValues.current;
+    sentValues.current = null;
+    if (saves === 0 || refused || !sent) return;
+    const now = form.getValues();
+    postponed.current.clear();
+    const later = Object.keys(now).filter((key) => !Object.is(now[key], sent[key]));
+    takeServerValues(later, defaultValues);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once for each save
+  }, [saves]);
 
   // Sync server errors into react-hook-form (re-translated client-side).
   const serverErrorRef = JSON.stringify(data.errors);
@@ -300,7 +368,6 @@ export function FormPanelBlock({ block, headingLevel }: FormPanelBlockProps): Re
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [serverErrorRef]);
 
-  const { isDirty, isSubmitting } = form.formState;
   const unsaved = useUnsavedChanges(isDirty);
 
   // ── Handlers ───────────────────────────────────────────────────────────
@@ -347,6 +414,8 @@ export function FormPanelBlock({ block, headingLevel }: FormPanelBlockProps): Re
       // onFinish, isSubmitting flips back to false on the next microtask,
       // well before the actual request completes: the Save button's loading
       // state never visibly shows.
+      sentValues.current = { ...form.getValues() };
+      let taken = false;
       const send = (done: () => void) =>
         router[method](data.action, visiblePayload as Record<string, string>, {
           forceFormData: hasFile,
@@ -354,6 +423,10 @@ export function FormPanelBlock({ block, headingLevel }: FormPanelBlockProps): Re
             if (event && typeof event.percentage === "number") {
               setUploadProgress(Math.round(event.percentage));
             }
+          },
+          onSuccess: () => {
+            taken = true;
+            setSaves((n) => n + 1);
           },
           onError: (errors) => {
             // The transport types the errors as flat strings; the wire may carry rich
@@ -373,6 +446,8 @@ export function FormPanelBlock({ block, headingLevel }: FormPanelBlockProps): Re
           },
           onFinish: () => {
             setUploadProgress(null);
+            // Refused, or lost on the way: nothing of it is saved.
+            if (!taken) sentValues.current = null;
             done();
           },
         });
@@ -426,7 +501,9 @@ export function FormPanelBlock({ block, headingLevel }: FormPanelBlockProps): Re
   return (
     <>
       <form
-        onSubmit={form.handleSubmit(onSubmit)}
+        onSubmit={(event) => void form.handleSubmit(onSubmit)(event)}
+        onBlur={handleBlur}
+        ref={formElement}
         className="mx-auto max-w-[720px] space-y-6"
         noValidate
         aria-label={renderLabel(block.title, t) || t("middag.ui.form.default_title")}

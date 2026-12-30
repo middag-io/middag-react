@@ -275,13 +275,13 @@ describe.each(ENGINES)("in %s", (_engine, type) => {
       await ends(() => window.router.reload({ only: ["contract"] }));
       expect([await title().inputValue(), await same()]).toEqual(["my text", "yes"]);
 
+      // The server takes this one and sends the same page, with no value.
       await title().fill("again");
       await page.evaluate(() => (window.finished = []));
       await page.getByRole("button", { name: "Save" }).click();
-      await settles(() => page.evaluate(() => window.finished), ["completed"]);
+      await settles(() => title().inputValue(), "");
       expect(at()).toBe(`${base}/new`);
-      expect([await title().inputValue(), await same()]).toEqual(["again", "yes"]);
-      await title().fill("");
+      expect(await same()).toBe("yes");
 
       await ends((base) =>
         window.router.post(`${base}/save`, { title: "again" }, { preserveState: false }),

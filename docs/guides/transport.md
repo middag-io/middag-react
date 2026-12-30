@@ -80,6 +80,8 @@ function Notes({ saved, close }) {
 - **`save`** sends the save of this form, which asks nothing.
 - **`ask`** is for what takes the form away and stays on the page. **`leave`** is for what goes to another page.
 
+While something is typed, **what updates by itself goes on.** The polling of a block does not stop, also for who leaves the screen open with half a text. In a form, a field that the person changed keeps its text, the one where the cursor is does not change until they leave it, and the others take the new value. After a save that the server took, the form takes all the values of the server, except what was typed after the button was pressed.
+
 ## Asking about something else {#before}
 
 ```tsx
