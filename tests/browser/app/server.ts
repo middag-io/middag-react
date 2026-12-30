@@ -131,6 +131,8 @@ PAGES.pay = (base) => {
   return contract("pay", "Pay page", [named("first"), named("second"), menu!]);
 };
 
+PAGES.slow = PAGES.other!;
+
 const LAZY: Record<string, unknown> = {
   late: { label: "Late", value: "ARRIVED-LATE" },
   below: { label: "Below", value: "ARRIVED-BELOW" },
@@ -192,6 +194,7 @@ function host(): Plugin {
       response.end("broken");
       return;
     }
+    if (name === "slow") await new Promise((done) => setTimeout(done, 1000));
     const old = ask("x-inertia-version");
     if (old && old !== version && request.method === "GET") {
       response.statusCode = 409;

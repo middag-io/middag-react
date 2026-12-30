@@ -22,7 +22,13 @@ const visitOf = (more: object = {}) => ({
 });
 
 beforeEach(() => vi.restoreAllMocks());
-afterEach(() => offs.splice(0).forEach((off) => off()));
+afterEach(() => {
+  offs.splice(0).forEach((off) => off());
+  // The router of these tests never ends a visit by itself.
+  const calls = vi.isMockFunction(router.visit) ? vi.mocked(router.visit).mock.calls : [];
+  calls.forEach(([, options]) => options?.onFinish?.({} as never));
+  window.dispatchEvent(new Event("pointerdown"));
+});
 
 describe("the Inertia connector", () => {
   it("passes a visit on, with no data when there is none", () => {
@@ -31,9 +37,10 @@ describe("the Inertia connector", () => {
     inertiaTransport.visit("/x", { method: "post", data: { a: 1 }, preserveState: true });
     inertiaTransport.visit("/y", { method: "delete", data: undefined });
     inertiaTransport.reload({ only: ["part"] });
+    const onFinish = expect.any(Function);
     expect(visit.mock.calls).toEqual([
-      ["/x", { method: "post", data: { a: 1 }, preserveState: true }],
-      ["/y", { method: "delete" }],
+      ["/x", { method: "post", data: { a: 1 }, preserveState: true, onFinish }],
+      ["/y", { method: "delete", onFinish }],
     ]);
     expect(reload).toHaveBeenCalledWith({ only: ["part"] });
   });
@@ -93,7 +100,10 @@ describe("the Inertia connector", () => {
     off();
     const visit = vi.spyOn(router, "visit").mockImplementation(() => {});
     repeat();
-    expect(visit).toHaveBeenCalledExactlyOnceWith("/x", expect.objectContaining(options));
+    expect(visit).toHaveBeenCalledExactlyOnceWith(
+      "/x",
+      expect.objectContaining({ method: "post", data: { a: 1 } }),
+    );
     expect(ends).toHaveLength(2);
   });
 
@@ -164,6 +174,7 @@ describe("the Inertia connector", () => {
         return true;
       }
     };
+    const fireAct = () => window.dispatchEvent(new Event("pointerdown"));
     const post = (url: string) => ({ visit: { url: new URL(url, here()), method: "post" } });
 
     it("tells of another version only for the address of this page", async () => {
@@ -217,9 +228,31 @@ describe("the Inertia connector", () => {
 
       ends?.({} as never);
       expect(onFinish).toHaveBeenCalledTimes(1);
+      fireAct();
       await answer("/save", { ...place, "x-middag-accepted": "1" });
       expect(onAccepted).toHaveBeenCalledTimes(2);
       expect(other).not.toHaveBeenCalled();
+    });
+
+    it("does not load this page again in the place of the one that is coming", async () => {
+      const old = { "x-inertia-location": here() };
+      const { onFinish: ends } = send("/pay");
+      expect(await answer("/part", old)).toBe(true);
+      expect(await answer("/pay", { "x-inertia-location": "https://pay.example/" })).toBe(false);
+      ends?.({} as never);
+      expect(await answer("/part", old)).toBe(true);
+      // The browser did not leave, and the person goes on.
+      fireAct();
+      expect(await answer("/part", old)).toBe(false);
+
+      const { onFinish: stops } = send("/other", { method: "get" });
+      expect(await answer("/other", old)).toBe(false);
+      fireAct();
+      stops?.({} as never);
+      fireAct();
+      const { onFinish: fails } = send("/other", { method: "get" });
+      fails?.({} as never);
+      expect(await answer("/part", old)).toBe(false);
     });
 
     it("never says it of a page that was only opened", async () => {

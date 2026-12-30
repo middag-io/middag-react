@@ -566,6 +566,24 @@ describe.each(ENGINES)("in %s", (_engine, type) => {
       expect(questions).toEqual([]);
     });
 
+    it("goes where the person asked, also when a part says before that the page is old", async () => {
+      const go = () => page.evaluate(() => window.router.visit("/i/slow"));
+      await go();
+      await publish("2");
+      await settles(at, "/i/slow");
+      expect(await heading()).toBe("Other page");
+
+      await start(`${server.url}/i/edit`);
+      await title().fill("my text");
+      await go();
+      await question().waitFor();
+      await publish("3");
+      await answer("Leave");
+      await settles(at, "/i/slow");
+      expect(await heading()).toBe("Other page");
+      expect(questions).toEqual([]);
+    });
+
     it("keeps the text of a save that nobody knows if it arrived", async () => {
       await title().fill("again");
       await publish("2");

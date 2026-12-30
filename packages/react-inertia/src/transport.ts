@@ -63,20 +63,56 @@ function fullLoad(error: unknown): { place: string; accepted: boolean } | null {
   return place ? { place, accepted: headers["x-middag-accepted"] === "1" } : null;
 }
 
-/** Tells the save that it was taken, when the answer to it is a full load. */
-function tellAccepted(url: string, options: VisitOptions): VisitOptions {
+const NEXT_ACTS = ["pointerdown", "keydown"] as const;
+
+/**
+ * Watches the answers while a visit of the page is on its way, and tells it when
+ * the server took what it sent. A part that updates by itself may hear in the
+ * meantime that the page is of an old version: Inertia would load this page
+ * again in the place of the one that the person asked for, so that answer ends
+ * there.
+ *
+ * @returns the options to send, and the function that sends the visit
+ */
+function follow(url: string, options: VisitOptions) {
   const { onAccepted, onFinish, method = "get" } = options;
-  if (!onAccepted || method === "get") return options;
+  let address = withoutHash(url);
+  let leaves = false;
   const off = http.onError((error) => {
-    if (withoutHash(error.url ?? "") === withoutHash(url) && fullLoad(error)?.accepted) {
-      onAccepted();
+    const load = fullLoad(error);
+    if (!load) return;
+    if (withoutHash(error.url ?? "") === address) {
+      leaves = true;
+      if (load.accepted && method !== "get") onAccepted?.();
+    } else if (!load.accepted && withoutHash(load.place) === withoutHash(window.location.href)) {
+      throw new HttpCancelledError(undefined, error.url);
     }
   });
+  const stay = () => {
+    off();
+    NEXT_ACTS.forEach((act) => window.removeEventListener(act, stay, true));
+  };
+
   return {
-    ...options,
-    onFinish: () => {
-      off();
-      onFinish?.();
+    options: {
+      ...options,
+      onFinish: () => {
+        // With a full load the browser is still leaving, until the person goes on here.
+        if (!leaves) off();
+        else NEXT_ACTS.forEach((act) => window.addEventListener(act, stay, true));
+        onFinish?.();
+      },
+    },
+    send: (visit: () => void) => {
+      // The data of a `get` goes in the address, and only Inertia knows how.
+      const offBefore = router.on("before", ({ detail }) => {
+        address = withoutHash(detail.visit.url.href);
+      });
+      try {
+        visit();
+      } finally {
+        offBefore();
+      }
     },
   };
 }
@@ -154,10 +190,10 @@ const subscribe: Subscribe = {
 export const inertiaTransport: Transport = {
   visit: (url, options = {}) => {
     if (visitElsewhere(url, options)) return;
-    const mine = tellAccepted(url, options);
+    const mine = follow(url, options);
     begin(
-      mine,
-      () => void router.visit(url, toInertia(mine)),
+      mine.options,
+      () => mine.send(() => void router.visit(url, toInertia(mine.options))),
       () => inertiaTransport.visit(url, options),
     );
   },
