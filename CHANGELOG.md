@@ -1,5 +1,44 @@
 # Changelog
 
+## [2.0.0-rc.6](https://github.com/middag-io/middag-react/compare/v2.0.0-rc.5...v2.0.0-rc.6) (2026-12-30)
+
+
+### ⚠ BREAKING CHANGES
+
+* **link:** a link to another site with http, a mailto and a tel are drawn as text until the page declares them in allowedLinks.
+
+### Features
+
+* **action:** name the record in every part of the question ([09cfc6a](https://github.com/middag-io/middag-react/commit/09cfc6a7e0bc9c363106d0a60cfab143385413b4))
+* **contract:** read middag-io/ui 2.0.0-rc.16, with a key in every label ([9c70799](https://github.com/middag-io/middag-react/commit/9c70799f89efea7f67a6c163f98b22dce2f5aef5))
+* **form:** mark the option that may not be chosen any more ([abdfb00](https://github.com/middag-io/middag-react/commit/abdfb000db7948ee7456de18e65227677bcb5ecc))
+* **form:** never lose what was typed ([49b2649](https://github.com/middag-io/middag-react/commit/49b26492a5b0c4f4edb4defa01b078165366b69d))
+* **form:** say which hidden fields a save empties ([146809c](https://github.com/middag-io/middag-react/commit/146809c138e5bb785b2daac836b218567687d1b6))
+* **link:** open only the addresses that the page allows ([ed60815](https://github.com/middag-io/middag-react/commit/ed608156b80922806175c8c2f0d23c3f07ea6f87))
+* **table:** draw the cell that lists links with their state ([b2c6d1a](https://github.com/middag-io/middag-react/commit/b2c6d1a4c5db99a76fae1246cb9dba59c1bb4b30))
+
+
+### Bug Fixes
+
+* **a11y:** keep the place of the keyboard when something leaves the screen ([fd2b13e](https://github.com/middag-io/middag-react/commit/fd2b13e046f38d714cdcc9bceeb0b45b3b00f8a5))
+* **a11y:** keep the place of the keyboard, and refuse a text with no translation ([3730560](https://github.com/middag-io/middag-react/commit/373056082423a84c42e0f1e9bb7481ab826f35c3))
+* **action:** draw the button of a card of actions by its intent ([fc6508d](https://github.com/middag-io/middag-react/commit/fc6508d4ef60fbf43c9023d97ffd60e9d774c5a9))
+* **action:** look at the action again when the question before it is answered ([d43522c](https://github.com/middag-io/middag-react/commit/d43522c7bf5fd23720c02a720256113833dd5d94))
+* **action:** stop an action that the server disabled or that is running ([fbdd01e](https://github.com/middag-io/middag-react/commit/fbdd01e730fde077bca9d628ac23fbee31121bf5))
+* **form:** do not ask about a text that was saved when a full load follows ([f7002f8](https://github.com/middag-io/middag-react/commit/f7002f840e692f465be4625ace11ec4c020b5635))
+* **links:** open only mailto and tel besides the sites, and hold the rules with tests ([77ec55c](https://github.com/middag-io/middag-react/commit/77ec55c54a48351cebc7cf5d18d7c4080717a3cb))
+* **shell:** open an external breadcrumb in another tab ([c17bfda](https://github.com/middag-io/middag-react/commit/c17bfda2a5e34ab40519bc677dc114022534db24))
+* **transport:** double the time of a stopped request with every transport ([fe952ec](https://github.com/middag-io/middag-react/commit/fe952eca9719f0632c21d7b2bfbe44d0fac635f6))
+* **transport:** update a page whose server is slower than the interval ([424d1cc](https://github.com/middag-io/middag-react/commit/424d1cc790ca128deee042c13cc62a51bdf75c4d))
+* **version:** go where the person asked when a part hears that the page is old ([453268f](https://github.com/middag-io/middag-react/commit/453268fa6502857d74c5adb947241d4d7cec3ad0))
+* **version:** keep saying that a save may not have arrived ([0be80c2](https://github.com/middag-io/middag-react/commit/0be80c28822be3fce75b947855a0837d54650e5b))
+* **version:** keep the text when the visit that was agreed on fails ([bbd201d](https://github.com/middag-io/middag-react/commit/bbd201ddbe99a2e9eedc1b21164326d21b3333c4))
+
+
+### Documentation
+
+* **contract:** say what the Community client does not draw ([bd8cc69](https://github.com/middag-io/middag-react/commit/bd8cc692d0244d9edc932206061c849b2c56bf9b))
+
 ## [2.0.0-rc.5](https://github.com/middag-io/middag-react/compare/v2.0.0-rc.4...v2.0.0-rc.5) (2026-12-30)
 
 
