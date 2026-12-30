@@ -8,6 +8,7 @@
 import { useCallback, useMemo, useState, type ReactElement } from "react";
 import type { TFunction } from "i18next";
 
+import { useFocusAfterRemoval } from "@/base/hooks/useFocusAfterRemoval";
 import { useTranslation } from "@/i18n/useTranslation";
 import { Badge } from "@/primitives/reui/badge";
 import { Checkbox } from "@/primitives/reui/checkbox";
@@ -183,6 +184,7 @@ function ComboboxMultiSelect({
   t: TFunction;
 }): ReactElement {
   const [search, setSearch] = useState("");
+  const boxRef = useFocusAfterRemoval<HTMLDivElement>();
 
   const filteredOptions = useMemo(() => {
     if (!search) return options;
@@ -221,6 +223,7 @@ function ComboboxMultiSelect({
       aria-required={required || undefined}
       aria-describedby={describedBy}
       className="space-y-2"
+      ref={boxRef}
     >
       {/* Selected chips */}
       {selectedLabels.length > 0 && (

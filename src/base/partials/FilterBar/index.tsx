@@ -8,6 +8,7 @@ import { Fragment, useId, useState, type ReactElement } from "react";
 import { FilterIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 
+import { useFocusAfterRemoval } from "@/base/hooks/useFocusAfterRemoval";
 import { TruncatedText } from "@/base/partials/TruncatedText";
 import { useTranslation } from "@/i18n/useTranslation";
 import { Badge } from "@/primitives/reui/badge";
@@ -69,9 +70,10 @@ export function FilterBar({
   // trigger was announced by its value alone ("combobox: Open").
   const fieldIdPrefix = useId();
   const appliedCount = Object.keys(applied).length;
+  const boxRef = useFocusAfterRemoval<HTMLDivElement>();
 
   return (
-    <div className={hideChips ? "" : "flex flex-col gap-2"}>
+    <div ref={boxRef} className={hideChips ? "" : "flex flex-col gap-2"}>
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           {hideChips ? (

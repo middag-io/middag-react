@@ -13,6 +13,7 @@ import { AlertCircleIcon, CheckmarkCircle01Icon } from "@hugeicons/core-free-ico
 import { HugeiconsIcon } from "@hugeicons/react";
 
 import { useEditablePanel } from "@/base/context/EditablePanelContext";
+import { useFocusAfterRemoval } from "@/base/hooks/useFocusAfterRemoval";
 import { useMayStillRun } from "@/base/hooks/useMayStillRun";
 import { ConfirmationDialog } from "@/base/partials/ConfirmationDialog";
 import { ContentDialog } from "@/base/partials/ContentDialog";
@@ -49,9 +50,10 @@ export function ActionGridBlock({ block }: BlockProps<ActionGridBlockData>): Rea
   const flashKey = data.flash ? `${data.flash.success}:${data.flash.message}` : null;
   const [dismissedKey, setDismissedKey] = useState<string | null>(null);
   const isDismissed = dismissedKey !== null && dismissedKey === flashKey;
+  const boxRef = useFocusAfterRemoval<HTMLDivElement>();
 
   return (
-    <div className="space-y-6">
+    <div ref={boxRef} className="space-y-6">
       {data.flash && !isDismissed && (
         <Alert variant={data.flash.success ? "success" : "destructive"}>
           <HugeiconsIcon

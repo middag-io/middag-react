@@ -14,6 +14,7 @@ import {
   type ReactElement,
 } from "react";
 
+import { useFocusAfterRemoval } from "@/base/hooks/useFocusAfterRemoval";
 import { useTranslation } from "@/i18n/useTranslation";
 
 export interface TagsFieldProps {
@@ -44,6 +45,7 @@ export function TagsField({
   const { t } = useTranslation();
   const [input, setInput] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
+  const boxRef = useFocusAfterRemoval<HTMLDivElement>();
   const tags = useMemo(() => value ?? [], [value]);
 
   const describedBy =
@@ -82,6 +84,7 @@ export function TagsField({
 
   return (
     <div
+      ref={boxRef}
       className={`focus-within:ring-ring rounded-small type-body flex min-h-9 w-full flex-wrap items-center gap-1.5 border px-2 py-1.5 transition-colors focus-within:ring-1 ${
         error ? "border-destructive" : "border-input"
       } ${disabled ? "opacity-disabled" : ""}`}

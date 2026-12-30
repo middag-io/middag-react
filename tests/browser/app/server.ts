@@ -134,6 +134,21 @@ PAGES.pay = (base) => {
   return contract("pay", "Pay page", [named("first"), named("second"), menu!]);
 };
 
+PAGES.tags = () =>
+  contract("tags", "Tags page", [
+    {
+      type: "form_panel",
+      key: "tags",
+      data: {
+        action: "/tags",
+        method: "post",
+        values: { tags: ["one", "two"] },
+        errors: {},
+        meta: {},
+        schema: [{ kind: "field", key: "tags", component: "tags", props: { label: "Tags" } }],
+      },
+    },
+  ]);
 PAGES.slow = PAGES.other!;
 PAGES["slow-poll"] = PAGES.poll!;
 PAGES["silent-poll"] = PAGES.poll!;

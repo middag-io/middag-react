@@ -17,7 +17,6 @@ import {
 } from "react";
 import {
   ArrowDown02Icon,
-  ArrowRight01Icon,
   ArrowUp02Icon,
   ArrowUpDownIcon,
   MoreHorizontalIcon,
@@ -36,12 +35,12 @@ import {
   type VisibilityState,
 } from "@tanstack/react-table";
 
+import { useFocusAfterRemoval } from "@/base/hooks/useFocusAfterRemoval";
 import { useRemember } from "@/base/hooks/useRemember";
 import { EmptyPlaceholder } from "@/base/partials/EmptyPlaceholder";
 import { FilterBar } from "@/base/partials/FilterBar";
 import { buttonPropsForIntent, isDangerIntent } from "@/base/utils/action-intent";
 import { getIcon } from "@/base/utils/icons";
-import { PageLink } from "@/engine/PageLinks";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
 import { rowActionTestId, rowTestId, TEST_IDS } from "@/lib/test-ids";
@@ -67,6 +66,7 @@ import {
 } from "@/primitives/reui/tooltip";
 
 import { resolveCellRenderer } from "./cell-registry";
+import { RowOpenControl } from "./row-open-control";
 import { titleWhenCut } from "./title-when-cut";
 import type {
   DataTableColumn,
@@ -239,78 +239,6 @@ function RowActionButtons<TData>({
 // ---------------------------------------------------------------------------
 // Row open control
 // ---------------------------------------------------------------------------
-
-/**
- * The control that opens a clickable row. A click anywhere on the row is a
- * shortcut for the mouse; this link or button is what the keyboard reaches and
- * what a screen reader announces, as "Open" and the text of the first cell. It
- * appears only while it has the focus (rule in tailwind.css: a host's own
- * unlayered .sr-only would keep it clipped).
- *
- * The name puts two labels side by side, and is not a sentence made of pieces:
- * the word of the action, and the cell as the person sees it. A sentence with
- * a place for the value would need the value as text, and a cell may draw a
- * badge or a date. This is the technique ARIA9 of the W3C:
- * https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA9
- */
-function RowOpenControl<TData>({
-  row,
-  href,
-  nameId,
-  onOpen,
-  inCell = false,
-}: {
-  row: TData;
-  href?: string;
-  /** Id of the element whose text names the row. */
-  nameId: string;
-  onOpen: (row: TData) => void;
-  /** In a table cell it is an arrow at the end, so that it does not cover the text. */
-  inCell?: boolean;
-}): ReactElement {
-  const { t } = useTranslation();
-  const id = useId();
-  const shared = {
-    id,
-    "data-slot": "row-open",
-    "aria-label": t("middag.ui.table.open_row"),
-    "aria-labelledby": `${id} ${nameId}`,
-  };
-  const content = inCell ? (
-    <HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2} aria-hidden="true" />
-  ) : (
-    t("middag.ui.table.open_row")
-  );
-
-  return (
-    <Button
-      variant="outline"
-      size={inCell ? "icon-xs" : "xs"}
-      asChild
-      className={cn(
-        "bg-background dark:bg-background",
-        inCell ? "absolute top-1/2 right-1 -translate-y-1/2" : "h-6 px-2",
-      )}
-    >
-      {href ? (
-        <PageLink {...shared} href={href} onClick={(e) => e.stopPropagation()}>
-          {content}
-        </PageLink>
-      ) : (
-        <button
-          {...shared}
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onOpen(row);
-          }}
-        >
-          {content}
-        </button>
-      )}
-    </Button>
-  );
-}
 
 // ---------------------------------------------------------------------------
 // Skeleton width classes for column meta
@@ -674,6 +602,7 @@ export function DataTable<TData extends object>({
         : null,
     [columns],
   );
+  const boxRef = useFocusAfterRemoval<HTMLDivElement>();
   const [searchInput, setSearchInput] = useState(controlledSearch);
   const debouncedSearch = useDebounce(searchInput, 300);
   const prevDebouncedRef = useRef(debouncedSearch);
@@ -1110,7 +1039,7 @@ export function DataTable<TData extends object>({
   // Render
   // -----------------------------------------------------------------------
   return (
-    <div>
+    <div ref={boxRef}>
       {/* Bulk Action Bar (preview 03 style) */}
       {hasSelection && bulkActions && bulkActions.length > 0 && (
         <div className="bg-primary text-primary-foreground type-body-sm flex items-center gap-3 px-4 py-1.5 font-medium">

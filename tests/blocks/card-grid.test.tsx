@@ -118,19 +118,23 @@ describe("CardGridBlock", () => {
       </I18nProvider>,
     );
 
-    const buttons = screen.getAllByRole("button");
+    // The card is not a button, because it holds others: "Open" and its name is.
+    const open = ["Item One", "Item Two"].map((name) =>
+      screen.getByRole("button", { name: `Open ${name}` }),
+    );
+    expect(open.map((button) => button.getAttribute("aria-pressed"))).toEqual(["false", "true"]);
+    expect(document.querySelectorAll("button button, [role=button] button")).toHaveLength(0);
 
-    // The selected card (uuid-2) carries the ring highlight — proves
     // `selectedId === id` matches string ids, not a coerced NaN.
-    const selected = buttons.find((b) => b.className.includes("border-selected"));
-    expect(selected?.textContent).toContain("Item Two");
-    expect(selected?.getAttribute("aria-pressed")).toBe("true");
-    expect(buttons[0].getAttribute("aria-pressed")).toBe("false");
+    const cards = document.querySelectorAll(".border-selected");
+    expect(cards).toHaveLength(1);
+    expect(cards[0]).toHaveTextContent("Item Two");
 
     // Clicking the first card selects with the verbatim string id, not
     // Number("uuid-1") === NaN (the string-id coercion regression).
-    fireEvent.click(buttons[0]);
-    expect(mockSelect).toHaveBeenCalledWith("uuid-1");
+    fireEvent.click(screen.getAllByText("Item One")[0]!);
+    fireEvent.click(open[0]!);
+    expect(mockSelect.mock.calls).toEqual([["uuid-1"], ["uuid-1"]]);
   });
 
   it("does not select rows that have no id", async () => {
