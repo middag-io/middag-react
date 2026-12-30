@@ -269,7 +269,6 @@ export async function serveOther(): Promise<{
       });
     }
     response.setHeader("Access-Control-Allow-Origin", request.headers.origin ?? "*");
-    response.setHeader("Access-Control-Allow-Credentials", "true");
     response.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE");
     response.setHeader(
       "Access-Control-Allow-Headers",
