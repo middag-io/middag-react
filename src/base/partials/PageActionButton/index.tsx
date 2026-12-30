@@ -22,6 +22,7 @@ import { ConfirmationDialog } from "@/base/partials/ConfirmationDialog";
 import { ContentDialog } from "@/base/partials/ContentDialog";
 import { buttonPropsForIntent } from "@/base/utils/action-intent";
 import { getIcon, hasIcon } from "@/base/utils/icons";
+import { questionOf } from "@/base/utils/question-of";
 import type { BlockDescriptor, PageAction } from "@/contracts/page-contract";
 import { PageLink, usePageLinks } from "@/engine/PageLinks";
 import { renderLabel } from "@/i18n/render-label";
@@ -227,19 +228,8 @@ export function PageActionButton({ action }: { action: PageAction }): ReactEleme
           open={showConfirm}
           onClose={handleCloseConfirm}
           onConfirm={handleConfirm}
-          title={renderLabel(confirmation.title, t)}
-          message={renderLabel(confirmation.message, t)}
-          intent={confirmation.intent}
-          confirmLabel={
-            confirmation.confirmLabel ? renderLabel(confirmation.confirmLabel, t) : undefined
-          }
-          cancelLabel={
-            confirmation.cancelLabel ? renderLabel(confirmation.cancelLabel, t) : undefined
-          }
+          {...questionOf(confirmation, t)}
           waiting={isWaiting}
-          waitingMessage={
-            confirmation.waitingMessage ? renderLabel(confirmation.waitingMessage, t) : undefined
-          }
         />
       )}
     </>

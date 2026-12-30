@@ -17,6 +17,7 @@ import { ConfirmationDialog } from "@/base/partials/ConfirmationDialog";
 import { ContentDialog } from "@/base/partials/ContentDialog";
 import { useHeadingLevel } from "@/base/utils/heading-level";
 import { getIcon } from "@/base/utils/icons";
+import { questionOf } from "@/base/utils/question-of";
 import type { ActionGridBlockData } from "@/contracts/block-data";
 import type { BlockDescriptor } from "@/contracts/page-contract";
 import { usePageLinks } from "@/engine/PageLinks";
@@ -179,19 +180,7 @@ function ActionCard({ item }: { item: ActionGridBlockData["items"][number] }): R
               executeAction();
               setShowConfirm(false);
             }}
-            title={renderLabel(item.confirmation.title, t)}
-            message={renderLabel(item.confirmation.message, t)}
-            intent={item.confirmation.intent}
-            confirmLabel={
-              item.confirmation.confirmLabel
-                ? renderLabel(item.confirmation.confirmLabel, t)
-                : undefined
-            }
-            cancelLabel={
-              item.confirmation.cancelLabel
-                ? renderLabel(item.confirmation.cancelLabel, t)
-                : undefined
-            }
+            {...questionOf(item.confirmation, t)}
           />
         )}
       </CardContent>

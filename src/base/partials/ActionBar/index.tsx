@@ -9,6 +9,7 @@ import { useState, type ReactElement } from "react";
 
 import { ConfirmationDialog } from "@/base/partials/ConfirmationDialog";
 import { buttonPropsForIntent } from "@/base/utils/action-intent";
+import { questionOf } from "@/base/utils/question-of";
 import type { ExecutableAction } from "@/contracts/block-data";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
@@ -43,8 +44,11 @@ export function ActionBar({
     }
   };
 
+  const question = confirmAction?.confirmation
+    ? questionOf(confirmAction.confirmation, t, { count: selectedCount })
+    : undefined;
   const bulkMessage = confirmAction
-    ? renderLabel(confirmAction.confirmation?.message, t) ||
+    ? question?.message ||
       t("middag.ui.actionbar.confirm_bulk", {
         label: renderLabel(confirmAction.label, t),
         total: selectedCount,
@@ -91,20 +95,10 @@ export function ActionBar({
             onAction(confirmAction.id);
             setConfirmAction(null);
           }}
-          title={renderLabel(confirmAction.confirmation?.title ?? confirmAction.label, t)}
-          message={bulkMessage}
           // Absent confirmation intent: a neutral dialog, as everywhere else.
-          intent={confirmAction.confirmation?.intent}
-          confirmLabel={
-            confirmAction.confirmation?.confirmLabel
-              ? renderLabel(confirmAction.confirmation.confirmLabel, t)
-              : undefined
-          }
-          cancelLabel={
-            confirmAction.confirmation?.cancelLabel
-              ? renderLabel(confirmAction.confirmation.cancelLabel, t)
-              : undefined
-          }
+          {...question}
+          title={question?.title || renderLabel(confirmAction.label, t)}
+          message={bulkMessage}
         />
       )}
     </>

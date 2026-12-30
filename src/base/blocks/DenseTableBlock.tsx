@@ -26,6 +26,7 @@ import { formatColumnValue, isColumnFormat } from "@/base/utils/column-format";
 import { evaluateCondition } from "@/base/utils/conditions";
 import { interpolate } from "@/base/utils/interpolate";
 import { knownValue, mapOrUndefined, normalizeFilters, normalizeRows } from "@/base/utils/php-wire";
+import { questionOf } from "@/base/utils/question-of";
 import {
   readTableSearch,
   tableHref,
@@ -629,16 +630,8 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
           open={confirmDialog.open}
           onClose={handleCloseConfirm}
           onConfirm={handleConfirm}
-          title={renderLabel(confirmDialog.confirmation.title, t)}
-          message={interpolate(
-            renderLabel(confirmDialog.confirmation.message, t),
-            confirmDialog.row,
-          )}
-          intent={confirmDialog.confirmation.intent}
-          confirmLabel={renderLabel(confirmDialog.confirmation.confirmLabel, t) || undefined}
-          cancelLabel={renderLabel(confirmDialog.confirmation.cancelLabel, t) || undefined}
+          {...questionOf(confirmDialog.confirmation, t, confirmDialog.row)}
           waiting={confirmDialog.waiting}
-          waitingMessage={confirmDialog.confirmation.waitingMessage}
         />
       )}
 

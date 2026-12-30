@@ -16,6 +16,7 @@ import { ContentDialog } from "@/base/partials/ContentDialog";
 import { buttonPropsForIntent } from "@/base/utils/action-intent";
 import { useHeadingLevel } from "@/base/utils/heading-level";
 import { getIcon } from "@/base/utils/icons";
+import { questionOf } from "@/base/utils/question-of";
 import type {
   DetailPanelBlockData,
   DetailPanelFieldDef,
@@ -189,15 +190,7 @@ function SectionActionButton({ action }: { action: ExecutableAction }): ReactEle
             executeAction();
             setShowConfirm(false);
           }}
-          title={renderLabel(confirmation.title, t)}
-          message={renderLabel(confirmation.message, t)}
-          intent={confirmation.intent}
-          confirmLabel={
-            confirmation.confirmLabel ? renderLabel(confirmation.confirmLabel, t) : undefined
-          }
-          cancelLabel={
-            confirmation.cancelLabel ? renderLabel(confirmation.cancelLabel, t) : undefined
-          }
+          {...questionOf(confirmation, t)}
         />
       )}
     </>

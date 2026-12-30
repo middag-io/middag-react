@@ -25,6 +25,7 @@ import { useHeadingLevel } from "@/base/utils/heading-level";
 import { getIcon } from "@/base/utils/icons";
 import { interpolate } from "@/base/utils/interpolate";
 import { normalizeRows } from "@/base/utils/php-wire";
+import { questionOf } from "@/base/utils/question-of";
 import { toneStyle } from "@/base/utils/tone";
 import type {
   ActionConfirmation,
@@ -304,14 +305,7 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
           open={confirmDialog.open}
           onClose={handleCloseConfirm}
           onConfirm={handleConfirm}
-          title={renderLabel(confirmDialog.confirmation.title, t)}
-          message={interpolate(
-            renderLabel(confirmDialog.confirmation.message, t),
-            confirmDialog.row,
-          )}
-          intent={confirmDialog.confirmation.intent}
-          confirmLabel={renderLabel(confirmDialog.confirmation.confirmLabel, t) || undefined}
-          cancelLabel={renderLabel(confirmDialog.confirmation.cancelLabel, t) || undefined}
+          {...questionOf(confirmDialog.confirmation, t, confirmDialog.row)}
         />
       )}
 
