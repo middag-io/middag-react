@@ -123,11 +123,16 @@ beforeEach(() => {
     removeEventListener() {},
   }));
 });
-afterEach(() => {
+afterEach(async () => {
   cleanup();
+  // A notice is closed one frame later, and that would close the one of the next test.
+  await new Promise((done) => requestAnimationFrame(done));
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
+
+/** A notice is on the page before it is on the screen: it comes in little by little. */
+const sees = (text: string | RegExp) => waitFor(() => expect(screen.getByText(text)).toBeVisible());
 
 describe("leaving with something typed", () => {
   it("asks before a link, stays with the text, and then goes to the same address", () => {
@@ -447,7 +452,7 @@ describe("new values from the server", () => {
       onSuccess?.();
       onFinish?.();
     });
-    expect(await screen.findByText("TAKEN")).toBeVisible();
+    await sees("TAKEN");
     expect(valueOf("Name")).toBe("Bia");
     expect(closeThePage()).toBe(true);
   });
@@ -503,7 +508,7 @@ describe("a new version", () => {
     await act(async () => {});
 
     rerender(show(contract("9", [])));
-    expect(await screen.findByText(NOTICE)).toBeVisible();
+    await sees(NOTICE);
     expect(valueOf("Name")).toBe("Bia");
     expect(reload).not.toHaveBeenCalled();
 
@@ -559,7 +564,7 @@ describe("a new version", () => {
       [...outdated].map((listener) => listener({ method: "get", partial }));
     await act(async () => expect(hear(false)).toEqual([undefined]));
     await act(async () => expect(hear(true)).toEqual([false]));
-    expect(await screen.findByText(NOTICE)).toBeVisible();
+    await sees(NOTICE);
   });
 
   it("goes on saying that nobody knows if a save arrived", async () => {
@@ -572,7 +577,7 @@ describe("a new version", () => {
       );
     await tell("post");
     await tell("get");
-    expect(await screen.findByText(/we do not know if the save arrived/)).toBeVisible();
+    await sees(/we do not know if the save arrived/);
     expect(screen.queryByText(NOTICE)).toBeNull();
 
     // Another notice, after this one went away, says only what it knows.
@@ -582,7 +587,7 @@ describe("a new version", () => {
     type("Name", "Bia");
     await act(async () => {});
     await tell("get");
-    await waitFor(() => expect(screen.getByText(NOTICE)).toBeVisible());
+    await sees(NOTICE);
   });
 
   describe("when a file of the page is gone", () => {
