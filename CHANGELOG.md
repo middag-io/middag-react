@@ -1,5 +1,20 @@
 # Changelog
 
+## [2.0.0-rc.7](https://github.com/middag-io/middag-react/compare/v2.0.0-rc.6...v2.0.0-rc.7) (2026-12-30)
+
+
+### Features
+
+* **form:** ask before the answer to a save takes the text of another form ([d453e72](https://github.com/middag-io/middag-react/commit/d453e727cea69b7e2157141f59eafa3d67b6af3e))
+* **form:** keep the text of a tab, and ask before a save takes the text of another form ([4ee83f0](https://github.com/middag-io/middag-react/commit/4ee83f08168a0b7245904d0e3ad16c99afe9a36a))
+
+
+### Bug Fixes
+
+* **a11y:** give the focus to what is beside the row that a dialog deleted ([a17fe6f](https://github.com/middag-io/middag-react/commit/a17fe6f1cf2a49fd94ffb11d9100d7ca6e2e6a38))
+* **tabs:** keep what was typed in a tab while another one is open ([bef1d85](https://github.com/middag-io/middag-react/commit/bef1d85033572de9f59eef2031f8e4fc70d26d35))
+* **transport:** take only the answer of a save for the answer of that save ([a135d30](https://github.com/middag-io/middag-react/commit/a135d307b30634588307b4a3d72330745b173005))
+
 ## [2.0.0-rc.6](https://github.com/middag-io/middag-react/compare/v2.0.0-rc.5...v2.0.0-rc.6) (2026-12-30)
 
 
