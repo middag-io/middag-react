@@ -5,11 +5,23 @@
  * Uses ReUI Tabs with line variant + MIDDAG-specific styling (2px primary underline,
  * active font-weight 500).
  *
+ * A tab is drawn when it is opened for the first time, and stays while another one
+ * is open: hidden, out of the reach of the keyboard, and with what was typed in it.
+ *
  * @see DESIGN.md §P1 — Tabs
  */
 
-import type { ReactElement } from "react";
+import {
+  useContext,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 
+import { HiddenPart } from "@/base/context/HiddenPart";
+import { UnsavedScope } from "@/base/context/UnsavedScope";
 import { NavErrorBoundary } from "@/base/partials/NavErrorBoundary";
 import { SlidingTabsList } from "@/base/partials/SlidingTabsList";
 import type { TabsBlockData } from "@/contracts/block-data";
@@ -19,6 +31,7 @@ import { resolveBlock } from "@/engine/registries";
 import type { BlockProps } from "@/engine/registries";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
+import { onUnsavedChange, type UnsavedHolder } from "@/lib/unsaved";
 import { Tabs, TabsContent, TabsTrigger } from "@/primitives/reui/tabs";
 
 function UnknownBlock({ type }: { type: string }): ReactElement {
@@ -53,18 +66,63 @@ function renderInnerBlock(block: BlockDescriptor): ReactElement | null {
   );
 }
 
+/** The content of a tab that was opened. While another one is open it stays, hidden, with what was typed in it. */
+function TabPart({
+  hidden,
+  scope,
+  children,
+}: {
+  hidden: boolean;
+  scope: Set<UnsavedHolder>;
+  children: ReactNode;
+}): ReactElement {
+  const around = useContext(UnsavedScope);
+  const hiddenAround = useContext(HiddenPart);
+  const scopes = useMemo(() => [...around, scope], [around, scope]);
+  return (
+    <HiddenPart.Provider value={hidden || hiddenAround}>
+      <UnsavedScope.Provider value={scopes}>{children}</UnsavedScope.Provider>
+    </HiddenPart.Provider>
+  );
+}
+
+/** Says that a form in the tab has something typed and not saved. */
+function UnsavedMark({ scope }: { scope: Set<UnsavedHolder> }): ReactElement | null {
+  const { t } = useTranslation();
+  const unsaved = useSyncExternalStore(onUnsavedChange, () => scope.size > 0);
+  if (!unsaved) return null;
+  return (
+    <span className="bg-warning rounded-round size-2 shrink-0">
+      <span className="sr-only">{t("middag.ui.form.dirty_title")}</span>
+    </span>
+  );
+}
+
 export function TabsBlock({ block }: BlockProps<TabsBlockData>): ReactElement {
   const { t } = useTranslation();
   const { tabs, defaultTab } = block.data;
+  const [open, setOpen] = useState(defaultTab ?? tabs[0]?.id);
+  const [opened, setOpened] = useState(() => new Set([open]));
+  const [scopes] = useState(() => new Map<string, Set<UnsavedHolder>>());
+  const scopeOf = (id: string) => {
+    const scope = scopes.get(id) ?? new Set<UnsavedHolder>();
+    scopes.set(id, scope);
+    return scope;
+  };
 
   if (tabs.length === 0) {
     return <div />;
   }
 
-  const initialTab = defaultTab ?? tabs[0].id;
-
   return (
-    <Tabs defaultValue={initialTab} className="w-full">
+    <Tabs
+      value={open}
+      onValueChange={(id) => {
+        setOpen(id);
+        setOpened((before) => new Set(before).add(id));
+      }}
+      className="w-full"
+    >
       <SlidingTabsList
         variant="line"
         className="border-border w-full justify-start border-b"
@@ -78,19 +136,30 @@ export function TabsBlock({ block }: BlockProps<TabsBlockData>): ReactElement {
             className="data-[state=active]:text-primary data-[state=active]:after:bg-primary type-body disabled:opacity-disabled px-4 py-3 disabled:pointer-events-none data-[state=active]:font-medium"
           >
             {renderLabel(tab.label, t)}
+            <UnsavedMark scope={scopeOf(tab.id)} />
           </TabsTrigger>
         ))}
       </SlidingTabsList>
 
       {tabs.map((tab) => (
-        <TabsContent key={tab.id} value={tab.id} className="mt-4 space-y-6">
+        <TabsContent
+          key={tab.id}
+          value={tab.id}
+          forceMount
+          hidden={tab.id !== open}
+          className="mt-4 space-y-6"
+        >
           {/* tab.blocks is the generated wire BlockDescriptor (data: object | []);
               renderInnerBlock takes the composed page-contract BlockDescriptor
               (data: Record<string, unknown>). Same runtime JSON shape — the
               generated union's `[]` arm only exists for the empty-object wire
               case, which is not representable as Record<string, unknown> at
               the type level. */}
-          {(tab.blocks as unknown as BlockDescriptor[]).map(renderInnerBlock)}
+          {opened.has(tab.id) && (
+            <TabPart hidden={tab.id !== open} scope={scopeOf(tab.id)}>
+              {(tab.blocks as unknown as BlockDescriptor[]).map(renderInnerBlock)}
+            </TabPart>
+          )}
         </TabsContent>
       ))}
     </Tabs>

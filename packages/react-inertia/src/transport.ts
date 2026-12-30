@@ -1,5 +1,11 @@
 /** The Inertia connector of the transport port of `@middag-io/react`. */
-import { http, HttpCancelledError, HttpResponseError, router } from "@inertiajs/core";
+import {
+  http,
+  HttpCancelledError,
+  HttpResponseError,
+  router,
+  type HttpClient,
+} from "@inertiajs/core";
 import {
   visitElsewhere,
   type Transport,
@@ -63,8 +69,63 @@ function fullLoad(error: unknown): { place: string; accepted: boolean } | null {
   return place ? { place, accepted: headers["x-middag-accepted"] === "1" } : null;
 }
 
+const arriving = new Set<TransportListener<"arrived">>();
+
+/** Whether to open the page that a save answered with. Who has a text that would be lost asks the person. */
+function mayOpen(url: string): Promise<boolean> {
+  return new Promise((resolve) => {
+    const detail = { url, go: () => resolve(true), stay: () => resolve(false) };
+    const goes = [...arriving].map((listener) => listener(detail)).every((said) => said !== false);
+    if (goes) resolve(true);
+  });
+}
+
+type Asked = Parameters<HttpClient["request"]>[0];
+type Answer = Awaited<ReturnType<HttpClient["request"]>>;
+type Check = (coming: Promise<Answer>, asked: Asked) => Promise<Answer>;
+
+/** The other page that an answer opens, and whether it came because a value was refused. */
+function otherPage({ data, headers }: Answer): { url: string; refused: boolean } | null {
+  if (!headers["x-inertia"]) return null;
+  const { url, props } = (typeof data === "string" ? JSON.parse(data) : data) as {
+    url: string;
+    props?: { errors?: object };
+  };
+  const place = withoutHash(url);
+  if (place === withoutHash(window.location.href)) return null;
+  return { url: place, refused: Object.keys(props?.errors ?? {}).length > 0 };
+}
+
+/**
+ * Starts one request of Inertia, and gives its answer to `check` before Inertia
+ * has it. The handlers of Inertia hear every answer, and none says which request
+ * it is of; the request itself does, and it starts in the same turn as the visit.
+ */
+function sendWith(check: Check, start: () => void): void {
+  const client = http.getClient();
+  const mine: HttpClient = { request: (asked) => check(client.request(asked), asked) };
+  http.setClient(mine);
+  try {
+    start();
+  } finally {
+    if (http.getClient() === mine) http.setClient(client);
+  }
+}
+
 /** The visits of the page that are on their way, and the one that the browser is opening. */
-const onTheWay = new Set<{ address: string }>();
+const onTheWay = new Set<{ address: string; isSave: boolean }>();
+
+/**
+ * A part that loads again may be sent to another page while a save is on its
+ * way. That page ends there: it says nothing of the save, and it would take the
+ * text away. The answer to the save is the one that says where the person goes.
+ */
+const stayForSave: Check = async (coming) => {
+  const answer = await coming;
+  const saving = [...onTheWay].some(({ isSave }) => isSave);
+  if (saving && otherPage(answer)) throw new HttpCancelledError();
+  return answer;
+};
 
 /** Whether an answer about the page on the screen came while another one is on its way. */
 const isLate = (error: { url?: string }) =>
@@ -84,14 +145,15 @@ const NEXT_ACTS = ["pointerdown", "keydown"] as const;
  */
 function follow(url: string, options: VisitOptions) {
   const { onAccepted, onFinish, method = "get" } = options;
-  const mine = { address: withoutHash(url) };
+  const isSave = method !== "get";
+  const mine = { address: withoutHash(url), isSave };
   let leaves = false;
   const off = http.onError((error) => {
     const load = fullLoad(error);
     if (!load) return;
     if (withoutHash(error.url ?? "") === mine.address) {
-      leaves = true;
-      if (load.accepted && method !== "get") onAccepted?.();
+      // The save that the server took is for `checkSave`.
+      if (!isSave || !load.accepted) leaves = true;
     } else if (
       isLate(error) &&
       !load.accepted &&
@@ -100,6 +162,31 @@ function follow(url: string, options: VisitOptions) {
       throw new HttpCancelledError(undefined, error.url);
     }
   });
+
+  /** Only the answer to this save says that the server took it. */
+  const checkSave: Check = async (coming, { method: sent, signal }) => {
+    if (sent === "get") return coming;
+    const opens = async (place: string) => {
+      const goes = await mayOpen(place);
+      // The person went elsewhere while the question was open.
+      if (signal?.aborted) throw new HttpCancelledError(undefined, url);
+      return goes;
+    };
+    try {
+      const answer = await coming;
+      const next = arriving.size > 0 ? otherPage(answer) : null;
+      if (!next || next.refused || (await opens(next.url))) return answer;
+    } catch (error) {
+      const load = fullLoad(error);
+      if (!load?.accepted) throw error;
+      leaves = await opens(withoutHash(load.place));
+      onAccepted?.();
+      if (leaves) throw error;
+      throw new HttpCancelledError(undefined, url);
+    }
+    onAccepted?.();
+    throw new HttpCancelledError(undefined, url);
+  };
   const stay = () => {
     off();
     onTheWay.delete(mine);
@@ -123,7 +210,8 @@ function follow(url: string, options: VisitOptions) {
       });
       onTheWay.add(mine);
       try {
-        visit();
+        if (isSave) sendWith(checkSave, visit);
+        else visit();
       } finally {
         offBefore();
       }
@@ -189,6 +277,10 @@ const subscribe: Subscribe = {
       off();
     };
   },
+  arrived(listener) {
+    arriving.add(listener);
+    return () => void arriving.delete(listener);
+  },
   start: (listener) => router.on("start", () => void listener({})),
   finish: (listener) =>
     router.on("finish", ({ detail: { visit } }) => {
@@ -219,7 +311,7 @@ export const inertiaTransport: Transport = {
   reload: (options = {}) =>
     begin(
       options,
-      () => void router.reload(toInertia(options)),
+      () => sendWith(stayForSave, () => void router.reload(toInertia(options))),
       () => inertiaTransport.reload(options),
       true,
     ),

@@ -104,7 +104,8 @@ describe.each(ENGINES)("in %s", (_engine, type) => {
   const seen = (text: string) => page.getByText(text, { exact: true }).first().waitFor();
   /** The question about what was typed. */
   const question = () => page.getByRole("dialog", { name: "Unsaved changes" });
-  const answer = (name: "Cancel" | "Leave") => question().getByRole("button", { name }).click();
+  const answer = (name: "Cancel" | "Leave" | "Stay here") =>
+    question().getByRole("button", { name }).click();
   const title = () => page.locator("form input[type=text]").first();
   const log = async () =>
     (await (await context.request.get(`${server.url}/log`)).json()) as Logged[];
@@ -427,15 +428,243 @@ describe.each(ENGINES)("in %s", (_engine, type) => {
         await first().click();
         await page.keyboard.type("good");
         await save();
-        await settles(() => questions, ["beforeunload"]);
+        await question().getByText("What you saved is saved").waitFor();
+        await answer("Stay here");
+        await question().waitFor({ state: "detached" });
         expect(await heading()).toBe("Pay page");
         expect([await first().inputValue(), await second().inputValue()]).toEqual(["good", "mine"]);
 
         await second().fill("");
         await link("Other").click();
         await settles(heading, "Other page");
-        expect(questions).toHaveLength(1);
+        // The browser asks nothing after us.
+        expect(questions).toEqual([]);
       });
+
+      it("opens it when the person leaves the text of another form, with one question", async () => {
+        await second().click();
+        await page.keyboard.type("mine");
+        await first().click();
+        await page.keyboard.type("good");
+        await save();
+        await question().waitFor();
+        await answer("Leave");
+        await settles(heading, "Another site");
+        expect(questions).toEqual([]);
+      });
+    });
+
+    describe("when the answer to a save is another page, and another form has text", () => {
+      const first = () => page.getByLabel("first", { exact: true });
+      const second = () => page.getByLabel("second", { exact: true });
+      const save = () => page.getByRole("button", { name: "Save first" }).click();
+
+      beforeEach(async () => {
+        await start(`${server.url}${base}/both`);
+        await second().fill("mine");
+      });
+
+      it("asks, stays with both texts, and counts the first as saved", async () => {
+        await first().fill("good");
+        await save();
+        await question().getByText("What you saved is saved").waitFor();
+        expect(at()).toBe(`${base}/both`);
+        await answer("Stay here");
+        await question().waitFor({ state: "detached" });
+        await page
+          .getByRole("button", { name: "Save first" })
+          .and(page.locator(":enabled"))
+          .waitFor();
+        expect([await first().inputValue(), await second().inputValue()]).toEqual(["good", "mine"]);
+        expect([at(), await heading()]).toEqual([`${base}/both`, "Both page"]);
+
+        // Only the second one is in the way now, and it goes when it is saved.
+        await second().fill("good");
+        await page.getByRole("button", { name: "Save second" }).click();
+        await settles(heading, "List page");
+        expect(errors).toEqual([]);
+      });
+
+      it("opens the page when the person leaves the text", async () => {
+        await first().fill("good");
+        await save();
+        await question().waitFor();
+        await answer("Leave");
+        await settles(heading, "List page");
+        expect(at()).toBe(base);
+        expect(await neverReloaded()).toBe(true);
+        expect(errors).toEqual([]);
+      });
+
+      it("does not ask when the save was refused, nor when the page is the same", async () => {
+        await first().fill("bad");
+        await save();
+        await seen("REFUSED");
+        expect(await question().count()).toBe(0);
+        expect(await second().inputValue()).toBe("mine");
+      });
+
+      it("does not ask when nothing else was typed", async () => {
+        await second().fill("");
+        await first().fill("good");
+        await save();
+        await settles(heading, "List page");
+        expect(await question().count()).toBe(0);
+      });
+    });
+
+    describe("when a part is sent to another page while a save is on its way", () => {
+      const first = () => page.getByLabel("first", { exact: true });
+      const second = () => page.getByLabel("second", { exact: true });
+      const texts = async () => [await first().inputValue(), await second().inputValue()];
+      /** Sends the save, and waits until a part and the whole page were sent elsewhere. */
+      const save = async (text: string) => {
+        await second().fill("mine");
+        await first().fill(text);
+        await log();
+        await page.getByRole("button", { name: "Save first" }).click();
+        const seenPaths: string[] = [];
+        const sentAway = async () => {
+          seenPaths.push(...(await log()).map(({ path: one }) => one));
+          return seenPaths.filter((one) => one === `${base}/other`).length;
+        };
+        await expect.poll(sentAway, { timeout: 1200, interval: 50 }).toBeGreaterThan(0);
+        const before = await sentAway();
+        await page.evaluate(() => window.router.reload());
+        await expect.poll(sentAway, { timeout: 1200, interval: 50 }).toBeGreaterThan(before);
+        // Long enough for the page to change, and the save is still on its way.
+        await page.waitForTimeout(150);
+        expect(seenPaths).not.toContain(base);
+        expect(await question().count()).toBe(0);
+        expect([await heading(), ...(await texts())]).toEqual(["Busy page", text, "mine"]);
+      };
+
+      beforeEach(() => start(`${server.url}${base}/busy`));
+
+      it("asks only when the save is answered, and counts it as saved then", async () => {
+        await save("good");
+        await question().getByText("What you saved is saved").waitFor();
+        await answer("Stay here");
+        await question().waitFor({ state: "detached" });
+        expect([await heading(), ...(await texts())]).toEqual(["Busy page", "good", "mine"]);
+        // Only the second one is not saved.
+        await second().fill("");
+        await link("Other").click();
+        await settles(heading, "Other page");
+        expect(errors).toEqual([]);
+      });
+
+      it("keeps both texts when the save is refused, and still asks for them", async () => {
+        await save("bad");
+        await seen("REFUSED");
+        expect(await question().count()).toBe(0);
+        expect([await heading(), ...(await texts())]).toEqual(["Busy page", "bad", "mine"]);
+        await second().fill("");
+        await link("Other").click();
+        await question().waitFor();
+        expect(await heading()).toBe("Busy page");
+        expect(errors).toEqual([]);
+      });
+
+      it("stays where the person went, when the save is answered after they left", async () => {
+        await save("good");
+        await link("Other").click();
+        await question().waitFor();
+        await answer("Leave");
+        await settles(heading, "Other page");
+        await page.waitForTimeout(1800);
+        expect([at(), await heading()]).toEqual([`${base}/other`, "Other page"]);
+        expect(await question().count()).toBe(0);
+        expect(errors).toEqual([]);
+      });
+
+      it("opens the page of the save when the person leaves the other text", async () => {
+        await save("good");
+        await question().getByText("What you saved is saved").waitFor();
+        await answer("Leave");
+        await settles(heading, "List page");
+        await page.waitForTimeout(400);
+        expect(at()).toBe(base);
+        expect(errors).toEqual([]);
+      });
+    });
+
+    describe("with a form in a tab", () => {
+      const tab = (name: string) => page.getByRole("tab", { name });
+      const typed = () => page.getByLabel("first", { exact: true });
+
+      beforeEach(async () => {
+        await start(`${server.url}${base}/tabs`);
+        await typed().fill("mine");
+      });
+
+      it("keeps the text while another tab is open, out of the reach of the keyboard", async () => {
+        await tab("Tab B").click();
+        await page.getByLabel("second", { exact: true }).waitFor();
+        expect(await typed().isVisible()).toBe(false);
+        expect(await page.getByRole("tab", { name: "Tab A Unsaved changes" }).count()).toBe(1);
+        await tab("Tab B").focus();
+        const reached = new Set<string>();
+        for (let n = 0; n < 12; n += 1) {
+          await page.keyboard.press(type === webkit ? "Alt+Tab" : "Tab");
+          reached.add(
+            await page.evaluate(
+              () => (document.activeElement as HTMLInputElement | null)?.name ?? "",
+            ),
+          );
+        }
+        expect(await page.evaluate(() => document.activeElement?.closest("[hidden]"))).toBeNull();
+
+        await link("Other").click();
+        await question().waitFor();
+        await answer("Cancel");
+        await tab("Tab A").click();
+        expect(await typed().inputValue()).toBe("mine");
+        expect(errors).toEqual([]);
+      });
+
+      it("stops what updates by itself, and measures again what is drawn by its width", async () => {
+        const bars = page.locator(".recharts-surface").first();
+        await bars.waitFor();
+        const width = async () => Math.round((await bars.boundingBox())?.width ?? 0);
+        const before = await width();
+        expect(before).toBeGreaterThan(100);
+
+        await tab("Tab B").click();
+        await page.waitForTimeout(400);
+        await log();
+        await page.waitForTimeout(900);
+        expect((await log()).filter(({ only }) => only !== "")).toEqual([]);
+        await page.setViewportSize({ width: 700, height: 800 });
+        await tab("Tab A").click();
+        await settles(async () => (await width()) > 100 && (await width()) < before, true);
+        await expect
+          .poll(async () => (await log()).filter(({ only }) => only !== "").length, {
+            timeout: 8000,
+          })
+          .toBeGreaterThan(0);
+        expect(errors).toEqual([]);
+      });
+    });
+
+    it("goes to the next row when one is deleted after a question", async () => {
+      await start(`${server.url}${base}/rows`);
+      const row = () =>
+        page.evaluate(() => document.activeElement?.closest("tr")?.textContent ?? "");
+      const remove = async (name: string) => {
+        const button = page.getByRole("row", { name }).getByRole("button", { name: "Delete" });
+        await button.focus();
+        await page.keyboard.press("Enter");
+        const dialog = page.getByRole("dialog");
+        await dialog.getByTestId("confirm-dialog-confirm").click();
+        await dialog.waitFor({ state: "detached" });
+        await page.getByRole("row", { name }).waitFor({ state: "detached" });
+      };
+      await remove("row 4");
+      await settles(async () => (await row()).startsWith("row 5"), true);
+      await remove("row 6");
+      await settles(async () => (await row()).startsWith("row 5"), true);
+      expect(errors).toEqual([]);
     });
 
     it("sends a file", async () => {
@@ -530,7 +759,10 @@ describe.each(ENGINES)("in %s", (_engine, type) => {
         .getByText(/^tick ([4-9]|\d\d+)$/)
         .first()
         .waitFor();
-      const parts = (await log()).filter((entry) => entry.only !== "");
+      // A request of the page of the test before may arrive after that page was closed.
+      const parts = (await log()).filter(
+        ({ path, only }) => path.startsWith(`${base}/poll`) && only !== "",
+      );
       expect(parts.length).toBeGreaterThanOrEqual(4);
       expect(new Set(parts.map((entry) => entry.only))).toEqual(new Set(["contract"]));
 

@@ -96,16 +96,28 @@ export function leaveSaved(): void {
 }
 
 let saving = false;
+/** The form whose save was sent last. */
+let saver: UnsavedHolder | null = null;
 
 /** Sends the save of a form: the visit it starts is not a way out. */
-export function sendSave(send: () => void): void {
+export function sendSave(send: () => void, holder: UnsavedHolder): void {
   saving = true;
+  saver = holder;
   try {
     send();
   } finally {
     saving = false;
   }
 }
+
+/** Something is sent: when it is not the save of a form, its answer has the text of every form in its way. */
+export function visitBegins(): void {
+  if (!saving) saver = null;
+}
+
+/** The first form that has a text which the save that was sent does not carry. */
+export const firstLeftOut = (): UnsavedHolder | undefined =>
+  [...holders].find((holder) => holder !== saver);
 
 /** Whether a visit, or the browser, may leave without a question. */
 export const mayLeaveUnsaved = (): boolean => agreed || saving || !hasUnsaved();

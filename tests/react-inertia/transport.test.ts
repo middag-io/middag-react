@@ -30,6 +30,214 @@ afterEach(() => {
   window.dispatchEvent(new Event("pointerdown"));
 });
 
+/** Requests that wait for the test to answer them, as Inertia sends them. */
+function requests() {
+  type Config = Parameters<ReturnType<typeof http.getClient>["request"]>[0];
+  type Answer = Awaited<ReturnType<ReturnType<typeof http.getClient>["request"]>>;
+  const before = http.getClient();
+  const sent: { url: string; answer: (given: Answer) => void; fail: (why: Error) => void }[] = [];
+  http.setClient({
+    request: ({ url }) =>
+      new Promise((answer, fail) => {
+        sent.push({ url, answer, fail });
+      }),
+  });
+  offs.push(() => http.setClient(before));
+  /** What Inertia got for each address. */
+  const given = new Map<string, Promise<Answer>>();
+  const send = (url: string, method: Config["method"], signal?: AbortSignal) => {
+    const answer = http.getClient().request({ url, method, signal });
+    answer.catch(() => {});
+    given.set(url, answer);
+  };
+  const stop = new AbortController();
+  vi.spyOn(router, "visit").mockImplementation((url, options) =>
+    send(String(url), options?.method ?? "get", stop.signal),
+  );
+  vi.spyOn(router, "reload").mockImplementation(() => send("/part", "get"));
+  const of = (url: string) => sent.filter((one) => one.url === url).at(-1)!;
+  return { given: (url: string) => given.get(url)!, of, stop };
+}
+
+describe("the answer to a save that is another page", () => {
+  const answerOf = (url: string, errors = {}) => ({
+    status: 200,
+    headers: { "x-inertia": "true" },
+    data: JSON.stringify({ component: "Page", url, props: { errors } }),
+  });
+  const accepted = (place = "https://pay.example/") => {
+    const headers = { "x-inertia-location": place, "x-middag-accepted": "1" };
+    return new HttpResponseError("", { status: 409, data: "", headers }, "/save");
+  };
+  let asked: { url: string; go: () => void; stay: () => void }[];
+  let sent: ReturnType<typeof requests>;
+  const holds = () =>
+    listen("arrived", (detail) => {
+      asked.push(detail);
+      return false;
+    });
+  const send = (method: "get" | "post" = "post") => {
+    const onAccepted = vi.fn();
+    inertiaTransport.visit("/save", { method, onAccepted });
+    return onAccepted;
+  };
+  const isAsked = () => vi.waitFor(() => expect(asked).toHaveLength(1));
+  beforeEach(() => {
+    asked = [];
+    sent = requests();
+  });
+
+  it("waits for who holds it, and goes on", async () => {
+    holds();
+    const onAccepted = send();
+    let done = false;
+    const answer = sent.given("/save").finally(() => (done = true));
+    sent.of("/save").answer(answerOf("/next"));
+    await isAsked();
+    expect([asked[0]!.url, done]).toEqual([new URL("/next", window.location.href).href, false]);
+    asked[0]!.go();
+    expect(await answer).toMatchObject({ status: 200 });
+    expect(onAccepted).not.toHaveBeenCalled();
+  });
+
+  it("ends there when the person stays, with the save taken", async () => {
+    holds();
+    const onAccepted = send();
+    sent.of("/save").answer(answerOf("/next"));
+    await isAsked();
+    asked[0]!.stay();
+    await expect(sent.given("/save")).rejects.toBeInstanceOf(HttpCancelledError);
+    expect(onAccepted).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(["a page", "a full load"])(
+    "does not open %s after the person went elsewhere with the question open",
+    async (kind) => {
+      holds();
+      const onAccepted = send();
+      if (kind === "a page") sent.of("/save").answer(answerOf("/next"));
+      else sent.of("/save").fail(accepted());
+      await isAsked();
+      sent.stop.abort();
+      asked[0]!.go();
+      await expect(sent.given("/save")).rejects.toBeInstanceOf(HttpCancelledError);
+      expect(onAccepted).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([
+    ["a refusal", answerOf("/next", { title: "no" })],
+    ["the same page", answerOf(window.location.pathname)],
+    ["what is no page", { ...answerOf("/next"), headers: {} }],
+  ])("asks nothing of %s", async (_what, answer) => {
+    holds();
+    send();
+    sent.of("/save").answer(answer);
+    expect(await sent.given("/save")).toBe(answer);
+    expect(asked).toEqual([]);
+  });
+
+  it("asks nothing of a get, nor when nobody holds it", async () => {
+    send();
+    sent.of("/save").answer(answerOf("/next"));
+    await sent.given("/save");
+    holds();
+    send("get");
+    sent.of("/save").answer(answerOf("/next"));
+    await sent.given("/save");
+    expect(asked).toEqual([]);
+  });
+
+  it("gives the client of Inertia back as it was", () => {
+    const client = http.getClient();
+    send();
+    inertiaTransport.reload();
+    expect(http.getClient()).toBe(client);
+  });
+
+  it("does not take another answer for the one of the save, nor opens its page", async () => {
+    holds();
+    inertiaTransport.reload({ only: ["part"] });
+    const onAccepted = send();
+    // One was sent before the save, and one after it.
+    sent.of("/part").answer(answerOf("/login"));
+    await expect(sent.given("/part")).rejects.toBeInstanceOf(HttpCancelledError);
+    inertiaTransport.reload({ only: ["part"] });
+    sent.of("/part").answer(answerOf("/login", { title: "no" }));
+    await expect(sent.given("/part")).rejects.toBeInstanceOf(HttpCancelledError);
+    // The part itself is still welcome, and so is a page that is loaded ahead.
+    inertiaTransport.reload({ only: ["part"] });
+    sent.of("/part").answer(answerOf(window.location.pathname));
+    expect(await sent.given("/part")).toMatchObject({ status: 200 });
+    await http.processResponse(answerOf("/early"));
+    expect(asked).toEqual([]);
+    expect(onAccepted).not.toHaveBeenCalled();
+
+    const refusal = answerOf(window.location.pathname, { title: "no" });
+    sent.of("/save").answer(refusal);
+    expect(await sent.given("/save")).toBe(refusal);
+    expect([asked.length, onAccepted.mock.calls.length]).toEqual([0, 0]);
+  });
+
+  it("does not take for it a part that loads in the same turn as the save", async () => {
+    holds();
+    const visit = vi.mocked(router.visit).getMockImplementation()!;
+    vi.mocked(router.visit).mockImplementationOnce((url, options) => {
+      router.reload();
+      visit(url, options);
+    });
+    const onAccepted = send();
+    sent.of("/part").answer(answerOf("/login"));
+    await sent.given("/part");
+    expect([asked.length, onAccepted.mock.calls.length]).toEqual([0, 0]);
+  });
+
+  it("lets a part open another page when no save is on its way", async () => {
+    const onFinish = vi.fn();
+    inertiaTransport.visit("/save", { method: "post", onFinish });
+    vi.mocked(router.visit).mock.lastCall![1]!.onFinish!({} as never);
+    inertiaTransport.reload({ only: ["part"] });
+    sent.of("/part").answer(answerOf("/login"));
+    expect(await sent.given("/part")).toMatchObject({ status: 200 });
+    expect(onFinish).toHaveBeenCalledTimes(1);
+  });
+
+  it("tells the save that the server took when the browser opens the page, and nobody else", async () => {
+    const other = vi.fn();
+    inertiaTransport.visit("/other", { method: "post", onAccepted: other });
+    const onAccepted = send();
+    const failure = accepted();
+    sent.of("/save").fail(failure);
+    await expect(sent.given("/save")).rejects.toBe(failure);
+    expect([onAccepted.mock.calls.length, other.mock.calls.length]).toEqual([1, 0]);
+
+    holds();
+    const stayed = send();
+    sent.of("/save").fail(accepted());
+    await isAsked();
+    asked[0]!.stay();
+    await expect(sent.given("/save")).rejects.toBeInstanceOf(HttpCancelledError);
+    expect(stayed).toHaveBeenCalledTimes(1);
+  });
+
+  it("says nothing was taken when the server did not say it, nor of a get", async () => {
+    const failure = (headers: Record<string, string>) =>
+      new HttpResponseError("", { status: 409, data: "", headers }, "/save");
+    const place = { "x-inertia-location": "https://pay.example/" };
+    for (const [method, why] of [
+      ["post", failure(place)],
+      ["post", failure({ ...place, "x-middag-accepted": "0" })],
+      ["post", failure({ "x-middag-accepted": "1" })],
+      ["get", accepted()],
+    ] as const) {
+      const onAccepted = send(method);
+      sent.of("/save").fail(why);
+      await expect(sent.given("/save")).rejects.toBe(why);
+      expect(onAccepted).not.toHaveBeenCalled();
+    }
+  });
+});
+
 describe("the Inertia connector", () => {
   it("passes a visit on, with no data when there is none", () => {
     const visit = vi.spyOn(router, "visit").mockImplementation(() => {});
@@ -209,33 +417,18 @@ describe("the Inertia connector", () => {
       expect(methods).toEqual(["post", "part get", "part get"]);
     });
 
-    it("tells the save that the server took, and nobody else", async () => {
+    it("does not take the answer to a save for another version", async () => {
       const outdated = vi.fn(() => false);
       listen("outdated", outdated);
-      const [onAccepted, other, onFinish] = [vi.fn(), vi.fn(), vi.fn()];
-      send("/other", { onAccepted: other });
-      const { onFinish: ends, ...passed } = send("/save", { onAccepted, onFinish });
+      const onFinish = vi.fn();
+      const { onFinish: ends, ...passed } = send("/save", { onFinish });
       expect(passed).toEqual({ method: "post" });
-
-      const place = { "x-inertia-location": "https://pay.example/" };
-      await answer("/save", place);
-      await answer("/save", { ...place, "x-middag-accepted": "0" });
-      await answer("/save", { "x-middag-accepted": "1" });
-      expect(onAccepted).not.toHaveBeenCalled();
-      await answer("/save", { ...place, "x-middag-accepted": "1" });
-      expect(onAccepted).toHaveBeenCalledTimes(1);
       // The same address, and still not another version.
-      expect(
-        await answer("/save", { "x-inertia-location": here(), "x-middag-accepted": "1" }),
-      ).toBe(false);
-      expect([outdated.mock.calls.length, onAccepted.mock.calls.length]).toEqual([0, 2]);
-
+      const taken = { "x-inertia-location": here(), "x-middag-accepted": "1" };
+      expect(await answer("/save", taken)).toBe(false);
+      expect(outdated).not.toHaveBeenCalled();
       ends?.({} as never);
       expect(onFinish).toHaveBeenCalledTimes(1);
-      fireAct();
-      await answer("/save", { ...place, "x-middag-accepted": "1" });
-      expect(onAccepted).toHaveBeenCalledTimes(2);
-      expect(other).not.toHaveBeenCalled();
     });
 
     it("does not load this page again in the place of the one that is coming", async () => {
@@ -278,14 +471,6 @@ describe("the Inertia connector", () => {
       const old = { "x-inertia-location": here() };
       expect(await answer("/list?q=ana", old)).toBe(false);
       expect(await answer("/list", old)).toBe(true);
-    });
-
-    it("never says it of a page that was only opened", async () => {
-      const onAccepted = vi.fn();
-      send("/page", { method: "get", onAccepted });
-      const place = { "x-inertia-location": "https://pay.example/", "x-middag-accepted": "1" };
-      await answer("/page", place);
-      expect(onAccepted).not.toHaveBeenCalled();
     });
   });
 

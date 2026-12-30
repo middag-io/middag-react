@@ -1950,7 +1950,7 @@
             },
             "TransportEvents": {
               "kind": "interface",
-              "signature": "before: { url: string; method: VisitMethod; partial: boolean; again: () => void; }; finish: { outcome: \"completed\" | \"interrupted\" | \"failed\"; }; httpException: { status: number; }; navigate: Record<string, never>; networkError: { error: Error; }; outdated: { method: VisitMethod; partial: boolean; }; start: Record<string, never>"
+              "signature": "arrived: { url: string; go: () => void; stay: () => void; }; before: { url: string; method: VisitMethod; partial: boolean; again: () => void; }; finish: { outcome: \"completed\" | \"interrupted\" | \"failed\"; }; httpException: { status: number; }; navigate: Record<string, never>; networkError: { error: Error; }; outdated: { method: VisitMethod; partial: boolean; }; start: Record<string, never>"
             },
             "TransportListener": {
               "kind": "type",
@@ -1990,7 +1990,7 @@
             },
             "UnsavedChanges": {
               "kind": "interface",
-              "signature": "accepted: (settle: () => void) => void; ask: (then: () => void) => void; leave: (go: () => void) => void; question: { open: boolean; stay: () => void; agree: () => void; }; save: (send: () => void) => void"
+              "signature": "accepted: (settle: () => void) => void; ask: (then: () => void) => void; leave: (go: () => void) => void; question: { open: boolean; afterSave: boolean; stay: () => void; agree: () => void; }; save: (send: () => void) => void"
             },
             "UnsavedChangesDialog": {
               "kind": "function",

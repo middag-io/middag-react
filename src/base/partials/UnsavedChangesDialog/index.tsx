@@ -11,7 +11,7 @@ export interface UnsavedChangesDialogProps {
 /** The question of a form before what was typed is lost. */
 export function UnsavedChangesDialog({ unsaved }: UnsavedChangesDialogProps): ReactElement {
   const { t } = useTranslation();
-  const { open, stay, agree } = unsaved.question;
+  const { open, afterSave, stay, agree } = unsaved.question;
   return (
     <ConfirmationDialog
       open={open}
@@ -19,8 +19,9 @@ export function UnsavedChangesDialog({ unsaved }: UnsavedChangesDialogProps): Re
       onConfirm={agree}
       intent="danger"
       title={t("middag.ui.form.dirty_title")}
-      message={t("middag.ui.form.dirty_message")}
+      message={t(afterSave ? "middag.ui.form.dirty_after_save" : "middag.ui.form.dirty_message")}
       confirmLabel={t("middag.ui.form.dirty_leave")}
+      cancelLabel={afterSave ? t("middag.ui.form.dirty_stay") : undefined}
     />
   );
 }
