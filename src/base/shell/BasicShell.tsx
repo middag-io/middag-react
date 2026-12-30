@@ -352,7 +352,11 @@ export function BasicShell({
                     {i > 0 && <span aria-hidden="true">/</span>}
                     {crumb.href ? (
                       <TruncatedText asChild>
-                        <PageLink href={crumb.href} className="hover:text-foreground">
+                        <PageLink
+                          href={crumb.href}
+                          target={crumb.external ? "_blank" : undefined}
+                          className="hover:text-foreground"
+                        >
                           {renderLabel(crumb.label, t)}
                         </PageLink>
                       </TruncatedText>

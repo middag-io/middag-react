@@ -47,7 +47,6 @@ const IGNORED: Record<string, string> = {
   "PollConfig.endpoint": "the client asks the page again for the block, and not another address",
   "SharedAuth.roles": "the Community client reads capabilities, not roles",
   // Carried on the wire, not used by the Community blocks today.
-  "Breadcrumb.external": "a crumb opens in the same tab, also when it is of another site",
   "TableDisplayOptions.perPage": "the size of the page comes in the pagination",
   "TableDisplayOptions.selectable": "table display options are not read by the Community client",
   "TableDisplayOptions.sortColumn": "table display options are not read by the Community client",
