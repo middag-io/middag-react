@@ -8,6 +8,7 @@ import { useState, type ReactElement } from "react";
 import { Cancel01Icon, FileEmpty02Icon, Upload01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 
+import { useFocusAfterRemoval } from "@/base/hooks/useFocusAfterRemoval";
 import { TruncatedText } from "@/base/partials/TruncatedText";
 import type { FileValue } from "@/contracts/generated";
 import { useTranslation } from "@/i18n/useTranslation";
@@ -138,12 +139,15 @@ export function FileUploadField({
   const describedBy =
     [error ? errorId : undefined, helpTextId].filter(Boolean).join(" ") || undefined;
 
+  const boxRef = useFocusAfterRemoval<HTMLDivElement>();
+
   const isImage = (file: File | { type: string }) => file.type.startsWith("image/");
 
   return (
     <div>
       {/* Drop zone */}
       <div
+        ref={boxRef}
         className={cn(
           "rounded-medium border border-dashed p-4 transition-colors",
           isDragging

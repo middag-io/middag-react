@@ -12,14 +12,16 @@
 
 "use client";
 
-import { useCallback, useMemo, useState, type ReactElement } from "react";
+import { useCallback, useId, useMemo, useState, type ReactElement } from "react";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 
 import { useEditablePanel } from "@/base/context/EditablePanelContext";
 import { useInspector } from "@/base/context/InspectorContext";
+import { useFocusAfterRemoval } from "@/base/hooks/useFocusAfterRemoval";
 import { useMayStillRun } from "@/base/hooks/useMayStillRun";
 import { ConfirmationDialog } from "@/base/partials/ConfirmationDialog";
 import { ContentDialog } from "@/base/partials/ContentDialog";
+import { RowOpenControl } from "@/base/partials/DataTable/row-open-control";
 import { TruncatedText } from "@/base/partials/TruncatedText";
 import { isDangerIntent } from "@/base/utils/action-intent";
 import { actionStateOf } from "@/base/utils/action-state";
@@ -84,6 +86,8 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
     isNavigation?: boolean;
   } | null>(null);
 
+  const boxRef = useFocusAfterRemoval<HTMLDivElement>();
+  const baseId = useId();
   const links = usePageLinks();
   const mayStillRun = useMayStillRun();
 
@@ -202,7 +206,7 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
   }
 
   return (
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4">
+    <div ref={boxRef} className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4">
       {rows.map((row, index) => {
         // Preserve the row id verbatim — it may be a string/UUID, not just a
         // number — so selection works for non-numeric ids. Rows without an id
@@ -218,40 +222,38 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
         const rowActions = visibleRowActions
           .map((action) => ({ action, state: actionStateOf(action, row) }))
           .filter(({ state }) => !state.hidden);
-        const hasActions = editHref != null || rowActions.length > 0;
+        const hasActions = canSelect || editHref != null || rowActions.length > 0;
+        const nameId = `${baseId}-name-${index}`;
 
         return (
+          // The click is for the mouse and for touch. The card is not a button,
+          // because it holds other controls: the keyboard uses its "Open" control.
+          // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
           <div
             key={key}
-            // Only a card that opens the inspector is a button (middag-react#206):
-            // without an inspector on the page it used to be a focusable
-            // "button" that Enter, Space and click all ignored.
-            role={canSelect ? "button" : undefined}
-            tabIndex={canSelect ? 0 : undefined}
-            aria-pressed={canSelect ? isSelected : undefined}
-            onClick={() => canSelect && select(id as string | number)}
-            onKeyDown={(e) => {
-              if (canSelect && (e.key === "Enter" || e.key === " ")) {
-                e.preventDefault();
-                select(id as string | number);
-              }
-            }}
+            onClick={canSelect ? () => select(id) : undefined}
             className={cn(
               "bg-card text-card-foreground rounded-medium relative border p-5 text-left transition-all",
-              canSelect && "hover:border-primary/50 hover:shadow-raised cursor-pointer",
+              canSelect &&
+                "hover:border-primary/50 hover:shadow-raised has-[[data-slot=row-open]:focus-visible]:outline-ring cursor-pointer has-[[data-slot=row-open]:focus-visible]:outline-2",
               isSelected && "border-selected",
             )}
           >
             {hasActions && (
-              // Keeps clicks and Enter/Space on the action buttons from also
-              // selecting the card (the card's keydown handler would otherwise
-              // preventDefault the button's own activation).
+              // A click on one of these does not open the card too.
               <div
                 role="presentation"
                 className="absolute top-3 right-3 flex items-center gap-1"
                 onClick={(e) => e.stopPropagation()}
-                onKeyDown={(e) => e.stopPropagation()}
               >
+                {canSelect && (
+                  <RowOpenControl
+                    row={row}
+                    nameId={nameId}
+                    onOpen={() => select(id)}
+                    pressed={isSelected}
+                  />
+                )}
                 <TooltipProvider>
                   {editHref && (
                     <Tooltip>
@@ -323,7 +325,7 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
                 </TooltipProvider>
               </div>
             )}
-            <CardContent row={row} columns={data.columns} variant={variant} />
+            <CardContent row={row} columns={data.columns} variant={variant} nameId={nameId} />
           </div>
         );
       })}
@@ -355,25 +357,30 @@ function CardContent({
   row,
   columns,
   variant,
+  nameId,
 }: {
   row: Record<string, unknown>;
   columns: CardGridColumnDef[];
   variant: string;
+  /** Id of the name of the card, for the control that opens it. */
+  nameId: string;
 }): ReactElement {
   const Heading = `h${useHeadingLevel()}` as const;
   const { t } = useTranslation();
   if (variant === "store") {
-    return <StoreCard row={row} />;
+    return <StoreCard row={row} nameId={nameId} />;
   }
 
   if (variant === "connector") {
-    return <ConnectorCard row={row} />;
+    return <ConnectorCard row={row} nameId={nameId} />;
   }
 
   // Default variant: render columns as key-value pairs
   return (
     <div className="space-y-2">
-      <Heading className="font-bold">{String(row.fullname ?? row.name ?? row.title ?? "")}</Heading>
+      <Heading id={nameId} className="font-bold">
+        {String(row.fullname ?? row.name ?? row.title ?? "")}
+      </Heading>
       {columns
         .filter((col) => col.key !== "id" && col.key !== "fullname")
         .map((col) => (
@@ -400,7 +407,13 @@ const HIGHLIGHT: Record<number, string> = {
   9: "bg-(--highlight-9-subtle) text-(--highlight-9-text)",
 };
 
-function StoreCard({ row }: { row: Record<string, unknown> }): ReactElement {
+function StoreCard({
+  row,
+  nameId,
+}: {
+  row: Record<string, unknown>;
+  nameId: string;
+}): ReactElement {
   const Heading = `h${useHeadingLevel()}` as const;
   const { t } = useTranslation();
   const provider = String(row.provider_type ?? row.idnumber ?? "");
@@ -432,7 +445,7 @@ function StoreCard({ row }: { row: Record<string, unknown> }): ReactElement {
           {initial}
         </div>
         <div className="min-w-0 flex-1">
-          <TruncatedText as={Heading} className="font-bold">
+          <TruncatedText as={Heading} id={nameId} className="font-bold">
             {String(row.fullname ?? "")}
           </TruncatedText>
           <div className="text-muted-foreground type-body-sm">{provider}</div>
@@ -453,7 +466,13 @@ function StoreCard({ row }: { row: Record<string, unknown> }): ReactElement {
   );
 }
 
-function ConnectorCard({ row }: { row: Record<string, unknown> }): ReactElement {
+function ConnectorCard({
+  row,
+  nameId,
+}: {
+  row: Record<string, unknown>;
+  nameId: string;
+}): ReactElement {
   const Heading = `h${useHeadingLevel()}` as const;
   const { t } = useTranslation();
   const type = String(row.connector_type ?? "");
@@ -494,7 +513,7 @@ function ConnectorCard({ row }: { row: Record<string, unknown> }): ReactElement 
           {initial}
         </div>
         <div className="min-w-0 flex-1">
-          <TruncatedText as={Heading} className="font-bold">
+          <TruncatedText as={Heading} id={nameId} className="font-bold">
             {String(row.fullname ?? "")}
           </TruncatedText>
           <div className="text-muted-foreground type-body-sm">

@@ -473,6 +473,18 @@ describe.each(ENGINES)("in %s", (_engine, type) => {
       expect(errors.filter((message) => !message.includes("Network error"))).toEqual([]);
     });
 
+    it("keeps the place of the keyboard when a tag is taken out", async () => {
+      await start(`${server.url}${base}/tags`);
+      const remove = (name: string) => page.getByRole("button", { name: new RegExp(` ${name}$`) });
+      const focused = () => page.evaluate(() => document.activeElement?.getAttribute("aria-label"));
+      await remove("one").focus();
+      await page.keyboard.press("Enter");
+      await settles(async () => (await focused())?.endsWith(" two"), true);
+      await page.keyboard.press("Enter");
+      await settles(() => page.evaluate(() => document.activeElement?.tagName), "INPUT");
+      expect(errors).toEqual([]);
+    });
+
     it("polls a server that is slower than the interval", async () => {
       await start(`${server.url}${base}/slow-poll`);
       const tick = async () =>

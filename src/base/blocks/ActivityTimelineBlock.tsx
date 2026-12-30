@@ -8,6 +8,7 @@
 import { useState, type ReactElement } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 
+import { useFocusAfterRemoval } from "@/base/hooks/useFocusAfterRemoval";
 import { EmptyPlaceholder } from "@/base/partials/EmptyPlaceholder";
 import { useHeadingLevel } from "@/base/utils/heading-level";
 import { getIcon } from "@/base/utils/icons";
@@ -41,6 +42,7 @@ export function ActivityTimelineBlock({
   const data = (pageProps[key] as ActivityTimelineBlockData | undefined) ?? block.data;
   const isLoading = meta?.loading === true;
   const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const boxRef = useFocusAfterRemoval<HTMLOListElement>();
 
   // Optimistic read state. Clicking "mark as read" acknowledges the entry
   // locally (so the action flips to a "Read" marker immediately) and POSTs to the
@@ -57,7 +59,7 @@ export function ActivityTimelineBlock({
     placeOf(data.loadMoreHref, undefined) === "here" ? data.loadMoreHref : undefined;
 
   const handleLoadMore = () => {
-    if (!loadMoreHref) return;
+    if (!loadMoreHref || isLoadingMore) return;
     setIsLoadingMore(true);
     router.get(
       loadMoreHref,
@@ -95,7 +97,12 @@ export function ActivityTimelineBlock({
   }
 
   return (
-    <ol role="list" aria-label={t("middag.ui.activity.timeline_label")} className="space-y-6">
+    <ol
+      ref={boxRef}
+      role="list"
+      aria-label={t("middag.ui.activity.timeline_label")}
+      className="space-y-6"
+    >
       {data.groups.map((group, index) => (
         <li key={index}>
           <Heading className="text-muted-foreground type-heading-2xs mb-3">
@@ -169,7 +176,9 @@ export function ActivityTimelineBlock({
             variant="ghost"
             size="sm"
             onClick={handleLoadMore}
-            disabled={isLoadingMore}
+            // Not `disabled`: a browser takes the focus from a disabled button.
+            aria-disabled={isLoadingMore || undefined}
+            className="aria-disabled:opacity-disabled"
             aria-label={t("middag.ui.activity.load_more_label")}
           >
             {isLoadingMore ? t("middag.ui.loading") : t("middag.ui.load_more")}
