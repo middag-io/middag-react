@@ -134,6 +134,77 @@ PAGES.pay = (base) => {
   return contract("pay", "Pay page", [named("first"), named("second"), menu!]);
 };
 
+// The same two forms, and the answer to a save is another page of the app.
+PAGES.both = (base) => {
+  const page = PAGES.pay!(base, 0) as ReturnType<typeof contract>;
+  const [first, second, menu] = page.layout.regions.content;
+  const to = (form: Block) => ({
+    ...form,
+    data: { ...(form.data as Block), action: `${base}/save-both` },
+  });
+  return contract("both", "Both page", [to(first!), to(second!), menu!]);
+};
+
+PAGES.tabs = (base) => {
+  const page = PAGES.pay!(base, 0) as ReturnType<typeof contract>;
+  const [first, second, menu] = page.layout.regions.content;
+  const [table] = (
+    PAGES.poll!(base, 0) as ReturnType<typeof contract>
+  ).layout.regions.content.slice(1);
+  const chart = {
+    type: "chart",
+    key: "chart",
+    data: {
+      chartType: "bar",
+      categoryKey: "month",
+      series: [{ key: "value", label: "Sales" }],
+      data: [
+        { month: "Jan", value: 1 },
+        { month: "Feb", value: 2 },
+      ],
+    },
+  };
+  return contract("tabs", "Tabs page", [
+    {
+      type: "tabs",
+      key: "tabs",
+      data: {
+        tabs: [
+          { id: "a", label: "Tab A", blocks: [first, table, chart] },
+          { id: "b", label: "Tab B", blocks: [second] },
+        ],
+      },
+    },
+    menu!,
+  ]);
+};
+
+// Each row is deleted after a question, and the page comes back without it.
+let deleted: number[] = [];
+PAGES.rows = (base) =>
+  contract("rows", "Rows page", [
+    {
+      type: "dense_table",
+      key: "table",
+      data: {
+        columns: [{ key: "name", label: "Name" }],
+        rows: Array.from({ length: 6 }, (_, n) => ({ id: n + 1, name: `row ${n + 1}` })).filter(
+          ({ id }) => !deleted.includes(id),
+        ),
+        rowActions: [
+          {
+            id: "delete",
+            label: "Delete",
+            intent: "danger",
+            target: { kind: "request", endpoint: `${base}/delete-row?id={id}`, method: "post" },
+            confirmation: { title: "Delete it?", message: "It goes away.", intent: "danger" },
+          },
+        ],
+      },
+      meta: { clientSide: true },
+    },
+  ]);
+
 PAGES.tags = () =>
   contract("tags", "Tags page", [
     {
@@ -250,7 +321,17 @@ function host(): Plugin {
       response.end();
       return;
     }
-    if (name === "save" || name === "save-edit") {
+    if (name === "delete-row") {
+      deleted.push(Number(new URL(request.url ?? "", "http://localhost").searchParams.get("id")));
+      response.statusCode = 303;
+      response.setHeader("Location", `${base}/rows`);
+      response.end();
+      return;
+    }
+    if (name === "rows" && !ask("x-inertia") && !ask("accept").startsWith("application/json")) {
+      deleted = [];
+    }
+    if (name === "save" || name === "save-edit" || name === "save-both") {
       const stays = titleOf(body) === "again";
       const bad = !stays && titleOf(body) !== "good";
       if (bad && kind === "f") {
@@ -262,7 +343,11 @@ function host(): Plugin {
       response.statusCode = 303;
       response.setHeader(
         "Location",
-        name === "save-edit" ? `${base}/edit` : bad || stays ? `${base}/new` : base,
+        name === "save-edit"
+          ? `${base}/edit`
+          : bad || stays
+            ? `${base}/${name === "save-both" ? "both" : "new"}`
+            : base,
       );
       response.end();
       return;

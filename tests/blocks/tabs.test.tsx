@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import "../setup";
@@ -50,6 +50,36 @@ describe("TabsBlock", () => {
     const generalTrigger = screen.getByText("General").closest("[role='tab']");
     expect(generalTrigger).not.toBeNull();
     expect(generalTrigger!.getAttribute("data-state")).toBe("active");
+  });
+
+  it("draws a tab when it is opened, and keeps it, hidden, when another one is", async () => {
+    const { TabsBlock } = await import("@/base/blocks/TabsBlock");
+    const { I18nProvider } = await import("@/i18n/I18nProvider");
+    const { resolveBlock } = await import("@/engine/registries");
+    const drawn = vi.fn();
+    vi.mocked(resolveBlock).mockReturnValue(({ block: { key } }) => {
+      drawn(key);
+      return <input aria-label={key} />;
+    });
+    const tab = (id: string) => ({
+      id,
+      label: id,
+      blocks: [{ type: "x", key: `in ${id}`, data: {} }],
+    });
+    render(
+      <I18nProvider>
+        <TabsBlock block={block("tabs", "t", { tabs: [tab("a"), tab("b")] }) as never} />
+      </I18nProvider>,
+    );
+    expect(new Set(drawn.mock.calls.flat())).toEqual(new Set(["in a"]));
+
+    fireEvent.change(screen.getByLabelText("in a"), { target: { value: "typed" } });
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "b" }), { button: 0 });
+    expect(screen.getByLabelText("in b")).toBeVisible();
+    expect(screen.getByLabelText("in a")).not.toBeVisible();
+    expect(screen.getByLabelText("in a")).toHaveValue("typed");
+    vi.mocked(resolveBlock).mockReset();
+    vi.mocked(resolveBlock).mockReturnValue(undefined);
   });
 
   it("disables a tab trigger marked disabled and leaves the rest enabled", async () => {

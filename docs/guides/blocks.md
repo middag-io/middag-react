@@ -117,7 +117,7 @@ return Inertia::render('Contract:Entitlements/Show', [
 
 ### Works with TabbedPanel
 
-Radix Tabs unmounts inactive tab content by default. Combined with lazy loading, only the active tab's blocks fetch data. Switching tabs mounts new blocks, triggering their fetches automatically.
+A tab is drawn when it is opened for the first time, so its lazy blocks ask for their data only then. After that it stays: while another tab is open it is hidden, out of the reach of the keyboard and of a screen reader, and what was typed in it is kept. Its tab has a mark while something there is not saved, and leaving the page asks. A block of a hidden tab does not [poll](#polling).
 
 ```ts
 {
