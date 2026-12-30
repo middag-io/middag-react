@@ -176,6 +176,8 @@
   "middag.ui.form.duration_unit_minutes": "minutos",
   "middag.ui.form.duration_unit_seconds": "segundos",
   "middag.ui.form.duration_unit_weeks": "semanas",
+  "middag.ui.form.emptied_text": "Outra resposta os esconde, e o que estava salvo neles sai quando você salvar. Volte aquela resposta para manter.",
+  "middag.ui.form.emptied_title": "Salvar esvazia campos que não aparecem",
   "middag.ui.form.entity_loading": "Buscando…",
   "middag.ui.form.entity_min_chars": "Digite ao menos {min} caracteres",
   "middag.ui.form.entity_no_results": "Nenhum resultado encontrado",

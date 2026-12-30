@@ -170,5 +170,7 @@ export interface FormPanelBlockData {
     cancelHref?: string;
     multiStep?: boolean;
     validation?: FormValidationMode;
+    /** Saving empties what the record holds in the fields that the conditions hide. */
+    clearsHiddenFields?: boolean;
   };
 }

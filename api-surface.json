@@ -970,7 +970,7 @@
             },
             "FormPanelBlockData": {
               "kind": "interface",
-              "signature": "action: string; errors: WireFormErrors; meta: { submitLabel?: string; cancelLabel?: string; cancelHref?: string; multiStep?: boolean; validation?: FormValidationMode; }; method: FormMethod; schema: Array<FormSchemaNode>; values: Record<string, unknown>"
+              "signature": "action: string; errors: WireFormErrors; meta: { submitLabel?: string; cancelLabel?: string; cancelHref?: string; multiStep?: boolean; validation?: FormValidationMode; clearsHiddenFields?: boolean; }; method: FormMethod; schema: Array<FormSchemaNode>; values: Record<string, unknown>"
             },
             "FormPanelBlockProps": {
               "kind": "interface",

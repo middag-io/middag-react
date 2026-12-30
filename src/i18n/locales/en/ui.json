@@ -176,6 +176,8 @@
   "middag.ui.form.duration_unit_minutes": "minutes",
   "middag.ui.form.duration_unit_seconds": "seconds",
   "middag.ui.form.duration_unit_weeks": "weeks",
+  "middag.ui.form.emptied_text": "Another answer hides them, and what was saved in them is taken out when you save. Change that answer back to keep it.",
+  "middag.ui.form.emptied_title": "Saving empties fields that are not shown",
   "middag.ui.form.entity_loading": "Searching…",
   "middag.ui.form.entity_min_chars": "Type at least {min} characters",
   "middag.ui.form.entity_no_results": "No results found",

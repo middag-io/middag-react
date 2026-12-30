@@ -37,6 +37,15 @@ export function isFieldVisible(field: FormFieldNode, values: Record<string, unkn
 }
 
 /**
+ * Whether the person can never change a field, whatever the conditions say. The
+ * server leaves what the record holds in one of these as it is.
+ */
+export function isFieldFixed(field: FormFieldNode): boolean {
+  if (field.component === "header" || field.component === "static") return true;
+  return field.props.readOnly === true;
+}
+
+/**
  * Check if a field is disabled given current form values.
  * Combines the static `disabled` prop with the conditional `disabledWhen` rule.
  * Headers are never disabled (they have no conditional props).
