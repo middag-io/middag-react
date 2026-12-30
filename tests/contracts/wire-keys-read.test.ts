@@ -52,8 +52,6 @@ const IGNORED: Record<string, string> = {
   "TableDisplayOptions.selectable": "table display options are not read by the Community client",
   "TableDisplayOptions.sortColumn": "table display options are not read by the Community client",
   "TableDisplayOptions.sortDirection": "table display options are not read by the Community client",
-  "ConditionalAction.disabled": "the action of a row is disabled by disabledWhen",
-  "ConditionalAction.loading": "the action of a row is loading by loadingWhen",
   "ActionGridItem.intent": "every card of the grid has the same button",
   "DenseTableColumnDef.options": "no cell of the Community client has options",
   "DenseTablePagination.lastPage":

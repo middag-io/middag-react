@@ -22,8 +22,8 @@ import { ConfirmationDialog } from "@/base/partials/ConfirmationDialog";
 import { ContentDialog } from "@/base/partials/ContentDialog";
 import { DataTable } from "@/base/partials/DataTable";
 import type { DataTableParamChange } from "@/base/partials/DataTable/types";
+import { actionStateOf } from "@/base/utils/action-state";
 import { formatColumnValue, isColumnFormat } from "@/base/utils/column-format";
-import { evaluateCondition } from "@/base/utils/conditions";
 import { interpolate } from "@/base/utils/interpolate";
 import { knownValue, mapOrUndefined, normalizeFilters, normalizeRows } from "@/base/utils/php-wire";
 import { questionOf } from "@/base/utils/question-of";
@@ -513,30 +513,15 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
           });
         }
       },
-      hidden: (row: Record<string, unknown>) => {
-        if (action.visibleWhen) {
-          return !evaluateCondition(action.visibleWhen, row);
-        }
-        return false;
-      },
-      disabled: (row: Record<string, unknown>) => {
-        if (action.loadingWhen && evaluateCondition(action.loadingWhen, row)) return true;
-        if (action.disabledWhen && evaluateCondition(action.disabledWhen, row)) return true;
-        // The host resolves a route to a URL per row, so a row whose URL field
-        // is missing, or not one that the page allows, has nowhere to send the reader: draw the action dead
-        // rather than let the click resolve to "".
-        if (needsHref(target.kind) && !links.placeOf(interpolate(target.url, row))) return true;
-        return false;
-      },
-      loading: (row: Record<string, unknown>) => {
-        if (action.loadingWhen) return evaluateCondition(action.loadingWhen, row);
-        return false;
-      },
-      disabledReason: (row: Record<string, unknown>) => {
-        if (action.disabledReasonField)
-          return String(row[action.disabledReasonField] ?? "") || undefined;
-        return undefined;
-      },
+      hidden: (row: Record<string, unknown>) => actionStateOf(action, row).hidden,
+      // The host resolves a route to a URL per row, so a row whose URL field is
+      // missing, or not one that the page allows, has nowhere to send the
+      // reader: draw the action dead rather than let the click resolve to "".
+      disabled: (row: Record<string, unknown>) =>
+        actionStateOf(action, row).disabled ||
+        (needsHref(target.kind) && !links.placeOf(interpolate(target.url, row))),
+      loading: (row: Record<string, unknown>) => actionStateOf(action, row).loading,
+      disabledReason: (row: Record<string, unknown>) => actionStateOf(action, row).reason,
     };
   });
 

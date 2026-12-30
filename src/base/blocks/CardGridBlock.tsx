@@ -21,6 +21,7 @@ import { ConfirmationDialog } from "@/base/partials/ConfirmationDialog";
 import { ContentDialog } from "@/base/partials/ContentDialog";
 import { TruncatedText } from "@/base/partials/TruncatedText";
 import { isDangerIntent } from "@/base/utils/action-intent";
+import { actionStateOf } from "@/base/utils/action-state";
 import { useHeadingLevel } from "@/base/utils/heading-level";
 import { getIcon } from "@/base/utils/icons";
 import { interpolate } from "@/base/utils/interpolate";
@@ -46,6 +47,7 @@ import { warnUnsupportedActionTarget } from "@/lib/actions/unsupported-target";
 import { router } from "@/lib/transport";
 import { cn } from "@/lib/utils";
 import { Button } from "@/primitives/reui/button";
+import { Spinner } from "@/primitives/reui/spinner";
 import {
   Tooltip,
   TooltipContent,
@@ -199,7 +201,10 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
         const canSelect = enabled && id != null;
         const editAddress = data.editHref ? interpolate(data.editHref, row) : undefined;
         const editHref = links.placeOf(editAddress) ? editAddress : undefined;
-        const hasActions = editHref != null || visibleRowActions.length > 0;
+        const rowActions = visibleRowActions
+          .map((action) => ({ action, state: actionStateOf(action, row) }))
+          .filter(({ state }) => !state.hidden);
+        const hasActions = editHref != null || rowActions.length > 0;
 
         return (
           <div
@@ -255,7 +260,7 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
                       <TooltipContent>{t("middag.ui.card.edit")}</TooltipContent>
                     </Tooltip>
                   )}
-                  {visibleRowActions.map((action) => {
+                  {rowActions.map(({ action, state }) => {
                     const label = renderLabel(action.label, t);
                     const button = (
                       <Button
@@ -274,8 +279,16 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
                         aria-label={action.icon ? label : undefined}
                         {...(action.icon ? { "aria-describedby": undefined } : {})}
                         onClick={() => runRowAction(action, row)}
+                        disabled={state.disabled}
+                        // A disabled button has no tooltip, so its reason is a title.
+                        title={state.disabled ? state.reason : undefined}
                       >
-                        {action.icon ? (
+                        {state.loading ? (
+                          <>
+                            <Spinner className="icon-sm" />
+                            {!action.icon && <span className="type-body-sm">{label}</span>}
+                          </>
+                        ) : action.icon ? (
                           <HugeiconsIcon
                             icon={getIcon(action.icon) as unknown as IconSvgElement}
                             className="icon-sm"
@@ -285,7 +298,7 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
                         )}
                       </Button>
                     );
-                    if (!action.icon) return button;
+                    if (!action.icon || state.disabled) return button;
                     return (
                       <Tooltip key={action.id}>
                         <TooltipTrigger asChild>{button}</TooltipTrigger>
