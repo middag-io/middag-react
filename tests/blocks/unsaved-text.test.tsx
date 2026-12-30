@@ -370,6 +370,26 @@ describe("new values from the server", () => {
     expect(closeThePage()).toBe(true);
   });
 
+  it("keeps the error of a field that keeps what was typed, and drops the others", async () => {
+    const { rerender } = render(form({ name: "Ana", city: "Rio" }));
+    type("Name", "Bia");
+    const { onError, onFinish } = await save();
+    act(() => {
+      onError?.({ name: "TAKEN" });
+      onFinish?.();
+    });
+    rerender(form({ name: "Ana", city: "Natal" }));
+    expect([valueOf("Name"), valueOf("City")]).toEqual(["Bia", "Natal"]);
+    expect(screen.getByText("TAKEN")).toBeVisible();
+
+    // Nothing typed is left, so the error is about nothing.
+    type("Name", "Ana");
+    act(() => onError?.({ name: "TAKEN" }));
+    rerender(form({ name: "Eva", city: "Natal" }));
+    expect(valueOf("Name")).toBe("Eva");
+    expect(screen.queryByText("TAKEN")).toBeNull();
+  });
+
   it("compares with the server again after a save that never arrived", async () => {
     const { rerender } = render(form({ name: "Ana" }));
     type("Name", "Bia");
