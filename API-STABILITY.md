@@ -1,9 +1,8 @@
 # API Stability
 
 This document defines what is public and supported in the packages this
-repository publishes, from `2.0.0`, so the host plugins that render MIDDAG
-pages — `moodle-local_middag` and `wp-plugin-middag` — and any other consumer
-can depend on them without guessing.
+repository publishes, from `2.0.0`, so the host plugins that render pages with
+them, and any other consumer, can depend on them without guessing.
 
 Three packages here are in the MIDDAG library **version family** and share its
 MAJOR with the PHP libraries:

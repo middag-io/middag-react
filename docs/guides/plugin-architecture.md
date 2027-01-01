@@ -2,7 +2,7 @@
 
 Defines what belongs to the host plugin (`ui/`) vs what comes from the lib (`@middag-io/react`).
 
-This guide uses MIDDAG Account (WordPress) as reference, but the same boundaries apply to any host.
+This guide uses a WordPress plugin as reference, but the same boundaries apply to any host.
 
 ## Plugin Structure (scaffolded by `create-middag-ui`)
 
@@ -104,7 +104,7 @@ Components that live inside the host's chrome (e.g. a search bar in Moodle Boost
 
 1. PHP renders empty containers with known IDs in the host template:
    ```php
-   // local_middag output hook in Boost header:
+   // An output hook of your plugin, in the Boost header:
    echo '<div id="middag-global-search" data-middag-slot="search"></div>';
    echo '<div id="middag-org-selector" data-middag-slot="org"></div>';
    echo '<div id="middag-quick-menu" data-middag-slot="menu"></div>';

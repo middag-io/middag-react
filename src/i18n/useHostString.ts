@@ -15,7 +15,7 @@ import { getHostStringResolver } from "./host-resolver";
 
 export function useHostString(key: string, component: string): string {
   // Bind to the host component namespace; re-renders on 'added'.
-  // Cast to Namespace: host components (e.g. "mod_unidade") are dynamic and
+  // Cast to Namespace: host components (e.g. "local_yourplugin") are dynamic and
   // not in the static CustomTypeOptions.resources map.
   const ns = component as Namespace;
   const { i18n, ready } = useTranslation(ns, { useSuspense: false });
