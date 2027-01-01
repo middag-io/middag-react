@@ -11,19 +11,19 @@ import "../setup";
 
 import { PageActionButton } from "@/base/partials/PageActionButton";
 import { registerDefaultIcons } from "@/base/utils/register-default-icons";
-import type { PageAction } from "@/contracts/page-contract";
+import type { Action } from "@/contracts/block-data";
 import { I18nProvider } from "@/i18n/I18nProvider";
 
 import { mockRouter } from "../setup";
 
-function renderAction(extra: Partial<PageAction>) {
+function renderAction(extra: Partial<Action>) {
   const action = {
     id: "new-store",
     label: "New Store",
     intent: "primary",
-    href: "/stores/create",
+    target: { kind: "link", href: "/stores/create" },
     ...extra,
-  } as PageAction;
+  } as Action;
   return render(
     <I18nProvider>
       <PageActionButton action={action} />
@@ -105,8 +105,8 @@ describe("PageActionButton intent", () => {
   });
 
   it("renders an unknown intent as destructive, not neutral", () => {
-    renderAction({ intent: "nuke" as PageAction["intent"], disabled: true });
-    const known = renderAction({ intent: "secondary" as PageAction["intent"], disabled: true });
+    renderAction({ intent: "nuke" as Action["intent"], disabled: true });
+    const known = renderAction({ intent: "secondary" as Action["intent"], disabled: true });
     const secondaryClass = screen.getAllByTestId("action-new-store")[1]?.className;
     known.unmount();
     const unknownClass = screen.getByTestId("action-new-store").className;
@@ -115,7 +115,7 @@ describe("PageActionButton intent", () => {
   });
 
   it("keeps a known non-danger intent non-destructive", () => {
-    renderAction({ intent: "info" as PageAction["intent"], disabled: true });
+    renderAction({ intent: "info" as Action["intent"], disabled: true });
     expect(screen.getByTestId("action-new-store").className).not.toContain("bg-destructive");
   });
 });

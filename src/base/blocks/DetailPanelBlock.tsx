@@ -18,11 +18,7 @@ import { buttonPropsForIntent } from "@/base/utils/action-intent";
 import { useHeadingLevel } from "@/base/utils/heading-level";
 import { getIcon } from "@/base/utils/icons";
 import { questionOf } from "@/base/utils/question-of";
-import type {
-  DetailPanelBlockData,
-  DetailPanelFieldDef,
-  ExecutableAction,
-} from "@/contracts/block-data";
+import type { Action, DetailPanelBlockData, DetailPanelFieldDef } from "@/contracts/block-data";
 import type { BlockDescriptor } from "@/contracts/page-contract";
 import { EntityLink } from "@/engine/EntityRoutes";
 import { PageLink, usePageLinks } from "@/engine/PageLinks";
@@ -98,7 +94,7 @@ export function DetailPanelBlock({ block }: BlockProps<DetailPanelBlockData>): R
   );
 }
 
-function SectionActionButton({ action }: { action: ExecutableAction }): ReactElement {
+function SectionActionButton({ action }: { action: Action }): ReactElement {
   const { t } = useTranslation();
   const [showConfirm, setShowConfirm] = useState(false);
   const [showModal, setShowModal] = useState(false);

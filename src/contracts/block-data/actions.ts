@@ -1,15 +1,10 @@
 /**
- * Action hierarchy — canonical OSS shape (middag-php-ui) + Pro overlay.
- *
- * The canonical `Action` VO (id, label, target, intent, confirmation, capability)
- * is generated from php-ui into `@/contracts/generated`. React adds a Pro
- * `display` channel and the row-level conditional fields used by DenseTable.
- *
- * DA-05: `ActionBase` / `ExecutableAction` / `ConditionalAction` are kept as the
- * public names (barrel stability), now expressed in terms of the canonical Action.
+ * Actions — the canonical `Action` (id, label, target, intent, confirmation,
+ * capability) is generated into `@/contracts/generated`. React adds the polling
+ * fields of a confirmation, and the row-level conditions used by DenseTable.
  */
 
-import type { Confirmation, HttpMethod, Action as WireAction } from "@/contracts/generated";
+import type { Confirmation, Action as WireAction } from "@/contracts/generated";
 
 import type { FormCondition } from "./shared";
 
@@ -18,14 +13,11 @@ import type { FormCondition } from "./shared";
 /** Semantic intent for action buttons (8 canonical values, php-ui parity). */
 export type { ActionIntent } from "@/contracts/generated";
 
-/** HTTP method for action execution (alias of the canonical HttpMethod enum). */
-export type ActionMethod = HttpMethod;
-
-// ── Confirmation (canonical + Pro overlay) ───────────────────────────────
+// ── Confirmation ─────────────────────────────────────────────────────────
 
 /**
  * Confirmation dialog shown before executing an action. Canonical `Confirmation`
- * (title, message, optional `intent`, labels) plus Pro polling-aware fields.
+ * (title, message, optional `intent`, labels) plus polling-aware fields.
  *
  * `intent` is the ActionIntent of the confirmed action: absent means a neutral
  * dialog, a known intent styles the confirm button like that action, and an
@@ -41,21 +33,13 @@ export interface ActionConfirmation extends Confirmation {
 // ── Canonical Action ─────────────────────────────────────────────────────
 
 /**
- * Canonical action: a discriminated `target` (link | route | request), a
- * semantic `intent`, an i18n-aware `label`, optional confirmation and
- * capability gate. The premium `display` channel is not part of the free
- * Action; it lives on `ProAction` in `@middag-io/react-pro`.
+ * Canonical action: a discriminated `target`, a semantic `intent`, an
+ * i18n-aware `label`, optional confirmation and capability gate.
  */
 export interface Action extends Omit<WireAction, "confirmation"> {
-  /** Confirmation dialog (Pro-extended). */
+  /** Confirmation dialog. */
   confirmation?: ActionConfirmation;
 }
-
-/** Shared base for all action types (DA-05: now the canonical Action). */
-export type ActionBase = Action;
-
-/** Executable action (DA-05: the canonical Action carries its own target). */
-export type ExecutableAction = Action;
 
 /**
  * Conditional action — row-level action with per-row visibility, disabled, and

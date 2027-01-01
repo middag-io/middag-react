@@ -4,8 +4,8 @@
  * The form field union, the field-props hierarchy and the schema-node wrappers
  * (field, section, group, header) are GENERATED from middag-php-ui — the
  * canonical wire contract (PHP value objects → JSON Schema → these types). This
- * module re-exports them under the stable public names and derives the
- * per-component variant aliases via `Extract`.
+ * module re-exports them under the stable public names. The type of one kind of
+ * field is an `Extract` of `FormFieldNode`.
  *
  * Only the FormPanelBlockData envelope stays hand-authored. The validation
  * error shapes ('FieldMessage', 'FieldError', 'FormErrors', 'FormErrorBags')
@@ -17,7 +17,6 @@ import type {
   FieldMessage,
   FormComponent,
   FormErrorBags,
-  FormFieldNode,
   FormSchemaNode,
   FieldError as WireFieldError,
   FormErrors as WireFormErrors,
@@ -37,90 +36,6 @@ export type {
 
 /** The full catalog of renderable form field components. */
 export type FormFieldType = FormComponent;
-
-// ── Field node variants (narrowed from the generated `component` union) ───────
-//
-// The per-variant interfaces stay part of the public API as `Extract`
-// aliases over the generated union, so consumers importing them keep compiling.
-// Each constraint matches exactly one generated branch's `component` literals.
-
-/** Simple text-based fields: text, email, url, password, color. */
-export type SimpleFormField = Extract<
-  FormFieldNode,
-  { component: "text" | "email" | "url" | "password" | "color" }
->;
-
-/** Textarea field with configurable row count. */
-export type TextareaFormField = Extract<FormFieldNode, { component: "textarea" }>;
-
-/** One-time-password / verification code input (segmented slots). */
-export type OtpFormField = Extract<FormFieldNode, { component: "otp" }>;
-
-/** Numeric input fields: int, float. */
-export type NumericFormField = Extract<FormFieldNode, { component: "int" | "float" }>;
-
-/** Numeric range slider (single value or multi-thumb range). */
-export type SliderFormField = Extract<FormFieldNode, { component: "slider" }>;
-
-/** Fields that select from a list of options: select, radio. */
-export type SelectFormField = Extract<FormFieldNode, { component: "select" | "radio" }>;
-
-/** Multi-select field. */
-export type MultiSelectFormField = Extract<FormFieldNode, { component: "multiselect" }>;
-
-/** Native HTML <select> — fallback for iframe/portal-hostile contexts (e.g. Moodle). */
-export type NativeSelectFormField = Extract<FormFieldNode, { component: "native_select" }>;
-
-/** Boolean toggle fields: checkbox, switch. */
-export type BooleanFormField = Extract<FormFieldNode, { component: "checkbox" | "switch" }>;
-
-/** Date and datetime pickers. */
-export type DateFormField = Extract<FormFieldNode, { component: "date" | "datetime" }>;
-
-/** Duration input. */
-export type DurationFormField = Extract<FormFieldNode, { component: "duration" }>;
-
-/** File upload field with drag-drop support. */
-export type FileFormField = Extract<FormFieldNode, { component: "file" }>;
-
-/** Async entity picker with search autocomplete. */
-export type EntityPickerFormField = Extract<FormFieldNode, { component: "entity_picker" }>;
-
-/** International phone number input. */
-export type PhoneFormField = Extract<FormFieldNode, { component: "phone" }>;
-
-/** National document field (CPF, CNPJ, SSN, etc.) with locale-aware validation. */
-export type DocumentFormField = Extract<FormFieldNode, { component: "document" }>;
-
-/** Currency input with locale formatting. */
-export type CurrencyFormField = Extract<FormFieldNode, { component: "currency" }>;
-
-/** Auto-generated slug from another field. */
-export type SlugFormField = Extract<FormFieldNode, { component: "slug" }>;
-
-/** Tag input with optional max limit. */
-export type TagsFormField = Extract<FormFieldNode, { component: "tags" }>;
-
-/** Star rating input. */
-export type RatingFormField = Extract<FormFieldNode, { component: "rating" }>;
-
-/** Date range selector with filter operators and presets. */
-export type DateRangeFormField = Extract<FormFieldNode, { component: "date_range" }>;
-
-/** Rich text (HTML fragment) and time-of-day fields. */
-export type RichtextTimeFormField = Extract<FormFieldNode, { component: "richtext" | "time" }>;
-
-/** Option-backed autocomplete (static options, single value). */
-export type AutocompleteFormField = Extract<FormFieldNode, { component: "autocomplete" }>;
-
-/** Hidden field — not rendered, carries data. */
-export type HiddenFormField = Extract<FormFieldNode, { component: "hidden" }>;
-
-/** Static display-only field. */
-export type StaticFormField = Extract<FormFieldNode, { component: "static" }>;
-
-/** Visual header separator (non-interactive). */
-export type HeaderFormField = Extract<FormFieldNode, { component: "header" }>;
 
 // ── Form panel block data ─────────────────────────────────────────────────────
 

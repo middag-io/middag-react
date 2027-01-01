@@ -1,8 +1,6 @@
 /**
- * resolveActionTarget — adapter-seam normalization (Phase 0).
- *
- * Verifies both the legacy flat shape (href + method) and the canonical
- * discriminated `target` shape collapse to the same normalized target.
+ * resolveActionTarget — the `target` of an action as the one shape every
+ * surface runs.
  */
 
 import { describe, expect, it } from "vitest";
@@ -13,42 +11,24 @@ import {
   type ResolvableAction,
 } from "@/lib/actions/resolve-action-target";
 
-describe("resolveActionTarget — legacy flat shape", () => {
-  it("treats a missing method as a GET link", () => {
-    const r = resolveActionTarget({ href: "/courses" });
-    expect(r).toEqual({ kind: "link", url: "/courses", method: "get", external: false });
+describe("resolveActionTarget — no target", () => {
+  const empty = { kind: "link", url: "", method: "get", external: false };
+
+  it("does not read `href` and `method` loose on the action", () => {
+    const loose = { href: "/courses/1", method: "delete" } as ResolvableAction;
+    expect(resolveActionTarget(loose)).toEqual(empty);
   });
 
-  it("treats an explicit get method as a link", () => {
-    const r = resolveActionTarget({ href: "/courses", method: "get" });
-    expect(r.kind).toBe("link");
-    expect(r.method).toBe("get");
-  });
-
-  it("treats post/put/patch/delete as a request", () => {
-    for (const method of ["post", "put", "patch", "delete"] as const) {
-      const r = resolveActionTarget({ href: "/courses/1", method });
-      expect(r.kind).toBe("request");
-      expect(r.method).toBe(method);
-      expect(r.url).toBe("/courses/1");
-    }
-  });
-
-  it("falls back to GET link for an unknown method string", () => {
-    const r = resolveActionTarget({ href: "/x", method: "options" });
-    expect(r.kind).toBe("link");
-    expect(r.method).toBe("get");
-  });
-
-  it("preserves {placeholder} tokens in the url (no interpolation)", () => {
-    const r = resolveActionTarget({ href: "/courses/{id}/edit", method: "put" });
-    expect(r.url).toBe("/courses/{id}/edit");
-  });
-
-  it("yields an empty url when href is absent", () => {
-    const r = resolveActionTarget({ method: "post" });
+  it("does not read `href` in the place of the `endpoint` of a request", () => {
+    const r = resolveActionTarget({
+      target: { kind: "request", href: "/courses/1", method: "post" },
+    } as unknown as ResolvableAction);
     expect(r.url).toBe("");
-    expect(r.kind).toBe("request");
+  });
+
+  it("resolves a kind it does not know to an empty link", () => {
+    const route = { target: { kind: "route", route: "stores.edit" } };
+    expect(resolveActionTarget(route as unknown as ResolvableAction)).toEqual(empty);
   });
 });
 
@@ -81,18 +61,9 @@ describe("resolveActionTarget — canonical target shape", () => {
   });
 
   it("defaults a request target method to post", () => {
-    const r = resolveActionTarget({ target: { kind: "request", endpoint: "/api/run" } });
+    const bare = { target: { kind: "request", endpoint: "/api/run" } };
+    const r = resolveActionTarget(bare as unknown as ResolvableAction);
     expect(r.method).toBe("post");
-  });
-
-  it("prefers target over legacy flat fields when both are present", () => {
-    const r = resolveActionTarget({
-      href: "/legacy",
-      method: "delete",
-      target: { kind: "link", href: "/canonical" },
-    });
-    expect(r.kind).toBe("link");
-    expect(r.url).toBe("/canonical");
   });
 });
 
@@ -115,11 +86,14 @@ describe("resolveActionTarget — panel kind", () => {
 
 describe("isNavigationTarget", () => {
   it("is true for a link, false for a request", () => {
-    expect(isNavigationTarget(resolveActionTarget({ href: "/x" }))).toBe(true);
     expect(isNavigationTarget(resolveActionTarget({ target: { kind: "link", href: "/x" } }))).toBe(
       true,
     );
-    expect(isNavigationTarget(resolveActionTarget({ href: "/x", method: "post" }))).toBe(false);
+    expect(
+      isNavigationTarget(
+        resolveActionTarget({ target: { kind: "request", endpoint: "/x", method: "post" } }),
+      ),
+    ).toBe(false);
   });
 });
 
@@ -147,7 +121,8 @@ describe("resolveActionTarget — modal", () => {
   });
 
   it("defaults the body to empty rather than undefined", () => {
-    expect(resolveActionTarget({ target: { kind: "modal" } }).blocks).toEqual([]);
+    const bare = { target: { kind: "modal" } } as unknown as ResolvableAction;
+    expect(resolveActionTarget(bare).blocks).toEqual([]);
   });
 
   it("is not a navigation target", () => {
