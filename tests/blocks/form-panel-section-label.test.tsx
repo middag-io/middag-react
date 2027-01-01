@@ -45,7 +45,7 @@ describe("FormPanelBlock section label", () => {
   });
 
   it("renders a translatable label without crashing, falling back to its key", async () => {
-    await renderPanel({ key: "form.details_heading", domain: "local_middag" });
+    await renderPanel({ key: "form.details_heading", domain: "local_yourplugin" });
     expect(screen.getAllByText("form.details_heading").length).toBeGreaterThan(0);
   });
 

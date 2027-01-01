@@ -42,7 +42,6 @@ const IGNORED: Record<string, string> = {
   "SharedProps.errors": "the connector reads it, and gives it to onError of the visit",
   "BlockDescriptor.deferred": "the client reads meta.lazyProp, not the deferred flag",
   "BlockDescriptor.variant": "a block reads the variant of its own data",
-  "BlockDescriptor.subtitle": "no block draws a subtitle (docs/guides/contracts.md#not-drawn)",
   "BlockDescriptor.actions": "a block draws the actions of its own data",
   "PollConfig.endpoint": "the client asks the page again for the block, and not another address",
   "SharedAuth.roles": "the Community client reads capabilities, not roles",

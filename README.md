@@ -1,6 +1,6 @@
 # @middag-io/react
 
-Shared React UI library for the MIDDAG ecosystem. Consumed by Moodle (`local_middag`) and WordPress host plugins. The way pages are opened and sent is a connector of its own: `@middag-io/react-inertia` for hosts with Inertia.js.
+Shared React UI library for the MIDDAG ecosystem. Consumed by Moodle and WordPress host plugins. The way pages are opened and sent is a connector of its own: `@middag-io/react-inertia` for hosts with Inertia.js.
 
 **[Live Demo](https://ui-demo.middag.io)** | **[Documentation](https://ui-docs.middag.io)**
 
@@ -66,7 +66,7 @@ import { cssIsolate } from '@middag-io/react/vite/css-isolate';
 
 export default defineConfig({
   // scope: the plugin's component name; the mount element carries the same value
-  plugins: [react(), tailwindcss(), cssIsolate({ scope: 'local_middag' })],
+  plugins: [react(), tailwindcss(), cssIsolate({ scope: 'local_yourplugin' })],
 });
 ```
 

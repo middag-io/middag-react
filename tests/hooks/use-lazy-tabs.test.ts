@@ -5,10 +5,17 @@ import { useLazyTabs } from "@/base/hooks/useLazyTabs";
 import { router } from "@/lib/transport";
 
 // Helper: mock router.reload capturing callbacks
-function mockReload(capture: { onSuccess?: () => void; onError?: () => void }) {
+interface Callbacks {
+  onSuccess?: () => void;
+  onError?: () => void;
+  onCancel?: () => void;
+}
+
+function mockReload(capture: Callbacks) {
   vi.spyOn(router, "reload").mockImplementation((opts) => {
     capture.onSuccess = opts?.onSuccess as unknown as (() => void) | undefined;
     capture.onError = opts?.onError as unknown as (() => void) | undefined;
+    capture.onCancel = opts?.onCancel;
   });
 }
 
@@ -101,8 +108,9 @@ describe("useLazyTabs", () => {
     expect(result.current.isLoading("invoices")).toBe(false);
   });
 
-  it("sets hasError on failed load", () => {
-    const cbs: { onError?: () => void } = {};
+  // `onCancel`: the server answered with another page, and this one stayed.
+  it.each(["onError", "onCancel"] as const)("sets hasError when the load ends by %s", (ending) => {
+    const cbs: Callbacks = {};
     mockReload(cbs);
 
     const { result } = renderHook(() => useLazyTabs("overview"));
@@ -112,7 +120,7 @@ describe("useLazyTabs", () => {
     });
 
     act(() => {
-      cbs.onError?.();
+      cbs[ending]?.();
     });
 
     expect(result.current.hasError("invoices")).toBe(true);

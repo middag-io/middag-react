@@ -157,6 +157,22 @@ PAGES.busy = (base) => {
   return contract("busy", "Busy page", [to(first!), to(second!), menu!, table!]);
 };
 
+// The same page, and its session ends when a test says so.
+PAGES.guarded = (base) => {
+  const page = PAGES.busy!(base, 0) as ReturnType<typeof contract>;
+  return contract("guarded", "Guarded page", page.layout.regions.content);
+};
+
+// And two parts that Inertia loads later by itself, each one in a request of its own.
+PAGES.groups = (base) => {
+  const page = PAGES.both!(base, 0) as ReturnType<typeof contract>;
+  return contract("groups", "Groups page", [
+    ...page.layout.regions.content,
+    metric("late", { deferred: true, meta: { lazyProp: "late" } }),
+    metric("below", { deferred: true, meta: { lazyProp: "below" } }),
+  ]);
+};
+
 PAGES.tabs = (base) => {
   const page = PAGES.pay!(base, 0) as ReturnType<typeof contract>;
   const [first, second, menu] = page.layout.regions.content;
@@ -270,6 +286,10 @@ function host(): Plugin {
   let refused: Record<string, string> | null = null;
   /** The saves of the busy page that were not answered yet. */
   let saving = 0;
+  /** What lets each one of them be answered: a test does it, and not a clock. */
+  const letGo: (() => void)[] = [];
+  /** How the guarded page sends the person to another one, after its session ended. */
+  let ended: "" | "redirect" | "load" = "";
 
   async function answer(
     server: ViteDevServer,
@@ -315,6 +335,12 @@ function host(): Plugin {
       response.end();
       return;
     }
+    if (name === "sent-on") {
+      response.statusCode = 303;
+      response.setHeader("Location", `${base}/other`);
+      response.end();
+      return;
+    }
     if (name === "away") {
       response.statusCode = 303;
       response.setHeader("Location", elsewhere);
@@ -352,9 +378,16 @@ function host(): Plugin {
       response.end();
       return;
     }
+    if (name === "guarded" && ended && isPage) {
+      response.statusCode = ended === "load" ? 409 : 303;
+      const header = kind === "i" ? "X-Inertia-Location" : "X-Full-Load";
+      response.setHeader(ended === "load" ? header : "Location", `${base}/other`);
+      response.end();
+      return;
+    }
     if (name === "save-busy") {
       saving += 1;
-      await new Promise((done) => setTimeout(done, 1500));
+      await new Promise<void>((done) => letGo.push(done));
       saving -= 1;
     }
     if (["save", "save-edit", "save-both", "save-busy"].includes(name)) {
@@ -400,13 +433,18 @@ function host(): Plugin {
     const props = only
       ? { errors: {}, ...Object.fromEntries(only.split(",").map((k) => [k, LAZY[k] ?? shared[k]])) }
       : shared;
-    const later = !only && name === "" ? ["late"] : null;
+    const later = only ? null : ({ "": ["late"], groups: ["late", "below"] }[name] ?? null);
     const page = {
       component: "Page",
       props,
       url: request.url,
       ...(kind === "i"
-        ? { version, ...(later ? { deferredProps: { default: later } } : {}) }
+        ? {
+            version,
+            ...(later
+              ? { deferredProps: Object.fromEntries(later.map((one) => [one, [one]])) }
+              : {}),
+          }
         : later
           ? { later }
           : {}),
@@ -439,6 +477,16 @@ function host(): Plugin {
         const { pathname } = new URL(request.url ?? "/", "http://localhost");
         if (pathname === "/log") {
           response.end(JSON.stringify(log.splice(0)));
+          return;
+        }
+        if (pathname === "/answer-saves") {
+          letGo.splice(0).forEach((go) => go());
+          response.end();
+          return;
+        }
+        if (pathname.startsWith("/session/")) {
+          ended = pathname.slice("/session/".length).replace("on", "") as typeof ended;
+          response.end();
           return;
         }
         if (pathname.startsWith("/publish/")) {

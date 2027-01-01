@@ -57,7 +57,6 @@ These keys are in the contract, so a page with one of them is valid, but the blo
 
 | Key | What to do |
 |---|---|
-| `subtitle` of a block | No block has a place for it. Put the text in `title`, or in a block of its own. |
 | `actions` and `variant` of a block | Each block reads the actions and the variant of its own `data`. |
 | `steps` and `multiStep` of a form | The form is drawn whole, in one page. |
 | `help` and `inspector` of a page | Only the Pro client has them. |

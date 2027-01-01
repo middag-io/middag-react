@@ -16,21 +16,43 @@ import {
 } from "@middag-io/react";
 
 type InertiaOptions = NonNullable<Parameters<typeof router.visit>[1]>;
+type Visit = Parameters<NonNullable<InertiaOptions["onBefore"]>>[0];
+type OnVisit = (visit: Visit) => void;
 
-/** The names are the same; only what stops a visit is asked in another way. */
-function toInertia({ signal, data, onAccepted: _, ...options }: VisitOptions): InertiaOptions {
-  return {
+/**
+ * The names are the same; only what stops a visit is asked in another way.
+ *
+ * @param onVisit gets the visit of Inertia before anybody hears of it
+ * @param onStop gets what stops the visit, when it starts
+ */
+function toInertia(
+  { signal, data, onAccepted: _, ...options }: VisitOptions,
+  onVisit: OnVisit,
+  onStop?: (stop: () => void) => void,
+): InertiaOptions {
+  const { onBefore } = options as InertiaOptions;
+  const given: InertiaOptions = {
     ...(options as InertiaOptions),
+    onBefore: (visit) => {
+      onVisit(visit);
+      return onBefore?.(visit);
+    },
     ...(data ? { data: data as InertiaOptions["data"] } : {}),
-    ...(signal
+    ...(signal || onStop
       ? {
           onCancelToken: ({ cancel }) => {
-            if (signal.aborted) cancel();
-            else signal.addEventListener("abort", cancel, { once: true });
+            onStop?.(cancel);
+            if (signal?.aborted) cancel();
+            else signal?.addEventListener("abort", cancel, { once: true });
           },
         }
       : {}),
   };
+  // An instant visit of Inertia changes the page before the server answers, so
+  // nobody could ask about the text. It is not an option of the port.
+  delete given.component;
+  delete given.pageProps;
+  return given;
 }
 
 const leaving = new Set<TransportListener<"before">>();
@@ -41,11 +63,13 @@ let starting: { again: () => void; reload: boolean; stopped: boolean } | null = 
 /** Starts a visit, and ends it when somebody stops it before it begins. */
 function begin(options: VisitOptions, send: () => void, again: () => void, reload = false): void {
   const mine = { again, reload, stopped: false };
+  // Who hears of a visit may start another one, and then others still hear of the first.
+  const outer = starting;
   starting = mine;
   try {
     send();
   } finally {
-    starting = null;
+    starting = outer;
   }
   if (mine.stopped) {
     options.onCancel?.();
@@ -96,36 +120,151 @@ function otherPage({ data, headers }: Answer): { url: string; refused: boolean }
   return { url: place, refused: Object.keys(props?.errors ?? {}).length > 0 };
 }
 
+/** A request that is starting, and who has its answer first. */
+interface Expected {
+  check: Check;
+  /** Another one may start in the same turn. Unknown until Inertia says it. */
+  visit?: Visit;
+}
+
+const isOf = ({ visit }: Expected, { method, url }: Asked) =>
+  visit?.method === method && withoutHash(visit.url.href) === withoutHash(url);
+
+const expected: Expected[] = [];
+let installed: { client: HttpClient; takeAway: () => void } | null = null;
+
+/** Puts a client in the place of the one of Inertia, while a request is expected. */
+function install(): void {
+  const before = http.getClient();
+  const client: HttpClient = {
+    request: (asked) => {
+      // One that throws before it sends ends as any request that failed: Inertia
+      // would never end its visit.
+      const coming = (async () => before.request(asked))();
+      if (installed?.client !== client) return coming;
+      const mine = expected.filter((one) => isOf(one, asked)).at(-1);
+      if (!mine) return coming;
+      // For one request only: the next one may be of anybody.
+      forget(mine);
+      return mine.check(coming, asked);
+    },
+  };
+  const takeAway = () => {
+    installed = null;
+    if (http.getClient() === client) http.setClient(before);
+  };
+  installed = { client, takeAway };
+  http.setClient(client);
+}
+
+function expectRequest(one: Expected): void {
+  if (http.getClient() !== installed?.client) install();
+  expected.push(one);
+}
+
+function forget(one: Expected): void {
+  const at = expected.indexOf(one);
+  if (at >= 0) expected.splice(at, 1);
+  if (expected.length === 0) installed?.takeAway();
+}
+
 /**
  * Starts one request of Inertia, and gives its answer to `check` before Inertia
  * has it. The handlers of Inertia hear every answer, and none says which request
  * it is of; the request itself does, and it starts in the same turn as the visit.
  */
-function sendWith(check: Check, start: () => void): void {
-  const client = http.getClient();
-  const mine: HttpClient = { request: (asked) => check(client.request(asked), asked) };
-  http.setClient(mine);
+function sendWith(check: Check, start: (onVisit: OnVisit) => void): void {
+  const mine: Expected = { check };
+  expectRequest(mine);
   try {
-    start();
+    start((visit) => void (mine.visit = visit));
   } finally {
-    if (http.getClient() === mine) http.setClient(client);
+    forget(mine);
   }
 }
 
 /** The visits of the page that are on their way, and the one that the browser is opening. */
 const onTheWay = new Set<{ address: string; isSave: boolean }>();
 
+const sentAway = new Set<TransportListener<"sentAway">>();
+
+/** With the names of the address in one order and one spelling: a server may write them in another. */
+function placeOf(url: string): string {
+  const { origin, pathname, searchParams } = new URL(url, window.location.href);
+  searchParams.sort();
+  return `${origin}${pathname}?${searchParams}`;
+}
+
+/** Whether what loads again may take the person to the page that the server answered with. */
+function mayBeSent(url: string): boolean {
+  // The answer to a save is the one that says where the person goes.
+  if ([...onTheWay].some(({ isSave }) => isSave)) return false;
+  const place = new URL(url, window.location.href).href;
+  return [...sentAway].map((listener) => listener({ url: place })).every((said) => said !== false);
+}
+
+/** Whether the visit that ends now is one that stayed here. */
+let staying = false;
+
 /**
- * A part that loads again may be sent to another page while a save is on its
- * way. That page ends there: it says nothing of the save, and it would take the
- * text away. The answer to the save is the one that says where the person goes.
+ * Nobody asked to leave by what loads again: a part that updates by itself, a
+ * table that is sorted, or the whole page. When the server answers with another
+ * page, such as the one of the sign-in, who has a text says whether it opens.
+ *
+ * @param stop ends the visit as one that was stopped, so who asked for it knows
  */
-const stayForSave: Check = async (coming) => {
-  const answer = await coming;
-  const saving = [...onTheWay].some(({ isSave }) => isSave);
-  if (saving && otherPage(answer)) throw new HttpCancelledError();
-  return answer;
-};
+function checkReload(stop: () => void = () => {}): Check {
+  return async (coming, { url: asked }) => {
+    const isHere = (url: string) =>
+      [asked, window.location.href].some((one) => placeOf(one) === placeOf(url));
+    const stay = () => {
+      staying = true;
+      try {
+        stop();
+      } finally {
+        staying = false;
+      }
+      return new HttpCancelledError(undefined, asked);
+    };
+    let answer: Answer;
+    try {
+      answer = await coming;
+    } catch (error) {
+      const load = fullLoad(error);
+      // The same address is a new version of this page, and `watchVersion` has it.
+      if (!load || isHere(load.place) || mayBeSent(load.place)) throw error;
+      throw stay();
+    }
+    // To read a page costs time, and a part may come many times in a minute.
+    if (sentAway.size === 0 && onTheWay.size === 0) return answer;
+    const next = otherPage(answer);
+    if (!next || isHere(next.url) || mayBeSent(next.url)) return answer;
+    throw stay();
+  };
+}
+
+/** Whether a visit of Inertia leaves the page where it is, and only loads it or a part of it again. */
+const loadsAgain = (visit: { async: boolean; only: string[]; except: string[] }) =>
+  visit.async || visit.only.length > 0 || visit.except.length > 0;
+
+/**
+ * Inertia loads by itself the props that were left for later, and a screen may
+ * call its `router`. Those do not pass by this connector, so it learns of them
+ * when they start.
+ *
+ * @returns the function that stops watching
+ */
+export function watchReloads(): () => void {
+  return router.on("before", ({ detail: { visit } }) => {
+    // The ones of this connector have their own check.
+    if (expected.some((one) => one.visit === visit)) return;
+    if (visit.prefetch || visit.method !== "get" || !loadsAgain(visit)) return;
+    const mine = { check: checkReload(), visit };
+    expectRequest(mine);
+    // The request goes out in this same turn, when nobody stops the visit.
+    queueMicrotask(() => forget(mine));
+  });
+}
 
 /** Whether an answer about the page on the screen came while another one is on its way. */
 const isLate = (error: { url?: string }) =>
@@ -193,7 +332,17 @@ function follow(url: string, options: VisitOptions) {
     NEXT_ACTS.forEach((act) => window.removeEventListener(act, stay, true));
   };
 
+  let stop: (() => void) | undefined;
+  /** The person agreed to leave by a `get`, but not by one that only loads a part again. */
+  const isPart = !isSave && options.only !== undefined;
+  const stayHere = () => {
+    leaves = false;
+    stop?.();
+  };
+  const checkGet: Check = isPart ? checkReload(stayHere) : (coming) => coming;
+
   return {
+    onStop: isPart ? (given: () => void) => void (stop = given) : undefined,
     options: {
       ...options,
       onFinish: () => {
@@ -203,17 +352,20 @@ function follow(url: string, options: VisitOptions) {
         onFinish?.();
       },
     },
-    send: (visit: () => void) => {
-      // The data of a `get` goes in the address, and only Inertia knows how.
-      const offBefore = router.on("before", ({ detail }) => {
-        mine.address = withoutHash(detail.visit.url.href);
-      });
+    send: (start: (onVisit: OnVisit) => void) => {
       onTheWay.add(mine);
       try {
-        if (isSave) sendWith(checkSave, visit);
-        else visit();
-      } finally {
-        offBefore();
+        sendWith(isSave ? checkSave : checkGet, (onVisit) =>
+          start((visit) => {
+            // The data of a `get` goes in the address, and only Inertia knows how.
+            mine.address = withoutHash(visit.url.href);
+            onVisit(visit);
+          }),
+        );
+      } catch (error) {
+        // It never went out, so nothing ends it.
+        stay();
+        throw error;
       }
     },
   };
@@ -226,13 +378,11 @@ function follow(url: string, options: VisitOptions) {
 function watchVersion(listener: TransportListener<"outdated">): () => void {
   /** The addresses of the visits on their way, but not of a part that loads again. */
   const visits = new Map<string, VisitMethod>();
-  const isPart = (visit: { async: boolean; only: string[]; except: string[] }) =>
-    visit.async || visit.only.length > 0 || visit.except.length > 0;
   const offStart = router.on("start", ({ detail: { visit } }) => {
-    if (!isPart(visit)) visits.set(withoutHash(visit.url.href), visit.method);
+    if (!loadsAgain(visit)) visits.set(withoutHash(visit.url.href), visit.method);
   });
   const offFinish = router.on("finish", ({ detail: { visit } }) => {
-    if (!isPart(visit)) visits.delete(withoutHash(visit.url.href));
+    if (!loadsAgain(visit)) visits.delete(withoutHash(visit.url.href));
   });
   const offError = http.onError((error) => {
     const load = fullLoad(error);
@@ -281,10 +431,15 @@ const subscribe: Subscribe = {
     arriving.add(listener);
     return () => void arriving.delete(listener);
   },
+  sentAway(listener) {
+    sentAway.add(listener);
+    return () => void sentAway.delete(listener);
+  },
   start: (listener) => router.on("start", () => void listener({})),
   finish: (listener) =>
     router.on("finish", ({ detail: { visit } }) => {
-      const outcome = visit.completed ? "completed" : visit.interrupted ? "interrupted" : "failed";
+      const stopped = visit.interrupted || staying ? "interrupted" : "failed";
+      const outcome = visit.completed ? "completed" : stopped;
       listener({ outcome });
     }),
   navigate: (listener) => router.on("navigate", () => void listener({})),
@@ -304,17 +459,26 @@ export const inertiaTransport: Transport = {
     const mine = follow(url, options);
     begin(
       mine.options,
-      () => mine.send(() => void router.visit(url, toInertia(mine.options))),
+      () =>
+        mine.send(
+          (onVisit) => void router.visit(url, toInertia(mine.options, onVisit, mine.onStop)),
+        ),
       () => inertiaTransport.visit(url, options),
     );
   },
-  reload: (options = {}) =>
+  reload: (options = {}) => {
+    let stop: (() => void) | undefined;
     begin(
       options,
-      () => sendWith(stayForSave, () => void router.reload(toInertia(options))),
+      () =>
+        sendWith(
+          checkReload(() => stop?.()),
+          (onVisit) => void router.reload(toInertia(options, onVisit, (given) => (stop = given))),
+        ),
       () => inertiaTransport.reload(options),
       true,
-    ),
+    );
+  },
   on: (event, listener) => subscribe[event](listener),
   prefetch: (url) => {
     if (new URL(url, window.location.href).origin === window.location.origin) router.prefetch(url);

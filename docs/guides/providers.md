@@ -73,7 +73,7 @@ function UserGreeting() {
     return (
         <div>
             <p>Hello, {user.name}</p>
-            {can('local/middag:manage') && (
+            {can('local/yourplugin:manage') && (
                 <a href="/settings">Settings</a>
             )}
         </div>
@@ -91,10 +91,10 @@ import { Can, Cannot } from '@middag-io/react';
 function ActionBar() {
     return (
         <>
-            <Can capability="local/middag:manage">
+            <Can capability="local/yourplugin:manage">
                 <button>Delete</button>
             </Can>
-            <Cannot capability="local/middag:manage">
+            <Cannot capability="local/yourplugin:manage">
                 <p>You do not have permission to manage.</p>
             </Cannot>
         </>
