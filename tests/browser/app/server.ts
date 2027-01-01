@@ -238,6 +238,52 @@ PAGES.tabs = (base) => {
   ]);
 };
 
+// What is a character: the same answer as the one of the server.
+PAGES.text = (base) => {
+  const text = (key: string, more: Block) => ({
+    kind: "field",
+    key,
+    component: "text",
+    props: { label: key, ...more },
+  });
+  return contract("text", "Text page", [
+    {
+      type: "form_panel",
+      key: "text",
+      data: {
+        action: `${base}/save`,
+        method: "post",
+        values: {},
+        errors: {},
+        meta: { submitLabel: "Save" },
+        schema: [
+          text("name", { validation: { pattern: "\\p{L}+", patternMessage: "ONLY LETTERS" } }),
+          text("most", { validation: { maxLength: 15 } }),
+          text("least", { validation: { minLength: 2 } }),
+          text("one", {
+            visibleWhen: { field: "name", operator: "matches", value: "^[\\p{L}\\u{1F600}]$" },
+          }),
+        ],
+      },
+    },
+  ]);
+};
+
+// A form in each tab, and the answer to a save waits for the test.
+PAGES["slow-tabs"] = (base) => {
+  const page = PAGES.tabs!(base, 0) as ReturnType<typeof contract>;
+  const [tabs, menu] = page.layout.regions.content;
+  const [a, b] = (tabs!.data as { tabs: { blocks: Block[] }[] }).tabs;
+  const form = a!.blocks[0]!;
+  const slow = {
+    ...form,
+    title: "My form",
+    data: { ...(form.data as Block), action: `${base}/save-tabs` },
+  };
+  const both = [{ ...a, blocks: [slow] }, b];
+  return contract("tabs", "Tabs page", [{ ...tabs, data: { tabs: both } }, menu!]);
+};
+
 // Each row is deleted after a question, and the page comes back without it.
 let deleted: number[] = [];
 PAGES.rows = (base) =>
@@ -464,12 +510,12 @@ function host(): Plugin {
       response.end();
       return;
     }
-    if (name === "save-busy") {
+    if (name === "save-busy" || name === "save-tabs") {
       saving += 1;
       await new Promise<void>((done) => letGo.push(done));
       saving -= 1;
     }
-    if (["save", "save-edit", "save-both", "save-busy"].includes(name)) {
+    if (["save", "save-edit", "save-both", "save-busy", "save-tabs"].includes(name)) {
       const stays = titleOf(body) === "again";
       const bad = !stays && titleOf(body) !== "good";
       if (bad && kind === "f") {
@@ -484,7 +530,7 @@ function host(): Plugin {
         name === "save-edit"
           ? `${base}/edit`
           : bad || stays
-            ? `${base}/${{ "save-both": "both", "save-busy": "busy" }[name] ?? "new"}`
+            ? `${base}/${{ "save-both": "both", "save-busy": "busy", "save-tabs": "slow-tabs" }[name] ?? "new"}`
             : base,
       );
       response.end();

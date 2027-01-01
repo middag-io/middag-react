@@ -116,23 +116,14 @@ describe("date_range with a controlled value", () => {
     expect(input.value).toMatch(/12\/15\/2026/);
   });
 
-  it("reads a legacy ISO instant as the calendar day of the browser zone", () => {
-    // Midnight of 2026-12-11 in Sao Paulo, saved before the wire carried
-    // calendar dates. In New York that instant is still 2026-12-10.
-    const expected = process.env.TZ === "America/New_York" ? "2026-12-10" : "2026-12-11";
-    const { errors, onChange, thrown } = renderControlled({
+  it("shows no day for an instant, and does not loop", () => {
+    const { errors, thrown } = renderControlled({
       period: "day",
       operator: "is",
       startDate: "2026-12-11T03:00:00.000Z",
     });
     expectNoUpdateLoop(errors, thrown());
-    expect(onChange.mock.calls.length).toBeGreaterThan(0);
-    expect(onChange.mock.calls.length).toBeLessThanOrEqual(3);
-    expect(onChange).toHaveBeenLastCalledWith(
-      expect.objectContaining({ period: "day", startDate: expected }),
-    );
-    const [y, m, d] = expected.split("-");
-    expect((screen.getByRole("textbox") as HTMLInputElement).value).toContain(`${m}/${d}/${y}`);
+    expect((screen.getByRole("textbox") as HTMLInputElement).value).not.toMatch(/2026/);
   });
 });
 

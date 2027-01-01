@@ -85,7 +85,9 @@ The value of `date_range` is an object; only the two dates are strings, every ot
 | `rangeStart` | `{ year: number; value: number }`                        | Other periods with `between`: first item; `value` is the month, quarter or half index (0-based). |
 | `rangeEnd`   | `{ year: number; value: number }`                        | Other periods with `between`: last item, same shape as `rangeStart`.                             |
 
-Keys the selector has not set are left out. A parent that controls the field stores the emitted object as is, unchanged, and passes it back as `value`: the field compares it with what it emitted and does not emit the same selection again. A value the parent rebuilds or reformats (an instant or a `Date` in place of `YYYY-MM-DD`, for example) counts as a new value: the field reads it again and emits its own form. A value saved before `startDate`/`endDate` became calendar dates still loads, but no rule maps it back to the day it was saved for: the ISO instant (for example `2026-12-11T03:00:00.000Z`, midnight of 11 December saved in São Paulo) is read in the time zone of the browser that opens it, and the field emits that day as soon as it mounts. In UTC and São Paulo it becomes `2026-12-11`; in New York it becomes `2026-12-10` and is sent that way on the next submit. Convert stored instants on the server if the day matters.
+Keys the selector has not set are left out. A parent that controls the field stores the emitted object as is, unchanged, and passes it back as `value`: the field compares it with what it emitted and does not emit the same selection again. A value the parent rebuilds or reformats (an instant or a `Date` in place of `YYYY-MM-DD`, for example) counts as a new value: the field reads it again and emits its own form.
+
+**Convert stored instants on the server.** An instant as text (for example `2026-12-11T03:00:00.000Z`) is not a day, so the field shows none for it. Send `YYYY-MM-DD`, in the time zone in which the day was picked.
 
 `Date.prototype.toISOString()` is never used for a value the user picked: in a browser west of Greenwich it moves midnight to the UTC day, and the day shifts whenever the browser and the host are in different time zones.
 
@@ -300,6 +302,14 @@ Add a `validation` object to any field's props:
     ],
 ]
 ```
+
+The screen counts and reads a text as the server does:
+
+- **A character is one code point.** An emoji of one code is one, also for `minLength` and `maxLength`.
+- **A `pattern` is ECMAScript under the `v` flag,** with no delimiters, over the whole value. `\p{L}+` takes "João". Inside a class, `(`, `)`, `[`, `{`, `}`, `/`, `|` and a hyphen at the edge need a `\`.
+- **The pattern of a `matches` condition has the same grammar,** and looks anywhere in the value.
+- **A browser from before that flag** (Chrome 112, Firefox 116, Safari 17) lets the `pattern` of a field pass, and the server checks it. A condition is read there with the `u` flag.
+- **The spaces at the ends count on the screen.** A server may take them out first, as `middag-io/framework` does, except in a password. So `" a "` passes a `minLength` of 3 on the screen, and the server refuses it.
 
 ### Validation Modes {#validation-modes}
 

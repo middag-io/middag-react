@@ -77,24 +77,9 @@ describe("date_range wire format", () => {
     });
   });
 
-  it("keeps an older ISO instant readable", () => {
-    const value = fromDateRangeValue({
-      period: "day",
-      operator: "is",
-      startDate: "2026-12-11T03:00:00.000Z",
-    });
-    expect(value?.startDate?.toISOString()).toBe("2026-12-11T03:00:00.000Z");
-  });
-
-  it("rewrites an older ISO instant as the calendar day of the browser zone", () => {
-    // Midnight of 2026-12-11 in Sao Paulo. New York is still on 2026-12-10.
-    const expected = process.env.TZ === "America/New_York" ? "2026-12-10" : "2026-12-11";
-    const value = fromDateRangeValue({
-      period: "day",
-      operator: "is",
-      startDate: "2026-12-11T03:00:00.000Z",
-    });
-    expect(toDateRangePayload(value!).startDate).toBe(expected);
+  it("does not read an instant as a day", () => {
+    const sent = { period: "day", operator: "is", startDate: "2026-12-11T03:00:00.000Z" };
+    expect(fromDateRangeValue(sent)).toEqual({ period: "day", operator: "is" });
   });
 
   it("rejects a calendar date that does not exist instead of rolling it over", () => {

@@ -15,6 +15,7 @@ import { z, type ZodTypeAny } from "zod";
 import type { DocumentScope, DocumentType } from "@/base/form/fields/document-validation";
 import { extractFields, isFieldRequired, isFieldVisible } from "@/base/form/form-utils";
 import { richtextPlainText } from "@/base/form/richtext-text";
+import { countCharacters, readPattern } from "@/base/utils/pattern";
 import type { FormFieldNode, FormSchemaNode } from "@/contracts/block-data";
 import { renderLabel } from "@/i18n/render-label";
 
@@ -67,16 +68,25 @@ function buildFieldSchema(
     case "color": {
       let s = z.string();
       if (req) s = s.min(1, t("middag.ui.validation.required"));
-      if (v?.minLength)
-        s = s.min(v.minLength, t("middag.ui.validation.min_length", { min: v.minLength }));
-      if (v?.maxLength)
-        s = s.max(v.maxLength, t("middag.ui.validation.max_length", { max: v.maxLength }));
+      const { minLength, maxLength } = v ?? {};
+      if (minLength)
+        s = s.refine(
+          (val) => countCharacters(val) >= minLength,
+          t("middag.ui.validation.min_length", { min: minLength }),
+        );
+      if (maxLength)
+        s = s.refine(
+          (val) => countCharacters(val) <= maxLength,
+          t("middag.ui.validation.max_length", { max: maxLength }),
+        );
       // The schema tests the pattern against the whole value, as the
-      // server's anchored check does: anchor it here too.
-      if (v?.pattern)
+      // server's anchored check does: anchor it here too. One that this browser
+      // does not read passes, and the server checks it.
+      const pattern = v?.pattern ? readPattern(`^(?:${v.pattern})$`) : null;
+      if (pattern)
         s = s.regex(
-          new RegExp(`^(?:${v.pattern})$`),
-          renderLabel(v.patternMessage, t) || t("middag.ui.validation.pattern"),
+          pattern,
+          renderLabel(v?.patternMessage, t) || t("middag.ui.validation.pattern"),
         );
       return req ? s : s.or(z.literal(""));
     }
@@ -138,14 +148,14 @@ function buildFieldSchema(
       const minLength = v?.minLength;
       if (minLength) {
         s = s.refine(
-          (val) => val === "" || richtextPlainText(val).length >= minLength,
+          (val) => val === "" || countCharacters(richtextPlainText(val)) >= minLength,
           t("middag.ui.validation.min_length", { min: minLength }),
         );
       }
       const maxLength = v?.maxLength;
       if (maxLength) {
         s = s.refine(
-          (val) => richtextPlainText(val).length <= maxLength,
+          (val) => countCharacters(richtextPlainText(val)) <= maxLength,
           t("middag.ui.validation.max_length", { max: maxLength }),
         );
       }

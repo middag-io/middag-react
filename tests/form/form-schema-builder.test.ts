@@ -1,5 +1,5 @@
 import type { TFunction } from "i18next";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { buildFormSchema } from "@/base/form/form-schema-builder";
 import type { FormSchemaNode } from "@/contracts/block-data";
@@ -354,5 +354,63 @@ describe("buildFormSchema", () => {
     expect(result.data).toEqual({ len: 7200 });
     expect(schema.safeParse({ len: "1.5" }).success).toBe(false);
     expect(schema.safeParse({ len: "two hours" }).success).toBe(false);
+  });
+});
+
+describe("the characters of a text, as the server reads them", () => {
+  const accepts = (
+    validation: { pattern?: string; minLength?: number; maxLength?: number },
+    value: string,
+    component: "text" | "richtext" = "text",
+  ) =>
+    buildShape([
+      { kind: "field", key: "f", component, props: { label: "F", validation } },
+    ] as FormSchemaNode[]).safeParse({ f: value }).success;
+  const emoji = (count: number) => "\u{1F600}".repeat(count);
+  afterEach(() => vi.unstubAllGlobals());
+
+  it.each([
+    ["\\p{L}+", "João", true],
+    ["\\p{L}+", "João 2", false],
+    ["\\p{L}+", "p{L}", false],
+    ["\\u{1F600}", emoji(1), true],
+    [".", emoji(1), true],
+    [".", "\u{1F44D}\u{1F3FD}", false],
+    ["[\u{1F600}\u{1F601}]", emoji(1), true],
+    // The server refuses it when the field is built.
+    ["[(]", "x", true],
+  ])("the pattern %s over %s", (pattern, value, expected) => {
+    expect(accepts({ pattern }, value)).toBe(expected);
+  });
+
+  it("lets a pattern pass where the browser has no v flag, and does not break", () => {
+    const Native = RegExp;
+    vi.stubGlobal("RegExp", function (pattern: string, flags = "") {
+      if (flags.includes("v")) throw new SyntaxError("Invalid flags");
+      return new Native(pattern, flags);
+    });
+    expect(accepts({ pattern: "[a-z]+" }, "123")).toBe(true);
+    expect(accepts({ pattern: "[a-z]+", maxLength: 2 }, "123")).toBe(false);
+  });
+
+  it.each(["text", "richtext"] as const)("counts codes in a %s", (component) => {
+    const of = (text: string) => (component === "text" ? text : `<p>${text}</p>`);
+    const most = (text: string, maxLength: number) => accepts({ maxLength }, of(text), component);
+    const least = (text: string, minLength: number) => accepts({ minLength }, of(text), component);
+    expect(most(emoji(10), 15)).toBe(true);
+    expect(least(emoji(1), 2)).toBe(false);
+    for (const one of ["a", emoji(1)]) {
+      expect([2, 3, 4].map((n) => most(one.repeat(n), 3))).toEqual([true, true, false]);
+      expect([2, 3, 4].map((n) => least(one.repeat(n), 3))).toEqual([false, true, true]);
+    }
+    // Neither side counts what the eye sees here: a letter, and its tilde apart.
+    expect([most("a\u0303", 1), most("a\u0303", 2)]).toEqual([false, true]);
+  });
+
+  it("counts a line break as one", () => {
+    expect([accepts({ maxLength: 2 }, "a\nb"), accepts({ maxLength: 3 }, "a\nb")]).toEqual([
+      false,
+      true,
+    ]);
   });
 });

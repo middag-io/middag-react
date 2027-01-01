@@ -1,5 +1,5 @@
 {
-  "source": "middag-io/test-cases 0.2.0, cases/forms-cases.json",
+  "source": "middag-io/test-cases 0.3.0, cases/forms-cases.json",
   "cases": [
     {
       "name": "c01 equal and different",
@@ -450,6 +450,213 @@
           "value": "([",
           "values": {
             "x": "a"
+          },
+          "expect": {
+            "holds": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "c08 a pattern counts codes: an emoji of one code is one character, and one of two codes is two",
+      "steps": [
+        {
+          "op": "condition",
+          "field": "x",
+          "is": "matches",
+          "value": "^.$",
+          "values": {
+            "x": "😀"
+          },
+          "expect": {
+            "holds": true
+          }
+        },
+        {
+          "op": "condition",
+          "field": "x",
+          "is": "matches",
+          "value": "^[^a]$",
+          "values": {
+            "x": "😀"
+          },
+          "expect": {
+            "holds": true
+          }
+        },
+        {
+          "op": "condition",
+          "field": "x",
+          "is": "matches",
+          "value": "^[\\s\\S]{2}$",
+          "values": {
+            "x": "😀"
+          },
+          "expect": {
+            "holds": false
+          }
+        },
+        {
+          "op": "condition",
+          "field": "x",
+          "is": "matches",
+          "value": "^[😀😁]$",
+          "values": {
+            "x": "😀"
+          },
+          "expect": {
+            "holds": true
+          }
+        },
+        {
+          "op": "condition",
+          "field": "x",
+          "is": "matches",
+          "value": "^\\u{1F600}$",
+          "values": {
+            "x": "😀"
+          },
+          "expect": {
+            "holds": true
+          }
+        },
+        {
+          "op": "condition",
+          "field": "x",
+          "is": "matches",
+          "value": "^.$",
+          "values": {
+            "x": "👍🏽"
+          },
+          "expect": {
+            "holds": false
+          }
+        },
+        {
+          "op": "condition",
+          "field": "x",
+          "is": "matches",
+          "value": "^..$",
+          "values": {
+            "x": "👍🏽"
+          },
+          "expect": {
+            "holds": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "c09 a pattern names a letter, also one with an accent, and a word is still of ASCII",
+      "steps": [
+        {
+          "op": "condition",
+          "field": "x",
+          "is": "matches",
+          "value": "^\\p{L}+$",
+          "values": {
+            "x": "João"
+          },
+          "expect": {
+            "holds": true
+          }
+        },
+        {
+          "op": "condition",
+          "field": "x",
+          "is": "matches",
+          "value": "^\\p{L}+$",
+          "values": {
+            "x": "João 2"
+          },
+          "expect": {
+            "holds": false
+          }
+        },
+        {
+          "op": "condition",
+          "field": "x",
+          "is": "matches",
+          "value": "\\p{L}",
+          "values": {
+            "x": "2 é"
+          },
+          "expect": {
+            "holds": true
+          }
+        },
+        {
+          "op": "condition",
+          "field": "x",
+          "is": "matches",
+          "value": "^\\p{L}+$",
+          "values": {
+            "x": "p{L}"
+          },
+          "expect": {
+            "holds": false
+          }
+        },
+        {
+          "op": "condition",
+          "field": "x",
+          "is": "matches",
+          "value": "^\\w+$",
+          "values": {
+            "x": "João"
+          },
+          "expect": {
+            "holds": false
+          }
+        },
+        {
+          "op": "condition",
+          "field": "x",
+          "is": "matches",
+          "value": "\\p{L}",
+          "values": {
+            "x": ""
+          },
+          "expect": {
+            "holds": false
+          }
+        },
+        {
+          "op": "condition",
+          "field": "x",
+          "is": "matches",
+          "value": "^$",
+          "values": {
+            "x": ""
+          },
+          "expect": {
+            "holds": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "c10 inside a class, '&&' and '--' are never read as text",
+      "steps": [
+        {
+          "op": "condition",
+          "field": "x",
+          "is": "matches",
+          "value": "[\\w&&\\d]",
+          "values": {
+            "x": "a"
+          },
+          "expect": {
+            "holds": false
+          }
+        },
+        {
+          "op": "condition",
+          "field": "x",
+          "is": "matches",
+          "value": "[!--b]",
+          "values": {
+            "x": "#"
           },
           "expect": {
             "holds": false
