@@ -416,10 +416,13 @@ export function FormPanelBlock({ block, headingLevel }: FormPanelBlockProps): Re
   const isHidden = useContext(HiddenPart);
   const hiddenNow = useRef(isHidden);
   const noticeId = useId();
+  const isNoticeOpen = useRef(false);
   useEffect(() => {
     hiddenNow.current = isHidden;
-    if (!isHidden) toast.dismiss(noticeId);
-    return () => void toast.dismiss(noticeId);
+    return () => {
+      if (isNoticeOpen.current) toast.dismiss(noticeId);
+      isNoticeOpen.current = false;
+    };
   }, [isHidden, noticeId]);
 
   // ── Handlers ───────────────────────────────────────────────────────────
@@ -486,6 +489,7 @@ export function FormPanelBlock({ block, headingLevel }: FormPanelBlockProps): Re
               const form = renderLabel(block.title, t) || t("middag.ui.form.default_title");
               const text = t("middag.ui.form.refused_hidden", { form });
               toast.error(text, { id: noticeId, duration: Infinity });
+              isNoticeOpen.current = true;
             }
             // The transport types the errors as flat strings; the wire may carry rich
             // messages, which 'resolveFieldError' handles.
