@@ -38,12 +38,15 @@ export function TitledBlock({
   block,
   renderBlock,
   headingClassName,
+  nameAbove,
 }: {
   block: BlockDescriptor;
   renderBlock: (b: BlockDescriptor) => ReactElement | null;
   headingClassName?: string;
+  /** The name already shown over the block: a title equal to it is left out. */
+  nameAbove?: string;
 }): ReactElement {
-  const heading = useBlockHeading(block);
+  const heading = useBlockHeading(block, nameAbove);
   return (
     <>
       <BlockHeading {...heading} className={cn("mb-3", headingClassName)} />

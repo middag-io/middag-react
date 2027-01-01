@@ -13,6 +13,7 @@ import { CardGridBlock } from "@/base/blocks/CardGridBlock";
 import { DetailPanelBlock } from "@/base/blocks/DetailPanelBlock";
 import { FormPanelBlock } from "@/base/blocks/FormPanelBlock";
 import { MarkdownPanelBlock } from "@/base/blocks/MarkdownPanelBlock";
+import { TabsBlock } from "@/base/blocks/TabsBlock";
 import { DashboardLayout } from "@/base/layout/DashboardLayout";
 import { SidebarLayout } from "@/base/layout/SidebarLayout";
 import { StackLayout } from "@/base/layout/StackLayout";
@@ -101,6 +102,39 @@ describe("heading outline", () => {
         runOnly: { type: "rule", values: ["heading-order", "empty-heading"] },
       });
       expect(violations, name).toEqual([]);
+      cleanup();
+    }
+  });
+
+  it("puts the title of a block in a tab under the title of the tabs, or of the page", async () => {
+    const data = {
+      tabs: [{ id: "a", label: "People", blocks: [{ ...detail, type: "outline_detail" }] }],
+    };
+    data.tabs[0]!.blocks[0] = { ...data.tabs[0]!.blocks[0]!, title: "Person" };
+
+    for (const [title, expected] of [
+      [undefined, ["1 Page", "2 Person", "3 Who"]],
+      ["Records", ["1 Page", "2 Records", "3 Person", "4 Who"]],
+    ] as const) {
+      const { container } = render(
+        <I18nProvider>
+          <h1>Page</h1>
+          <StackLayout
+            layout={
+              {
+                template: "stack",
+                regions: { content: [{ type: "tabs", key: "tabs", title, data }] },
+              } as never
+            }
+            renderBlock={(b) => <TabsBlock key={b.key} block={b as never} />}
+          />
+        </I18nProvider>,
+      );
+      expect(outline()).toEqual(expected);
+      const { violations } = await axe.run(container, {
+        runOnly: { type: "rule", values: ["heading-order", "empty-heading"] },
+      });
+      expect(violations).toEqual([]);
       cleanup();
     }
   });

@@ -8,6 +8,9 @@
  * A tab is drawn when it is opened for the first time, and stays while another one
  * is open: hidden, out of the reach of the keyboard, and with what was typed in it.
  *
+ * A block of a tab shows its title and its subtitle, as in a layout. A title equal
+ * to the name of the tab is not drawn again.
+ *
  * @see DESIGN.md §P1 — Tabs
  */
 
@@ -22,6 +25,7 @@ import {
 
 import { HiddenPart } from "@/base/context/HiddenPart";
 import { UnsavedScope } from "@/base/context/UnsavedScope";
+import { TitledBlock } from "@/base/partials/BlockHeading";
 import { NavErrorBoundary } from "@/base/partials/NavErrorBoundary";
 import { SlidingTabsList } from "@/base/partials/SlidingTabsList";
 import { useThemeOverrides } from "@/base/theme/theme-context";
@@ -166,7 +170,15 @@ export function TabsBlock({ block }: BlockProps<TabsBlockData>): ReactElement {
               the type level. */}
           {opened.has(tab.id) && (
             <TabPart hidden={tab.id !== open} scope={scopeOf(tab.id)}>
-              {(tab.blocks as unknown as BlockDescriptor[]).map(renderInnerBlock)}
+              {(tab.blocks as unknown as BlockDescriptor[]).map((inner) => (
+                <div key={inner.key}>
+                  <TitledBlock
+                    block={inner}
+                    renderBlock={renderInnerBlock}
+                    nameAbove={renderLabel(tab.label, t)}
+                  />
+                </div>
+              ))}
             </TabPart>
           )}
         </TabsContent>
