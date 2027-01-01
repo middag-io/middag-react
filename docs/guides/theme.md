@@ -317,13 +317,25 @@ The CSS of a theme is in [Custom Themes](#custom-themes).
 | ------------------- | ------------------------------------------------ | ---------------------- | ----------------- |
 | `sidebar.width`     | any CSS length                                   | `16rem`                | `SidebarProvider` |
 | `sidebar.icon`      | any CSS length                                   | `3rem`                 | `SidebarProvider` |
-| `badge.variant`     | `default`, `outline`, `soft`                     | `default`              | Not yet           |
-| `badge.rounded`     | `true`, `false`                                  | `true`                 | Not yet           |
-| `button.size`       | `auto` (each place has its own), `default`, `sm` | `auto`                 | Not yet           |
+| `badge.variant`     | `default`, `outline`, `soft`                     | `default`              | `Badge`           |
+| `badge.rounded`     | `true`, `false`                                  | `true`                 | `Badge`           |
+| `button.size`       | `auto` (each place has its own), `default`, `sm` | `auto`                 | `Button`          |
 | `tabs.variant`      | `default`, `line`, `pill`                        | `line`                 | Not yet           |
 | `table.density`     | `compact`, `comfortable`, `spacious`             | `comfortable`          | Not yet           |
 | `table.stripedRows` | `true`, `false`                                  | `false`                | Not yet           |
 | `card.bordered`     | `true`, `false`                                  | `true`                 | Not yet           |
+
+What wins, in this order:
+
+1. **What the page asks for.** `<Button size="lg">` is large in every theme, and `<Badge variant="success">` is solid.
+2. **The theme.**
+3. **The place.** The library gives its own buttons and badges a size and a variant in `defaultSize` and `defaultVariant`, and they hold only when the theme has none. Use them in a component of your own that has to follow the theme.
+
+- `button.size` changes the buttons with text. A button with only an icon, and the smallest ones (`xs`), ask for their size and keep it.
+- `badge.variant` keeps the tone and changes the style: with `outline`, a `success` badge is `success-outline`, and with `soft` it is `success-light`.
+- `badge.rounded` set to `false` gives the small corner of the theme.
+- The color of a state and the focus are the same in every theme.
+- The contrast of your own colors is up to your CSS: check them in light and in dark mode, with 4.5:1 as the minimum for a text. A theme with no colors of its own has the default ones, which pass.
 
 A component of your own reads them with `useThemeOverrides()`, also outside a provider:
 

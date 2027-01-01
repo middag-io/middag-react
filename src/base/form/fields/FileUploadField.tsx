@@ -182,7 +182,7 @@ export function FileUploadField({
             <Button
               type="button"
               variant="outline"
-              size="sm"
+              defaultSize="sm"
               onClick={openFileDialog}
               disabled={disabled}
             >
@@ -238,7 +238,7 @@ export function FileUploadField({
               <Button
                 type="button"
                 variant="outline"
-                size="sm"
+                defaultSize="sm"
                 onClick={openFileDialog}
                 disabled={disabled}
               >

@@ -254,7 +254,7 @@ export function TimelineList({
       {/* Load more */}
       {hasMore && onLoadMore && (
         <div className="flex justify-center pt-2">
-          <Button variant="outline" size="sm" onClick={onLoadMore} disabled={isLoadingMore}>
+          <Button variant="outline" defaultSize="sm" onClick={onLoadMore} disabled={isLoadingMore}>
             {isLoadingMore ? (
               <>
                 <Spinner className="mr-2" />

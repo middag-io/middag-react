@@ -2,6 +2,8 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { Slot } from "radix-ui";
 
 import { cn } from "@/lib/utils";
+import { useThemeOverrides } from "@/base/theme/theme-context";
+import type { BadgeOverrides } from "@/base/theme/theme-registry";
 
 /**
  * Solid variants pair a fill with its `*-foreground` token; `*-light` and
@@ -57,6 +59,7 @@ const badgeVariants = cva(
       radius: {
         default: "rounded-4xl",
         full: "rounded-full",
+        small: "rounded-small",
       },
     },
     defaultVariants: {
@@ -67,20 +70,39 @@ const badgeVariants = cva(
   },
 );
 
+type BadgeVariant = NonNullable<VariantProps<typeof badgeVariants>["variant"]>;
+
 interface BadgeProps
   extends React.ComponentProps<"span">, VariantProps<typeof badgeVariants> {
   asChild?: boolean;
+  /** The variant of this place, when nobody asks for one in `variant`. The theme keeps its tone and changes its style. */
+  defaultVariant?: BadgeVariant;
+}
+
+/** The same tone in the style of the theme: `success` is `success-outline` or `success-light`. */
+function inStyle(variant: BadgeVariant, style: BadgeOverrides["variant"]): BadgeVariant {
+  if (style === "default") return variant;
+  const tone = variant.replace(/-(light|outline)$/, "");
+  const suffix = style === "outline" ? "outline" : "light";
+  // The neutral tones: the fill of `invert` cannot be read as a text in dark mode.
+  if (tone === "secondary" || tone === "outline" || tone === "invert")
+    return style === "outline" ? "outline" : "invert-light";
+  return `${tone === "default" ? "primary" : tone}-${suffix}` as BadgeVariant;
 }
 
 function Badge({
   className,
-  variant,
+  variant: asked,
+  defaultVariant = "default",
   size,
-  radius,
+  radius: askedRadius,
   asChild = false,
   ...props
 }: BadgeProps) {
   const Comp = asChild ? Slot.Root : "span";
+  const { badge } = useThemeOverrides();
+  const variant = asked === undefined ? inStyle(defaultVariant, badge.variant) : asked;
+  const radius = askedRadius === undefined && !badge.rounded ? "small" : askedRadius;
 
   return (
     <Comp

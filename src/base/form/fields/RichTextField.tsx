@@ -316,11 +316,11 @@ function LinkControl({ current }: { current: string | null }): ReactElement {
         )}
         <div className="flex justify-end gap-2">
           {current !== null && (
-            <Button type="button" variant="ghost" size="sm" onClick={() => applyLink(null)}>
+            <Button type="button" variant="ghost" defaultSize="sm" onClick={() => applyLink(null)}>
               {t("middag.ui.form.richtext_unlink")}
             </Button>
           )}
-          <Button type="button" size="sm" onClick={apply}>
+          <Button type="button" defaultSize="sm" onClick={apply}>
             {t("middag.ui.form.richtext_link_apply")}
           </Button>
         </div>

@@ -21,6 +21,7 @@ import { DataTable } from "../../src/base/partials/DataTable";
 import { registerDefaultCells } from "../../src/base/partials/DataTable/register-default-cells";
 import { MarkdownContent } from "../../src/base/partials/MarkdownContent";
 import { SlidingTabsList } from "../../src/base/partials/SlidingTabsList";
+import { MIDDAGThemeProvider, registerTheme } from "../../src/base/theme/theme-context";
 import { registerDefaultIcons } from "../../src/base/utils/register-default-icons";
 import { isolateCss } from "../../src/build/vite-plugin-css-isolate";
 import { I18nProvider } from "../../src/i18n/I18nProvider";
@@ -450,6 +451,7 @@ describe.each([
   describe("text and icons in the brand color", () => {
     const active = "#tabs [role=tab][data-state=active]";
     const link = "#table td a";
+    const badges = new Set(["#light", "#badge-outline"]);
     const texts = [
       active,
       link,
@@ -516,8 +518,9 @@ describe.each([
               },
               [text, primary] as const,
             );
-            // In dark mode the active tab is neutral, as it was.
-            if (text === active && mode === "dark") continue;
+            // In dark mode the active tab is neutral, as it was, and the badges
+            // have a rule and a test of their own.
+            if (mode === "dark" && (text === active || badges.has(text))) continue;
             if (color[0] !== color[1]) wrong.push(`${theme} ${mode} ${text}: ${color.join(" ")}`);
           }
         }
@@ -576,14 +579,49 @@ describe.each([
     }
   });
 
+  it("reads a badge in the primary color in dark mode, with any theme and with none", async (ctx) => {
+    if (!browser) return ctx.skip();
+    registerTheme({ id: "plain", badge: { variant: "outline" } });
+    const badge = createElement(Badge, { id: "themed" }, "New");
+    const markup = html(createElement(MIDDAGThemeProvider, { theme: "plain", children: badge }));
+    const wrong: string[] = [];
+    for (const isolated of [false, true]) {
+      await open({ isolated });
+      await page.evaluate((added) => {
+        document.querySelector(".middag-root > div")!.insertAdjacentHTML("beforeend", added);
+      }, markup);
+      for (const mark of ["both", "html class", "html attribute", "root attribute"] as const)
+        for (const on of ["body", "root"] as const)
+          for (const theme of ["", "theme-classic", "theme-middag", "theme-plain"]) {
+            await change({ dark: true, mark });
+            await page.evaluate(
+              ([name, place]) => {
+                const root = document.querySelector(".middag-root")!;
+                if (name) (place === "body" ? document.body : root).classList.add(name);
+              },
+              [theme, on],
+            );
+            for (const id of ["#themed", "#light", "#badge-outline"]) {
+              const { ratio, text } = await look(id);
+              const where = `${isolated ? "isolated" : "plain"} ${mark} ${theme || "none"} ${on} ${id}`;
+              if (ratio < 4.5) wrong.push(`${where}: ${ratio.toFixed(2)}`);
+              // The cyan of middag reads as it is.
+              if (theme === "theme-middag" && text !== "4,196,217") wrong.push(`${where}: ${text}`);
+            }
+          }
+    }
+    expect(wrong).toEqual([]);
+  });
+
   it("leaves the host alone when its class has theme- in it, and follows a registered theme", async (ctx) => {
     if (!browser) return ctx.skip();
     const host = `
-      :root { --color-primary: rgb(200, 0, 100); --color-background: rgb(250, 240, 230); }
+      :root { --color-primary: rgb(200, 0, 100); --color-background: rgb(250, 240, 230);
+        --radius-small: 1px; --elevation-default: 1px 1px red; --highlight-1-text: red; }
       body { background: var(--color-background); }
       #host { background: var(--color-primary); color: #fff; }`;
     const ocean = `
-      .theme-ocean { --primary: rgb(10, 90, 60); }
+      .theme-ocean { --primary: rgb(10, 90, 60); --radius: 20px; --highlight-1: rgb(10, 90, 60); }
       :root.dark .theme-ocean, [data-theme="dark"] .theme-ocean,
       :where(.middag-root.theme-ocean, .theme-ocean .middag-root)[data-theme="dark"] { --primary: rgb(120, 220, 180); }`;
     const wrong: string[] = [];
@@ -593,6 +631,14 @@ describe.each([
     ])
       for (const dark of [false, true]) {
         await open({ dark, sheets });
+        const tokens = () =>
+          page.evaluate(() =>
+            ["--radius-small", "--elevation-default", "--highlight-1-text"].map((token) =>
+              getComputedStyle(document.body).getPropertyValue(token),
+            ),
+          );
+        const before = await tokens();
+        if (sheets[0] !== host) expect(before).toEqual(["1px", "1px 1px red", "red"]);
         await page.evaluate(() => {
           document.body.className = "home wp-theme-twentytwentyfive wp-child-theme-x";
           document.body.insertAdjacentHTML("beforeend", '<button id="host">Host</button>');
@@ -603,7 +649,22 @@ describe.each([
         if (fill !== "200,0,100") wrong.push(`${where} button of the host: ${fill}`);
         if ((await back()) !== "rgb(250, 240, 230)") wrong.push(`${where} page: ${await back()}`);
 
+        if ((await tokens()).join() !== before.join()) wrong.push(`${where} ${await tokens()}`);
+
         await page.evaluate(() => document.body.classList.add("theme-ocean"));
+        const derived = await page.evaluate(() => {
+          const probe = document.createElement("i");
+          probe.style.cssText =
+            "border-radius: var(--radius-small); color: var(--highlight-1-text)";
+          document.querySelector(".middag-root")!.append(probe);
+          const { borderTopLeftRadius: radius, color } = getComputedStyle(probe);
+          // The same color, mixed by hand.
+          probe.style.color = `color-mix(in oklab, rgb(10, 90, 60) 58%, ${document.documentElement.classList.contains("dark") ? "white" : "black"})`;
+          const same = getComputedStyle(probe).color === color;
+          probe.remove();
+          return `${radius} ${same}`;
+        });
+        if (derived !== "10px true") wrong.push(`${where} tokens of the theme: ${derived}`);
         const own = await look("#button");
         if (own.fill !== (dark ? "120,220,180" : "10,90,60"))
           wrong.push(`${where} registered theme: ${own.fill}`);
@@ -635,6 +696,59 @@ describe.each([
   const link = "#table td a";
   const font = (selector: string) =>
     page.evaluate((sel) => getComputedStyle(document.querySelector(sel)!).fontFamily, selector);
+
+  it("reads every badge in every style of a theme, and leaves room to touch a small button", async (ctx) => {
+    if (!browser) return ctx.skip();
+    registerTheme({
+      id: "lined",
+      badge: { variant: "outline", rounded: false },
+      button: { size: "sm" },
+    });
+    registerTheme({ id: "gentle", badge: { variant: "soft" } });
+    const tones = [
+      "default",
+      "secondary",
+      "success",
+      "warning",
+      "destructive",
+      "info",
+      "invert",
+    ] as const;
+    const styles = ["lined", "gentle"].map((theme) =>
+      html(
+        createElement(
+          MIDDAGThemeProvider,
+          { theme, children: null },
+          ...tones.map((tone) =>
+            createElement(Badge, { key: tone, id: `${theme}-${tone}`, defaultVariant: tone }, tone),
+          ),
+          createElement(Button, { key: "button", id: `${theme}-button` }, "Save"),
+        ),
+      ),
+    );
+    await open({ isolated: true });
+    await page.evaluate(
+      (markup) => {
+        document.querySelector(".middag-root > div")!.insertAdjacentHTML("beforeend", markup);
+      },
+      `<div class="text-foreground">${styles.join("")}</div>`,
+    );
+    const low: string[] = [];
+    for (const theme of THEMES)
+      for (const dark of [false, true]) {
+        await change({ theme, on: "root", dark });
+        for (const style of ["lined", "gentle"])
+          for (const tone of tones) {
+            const { ratio } = await look(`#${style}-${tone}`);
+            if (ratio < 4.5) low.push(`${theme} ${dark} ${style} ${tone}: ${ratio.toFixed(2)}`);
+          }
+      }
+    expect(low).toEqual([]);
+    const height = await page.evaluate(
+      () => document.getElementById("lined-button")!.getBoundingClientRect().height,
+    );
+    expect(height).toBe(32);
+  });
 
   describe("a table under the rule of Moodle 5.3", () => {
     // theme/boost/scss/moodle/undo.scss, compiled.

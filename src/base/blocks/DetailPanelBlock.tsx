@@ -164,7 +164,7 @@ function SectionActionButton({ action }: { action: Action }): ReactElement {
     <>
       <Button
         {...buttonPropsForIntent(action.intent, "outline")}
-        size="sm"
+        defaultSize="sm"
         onClick={handleClick}
         disabled={action.disabled || action.loading}
       >
@@ -242,7 +242,7 @@ function CopyReportButton({ text }: { text: string }): ReactElement {
 
   return (
     <div className="flex justify-end">
-      <Button variant="outline" size="sm" onClick={handleCopy}>
+      <Button variant="outline" defaultSize="sm" onClick={handleCopy}>
         <HugeiconsIcon icon={copied ? CheckmarkCircle01Icon : Copy01Icon} className="icon-sm" />
         {copied ? t("middag.ui.detail_panel.copied") : t("middag.ui.detail_panel.copy_report")}
       </Button>

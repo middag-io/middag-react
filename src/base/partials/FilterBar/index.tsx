@@ -94,11 +94,11 @@ export function FilterBar({
               {t("middag.ui.filter.add")}
             </button>
           ) : (
-            <Button variant="outline" size="sm" aria-expanded={open} className="gap-2">
+            <Button variant="outline" defaultSize="sm" aria-expanded={open} className="gap-2">
               <HugeiconsIcon icon={FilterIcon} className="icon-sm" />
               {t("middag.ui.filter.button")}
               {appliedCount > 0 && (
-                <Badge variant="secondary" className="type-body-sm ml-1 h-5 px-1.5">
+                <Badge defaultVariant="secondary" className="type-body-sm ml-1 h-5 px-1.5">
                   {appliedCount}
                 </Badge>
               )}
@@ -242,7 +242,7 @@ export function FilterBar({
           <div className="flex justify-end">
             <Button
               variant="ghost"
-              size="sm"
+              defaultSize="sm"
               onClick={() => {
                 onClearAll();
                 setOpen(false);
@@ -261,7 +261,7 @@ export function FilterBar({
             const filter = filters.find((f) => f.key === key);
             const displayValue = Array.isArray(value) ? value.join(", ") : value;
             return (
-              <Badge key={key} variant="secondary" className="gap-1 pr-1">
+              <Badge key={key} defaultVariant="secondary" className="gap-1 pr-1">
                 <span className="type-body-sm">
                   {filter?.label ?? key}: {displayValue}
                 </span>

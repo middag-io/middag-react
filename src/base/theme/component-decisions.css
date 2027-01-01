@@ -90,11 +90,24 @@
   border: var(--border-width, 1px) solid color-mix(in oklab, currentColor 35%, transparent) !important;
 }
 
-/* Classic dark: the primary (blue-grey) is under 4.5:1 as the text of the
- * -light and -outline badges. Lightens only the text of those badges. */
-.dark .middag-root .theme-classic [data-slot="badge"].text-primary,
-[data-theme="dark"] .middag-root .theme-classic [data-slot="badge"].text-primary {
-  color: color-mix(in oklab, var(--_brand-text, var(--primary)) 55%, white) !important;
+/* Dark: the default primary (blue-grey), also the one of classic, is under 4.5:1
+ * as the text of the -light and -outline badges. Lightens only the text of those
+ * badges, with any theme and with none. The primary of middag already reads: it
+ * keeps its color. The closest theme class decides. */
+.theme-classic {
+  --_badge-primary: 55%;
+}
+.theme-middag {
+  --_badge-primary: 100%;
+}
+.dark .middag-root [data-slot="badge"].text-primary,
+[data-theme="dark"] .middag-root [data-slot="badge"].text-primary,
+.middag-root[data-theme="dark"] [data-slot="badge"].text-primary {
+  color: color-mix(
+    in oklab,
+    var(--_brand-text, var(--primary)) var(--_badge-primary, 55%),
+    white
+  ) !important;
 }
 
 /* The dot of a chosen radio is filled with the color of its text. */

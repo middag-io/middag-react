@@ -155,7 +155,7 @@ export function ActivityTimelineBlock({
                     ) : (
                       <Button
                         variant="ghost"
-                        size="sm"
+                        defaultSize="sm"
                         className="type-body-sm mt-1 h-auto px-2 py-0.5"
                         onClick={() => handleMarkRead(entry.markReadHref!, entry.id)}
                       >
@@ -173,7 +173,7 @@ export function ActivityTimelineBlock({
         <li className="flex justify-center pt-2">
           <Button
             variant="ghost"
-            size="sm"
+            defaultSize="sm"
             onClick={handleLoadMore}
             // Not `disabled`: a browser takes the focus from a disabled button.
             aria-disabled={isLoadingMore || undefined}

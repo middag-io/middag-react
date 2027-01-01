@@ -39,7 +39,7 @@ export function LogEntry({ line }: { line: ParsedLogLine }): ReactElement {
   return (
     <div className="group hover:bg-accent/30 type-code-block flex items-start gap-2 px-3 py-1.5">
       <Badge
-        variant={getSeverityVariant(line.level)}
+        defaultVariant={getSeverityVariant(line.level)}
         size="xs"
         className="mt-0.5 shrink-0 font-mono"
       >
