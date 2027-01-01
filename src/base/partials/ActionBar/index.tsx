@@ -81,7 +81,7 @@ export function ActionBar({
             key={action.id}
             data-testid={actionTestId(action.id)}
             {...buttonPropsForIntent(action.intent, "outline")}
-            size="sm"
+            defaultSize="sm"
             onClick={() => handleAction(action)}
             disabled={isLoading || action.disabled || action.loading}
           >

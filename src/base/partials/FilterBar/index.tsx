@@ -94,7 +94,7 @@ export function FilterBar({
               {t("middag.ui.filter.add")}
             </button>
           ) : (
-            <Button variant="outline" size="sm" aria-expanded={open} className="gap-2">
+            <Button variant="outline" defaultSize="sm" aria-expanded={open} className="gap-2">
               <HugeiconsIcon icon={FilterIcon} className="icon-sm" />
               {t("middag.ui.filter.button")}
               {appliedCount > 0 && (
@@ -242,7 +242,7 @@ export function FilterBar({
           <div className="flex justify-end">
             <Button
               variant="ghost"
-              size="sm"
+              defaultSize="sm"
               onClick={() => {
                 onClearAll();
                 setOpen(false);

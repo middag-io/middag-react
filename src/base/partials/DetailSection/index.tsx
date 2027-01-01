@@ -215,7 +215,7 @@ function Section({ section }: { section: DetailSectionSection }): ReactElement {
           <Heading className="flex">
             <Button
               variant="ghost"
-              size="sm"
+              defaultSize="sm"
               onClick={() => setCollapsed(!collapsed)}
               aria-expanded={expanded}
               aria-controls={contentId}

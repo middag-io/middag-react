@@ -160,7 +160,7 @@ function ActionCard({ item }: { item: ActionGridBlockData["items"][number] }): R
             is what the flag exists to prevent. */}
         <Button
           {...buttonPropsForIntent(item.intent, "outline")}
-          size="sm"
+          defaultSize="sm"
           className="w-full"
           onClick={handleClick}
           disabled={item.disabled === true || item.loading === true}

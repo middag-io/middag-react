@@ -60,7 +60,7 @@ export function FormSection({
             <Button
               type="button"
               variant="ghost"
-              size="sm"
+              defaultSize="sm"
               onClick={() => !hasErrors && setCollapsed(!collapsed)}
               aria-expanded={expanded}
               aria-controls={contentId}
