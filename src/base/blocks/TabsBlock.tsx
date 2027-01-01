@@ -126,14 +126,14 @@ export function TabsBlock({ block }: BlockProps<TabsBlockData>): ReactElement {
       <SlidingTabsList
         variant="line"
         className="border-border w-full justify-start border-b"
-        indicatorClassName="bg-primary"
+        indicatorClassName="bg-(--text-color-primary)"
       >
         {tabs.map((tab) => (
           <TabsTrigger
             key={tab.id}
             value={tab.id}
             disabled={tab.disabled ?? false}
-            className="data-[state=active]:text-primary data-[state=active]:after:bg-primary type-body disabled:opacity-disabled px-4 py-3 disabled:pointer-events-none data-[state=active]:font-medium"
+            className="data-[state=active]:text-primary type-body disabled:opacity-disabled px-4 py-3 disabled:pointer-events-none data-[state=active]:font-medium data-[state=active]:after:bg-(--text-color-primary)"
           >
             {renderLabel(tab.label, t)}
             <UnsavedMark scope={scopeOf(tab.id)} />

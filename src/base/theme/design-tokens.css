@@ -339,7 +339,19 @@
  * --_away-from-text is the opposite of that text: a hover moves the fill toward
  * it, so the contrast only grows. With no brand both are invalid, and every
  * reader falls back to the theme's own tokens. A browser without relative
- * colors keeps those tokens too. The `--_` names are private. */
+ * colors keeps those tokens too. The `--_` names are private.
+ *
+ * Text IN the brand color (--text-color-primary, what text-primary reads) is a
+ * shade of the brand that reads on the library's own surfaces, 4.5:1 or more: a
+ * light brand is darkened in light mode, a dark one is lightened in dark mode,
+ * and a brand that already reads is left as it is. */
+:root {
+  --_dark: 0;
+}
+.dark,
+[data-theme="dark"] {
+  --_dark: 1;
+}
 @supports (color: color(from white xyz-d65 calc(x * clamp(0, y, 1)) y z / 1)) {
   :root,
   [class*="theme-"],
@@ -353,6 +365,14 @@
       from var(--middag-brand-foreground, var(--_on-brand)) xyz-d65
         calc(0.9505 * var(--_white-if-dark)) var(--_white-if-dark)
         calc(1.089 * var(--_white-if-dark)) / 1
+    );
+    --_darken: max(var(--_dark), min(1, 0.125 / max(y, 0.0001)));
+    --_lighten: calc(var(--_dark) * max(0, (0.29 - y) / (1 - min(y, 0.99))));
+    --_brand-text: color(
+      from var(--middag-brand) xyz-d65
+        calc(x * var(--_darken) * (1 - var(--_lighten)) + 0.9505 * var(--_lighten))
+        calc(y * var(--_darken) * (1 - var(--_lighten)) + var(--_lighten))
+        calc(z * var(--_darken) * (1 - var(--_lighten)) + 1.089 * var(--_lighten)) / 1
     );
   }
 }

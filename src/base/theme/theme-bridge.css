@@ -40,6 +40,7 @@
     var(--_on-brand, var(--primary-foreground))
   );
   --_primary-away: var(--_away-from-text);
+  --text-color-primary: var(--_brand-text, var(--color-primary));
   --color-primary-subtle: var(--primary-subtle);
   --color-primary-muted: var(--primary-muted);
 
@@ -140,6 +141,7 @@
     var(--_on-brand, var(--primary-foreground))
   );
   --_primary-away: var(--_away-from-text);
+  --text-color-primary: var(--_brand-text, var(--color-primary));
   --color-primary-subtle: var(--primary-subtle);
   --color-primary-muted: var(--primary-muted);
   --color-secondary: var(--secondary);

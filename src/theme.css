@@ -32,6 +32,7 @@
     --middag-brand-foreground,
     var(--_on-brand, var(--primary-foreground))
   );
+  --text-color-primary: var(--_brand-text, var(--color-primary));
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);

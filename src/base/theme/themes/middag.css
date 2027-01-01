@@ -243,6 +243,19 @@
   --highlight-9: #8a8fa8;
 }
 
+/* The brand color of the page, where the browser can calculate the text on it.
+   Without that the theme keeps its own cyan in light mode. */
+@supports (color: color(from white xyz-d65 calc(x * clamp(0, y, 1)) y z / 1)) {
+  .theme-middag {
+    --color-primary: var(--middag-brand, var(--primary));
+    --color-primary-foreground: var(
+      --middag-brand-foreground,
+      var(--_on-brand, var(--primary-foreground))
+    );
+    --_primary-away: var(--_away-from-text);
+  }
+}
+
 /* Apply the font on the theme element itself (the variable alone does not
    change the inherited font). */
 .theme-middag {
