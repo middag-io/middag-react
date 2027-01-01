@@ -67,6 +67,9 @@ export function DashboardLayout({ layout, renderBlock }: LayoutProps): ReactElem
   const contentBlocks = regions.content ?? [];
   const asideBlocks = regions.aside ?? [];
   const hasAside = asideBlocks.length > 0;
+  // With a title in the row, a number that is a link fills its cell too, so the
+  // cards stay aligned. Without one the row is as it was.
+  const titledRow = metricsBlocks.some((block) => block.title || block.subtitle);
 
   // A page whose aside holds a short list of facets wants less room than one
   // holding a chart. The contract carries a name rather than a length so the
@@ -92,19 +95,23 @@ export function DashboardLayout({ layout, renderBlock }: LayoutProps): ReactElem
       <div className={hasAside ? `grid grid-cols-1 gap-6 ${ratio}` : "grid grid-cols-1 gap-6"}>
         <div className="space-y-6">
           {metricsBlocks.length > 0 && (
-            <StatRow columns={metricsBlocks.length <= 3 ? 3 : 4}>
-              {metricsBlocks.map((block) =>
-                // A block with its own title is the cell of the grid, so the
-                // cards of the row stay aligned.
-                drawsOwnTitle(block.type) ? (
-                  <TitledBlock key={block.key} block={block} renderBlock={renderBlock} />
-                ) : (
-                  <div key={block.key} className="flex flex-col *:last:flex-1">
-                    <TitledBlock block={block} renderBlock={renderBlock} />
-                  </div>
-                ),
-              )}
-            </StatRow>
+            <div
+              className={titledRow ? "[&>*>a]:flex [&>*>a]:flex-col [&>*>a>*]:flex-1" : undefined}
+            >
+              <StatRow columns={metricsBlocks.length <= 3 ? 3 : 4}>
+                {metricsBlocks.map((block) =>
+                  // A block with its own title is the cell of the grid, so the
+                  // cards of the row stay aligned.
+                  drawsOwnTitle(block.type) ? (
+                    <TitledBlock key={block.key} block={block} renderBlock={renderBlock} />
+                  ) : (
+                    <div key={block.key} className="flex flex-col *:last:flex-1">
+                      <TitledBlock block={block} renderBlock={renderBlock} />
+                    </div>
+                  ),
+                )}
+              </StatRow>
+            </div>
           )}
           {contentBlocks.map((block) => (
             <BlockCard key={block.key} block={block} renderBlock={renderBlock} />

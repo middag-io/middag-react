@@ -91,7 +91,7 @@ export function MetricCardBlock({ block }: BlockProps<MetricCardBlockData>): Rea
   const cardContent = (
     <Card
       className={cn(
-        "duration-normal flex-1 gap-3 py-4 transition-shadow",
+        "duration-normal gap-3 py-4 transition-shadow",
         opens && "hover:bg-accent/50 hover:shadow-raised cursor-pointer",
       )}
     >
@@ -136,7 +136,6 @@ export function MetricCardBlock({ block }: BlockProps<MetricCardBlockData>): Rea
               href={data.href}
               // The name of the link is its whole content, so it starts with the heading.
               aria-label={[title, subtitle, ariaLabel].filter(Boolean).join(". ")}
-              className="flex h-full flex-col"
             >
               {cardContent}
             </PageLink>
