@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import "../setup";
 
 import { EmptyStateBlock } from "@/base/blocks/EmptyStateBlock";
+import { FormPanelBlock } from "@/base/blocks/FormPanelBlock";
 import { MarkdownPanelBlock } from "@/base/blocks/MarkdownPanelBlock";
 import { MetricCardBlock } from "@/base/blocks/MetricCardBlock";
 import { DashboardLayout } from "@/base/layout/DashboardLayout";
@@ -197,4 +198,50 @@ describe("the subtitle of the page", () => {
     expect(empty.replace(/id="[^"]*"/g, "")).toBe(bare.replace(/id="[^"]*"/g, ""));
     expect(document.querySelector('[data-slot="page-subtitle"]')).toBeNull();
   });
+});
+
+describe("what a title does not change", () => {
+  const form = (extra: Record<string, unknown>) =>
+    block("form_panel", extra, {
+      schema: [{ kind: "field", key: "name", component: "text", props: { label: "Name" } }],
+      action: "/save",
+      method: "post",
+      values: {},
+      errors: {},
+      meta: {},
+    });
+
+  it("keeps the name a screen reader hears for a form", () => {
+    render(
+      <I18nProvider>
+        <FormPanelBlock block={form({ title: "Class data", subtitle: "For students" }) as never} />
+      </I18nProvider>,
+    );
+    expect(screen.getByRole("form").getAttribute("aria-label")).toBe("Class data");
+  });
+
+  it.each([
+    ["sidebar", SidebarLayout, "main"],
+    ["dashboard", DashboardLayout, "content"],
+  ] as const)("keeps the width of the side column (%s)", (_, Layout, main) => {
+    const columns = (extra: Record<string, unknown>) => {
+      const regions = { [main]: [block("probe", extra)], aside: [block("probe", extra)] };
+      const { container } = drawRegions(Layout, regions);
+      const grid = container.querySelector('[class*="grid-cols-["]')!.className;
+      cleanup();
+      return grid;
+    };
+    expect(columns({ title: "A very long title ".repeat(8), subtitle: "More" })).toBe(columns({}));
+  });
+
+  function drawRegions(Layout: typeof StackLayout, regions: Record<string, BlockDescriptor[]>) {
+    return render(
+      <I18nProvider>
+        <Layout
+          layout={{ template: "x", regions } as unknown as LayoutDescriptor}
+          renderBlock={renderBlock}
+        />
+      </I18nProvider>,
+    );
+  }
 });
