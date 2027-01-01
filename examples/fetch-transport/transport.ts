@@ -174,7 +174,8 @@ export function createFetchTransport(first: Page) {
         } else {
           if (history === "push" && !same) {
             window.history.pushState({ entry: ++entry }, "", page.url);
-          } else if (history !== "none") {
+          } else if (history !== "none" || !same) {
+            // What loads again may be sent to another page: the address is of that one.
             window.history.replaceState({ entry }, "", page.url);
           }
           show(page, same && options.preserveState === true);
