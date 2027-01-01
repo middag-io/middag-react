@@ -103,7 +103,7 @@ When the session ends, the server answers with another page, such as the one of 
 
 When the text is undone, the page loads again by itself.
 
-While the notice is there, no part of the page loads again: another person may be signed in by then, and their data would come to this screen.
+While the notice is there, no part of the page loads again: another person may be signed in by then, and their data would come to this screen. The same is for the requests that the library makes outside the connector, such as the search of an entity field and the form of an editable panel: none goes out, and the answer to one that was on its way is dropped. A screen of yours has it too when it asks with `trackedFetch`, whose promise then rejects with an `AbortError`. **A `fetch` of your own is not covered.**
 
 **Who is signed in is asked before a save.** The person may come back from the other tab and save, but it may also be another person, on the same browser. So, after the notice, the page asks the server for the props `auth` and `csrfToken` before it sends anything, and compares `auth.id` with the one that the page had:
 

@@ -13,7 +13,7 @@ import { acceptSave } from "@/base/hooks/useUnsavedChanges";
 import type { Size } from "@/contracts/generated";
 import type { PanelRecord } from "@/lib/actions/panel-record";
 import type { PanelSource } from "@/lib/actions/resolve-action-target";
-import { trackedFetch } from "@/lib/host-pending";
+import { areFetchesHeld, trackedFetch } from "@/lib/host-pending";
 import { router } from "@/lib/transport";
 
 interface EditablePanelProviderProps {
@@ -145,7 +145,10 @@ export function EditablePanelProvider({ config, children }: EditablePanelProvide
         if (!cancelled) setDescriptor(json);
       })
       .catch(() => {
-        if (!cancelled) setDescriptor(null);
+        if (cancelled) return;
+        // The notice of the session is on the screen, and nothing comes for this panel.
+        if (areFetchesHeld()) close();
+        else setDescriptor(null);
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -154,7 +157,7 @@ export function EditablePanelProvider({ config, children }: EditablePanelProvide
     return () => {
       cancelled = true;
     };
-  }, [isOpen, selectedId, endpoint]);
+  }, [isOpen, selectedId, endpoint, close]);
 
   const submit = useCallback(
     (values: Record<string, unknown>) => {

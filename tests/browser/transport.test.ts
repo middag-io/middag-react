@@ -1389,7 +1389,8 @@ describe.each(ENGINES)("in %s", (engine, type) => {
       const shown = await page.locator("body").innerText();
       expect(shown).toContain("row of 1");
       expect(shown).not.toContain("row of 2");
-      expect(shown).not.toContain("Person 2");
+      // Nor to what the components read of the page.
+      expect(await page.evaluate(() => window.person)).toBe("Person 1");
       await keepsBoth();
 
       await tell("person/1");
@@ -1398,6 +1399,55 @@ describe.each(ENGINES)("in %s", (engine, type) => {
       // And the table goes on.
       await log();
       await settles(async () => (await log()).some(({ only }) => only === "contract"), true);
+    });
+
+    it("asks nothing outside the connector either, until the notice goes away", async () => {
+      const search = async (text: string) => {
+        const field = page.getByLabel("who", { exact: true });
+        await field.click();
+        await field.fill(text);
+      };
+      const asked = async () =>
+        (await log())
+          .map(({ path }) => path.replace(/^\/.\/|\?.*/g, ""))
+          .filter((one) => one === "people" || one === "panel");
+      // By the keyboard: the notice may be over the row.
+      const opensRow = () => button("Open").first().press("Enter");
+
+      const isShown = async () => /(result|panel) of/.test(await page.locator("body").innerText());
+
+      // This one is on its way when the notice comes, with the list open.
+      await first().fill("mine");
+      await second().fill("mine too");
+      await search("slow");
+      await settles(asked, ["people"]);
+      await tell("session/load");
+      await notice(MAYBE).waitFor();
+      await tell("person/2");
+      await tell("answer-saves");
+      await page.waitForTimeout(400);
+      expect(await isShown()).toBe(false);
+
+      await search("a");
+      await opensRow();
+      await page.waitForTimeout(900);
+      expect(await asked()).toEqual([]);
+      expect(await isShown()).toBe(false);
+      // Neither one is waiting for what does not come.
+      expect(await page.locator(".animate-spin").count()).toBe(0);
+      await keepsBoth();
+
+      await page.keyboard.press("Escape");
+      await tell("person/1");
+      await save();
+      await settles(saved, [{ title: "mine", person: "1" }]);
+      await notice(MAYBE).waitFor({ state: "detached" });
+      await search("b");
+      await seen("result of 1");
+      await page.keyboard.press("Escape");
+      await opensRow();
+      await seen("panel of 1");
+      expect(errors).toEqual([]);
     });
 
     it("does not save when nobody is signed in where somebody was", async () => {

@@ -19,6 +19,8 @@ declare global {
     finished: string[];
     /** The token of the page that the components have. */
     csrfToken?: string;
+    /** Who the page says that is signed in. */
+    person?: string;
   }
 }
 
@@ -26,10 +28,15 @@ window.router = router;
 window.finished = [];
 
 export function Page() {
-  const { props } = usePage<{ contract: PageContract; csrfToken?: string }>();
+  const { props } = usePage<{
+    contract: PageContract;
+    csrfToken?: string;
+    auth?: { name: string } | null;
+  }>();
 
   useEffect(() => {
     window.csrfToken = props.csrfToken;
+    window.person = props.auth?.name;
   });
   useEffect(() => router.on("finish", ({ outcome }) => void window.finished.push(outcome)), []);
 
