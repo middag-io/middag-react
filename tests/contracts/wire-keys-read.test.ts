@@ -53,8 +53,6 @@ const IGNORED: Record<string, string> = {
   "DenseTableColumnDef.options": "no cell of the Community client has options",
   "DenseTablePagination.lastPage":
     "the Community client derives the last page from total and perPage",
-  "RichStatusValue.icon":
-    "a state is drawn with its words and its color (docs/guides/contracts.md#not-drawn)",
   "DetailPanelBlockData.columns": "the panel draws one field in each line",
   "CardGridBlockData.variant": "every card is the common card, the only variant the contract names",
   "ActivityTimelineBlockData.limit": "the Community client renders every entry it receives",

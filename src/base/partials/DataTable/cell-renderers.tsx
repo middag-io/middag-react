@@ -12,7 +12,7 @@ import { useMemo, type ReactElement } from "react";
 import { Cancel01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 
-import { getIcon } from "@/base/utils/icons";
+import { getIcon, hasIcon } from "@/base/utils/icons";
 import { formatTimestamp } from "@/base/utils/time";
 import { resolveTone, toneStyle, type KnownTone } from "@/base/utils/tone";
 import type {
@@ -197,10 +197,17 @@ export function RichStatusCell({ value }: CellRendererProps): ReactElement {
   return (
     <span
       className={cn(
-        "rounded-round type-body-sm inline-flex items-center px-2 py-0.5 leading-none font-medium",
+        "rounded-round type-body-sm inline-flex items-center gap-1 px-2 py-0.5 leading-none font-medium",
         pillClass,
       )}
     >
+      {data.icon && hasIcon(data.icon) && (
+        <HugeiconsIcon
+          icon={getIcon(data.icon) as unknown as IconSvgElement}
+          className="icon-xs shrink-0"
+          aria-hidden="true"
+        />
+      )}
       {renderLabel(data.label, t)}
     </span>
   );
