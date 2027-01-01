@@ -50,7 +50,10 @@ export interface VisitOptions {
    * stays on the page: see `arrived`.
    */
   onAccepted?: () => void;
-  /** Another visit took its place, or `signal` stopped it. */
+  /**
+   * Another visit took its place, `signal` stopped it, or the page stayed when
+   * the server answered a reload with another one: see `sentAway`.
+   */
   onCancel?: () => void;
   onProgress?: (progress?: VisitProgress) => void;
   /** Always the last one, whatever the outcome. */
@@ -75,6 +78,14 @@ export interface TransportEvents {
    * when the server refused the values.
    */
   arrived: { url: string; go: () => void; stay: () => void };
+  /**
+   * What only loads this page or a part of it again was answered with another
+   * page, at `url`, such as the one of the sign-in after the session ended.
+   * Nothing changed on the screen yet. A listener that returns `false` keeps the
+   * page as it is, and the request ends there, with `onCancel` and `onFinish`.
+   * Never told while a save is on its way: that page is not opened then.
+   */
+  sentAway: { url: string };
   finish: { outcome: "completed" | "interrupted" | "failed" };
   /** Another page is on the screen. */
   navigate: Record<string, never>;

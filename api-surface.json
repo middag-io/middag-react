@@ -1834,7 +1834,7 @@
             },
             "TransportEvents": {
               "kind": "interface",
-              "signature": "arrived: { url: string; go: () => void; stay: () => void; }; before: { url: string; method: VisitMethod; partial: boolean; again: () => void; }; finish: { outcome: \"completed\" | \"interrupted\" | \"failed\"; }; httpException: { status: number; }; navigate: Record<string, never>; networkError: { error: Error; }; outdated: { method: VisitMethod; partial: boolean; }; start: Record<string, never>"
+              "signature": "arrived: { url: string; go: () => void; stay: () => void; }; before: { url: string; method: VisitMethod; partial: boolean; again: () => void; }; finish: { outcome: \"completed\" | \"interrupted\" | \"failed\"; }; httpException: { status: number; }; navigate: Record<string, never>; networkError: { error: Error; }; outdated: { method: VisitMethod; partial: boolean; }; sentAway: { url: string; }; start: Record<string, never>"
             },
             "TransportListener": {
               "kind": "type",
