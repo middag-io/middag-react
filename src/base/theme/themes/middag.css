@@ -179,6 +179,7 @@
   --color-foreground: var(--foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --_primary-away: initial;
   --color-primary-subtle: var(--primary-subtle);
   --color-primary-muted: var(--primary-muted);
   --color-secondary: var(--secondary);
@@ -257,6 +258,12 @@
 .dark .theme-middag,
 [data-theme="dark"] .theme-middag,
 :where(.middag-root.theme-middag, .theme-middag .middag-root)[data-theme="dark"] {
+  --color-primary: var(--middag-brand, var(--primary));
+  --color-primary-foreground: var(
+    --middag-brand-foreground,
+    var(--_on-brand, var(--primary-foreground))
+  );
+  --_primary-away: var(--_away-from-text);
   --primary: var(--middag-cyan);
   --primary-foreground: var(--middag-cyan-950);
   --primary-subtle: oklch(0.26 0.05 208);

@@ -107,7 +107,7 @@
   color: var(--warning-foreground) !important;
 }
 .middag-root .bg-primary.text-white {
-  color: var(--primary-foreground) !important;
+  color: var(--color-primary-foreground) !important;
 }
 .middag-root [data-slot="field"][data-invalid="true"] {
   color: var(--destructive-text, var(--destructive)) !important;
@@ -214,7 +214,8 @@
  * 4.5:1 (middag-react#206). The fill at rest does not change. The direction
  * is a token per fill (--button-hover-mix-*), black by default; a theme sets
  * white where that fill carries dark text (only in the theme files, like
- * --icon-button-hover; the warning fill always has dark text).
+ * --icon-button-hover; the warning fill always has dark text). With a
+ * --middag-brand the direction follows the text on it (design-tokens.css).
  * Specificity: after the isolate pass the ReUI hover utilities
  * (hover:bg-primary/90, hover:bg-destructive/90) and the dark:bg-destructive/60
  * fill read (0,6,0) and !important, so these rules repeat [data-slot] to read
@@ -224,7 +225,7 @@
   background-color: color-mix(
     in oklab,
     var(--color-primary),
-    var(--button-hover-mix-primary, black) 10%
+    var(--_primary-away, var(--button-hover-mix-primary, black)) 10%
   ) !important;
 }
 .middag-root [data-slot="button"][data-slot][data-slot][data-variant="destructive"]:hover {

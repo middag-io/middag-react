@@ -469,6 +469,23 @@ html .middag-root[data-middag-scope="middag_account"] {
 
 The `--middag-brand` custom property is special: the Tailwind `@theme` block maps `--color-primary` to `var(--middag-brand, var(--primary))`, so setting `--middag-brand` overrides the primary color without touching the base token. The library never declares `--middag-brand`, so a value set on `:root` still reaches every plugin; set it on one plugin's root to brand that plugin only.
 
+#### Text on the brand color {#brand-foreground}
+
+The text on the brand color (the main button, a solid badge, the chosen day of a calendar) follows `--middag-brand` by itself: the library calculates black or white, with a contrast of 4.5:1 or more on any solid color, in light and in dark mode. The hover of the button moves the fill away from that text.
+
+`--middag-brand-foreground` is optional. When the page sets it, it wins over the calculated color, and the hover follows it. The library does not check its contrast. Set it in the same place as `--middag-brand`, on `:root` or on one plugin's root:
+
+```css
+html .middag-root[data-middag-scope="middag_account"] {
+  --middag-brand: #ffd500;
+  --middag-brand-foreground: #1a1a1a; /* optional */
+}
+```
+
+- With no `--middag-brand`, the text is `--primary-foreground`, as the theme sets it.
+- The theme `middag`, with its class on the root or in a build with `cssIsolate`, ignores both variables in light mode and follows them in dark mode.
+- The calculation uses relative colors: Chrome and Edge 119, Firefox 128, Safari 18. An older browser keeps the text color and the hover of the theme, and `--middag-brand-foreground` still sets the text there.
+
 PHP injection example:
 
 ```php
