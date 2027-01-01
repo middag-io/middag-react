@@ -4,6 +4,10 @@ Get up and running with MIDDAG React UI in under five minutes.
 
 ## Quick Start (recommended) {#quick-start}
 
+::: warning While 2.0.0 is not stable
+The wizard prepares a project of the 0.x line. To use the release candidate, [install it by hand](#release-candidate).
+:::
+
 Run the wizard from your plugin project root:
 
 ```bash
@@ -44,6 +48,16 @@ You should see a working admin page with a "Setup Complete" metric card and an e
 ::: tip What's next after the wizard?
 The generated `mock/hello-contract.ts` is your starting point. Edit it to match your plugin's real pages, then connect to your backend. See [CLI docs](/cli) for all available commands.
 :::
+
+## Installing the release candidate {#release-candidate}
+
+While 2.0.0 is not stable, ask for `@rc` on both packages. Without it npm does not bring the current candidate, and `@middag-io/react` alone installs the 0.x line, which has no connector.
+
+```bash
+npm install @middag-io/react@rc @middag-io/react-inertia@rc @inertiajs/react @inertiajs/core react react-dom
+```
+
+Then call `connect()` of your host before `createInertiaApp()`, and put `<InertiaProvider>` inside `<App>`. The whole entry file is in [The Connector](/guides/transport#inertia).
 
 ## Manual Install {#manual-install}
 

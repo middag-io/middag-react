@@ -15,6 +15,8 @@ Shared React UI library for the MIDDAG ecosystem. Consumed by Moodle and WordPre
 
 ### Quick start (recommended)
 
+> While 2.0.0 is not stable, the wizard prepares a project of the 0.x line: [install the release candidate by hand](docs/getting-started.md#release-candidate).
+
 ```bash
 npx create-middag-ui
 ```
