@@ -17,7 +17,6 @@
  * is MIDDAG's own — the host doesn't use Tailwind dark: prefix).
  *
  * @see host-theme-detector.ts — read-only host detection
- * @see useHostTheme.ts — React hook with live observation
  */
 
 import { detectHostTheme, type DetectedTheme } from "@/base/theme/host-theme-detector";

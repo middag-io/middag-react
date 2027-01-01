@@ -267,21 +267,23 @@ Import the theme CSS file after `style.css`:
 ```ts
 // In your main entry point
 import "@middag-io/react/style.css";
-import "@middag-io/react/themes/enterprise.css"; // or classic, soft, midnight
+import "@middag-io/react/themes/middag.css"; // or classic; the others come with the PRO package
 ```
 
 Apply the theme class on `<body>` (so portals like toasts and modals also pick it up):
 
 ```ts
-document.body.classList.add("theme-enterprise");
+document.body.classList.add("theme-middag");
 ```
+
+The class also works on the `.middag-root` element. In both places `classic` and `middag` show their own colors in light and in dark mode, when the theme file loads **after** `style.css`. In the other order the dark colors are not guaranteed. With no theme class, the page has the default tokens of this guide.
 
 Or use the exported constants:
 
 ```ts
 import { THEME_CLASSES } from "@middag-io/react";
 
-document.body.classList.add(THEME_CLASSES.enterprise); // "theme-enterprise"
+document.body.classList.add(THEME_CLASSES.middag); // "theme-middag"
 ```
 
 ### Multiple themes with runtime switching
@@ -424,13 +426,16 @@ Create named theme variants by nesting token overrides under a class:
 }
 
 :root.dark .theme-ocean,
-[data-theme="dark"] .theme-ocean {
+[data-theme="dark"] .theme-ocean,
+:where(.middag-root.theme-ocean, .theme-ocean .middag-root)[data-theme="dark"] {
   --primary: oklch(0.65 0.14 230);
   --primary-foreground: oklch(0.1 0.01 230);
   --background: oklch(0.12 0.01 230);
   --sidebar: oklch(0.1 0.02 230);
 }
 ```
+
+The third selector is needed: the library writes `data-theme="dark"` on the `.middag-root` element, and without it that element goes back to the default dark tokens when the class is on `<body>`.
 
 Apply it to `<body>` so portals (toasts, modals) also pick up the tokens:
 
@@ -448,10 +453,10 @@ If you use Tailwind v4 `@theme` with `var()` references, custom theme classes ne
 
 ## Example: WordPress Plugin Theme {#wordpress-plugin-theme}
 
-The `middag-account` WordPress plugin overrides the default Figtree font and injects a brand color. The plugin's PHP enqueues a stylesheet that sets:
+A WordPress plugin can override the default Figtree font and inject a brand color. Its PHP enqueues a stylesheet that sets:
 
 ```css
-html .middag-root[data-middag-scope="middag_account"] {
+html .middag-root[data-middag-scope="your_plugin"] {
   /* Override the font stack to match WordPress admin */
   --font-sans:
     -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell,
@@ -463,6 +468,23 @@ html .middag-root[data-middag-scope="middag_account"] {
 ```
 
 The `--middag-brand` custom property is special: the Tailwind `@theme` block maps `--color-primary` to `var(--middag-brand, var(--primary))`, so setting `--middag-brand` overrides the primary color without touching the base token. The library never declares `--middag-brand`, so a value set on `:root` still reaches every plugin; set it on one plugin's root to brand that plugin only.
+
+#### Text on the brand color {#brand-foreground}
+
+The text on the brand color (the main button, a solid badge, the chosen day of a calendar) follows `--middag-brand` by itself: the library calculates black or white, with a contrast of 4.5:1 or more on any solid color, in light and in dark mode. The hover of the button moves the fill away from that text.
+
+`--middag-brand-foreground` is optional. When the page sets it, it wins over the calculated color, and the hover follows it. The library does not check its contrast. Set it in the same place as `--middag-brand`, on `:root` or on one plugin's root:
+
+```css
+html .middag-root[data-middag-scope="your_plugin"] {
+  --middag-brand: #ffd500;
+  --middag-brand-foreground: #1a1a1a; /* optional */
+}
+```
+
+- With no `--middag-brand`, the text is `--primary-foreground`, as the theme sets it.
+- The theme `middag`, with its class on the root or in a build with `cssIsolate`, ignores both variables in light mode and follows them in dark mode.
+- The calculation uses relative colors: Chrome and Edge 119, Firefox 128, Safari 18. An older browser keeps the text color and the hover of the theme, and `--middag-brand-foreground` still sets the text there.
 
 PHP injection example:
 
@@ -515,18 +537,18 @@ Two plugins on one host page, from one vendor or several and on different versio
 
 ```ts
 // vite.config.ts of the plugin
-cssIsolate({ scope: "local_middag" }); // the plugin's component name
+cssIsolate({ scope: "local_yourplugin" }); // the plugin's component name
 ```
 
 ```html
-<div class="middag-root" data-middag-scope="local_middag">…</div>
+<div class="middag-root" data-middag-scope="local_yourplugin">…</div>
 ```
 
-- Every rule, the token blocks and Tailwind's `@layer theme` land on `.middag-root[data-middag-scope="local_middag"]` (specificity (0,2,0)). The stable class stays, so a host rule on `.middag-root` still matches every plugin.
+- Every rule, the token blocks and Tailwind's `@layer theme` land on `.middag-root[data-middag-scope="local_yourplugin"]` (specificity (0,2,0)). The stable class stays, so a host rule on `.middag-root` still matches every plugin.
 - Rules about the host page stay global: a selector that starts at the document with a qualifier or a combinator (`body.middag-active #middag-app`, `html.x …`, `body > …`) is not scoped. To keep any other rule global, precede it with `/*! middag-isolate: global */`.
 - The appearance switch is global: `html.dark` (or `.dark` on an ancestor) and `data-theme="dark"`. Each plugin's tokens read it inside their scope.
 - Portals mount into `#middag-portals-<scope>`, which carries the scope and the theme of the same plugin's root.
-- A host overrides one plugin's tokens with `html .middag-root[data-middag-scope="local_middag"] { … }`, and its dark values with `html.dark .middag-root[data-middag-scope="local_middag"] { … }`. Both win whatever the load order.
+- A host overrides one plugin's tokens with `html .middag-root[data-middag-scope="local_yourplugin"] { … }`, and its dark values with `html.dark .middag-root[data-middag-scope="local_yourplugin"] { … }`. Both win whatever the load order.
 - The host calls `registerMountElement(el)` with the element it passes to `createRoot`, and the scope is read from it.
 
 The full contract is in `API-STABILITY.md` (The root contract).

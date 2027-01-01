@@ -321,7 +321,7 @@
 
 /* ── Radius scale ────────────────────────────────────────────────────────────
  * Four steps derived from each theme's base radius (--radius), so every theme keeps
- * its character. Which step a component uses is decided per component. The older
+ * its character. Which step a component uses is decided per component. The
  * fixed scale (--radius-sm … --radius-2xl, rounded-sm …) keeps working.
  * Also declared on the theme class, so the math uses the active theme's --radius. */
 :root,
@@ -331,6 +331,30 @@
   --radius-medium: var(--radius);
   --radius-large: calc(var(--radius) * 1.5);
   --radius-round: 9999px;
+}
+/* ── Text on the brand color ─────────────────────────────────────────────────
+ * --middag-brand is any color, so the text on it is calculated: white when the
+ * relative luminance of the brand is under 0.179, black otherwise (4.5:1 or
+ * more on every solid color). --middag-brand-foreground, set by the page, wins.
+ * --_away-from-text is the opposite of that text: a hover moves the fill toward
+ * it, so the contrast only grows. With no brand both are invalid, and every
+ * reader falls back to the theme's own tokens. A browser without relative
+ * colors keeps those tokens too. The `--_` names are private. */
+@supports (color: color(from white xyz-d65 calc(x * clamp(0, y, 1)) y z / 1)) {
+  :root,
+  [class*="theme-"],
+  .middag-root {
+    --_white-if-dark: clamp(0, (0.179 - y) * 1000000, 1);
+    --_on-brand: color(
+      from var(--middag-brand) xyz-d65 calc(0.9505 * var(--_white-if-dark)) var(--_white-if-dark)
+        calc(1.089 * var(--_white-if-dark)) / 1
+    );
+    --_away-from-text: color(
+      from var(--middag-brand-foreground, var(--_on-brand)) xyz-d65
+        calc(0.9505 * var(--_white-if-dark)) var(--_white-if-dark)
+        calc(1.089 * var(--_white-if-dark)) / 1
+    );
+  }
 }
 @utility rounded-small {
   border-radius: var(--radius-small);

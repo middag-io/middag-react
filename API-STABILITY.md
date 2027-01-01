@@ -67,7 +67,11 @@ a MAJOR of the family.
 
 The CSS entries are a contract too, at the level of the documented token names
 and the root contract below: a token documented on the docs site is removed
-only in a MAJOR. The internal class names a component renders are not a
+only in a MAJOR. That includes the two brand variables, which the library reads
+and never declares: `--middag-brand`, the brand color, and
+`--middag-brand-foreground`, the color of the text on it. The second one is
+optional and wins over the color that the library calculates. A custom property
+whose name starts with `--_` is private. The internal class names a component renders are not a
 contract.
 
 ### The root contract
