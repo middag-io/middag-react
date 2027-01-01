@@ -1050,7 +1050,7 @@ export function DataTable<TData extends object>({
               onClick={() => handleBulkAction(action.id)}
               disabled={action.disabled || action.loading}
               aria-busy={action.loading || undefined}
-              className="rounded-small type-body-sm bg-primary-foreground/10 hover:bg-primary-foreground/20 focus-visible:bg-primary-foreground/20 focus-visible:ring-primary-foreground/70 inline-flex items-center px-3 py-1 font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-60"
+              className="rounded-small type-body-sm focus-visible:ring-primary-foreground/70 inline-flex items-center bg-[color-mix(in_oklab,var(--_primary-away,var(--color-primary-foreground))_10%,transparent)] px-3 py-1 font-medium transition-colors hover:bg-[color-mix(in_oklab,var(--_primary-away,var(--color-primary-foreground))_20%,transparent)] focus-visible:bg-[color-mix(in_oklab,var(--_primary-away,var(--color-primary-foreground))_20%,transparent)] focus-visible:ring-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-60"
             >
               {action.loading && <Spinner className="icon-sm mr-2" />}
               {renderLabel(action.label, t)}
@@ -1061,7 +1061,7 @@ export function DataTable<TData extends object>({
               setRowSelection({});
               table.toggleAllPageRowsSelected(false);
             }}
-            className="rounded-small type-body-sm bg-primary-foreground/10 hover:bg-primary-foreground/20 focus-visible:bg-primary-foreground/20 focus-visible:ring-primary-foreground/70 ml-auto px-3 py-1 font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none"
+            className="rounded-small type-body-sm focus-visible:ring-primary-foreground/70 ml-auto bg-[color-mix(in_oklab,var(--_primary-away,var(--color-primary-foreground))_10%,transparent)] px-3 py-1 font-medium transition-colors hover:bg-[color-mix(in_oklab,var(--_primary-away,var(--color-primary-foreground))_20%,transparent)] focus-visible:bg-[color-mix(in_oklab,var(--_primary-away,var(--color-primary-foreground))_20%,transparent)] focus-visible:ring-2 focus-visible:outline-none"
           >
             {t("middag.ui.table.clear_selection")}
           </button>

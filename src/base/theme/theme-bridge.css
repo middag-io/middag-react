@@ -35,7 +35,11 @@
 
   /* Primary */
   --color-primary: var(--middag-brand, var(--primary));
-  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-foreground: var(
+    --middag-brand-foreground,
+    var(--_on-brand, var(--primary-foreground))
+  );
+  --_primary-away: var(--_away-from-text);
   --color-primary-subtle: var(--primary-subtle);
   --color-primary-muted: var(--primary-muted);
 
@@ -131,7 +135,11 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-primary: var(--middag-brand, var(--primary));
-  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-foreground: var(
+    --middag-brand-foreground,
+    var(--_on-brand, var(--primary-foreground))
+  );
+  --_primary-away: var(--_away-from-text);
   --color-primary-subtle: var(--primary-subtle);
   --color-primary-muted: var(--primary-muted);
   --color-secondary: var(--secondary);
