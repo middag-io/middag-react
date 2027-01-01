@@ -20,13 +20,6 @@ export type {
   FormFieldValidation,
 } from "@/contracts/generated";
 
-export interface FormFieldEntityOption {
-  value: string;
-  label: string;
-  subtitle?: string;
-  avatarUrl?: string;
-}
-
 // ── Empty state (shared by blocks with empty states) ────────────────────────
 
 export type { EmptyStateDef } from "@/contracts/generated";

@@ -60,7 +60,7 @@ function engineFiles() {
     banner +
     [
       'export * from "./types.js";',
-      'export {\n  pageContractSchemaCore,\n  fragmentSchemaCore,\n  sharedPropsSchemaCore,\n  pagePropsSchemaCore,\n} from "./schemas.js";',
+      'export {\n  PageContractSchema,\n  FragmentSchema,\n  SharedPropsSchema,\n  PagePropsSchema,\n} from "./schemas.js";',
       "",
     ].join("\n");
   return files;

@@ -12,6 +12,7 @@
 import { describe, expect, it } from "vitest";
 
 import type {
+  Action,
   ActionGridBlockData,
   ActivityTimelineBlockData,
   CardGridBlockData,
@@ -30,7 +31,6 @@ import type {
   Breadcrumb,
   ContractPageProps,
   LayoutDescriptor,
-  PageAction,
   PageContract,
   PageMeta,
 } from "@/contracts/page-contract";
@@ -56,7 +56,7 @@ const FULL_PAGE_META: PageMeta = {
       target: { kind: "link", href: "/create" },
       icon: "plus",
     },
-  ] satisfies PageAction[],
+  ] satisfies Action[],
 };
 
 const FULL_CONTRACT: PageContract = {

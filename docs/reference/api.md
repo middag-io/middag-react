@@ -369,7 +369,7 @@ interface PageMeta {
   badge?: PageBadge;
   favoritable?: boolean;
   breadcrumbs?: Breadcrumb[];
-  actions?: PageAction[];
+  actions?: Action[];
   filterTabs?: PageFilterTab[];
   activeFilterTab?: string;
 }
@@ -381,7 +381,7 @@ interface BlockDescriptor<TData = Record<string, unknown>> {
   variant?: string;
   title?: string;
   subtitle?: string;
-  actions?: PageAction[];
+  actions?: Action[];
   meta?: Record<string, unknown>;
   // Reserved meta keys:
   //   fullBleed: boolean -- skip horizontal padding (edge-to-edge)
@@ -558,16 +558,30 @@ interface Breadcrumb {
   external?: boolean;
 }
 
-interface PageAction {
+interface Action {
   id: string;
-  label: string;
+  label: Label;
+  target: ActionTarget;
   intent: ActionIntent;
-  href?: string;
-  method?: ActionMethod;
   icon?: string;
   confirmation?: ActionConfirmation;
-  disabled?: boolean;
+  capability?: string;
+  disabled?: true;
+  loading?: true;
 }
+
+type ActionTarget =
+  | { kind: "link"; href: string; external?: true }
+  | { kind: "request"; endpoint: string; method: HttpMethod }
+  | {
+      kind: "panel";
+      size?: Size;
+      entity?: { type: string; id: string | number };
+      endpoint?: string;
+      submitEndpoint?: string;
+      submitMethod?: "post" | "put" | "patch";
+    }
+  | { kind: "modal"; blocks: BlockDescriptor[]; title?: Label; size?: Size };
 
 interface InspectorData {
   endpoint: string;

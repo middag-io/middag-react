@@ -10,7 +10,7 @@ The wire contract (the shape of `PageContract`, its blocks, actions, fields, sha
 
 The TypeScript types and Zod schemas are generated from the published JSON Schemas, so they match the wire reference by construction:
 
-- `PageContract`, `PageMeta`, `LayoutDescriptor` and `BlockDescriptor` are exported from `@middag-io/react`. They are the generated wire types with `data` made generic (`BlockDescriptor<TData>`) and actions narrowed to the client's `PageAction`.
+- `PageContract`, `PageMeta`, `LayoutDescriptor` and `BlockDescriptor` are exported from `@middag-io/react`. They are the generated wire types with `data` made generic (`BlockDescriptor<TData>`) and actions narrowed to the client's `Action`.
 - `SharedProps` (with `theme`, `auth`, `navigation`, `flash`) is exported from `@middag-io/react` as well.
 - The generated files are not edited by hand; they are refreshed from the schemas.
 

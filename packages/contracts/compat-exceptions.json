@@ -490,5 +490,187 @@
       }
     ],
     "reason": "A label that was only a string is now a Label: a string, as before, or a Translatable. Every payload that the old schema accepted still validates, and the client translates each of these labels. The producer accepted the same change in v2.0.0-rc.14. The contract version stays \"2\"."
+  },
+  {
+    "producerTag": "v2.0.0-rc.18",
+    "accept": [
+      {
+        "path": "FormFieldNode.oneOf[9].component",
+        "change": "const undefined -> \"date\""
+      },
+      {
+        "path": "FormFieldNode.oneOf[9].component",
+        "change": "enum narrowed to a const"
+      },
+      {
+        "path": "FormFieldNode.oneOf[9].props",
+        "change": "$ref #/$defs/FieldPropsBase -> (none)"
+      },
+      {
+        "path": "FormFieldNode.oneOf[10].component",
+        "change": "const \"duration\" -> \"datetime\""
+      },
+      {
+        "path": "FormFieldNode.oneOf[10].props.allOf[1].units",
+        "change": "property removed"
+      },
+      {
+        "path": "FormFieldNode.oneOf[10].props.allOf[1].defaultUnit",
+        "change": "property removed"
+      },
+      {
+        "path": "FormFieldNode.oneOf[11].component",
+        "change": "const \"file\" -> undefined"
+      },
+      {
+        "path": "FormFieldNode.oneOf[11].props",
+        "change": "$ref (none) -> #/$defs/FieldPropsBase"
+      },
+      {
+        "path": "FormFieldNode.oneOf[12].component",
+        "change": "const \"entity_picker\" -> \"duration\""
+      },
+      {
+        "path": "FormFieldNode.oneOf[12].props.allOf[0]",
+        "change": "$ref #/$defs/OptionFieldProps -> #/$defs/FieldPropsBase"
+      },
+      {
+        "path": "FormFieldNode.oneOf[12].props.allOf[1].autocompleteHref",
+        "change": "property removed"
+      },
+      {
+        "path": "FormFieldNode.oneOf[12].props.allOf[1].autocompleteMinChars",
+        "change": "property removed"
+      },
+      {
+        "path": "FormFieldNode.oneOf[12].props.allOf[1].entityDisplayField",
+        "change": "property removed"
+      },
+      {
+        "path": "FormFieldNode.oneOf[12].props.allOf[1].entitySubtitleField",
+        "change": "property removed"
+      },
+      {
+        "path": "FormFieldNode.oneOf[12].props.allOf[1].entityAvatarField",
+        "change": "property removed"
+      },
+      {
+        "path": "FormFieldNode.oneOf[13].component",
+        "change": "const \"phone\" -> \"file\""
+      },
+      {
+        "path": "FormFieldNode.oneOf[13].props.allOf[1].defaultCountry",
+        "change": "property removed"
+      },
+      {
+        "path": "FormFieldNode.oneOf[13].props.allOf[1].fixedCountry",
+        "change": "property removed"
+      },
+      {
+        "path": "FormFieldNode.oneOf[14].component",
+        "change": "const \"document\" -> \"autocomplete\""
+      },
+      {
+        "path": "FormFieldNode.oneOf[14].props",
+        "change": "$ref (none) -> #/$defs/OptionFieldProps"
+      },
+      {
+        "path": "FormFieldNode.oneOf[15].component",
+        "change": "const \"currency\" -> \"entity_picker\""
+      },
+      {
+        "path": "FormFieldNode.oneOf[15].props.allOf[0]",
+        "change": "$ref #/$defs/FieldPropsBase -> #/$defs/OptionFieldProps"
+      },
+      {
+        "path": "FormFieldNode.oneOf[15].props.allOf[1].currency",
+        "change": "property removed"
+      },
+      {
+        "path": "FormFieldNode.oneOf[15].props.allOf[1].currencyLocale",
+        "change": "property removed"
+      },
+      {
+        "path": "FormFieldNode.oneOf[16].component",
+        "change": "const \"slug\" -> \"phone\""
+      },
+      {
+        "path": "FormFieldNode.oneOf[16].props.allOf[1].sourceField",
+        "change": "property removed"
+      },
+      {
+        "path": "FormFieldNode.oneOf[16].props.allOf[1].prefix",
+        "change": "property removed"
+      },
+      {
+        "path": "FormFieldNode.oneOf[17].component",
+        "change": "const \"tags\" -> \"document\""
+      },
+      {
+        "path": "FormFieldNode.oneOf[17].props.allOf[1].maxTags",
+        "change": "property removed"
+      },
+      {
+        "path": "FormFieldNode.oneOf[18].component",
+        "change": "const \"rating\" -> \"currency\""
+      },
+      {
+        "path": "FormFieldNode.oneOf[18].props.allOf[1].maxRating",
+        "change": "property removed"
+      },
+      {
+        "path": "FormFieldNode.oneOf[19].component",
+        "change": "const \"date_range\" -> \"slug\""
+      },
+      {
+        "path": "FormFieldNode.oneOf[19].props.allOf[1].operator",
+        "change": "property removed"
+      },
+      {
+        "path": "FormFieldNode.oneOf[20].component",
+        "change": "const \"hidden\" -> \"tags\""
+      },
+      {
+        "path": "FormFieldNode.oneOf[20].props",
+        "change": "$ref #/$defs/FieldPropsBase -> (none)"
+      },
+      {
+        "path": "FormFieldNode.oneOf[21].component",
+        "change": "const \"static\" -> \"rating\""
+      },
+      {
+        "path": "FormFieldNode.oneOf[21].props",
+        "change": "$ref #/$defs/FieldPropsBase -> (none)"
+      },
+      {
+        "path": "FormFieldNode.oneOf[22].component",
+        "change": "const \"header\" -> \"date_range\""
+      },
+      {
+        "path": "FormFieldNode.oneOf[22].props",
+        "change": "allOf added"
+      },
+      {
+        "path": "FormFieldNode.oneOf[22].props.label",
+        "change": "property removed"
+      },
+      {
+        "path": "FormFieldNode.oneOf[23].component",
+        "change": "const undefined -> \"hidden\""
+      },
+      {
+        "path": "FormFieldNode.oneOf[23].component",
+        "change": "enum narrowed to a const"
+      },
+      {
+        "path": "FormFieldNode.oneOf[24].component",
+        "change": "const \"autocomplete\" -> \"static\""
+      },
+      {
+        "path": "FormFieldNode.oneOf[24].props",
+        "change": "$ref #/$defs/OptionFieldProps -> #/$defs/FieldPropsBase"
+      }
+    ],
+    "reason": "datetime gets a branch of its own in FormFieldNode, so that date and datetime each declare their own format. The gate compares the branches of a union by position, so every branch after it reads as changed. Compared by component, only date and datetime change: min and max of each now refuse the format of the other and a day that is not in the calendar."
   }
 ]
