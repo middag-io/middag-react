@@ -262,7 +262,7 @@ Lookup of the library's strings: server strings > bundled strings (`en`, `pt-BR`
 | Prop            | Type                     | Required | Description                                                                                                                         |
 | --------------- | ------------------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `children`      | `ReactNode`              | Yes      | Child components that can access translation functions.                                                                             |
-| `asyncResolver` | `AsyncStringResolver`    | No       | Optional async function to resolve translation keys not in the pre-loaded strings.                                                  |
+| `asyncResolver` | `HostStringResolver`     | No       | Optional async function that `useHostString` asks for a host string not in the pre-loaded ones.                                     |
 
 See [Providers Guide](/guides/providers) and [i18n Guide](/guides/i18n) for details.
 

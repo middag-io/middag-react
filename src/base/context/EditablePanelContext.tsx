@@ -101,10 +101,10 @@ export interface EditablePanelContextValue {
 
 // ── Context ──────────────────────────────────────────────────────────────────
 //
-// The Community engine owns the editable-panel CONTEXT and PROVIDER (unlike the
-// inspector: this primitive is fully free). Blocks
-// (DenseTable) call useEditablePanel() and degrade gracefully to the disabled
-// no-op default when a page ships no `editablePanel` config.
+// The Community engine owns the editable-panel CONTEXT and PROVIDER, which is
+// not so for the inspector: this primitive is fully free. Blocks (DenseTable)
+// call useEditablePanel() and degrade gracefully to the disabled no-op default
+// when a page ships no `editablePanel` config.
 
 export const EditablePanelContext = createContext<EditablePanelContextValue>({
   selectedId: null,
