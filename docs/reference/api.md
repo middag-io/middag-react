@@ -36,7 +36,7 @@ function registerDefaults(): void;
 Registers all built-in shells, layouts, and block types. Idempotent — safe to call multiple times.
 
 ::: warning IIFE consumers
-WordPress and other IIFE consumers should NOT call `registerDefaults()`. It pulls in lazy-loaded blocks (FlowEditor, FormBuilder, etc.) that include heavy dependencies (@xyflow/react, @dnd-kit). With `inlineDynamicImports: true`, these end up in the bundle even if unused. Use [selective registration](#selective-registration) instead.
+WordPress and other IIFE consumers should NOT call `registerDefaults()`. It pulls in every standard block, and their heavy dependencies (@dnd-kit, react-hook-form, zod). With `inlineDynamicImports: true`, these end up in the bundle even if unused. Use [selective registration](#selective-registration) instead.
 :::
 
 ### registerShell(key, component)
