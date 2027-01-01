@@ -7,9 +7,9 @@
  * strips the keys it does not know, so a newer producer does not break a page.
  */
 
-import { PageContractSchema } from "@/contracts/generated";
+import { PageContractSchema as pageContractSchema } from "@/contracts/generated";
 
-export const pageContractSchema = PageContractSchema;
+export { pageContractSchema };
 
 export type PageContractValidationError = {
   field: string;
