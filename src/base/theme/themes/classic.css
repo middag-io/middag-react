@@ -4,7 +4,7 @@
  * The default MIDDAG design language. Warm neutral base (hue 286), dark
  * blue-charcoal primary, generous radii, comfortable density.
  *
- * This file exists for symmetry with other named themes (enterprise, soft).
+ * This file exists for symmetry with the other themes.
  * It re-declares the token values from tokens.css so that consumers can
  * apply `.theme-classic` alongside other theme classes for explicit switching.
  *

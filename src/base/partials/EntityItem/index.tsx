@@ -127,14 +127,20 @@ export function EntityItem({
             );
             const intentProps = buttonPropsForIntent(action.intent, "outline");
             return action.href ? (
-              <Button key={action.id} {...intentProps} size="sm" disabled={action.disabled} asChild>
+              <Button
+                key={action.id}
+                {...intentProps}
+                defaultSize="sm"
+                disabled={action.disabled}
+                asChild
+              >
                 <PageLink href={action.href}>{content}</PageLink>
               </Button>
             ) : (
               <Button
                 key={action.id}
                 {...intentProps}
-                size="sm"
+                defaultSize="sm"
                 disabled={action.disabled}
                 onClick={action.onClick}
               >

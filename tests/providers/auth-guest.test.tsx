@@ -23,11 +23,11 @@ function GuestConsumer() {
     <div>
       <span data-testid="user">{user ? user.name : "guest"}</span>
       <span data-testid="authed">{String(isAuthenticated)}</span>
-      <span data-testid="can-manage">{String(can("local/middag:manage"))}</span>
-      <Can capability="local/middag:manage">
+      <span data-testid="can-manage">{String(can("local/yourplugin:manage"))}</span>
+      <Can capability="local/yourplugin:manage">
         <span data-testid="can-gate">visible</span>
       </Can>
-      <Cannot capability="local/middag:manage">
+      <Cannot capability="local/yourplugin:manage">
         <span data-testid="cannot-gate">guest-visible</span>
       </Cannot>
     </div>
@@ -76,7 +76,7 @@ describe("AuthProvider guest tolerance", () => {
         id: 7,
         name: "Ada",
         email: "ada@middag.io",
-        capabilities: ["local/middag:manage"],
+        capabilities: ["local/yourplugin:manage"],
       },
       theme: {},
       locale: "en",

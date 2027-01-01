@@ -89,10 +89,14 @@
  * Built on each theme's shadow scale, so the MIDDAG theme keeps its tinted
  * shadows and dark mode its heavier ones. Declared on every theme class too:
  * a custom property on :root would resolve with the :root shadows only.
+ * Outside the app root, here and below, only the two themes of this package
+ * count: a host has classes like `wp-theme-x` on its body (theme-bridge.css).
  * Sunken and default have no shadow (a transparent one, so the value still
  * composes with Tailwind's ring and inset shadows). */
 :root,
-[class*="theme-"],
+.theme-classic,
+.theme-middag,
+:where(.middag-root) [class*="theme-"],
 .middag-root {
   --elevation-sunken: 0 0 #0000; /* below the page: wells, kanban columns */
   --elevation-default: 0 0 #0000; /* the page and flat cards: border, no shadow */
@@ -325,7 +329,9 @@
  * fixed scale (--radius-sm … --radius-2xl, rounded-sm …) keeps working.
  * Also declared on the theme class, so the math uses the active theme's --radius. */
 :root,
-[class*="theme-"],
+.theme-classic,
+.theme-middag,
+:where(.middag-root) [class*="theme-"],
 .middag-root {
   --radius-small: calc(var(--radius) * 0.5);
   --radius-medium: var(--radius);
@@ -339,10 +345,24 @@
  * --_away-from-text is the opposite of that text: a hover moves the fill toward
  * it, so the contrast only grows. With no brand both are invalid, and every
  * reader falls back to the theme's own tokens. A browser without relative
- * colors keeps those tokens too. The `--_` names are private. */
+ * colors keeps those tokens too. The `--_` names are private.
+ *
+ * Text IN the brand color (--text-color-primary, what text-primary reads) is a
+ * shade of the brand that reads on the library's own surfaces, 4.5:1 or more: a
+ * light brand is darkened in light mode, a dark one is lightened in dark mode,
+ * and a brand that already reads is left as it is. */
+:root {
+  --_dark: 0;
+}
+.dark,
+[data-theme="dark"] {
+  --_dark: 1;
+}
 @supports (color: color(from white xyz-d65 calc(x * clamp(0, y, 1)) y z / 1)) {
   :root,
-  [class*="theme-"],
+  .theme-classic,
+  .theme-middag,
+  :where(.middag-root) [class*="theme-"],
   .middag-root {
     --_white-if-dark: clamp(0, (0.179 - y) * 1000000, 1);
     --_on-brand: color(
@@ -353,6 +373,14 @@
       from var(--middag-brand-foreground, var(--_on-brand)) xyz-d65
         calc(0.9505 * var(--_white-if-dark)) var(--_white-if-dark)
         calc(1.089 * var(--_white-if-dark)) / 1
+    );
+    --_darken: max(var(--_dark), min(1, 0.125 / max(y, 0.0001)));
+    --_lighten: calc(var(--_dark) * max(0, (0.29 - y) / (1 - min(y, 0.99))));
+    --_brand-text: color(
+      from var(--middag-brand) xyz-d65
+        calc(x * var(--_darken) * (1 - var(--_lighten)) + 0.9505 * var(--_lighten))
+        calc(y * var(--_darken) * (1 - var(--_lighten)) + var(--_lighten))
+        calc(z * var(--_darken) * (1 - var(--_lighten)) + 1.089 * var(--_lighten)) / 1
     );
   }
 }
@@ -391,7 +419,9 @@
  * (outline) and text (text on subtle, at least 4.5:1). Declared on the theme class so
  * they use the active theme's background and mode. */
 :root,
-[class*="theme-"],
+.theme-classic,
+.theme-middag,
+:where(.middag-root) [class*="theme-"],
 .middag-root {
   --highlight-1-subtle: color-mix(in oklab, var(--highlight-1) 16%, var(--background));
   --highlight-1-border: color-mix(in oklab, var(--highlight-1) 45%, var(--background));
@@ -422,10 +452,14 @@
   --highlight-9-text: color-mix(in oklab, var(--highlight-9) 58%, black);
 }
 .dark,
-.dark [class*="theme-"],
+.dark .theme-classic,
+.dark .theme-middag,
+.dark :where(.middag-root) [class*="theme-"],
 .dark .middag-root,
 [data-theme="dark"],
-[data-theme="dark"] [class*="theme-"],
+[data-theme="dark"] .theme-classic,
+[data-theme="dark"] .theme-middag,
+[data-theme="dark"] :where(.middag-root) [class*="theme-"],
 [data-theme="dark"] .middag-root {
   --highlight-1-text: color-mix(in oklab, var(--highlight-1) 58%, white);
   --highlight-2-text: color-mix(in oklab, var(--highlight-2) 58%, white);

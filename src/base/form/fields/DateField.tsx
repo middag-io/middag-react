@@ -208,7 +208,7 @@ export function DateField({
           )}
 
           <div className="border-border flex justify-between border-t px-3 py-2">
-            <Button type="button" variant="ghost" size="sm" onClick={handleClear}>
+            <Button type="button" variant="ghost" defaultSize="sm" onClick={handleClear}>
               {t("middag.ui.form.date_clear")}
             </Button>
           </div>

@@ -171,7 +171,7 @@ export function PageActionButton({ action }: { action: Action }): ReactElement {
     !action.disabled
   ) {
     return (
-      <Button data-testid={actionTestId(action.id)} {...intentProps} size="sm" asChild>
+      <Button data-testid={actionTestId(action.id)} {...intentProps} defaultSize="sm" asChild>
         <PageLink href={target.url} target={target.external ? "_blank" : undefined}>
           {icon}
           {label}
@@ -185,7 +185,7 @@ export function PageActionButton({ action }: { action: Action }): ReactElement {
       <Button
         data-testid={actionTestId(action.id)}
         {...intentProps}
-        size="sm"
+        defaultSize="sm"
         onClick={handleClick}
         data-locked={action.disabled ? "true" : undefined}
         disabled={action.disabled || effectiveLoading}

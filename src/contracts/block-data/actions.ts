@@ -13,6 +13,9 @@ import type { FormCondition } from "./shared";
 /** Semantic intent for action buttons (8 canonical values, php-ui parity). */
 export type { ActionIntent } from "@/contracts/generated";
 
+/** Where an action goes, and the HTTP method of a request. */
+export type { ActionTarget, HttpMethod } from "@/contracts/generated";
+
 // ── Confirmation ─────────────────────────────────────────────────────────
 
 /**

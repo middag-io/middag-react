@@ -168,9 +168,29 @@ PAGES.guarded = (base) => {
     data: {
       ...(data as Block),
       ...(block.type === "form_panel" ? { action: `${base}/save-guarded` } : {}),
-      ...(block.type === "dense_table" ? { rows: [{ id: 1, name: `row of ${person}` }] } : {}),
+      ...(block.type === "dense_table"
+        ? {
+            rows: [{ id: 1, name: `row of ${person}` }],
+            rowActions: [
+              {
+                id: "open",
+                label: "Open",
+                intent: "secondary",
+                target: { kind: "panel", endpoint: `${base}/panel` },
+              },
+            ],
+          }
+        : {}),
     },
   }));
+  // What asks the server with no connector: this field, and the panel of the row.
+  const search = { label: "who", autocompleteHref: `${base}/people`, autocompleteMinChars: 1 };
+  (content[1]!.data as unknown as { schema: Block[] }).schema.push({
+    kind: "field",
+    key: "who",
+    component: "entity_picker",
+    props: search,
+  });
   return contract("guarded", "Guarded page", content);
 };
 
@@ -373,6 +393,20 @@ function host(): Plugin {
       body: body.length < 2000 ? body : String(body.length),
     });
 
+    if (name === "people" || name === "panel") {
+      const said = person;
+      const asks = new URL(request.url ?? "", "http://localhost").searchParams;
+      if (asks.get("q") === "slow") await new Promise<void>((done) => letGo.push(done));
+      response.setHeader("Content-Type", "application/json");
+      response.end(
+        JSON.stringify(
+          name === "people"
+            ? [{ id: said, label: `result of ${said}` }]
+            : { title: `panel of ${said}`, schema: [], values: {} },
+        ),
+      );
+      return;
+    }
     if (name === "lost") {
       request.socket.destroy();
       return;

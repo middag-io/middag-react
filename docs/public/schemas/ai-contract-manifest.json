@@ -172,7 +172,7 @@
   "platforms": [
     {
       "name": "Moodle",
-      "description": "Primary host. Plugin local_middag uses Inertia.js adapter for Moodle. ESM build consumed via npm package.",
+      "description": "Primary host. A Moodle plugin uses the Inertia.js adapter for Moodle. ESM build consumed via npm package.",
       "buildTarget": "ESM (dist-lib/)",
       "registration": "Call registerDefaults() once at entry point to register all standard blocks, fields, icons, and cells.",
       "hostDetection": "Detected via version.php in parent directory",
@@ -1433,14 +1433,14 @@
         "shell": "product",
         "page": {
           "key": "plugin-settings",
-          "title": "MIDDAG Settings",
+          "title": "Plugin Settings",
           "breadcrumbs": [
             {
               "label": "Dashboard",
               "href": "/wp-admin"
             },
             {
-              "label": "MIDDAG Settings"
+              "label": "Plugin Settings"
             }
           ]
         },
@@ -1453,7 +1453,7 @@
                 "key": "settings-form",
                 "title": "General Settings",
                 "data": {
-                  "action": "/wp-admin/admin-ajax.php?action=middag_settings",
+                  "action": "/wp-admin/admin-ajax.php?action=yourplugin_settings",
                   "method": "post",
                   "schema": [
                     {

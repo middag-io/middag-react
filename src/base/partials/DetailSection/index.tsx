@@ -140,7 +140,7 @@ function FieldValue({ field }: { field: DetailField }): ReactElement {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Badge variant resolved dynamically
       const variant = resolveBadgeVariant(String(value)) as any;
       return (
-        <Badge variant={variant} size="sm">
+        <Badge defaultVariant={variant} size="sm">
           {String(value)}
         </Badge>
       );
@@ -215,7 +215,7 @@ function Section({ section }: { section: DetailSectionSection }): ReactElement {
           <Heading className="flex">
             <Button
               variant="ghost"
-              size="sm"
+              defaultSize="sm"
               onClick={() => setCollapsed(!collapsed)}
               aria-expanded={expanded}
               aria-controls={contentId}

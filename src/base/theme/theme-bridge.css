@@ -3,13 +3,15 @@
  *
  * Problem: Tailwind v4 @theme generates `--color-primary: var(--primary)` on :root.
  * CSS resolves `var(--primary)` at :root level (computed value = classic default),
- * and descendants inherit the resolved value. When .theme-enterprise sets
+ * and descendants inherit the resolved value. When .theme-ocean sets
  * `--primary: new-value`, it doesn't affect --color-primary because that was
  * already computed on :root.
  *
- * Fix: Re-declare ALL --color-* mappings on .theme-* selectors. This forces
- * the browser to re-evaluate var(--primary) at the theme class level, where
- * the theme's own --primary is in scope.
+ * Fix: Re-declare ALL --color-* mappings at the theme class. This forces the
+ * browser to re-evaluate var(--primary) there, where the theme's own --primary
+ * is in scope. Inside the app root any class with `theme-` counts. Outside it
+ * only the two names of this package do: a host has classes like
+ * `wp-theme-x` on its body, and tokens of its own with these names.
  *
  * The app root (.middag-root, also every portal container) re-declares them
  * too, so a host override of a token on the root or on any ancestor
@@ -24,10 +26,8 @@
 /* ── Light mode ────────────────────────────────────────────────────────────── */
 
 .theme-classic,
-.theme-enterprise,
-.theme-soft,
-.theme-midnight,
 .theme-middag,
+:where(.middag-root) [class*="theme-"],
 .middag-root {
   /* Canvas */
   --color-background: var(--background);
@@ -40,6 +40,7 @@
     var(--_on-brand, var(--primary-foreground))
   );
   --_primary-away: var(--_away-from-text);
+  --text-color-primary: var(--_brand-text, var(--color-primary));
   --color-primary-subtle: var(--primary-subtle);
   --color-primary-muted: var(--primary-muted);
 
@@ -121,15 +122,11 @@
 /* ── Dark mode ─────────────────────────────────────────────────────────────── */
 
 .dark .theme-classic,
-.dark .theme-enterprise,
-.dark .theme-soft,
-.dark .theme-midnight,
 .dark .theme-middag,
 [data-theme="dark"] .theme-classic,
-[data-theme="dark"] .theme-enterprise,
-[data-theme="dark"] .theme-soft,
-[data-theme="dark"] .theme-midnight,
 [data-theme="dark"] .theme-middag,
+.dark :where(.middag-root) [class*="theme-"],
+[data-theme="dark"] :where(.middag-root) [class*="theme-"],
 .dark .middag-root,
 [data-theme="dark"] .middag-root {
   --color-background: var(--background);
@@ -140,6 +137,7 @@
     var(--_on-brand, var(--primary-foreground))
   );
   --_primary-away: var(--_away-from-text);
+  --text-color-primary: var(--_brand-text, var(--color-primary));
   --color-primary-subtle: var(--primary-subtle);
   --color-primary-muted: var(--primary-muted);
   --color-secondary: var(--secondary);

@@ -9,6 +9,7 @@
 import { toast } from "sonner";
 
 import { i18n } from "@/i18n/instance";
+import { holdFetches, releaseFetches } from "@/lib/host-pending";
 import { isForBrowser, oncePageShown, router } from "@/lib/transport";
 import { leaveUnsaved, mayLeaveUnsaved, whenNothingUnsaved } from "@/lib/unsaved";
 
@@ -84,6 +85,8 @@ function say(said: Said): void {
   // A part that updates by itself says it again each time.
   if (!held || held.said === said) return;
   held.said = said;
+  // They do not pass by the listener of `before`.
+  holdFetches();
   const openOther = () => void window.open(held?.place, "_blank", "noopener");
   toast.warning(
     <div className="flex flex-col gap-3">
@@ -148,6 +151,7 @@ export function tellSentAway(url: string, props: Record<string, unknown> | undef
       offBefore();
       const { waiting } = mine;
       held = null;
+      releaseFetches();
       toast.dismiss(NOTICE);
       waiting?.stopped?.();
     };
@@ -186,6 +190,7 @@ function settle(mine: Held, said: Said | null): void {
     return;
   }
   mine.said = null;
+  releaseFetches();
   toast.dismiss(NOTICE);
   if (waiting) asChecked(waiting.go);
 }

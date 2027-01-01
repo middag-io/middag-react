@@ -61,7 +61,10 @@ describe("named elevation, easing and selected border", () => {
   const tokens = read("design-tokens.css");
 
   it("declares the elevation levels on every theme class, not only on :root", () => {
-    const body = block(tokens, ':root,\n[class*="theme-"],\n.middag-root {');
+    const body = block(
+      tokens,
+      ':root,\n.theme-classic,\n.theme-middag,\n:where(.middag-root) [class*="theme-"],\n.middag-root {',
+    );
     for (const level of ["sunken", "default", "raised", "overflow", "overlay"])
       expect(body).toMatch(new RegExp(`--elevation-${level}:`));
     expect(body).toMatch(/--border-selected:/);

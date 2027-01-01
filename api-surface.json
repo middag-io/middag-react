@@ -112,6 +112,10 @@
               "kind": "type",
               "signature": "(string & {}) | \"info\" | \"success\" | \"warning\" | \"danger\" | \"primary\" | \"secondary\" | \"link\" | \"ghost\""
             },
+            "ActionTarget": {
+              "kind": "type",
+              "signature": "{ kind: \"link\"; href: string; external?: true; } | { kind: \"request\"; endpoint: string; method: HttpMethod; } | { kind: \"panel\"; size?: Size; entity?: { type: string; id: string | number; }; endpoint?: string; submitEndpoint?: string; submitMethod?: \"post\" | \"put\" | \"patch\"; } | { kind: \"modal\"; blocks: BlockDescriptor[]; title?: Label; size?: Size; }"
+            },
             "ActivityTimelineBlock": {
               "kind": "function",
               "signature": "({ block, }: BlockProps<ActivityTimelineBlockData>): ReactElement"
@@ -218,19 +222,19 @@
             },
             "Badge": {
               "kind": "function",
-              "signature": "({ className, variant, size, radius, asChild, ...props }: BadgeProps): import(\"node_modules/@types/react/jsx-runtime\").JSX.Element"
+              "signature": "({ className, variant: asked, defaultVariant, size, radius: askedRadius, asChild, ...props }: BadgeProps): import(\"node_modules/@types/react/jsx-runtime\").JSX.Element"
             },
             "BadgeOverrides": {
               "kind": "interface",
-              "signature": "rounded: boolean; variant: \"default\" | \"soft\" | \"outline\""
+              "signature": "rounded: boolean; variant: \"default\" | \"outline\" | \"soft\""
             },
             "BadgeProps": {
               "kind": "interface",
-              "signature": "extends React.ComponentProps<\"span\">; extends VariantProps<typeof badgeVariants>; asChild?: boolean | undefined"
+              "signature": "extends React.ComponentProps<\"span\">; extends VariantProps<typeof badgeVariants>; asChild?: boolean | undefined; defaultVariant?: BadgeVariant | undefined"
             },
             "badgeVariants": {
               "kind": "const",
-              "signature": "(props?: ({ variant?: \"info\" | \"success\" | \"warning\" | \"secondary\" | \"default\" | \"outline\" | \"destructive\" | \"invert\" | \"primary-light\" | \"warning-light\" | \"success-light\" | \"info-light\" | \"destructive-light\" | \"invert-light\" | \"primary-outline\" | \"warning-outline\" | \"success-outline\" | \"info-outline\" | \"destructive-outline\" | \"invert-outline\" | null | undefined; size?: \"xs\" | \"sm\" | \"lg\" | \"xl\" | \"default\" | null | undefined; radius?: \"full\" | \"default\" | null | undefined; } & import(\"node_modules/class-variance-authority/dist/types\").ClassProp) | undefined): string"
+              "signature": "(props?: ({ variant?: \"info\" | \"success\" | \"warning\" | \"secondary\" | \"default\" | \"outline\" | \"destructive\" | \"invert\" | \"primary-light\" | \"warning-light\" | \"success-light\" | \"info-light\" | \"destructive-light\" | \"invert-light\" | \"primary-outline\" | \"warning-outline\" | \"success-outline\" | \"info-outline\" | \"destructive-outline\" | \"invert-outline\" | null | undefined; size?: \"xs\" | \"sm\" | \"lg\" | \"xl\" | \"default\" | null | undefined; radius?: \"full\" | \"default\" | \"small\" | null | undefined; } & import(\"node_modules/class-variance-authority/dist/types\").ClassProp) | undefined): string"
             },
             "Banner": {
               "kind": "function",
@@ -294,15 +298,15 @@
             },
             "Button": {
               "kind": "function",
-              "signature": "({ className, variant, size, asChild, ...props }: React.ComponentProps<\"button\"> & VariantProps<typeof buttonVariants> & { asChild?: boolean; }): import(\"node_modules/@types/react/jsx-runtime\").JSX.Element"
+              "signature": "({ className, variant, size: asked, defaultSize, asChild, ...props }: React.ComponentProps<\"button\"> & VariantProps<typeof buttonVariants> & { asChild?: boolean; defaultSize?: VariantProps<typeof buttonVariants>[\"size\"]; }): import(\"node_modules/@types/react/jsx-runtime\").JSX.Element"
             },
             "ButtonOverrides": {
               "kind": "interface",
-              "signature": "size: \"sm\" | \"default\""
+              "signature": "size: \"sm\" | \"default\" | \"auto\""
             },
             "buttonVariants": {
               "kind": "const",
-              "signature": "(props?: ({ variant?: \"secondary\" | \"link\" | \"ghost\" | \"default\" | \"outline\" | \"destructive\" | null | undefined; size?: \"icon\" | \"xs\" | \"sm\" | \"lg\" | \"default\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null | undefined; } & import(\"node_modules/class-variance-authority/dist/types\").ClassProp) | undefined): string"
+              "signature": "(props?: ({ variant?: \"secondary\" | \"link\" | \"ghost\" | \"default\" | \"outline\" | \"destructive\" | null | undefined; size?: \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"default\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null | undefined; } & import(\"node_modules/class-variance-authority/dist/types\").ClassProp) | undefined): string"
             },
             "Can": {
               "kind": "function",
@@ -758,7 +762,7 @@
             },
             "EmptyPlaceholder": {
               "kind": "function",
-              "signature": "({ variant, icon, lottieUrl, title, description, cta, ctaSecondary, headingLevel, }: EmptyPlaceholderProps): ReactElement"
+              "signature": "({ variant, icon, lottieUrl, title, subtitle, description, cta, ctaSecondary, headingLevel, }: EmptyPlaceholderProps): ReactElement"
             },
             "EmptyPlaceholderCTA": {
               "kind": "interface",
@@ -766,7 +770,7 @@
             },
             "EmptyPlaceholderProps": {
               "kind": "interface",
-              "signature": "cta?: EmptyPlaceholderCTA | undefined; ctaSecondary?: { label: string; href: string; } | undefined; description?: string | undefined; headingLevel?: HeadingLevel | undefined; icon?: string | undefined; lottieUrl?: string | undefined; title: string; variant?: EmptyPlaceholderVariant | undefined"
+              "signature": "cta?: EmptyPlaceholderCTA | undefined; ctaSecondary?: { label: string; href: string; } | undefined; description?: string | undefined; headingLevel?: HeadingLevel | undefined; icon?: string | undefined; lottieUrl?: string | undefined; subtitle?: string | undefined; title: string; variant?: EmptyPlaceholderVariant | undefined"
             },
             "EmptyPlaceholderVariant": {
               "kind": "type",
@@ -966,7 +970,11 @@
             },
             "getThemeOverrides": {
               "kind": "function",
-              "signature": "(id: ThemeId): ThemeOverrides"
+              "signature": "(id: ThemeName): ThemeOverrides"
+            },
+            "getThemes": {
+              "kind": "function",
+              "signature": "(): readonly ThemeOverrides[]"
             },
             "HeadingLevel": {
               "kind": "type",
@@ -999,6 +1007,10 @@
             "HtmlCell": {
               "kind": "function",
               "signature": "({ value }: CellRendererProps): ReactElement"
+            },
+            "HttpMethod": {
+              "kind": "type",
+              "signature": "\"get\" | \"post\" | \"put\" | \"patch\" | \"delete\""
             },
             "i18n": {
               "kind": "const",
@@ -1154,7 +1166,7 @@
             },
             "LoadingButtonProps": {
               "kind": "type",
-              "signature": "import(\"node_modules/@types/react/index\").ClassAttributes<HTMLButtonElement> & import(\"node_modules/@types/react/index\").ButtonHTMLAttributes<HTMLButtonElement> & import(\"node_modules/class-variance-authority/dist/index\").VariantProps<(props?: ({ variant?: \"secondary\" | \"link\" | \"ghost\" | \"default\" | \"outline\" | \"destructive\" | null | undefined; size?: \"icon\" | \"xs\" | \"sm\" | \"lg\" | \"default\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null | undefined; } & import(\"node_modules/class-variance-authority/dist/types\").ClassProp) | undefined) => string> & { asChild?: boolean; } & { loading?: boolean; loadingText?: ReactNode; }"
+              "signature": "import(\"node_modules/@types/react/index\").ClassAttributes<HTMLButtonElement> & import(\"node_modules/@types/react/index\").ButtonHTMLAttributes<HTMLButtonElement> & import(\"node_modules/class-variance-authority/dist/index\").VariantProps<(props?: ({ variant?: \"secondary\" | \"link\" | \"ghost\" | \"default\" | \"outline\" | \"destructive\" | null | undefined; size?: \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"default\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null | undefined; } & import(\"node_modules/class-variance-authority/dist/types\").ClassProp) | undefined) => string> & { asChild?: boolean; defaultSize?: import(\"node_modules/class-variance-authority/dist/index\").VariantProps<(props?: ({ variant?: \"secondary\" | \"link\" | \"ghost\" | \"default\" | \"outline\" | \"destructive\" | null | undefined; size?: \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"default\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null | undefined; } & import(\"node_modules/class-variance-authority/dist/types\").ClassProp) | undefined) => string>[\"size\"]; } & { loading?: boolean; loadingText?: ReactNode; }"
             },
             "LogSeverity": {
               "kind": "type",
@@ -1222,7 +1234,7 @@
             },
             "MIDDAGThemeProvider": {
               "kind": "function",
-              "signature": "({ theme, children }: MIDDAGThemeProviderProps): import(\"node_modules/@types/react/jsx-runtime\").JSX.Element"
+              "signature": "({ theme, children }: MIDDAGThemeProviderProps): ReactElement"
             },
             "NavErrorBoundary": {
               "kind": "function",
@@ -1379,6 +1391,10 @@
             "registerShell": {
               "kind": "function",
               "signature": "(key: string, component: ComponentType<ShellProps>): void"
+            },
+            "registerTheme": {
+              "kind": "function",
+              "signature": "(definition: ThemeDefinition): void"
             },
             "registerUiStrings": {
               "kind": "function",
@@ -1600,6 +1616,10 @@
               "kind": "function",
               "signature": "({ className, ...props }: React.ComponentProps<\"li\">): import(\"node_modules/@types/react/jsx-runtime\").JSX.Element"
             },
+            "SidebarOverrides": {
+              "kind": "interface",
+              "signature": "icon: string; width: string"
+            },
             "SidebarProvider": {
               "kind": "function",
               "signature": "({ defaultOpen, open: openProp, onOpenChange: setOpenProp, className, style, children, ...props }: React.ComponentProps<\"div\"> & { defaultOpen?: boolean; open?: boolean; onOpenChange?: (open: boolean) => void; }): import(\"node_modules/@types/react/jsx-runtime\").JSX.Element"
@@ -1744,25 +1764,25 @@
               "kind": "function",
               "signature": "({ className, ...props }: React.ComponentProps<\"textarea\">): import(\"node_modules/@types/react/jsx-runtime\").JSX.Element"
             },
-            "THEME_CLASSES": {
-              "kind": "const",
-              "signature": "Record<ThemeId, string>"
-            },
             "THEME_IDS": {
               "kind": "const",
-              "signature": "Array<ThemeId>"
+              "signature": "ReadonlyArray<ThemeId>"
             },
-            "THEME_SIDEBAR_DIMS": {
-              "kind": "const",
-              "signature": "Record<ThemeId, { width: string; icon: string; }>"
+            "ThemeDefinition": {
+              "kind": "interface",
+              "signature": "badge?: Partial<BadgeOverrides> | undefined; button?: Partial<ButtonOverrides> | undefined; card?: Partial<CardOverrides> | undefined; className?: string | undefined; id: string; sidebar?: Partial<SidebarOverrides> | undefined; table?: Partial<TableOverrides> | undefined; tabs?: Partial<TabsOverrides> | undefined"
             },
             "ThemeId": {
               "kind": "type",
-              "signature": "\"classic\" | \"enterprise\" | \"soft\" | \"midnight\" | \"middag\""
+              "signature": "\"classic\" | \"middag\""
+            },
+            "ThemeName": {
+              "kind": "type",
+              "signature": "(string & {}) | ThemeId"
             },
             "ThemeOverrides": {
               "kind": "interface",
-              "signature": "badge: BadgeOverrides; button: ButtonOverrides; card: CardOverrides; id: ThemeId; table: TableOverrides; tabs: TabsOverrides"
+              "signature": "badge: BadgeOverrides; button: ButtonOverrides; card: CardOverrides; className: string; id: string; sidebar: SidebarOverrides; table: TableOverrides; tabs: TabsOverrides"
             },
             "TimelineEntry": {
               "kind": "interface",
@@ -1967,6 +1987,10 @@
             "useThemeOverrides": {
               "kind": "function",
               "signature": "(): ThemeOverrides"
+            },
+            "useThemes": {
+              "kind": "function",
+              "signature": "(): readonly ThemeOverrides[]"
             },
             "useTranslation": {
               "kind": "function",
@@ -2218,11 +2242,11 @@
           "exports": {
             "BadgeOverrides": {
               "kind": "interface",
-              "signature": "rounded: boolean; variant: \"default\" | \"soft\" | \"outline\""
+              "signature": "rounded: boolean; variant: \"default\" | \"outline\" | \"soft\""
             },
             "ButtonOverrides": {
               "kind": "interface",
-              "signature": "size: \"sm\" | \"default\""
+              "signature": "size: \"sm\" | \"default\" | \"auto\""
             },
             "CardOverrides": {
               "kind": "interface",
@@ -2230,11 +2254,27 @@
             },
             "getThemeOverrides": {
               "kind": "function",
-              "signature": "(id: ThemeId): ThemeOverrides"
+              "signature": "(id: ThemeName): ThemeOverrides"
+            },
+            "getThemes": {
+              "kind": "function",
+              "signature": "(): readonly ThemeOverrides[]"
             },
             "MIDDAGThemeProvider": {
               "kind": "function",
-              "signature": "({ theme, children }: MIDDAGThemeProviderProps): import(\"node_modules/@types/react/jsx-runtime\").JSX.Element"
+              "signature": "({ theme, children }: MIDDAGThemeProviderProps): ReactElement"
+            },
+            "MIDDAGThemeProviderProps": {
+              "kind": "interface",
+              "signature": "children: ReactNode; theme: ThemeName"
+            },
+            "registerTheme": {
+              "kind": "function",
+              "signature": "(definition: ThemeDefinition): void"
+            },
+            "SidebarOverrides": {
+              "kind": "interface",
+              "signature": "icon: string; width: string"
             },
             "TableOverrides": {
               "kind": "interface",
@@ -2244,29 +2284,33 @@
               "kind": "interface",
               "signature": "variant: \"default\" | \"line\" | \"pill\""
             },
-            "THEME_CLASSES": {
-              "kind": "const",
-              "signature": "Record<ThemeId, string>"
-            },
             "THEME_IDS": {
               "kind": "const",
-              "signature": "Array<ThemeId>"
+              "signature": "ReadonlyArray<ThemeId>"
             },
-            "THEME_SIDEBAR_DIMS": {
-              "kind": "const",
-              "signature": "Record<ThemeId, { width: string; icon: string; }>"
+            "ThemeDefinition": {
+              "kind": "interface",
+              "signature": "badge?: Partial<BadgeOverrides> | undefined; button?: Partial<ButtonOverrides> | undefined; card?: Partial<CardOverrides> | undefined; className?: string | undefined; id: string; sidebar?: Partial<SidebarOverrides> | undefined; table?: Partial<TableOverrides> | undefined; tabs?: Partial<TabsOverrides> | undefined"
             },
             "ThemeId": {
               "kind": "type",
-              "signature": "\"classic\" | \"enterprise\" | \"soft\" | \"midnight\" | \"middag\""
+              "signature": "\"classic\" | \"middag\""
+            },
+            "ThemeName": {
+              "kind": "type",
+              "signature": "(string & {}) | ThemeId"
             },
             "ThemeOverrides": {
               "kind": "interface",
-              "signature": "badge: BadgeOverrides; button: ButtonOverrides; card: CardOverrides; id: ThemeId; table: TableOverrides; tabs: TabsOverrides"
+              "signature": "badge: BadgeOverrides; button: ButtonOverrides; card: CardOverrides; className: string; id: string; sidebar: SidebarOverrides; table: TableOverrides; tabs: TabsOverrides"
             },
             "useThemeOverrides": {
               "kind": "function",
               "signature": "(): ThemeOverrides"
+            },
+            "useThemes": {
+              "kind": "function",
+              "signature": "(): readonly ThemeOverrides[]"
             }
           }
         },
@@ -2493,15 +2537,15 @@
           "exports": {
             "Badge": {
               "kind": "function",
-              "signature": "({ className, variant, size, radius, asChild, ...props }: BadgeProps): import(\"node_modules/@types/react/jsx-runtime\").JSX.Element"
+              "signature": "({ className, variant: asked, defaultVariant, size, radius: askedRadius, asChild, ...props }: BadgeProps): import(\"node_modules/@types/react/jsx-runtime\").JSX.Element"
             },
             "BadgeProps": {
               "kind": "interface",
-              "signature": "extends React.ComponentProps<\"span\">; extends VariantProps<typeof badgeVariants>; asChild?: boolean | undefined"
+              "signature": "extends React.ComponentProps<\"span\">; extends VariantProps<typeof badgeVariants>; asChild?: boolean | undefined; defaultVariant?: BadgeVariant | undefined"
             },
             "badgeVariants": {
               "kind": "const",
-              "signature": "(props?: ({ variant?: \"info\" | \"success\" | \"warning\" | \"secondary\" | \"default\" | \"outline\" | \"destructive\" | \"invert\" | \"primary-light\" | \"warning-light\" | \"success-light\" | \"info-light\" | \"destructive-light\" | \"invert-light\" | \"primary-outline\" | \"warning-outline\" | \"success-outline\" | \"info-outline\" | \"destructive-outline\" | \"invert-outline\" | null | undefined; size?: \"xs\" | \"sm\" | \"lg\" | \"xl\" | \"default\" | null | undefined; radius?: \"full\" | \"default\" | null | undefined; } & import(\"node_modules/class-variance-authority/dist/types\").ClassProp) | undefined): string"
+              "signature": "(props?: ({ variant?: \"info\" | \"success\" | \"warning\" | \"secondary\" | \"default\" | \"outline\" | \"destructive\" | \"invert\" | \"primary-light\" | \"warning-light\" | \"success-light\" | \"info-light\" | \"destructive-light\" | \"invert-light\" | \"primary-outline\" | \"warning-outline\" | \"success-outline\" | \"info-outline\" | \"destructive-outline\" | \"invert-outline\" | null | undefined; size?: \"xs\" | \"sm\" | \"lg\" | \"xl\" | \"default\" | null | undefined; radius?: \"full\" | \"default\" | \"small\" | null | undefined; } & import(\"node_modules/class-variance-authority/dist/types\").ClassProp) | undefined): string"
             }
           }
         },
@@ -2543,11 +2587,11 @@
           "exports": {
             "Button": {
               "kind": "function",
-              "signature": "({ className, variant, size, asChild, ...props }: React.ComponentProps<\"button\"> & VariantProps<typeof buttonVariants> & { asChild?: boolean; }): import(\"node_modules/@types/react/jsx-runtime\").JSX.Element"
+              "signature": "({ className, variant, size: asked, defaultSize, asChild, ...props }: React.ComponentProps<\"button\"> & VariantProps<typeof buttonVariants> & { asChild?: boolean; defaultSize?: VariantProps<typeof buttonVariants>[\"size\"]; }): import(\"node_modules/@types/react/jsx-runtime\").JSX.Element"
             },
             "buttonVariants": {
               "kind": "const",
-              "signature": "(props?: ({ variant?: \"secondary\" | \"link\" | \"ghost\" | \"default\" | \"outline\" | \"destructive\" | null | undefined; size?: \"icon\" | \"xs\" | \"sm\" | \"lg\" | \"default\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null | undefined; } & import(\"node_modules/class-variance-authority/dist/types\").ClassProp) | undefined): string"
+              "signature": "(props?: ({ variant?: \"secondary\" | \"link\" | \"ghost\" | \"default\" | \"outline\" | \"destructive\" | null | undefined; size?: \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"default\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null | undefined; } & import(\"node_modules/class-variance-authority/dist/types\").ClassProp) | undefined): string"
             }
           }
         },
@@ -3635,23 +3679,23 @@
             },
             "Badge": {
               "kind": "function",
-              "signature": "({ className, variant, size, radius, asChild, ...props }: BadgeProps): import(\"node_modules/@types/react/jsx-runtime\").JSX.Element"
+              "signature": "({ className, variant: asked, defaultVariant, size, radius: askedRadius, asChild, ...props }: BadgeProps): import(\"node_modules/@types/react/jsx-runtime\").JSX.Element"
             },
             "BadgeProps": {
               "kind": "interface",
-              "signature": "extends React.ComponentProps<\"span\">; extends VariantProps<typeof badgeVariants>; asChild?: boolean | undefined"
+              "signature": "extends React.ComponentProps<\"span\">; extends VariantProps<typeof badgeVariants>; asChild?: boolean | undefined; defaultVariant?: BadgeVariant | undefined"
             },
             "badgeVariants": {
               "kind": "const",
-              "signature": "(props?: ({ variant?: \"info\" | \"success\" | \"warning\" | \"secondary\" | \"default\" | \"outline\" | \"destructive\" | \"invert\" | \"primary-light\" | \"warning-light\" | \"success-light\" | \"info-light\" | \"destructive-light\" | \"invert-light\" | \"primary-outline\" | \"warning-outline\" | \"success-outline\" | \"info-outline\" | \"destructive-outline\" | \"invert-outline\" | null | undefined; size?: \"xs\" | \"sm\" | \"lg\" | \"xl\" | \"default\" | null | undefined; radius?: \"full\" | \"default\" | null | undefined; } & import(\"node_modules/class-variance-authority/dist/types\").ClassProp) | undefined): string"
+              "signature": "(props?: ({ variant?: \"info\" | \"success\" | \"warning\" | \"secondary\" | \"default\" | \"outline\" | \"destructive\" | \"invert\" | \"primary-light\" | \"warning-light\" | \"success-light\" | \"info-light\" | \"destructive-light\" | \"invert-light\" | \"primary-outline\" | \"warning-outline\" | \"success-outline\" | \"info-outline\" | \"destructive-outline\" | \"invert-outline\" | null | undefined; size?: \"xs\" | \"sm\" | \"lg\" | \"xl\" | \"default\" | null | undefined; radius?: \"full\" | \"default\" | \"small\" | null | undefined; } & import(\"node_modules/class-variance-authority/dist/types\").ClassProp) | undefined): string"
             },
             "Button": {
               "kind": "function",
-              "signature": "({ className, variant, size, asChild, ...props }: React.ComponentProps<\"button\"> & VariantProps<typeof buttonVariants> & { asChild?: boolean; }): import(\"node_modules/@types/react/jsx-runtime\").JSX.Element"
+              "signature": "({ className, variant, size: asked, defaultSize, asChild, ...props }: React.ComponentProps<\"button\"> & VariantProps<typeof buttonVariants> & { asChild?: boolean; defaultSize?: VariantProps<typeof buttonVariants>[\"size\"]; }): import(\"node_modules/@types/react/jsx-runtime\").JSX.Element"
             },
             "buttonVariants": {
               "kind": "const",
-              "signature": "(props?: ({ variant?: \"secondary\" | \"link\" | \"ghost\" | \"default\" | \"outline\" | \"destructive\" | null | undefined; size?: \"icon\" | \"xs\" | \"sm\" | \"lg\" | \"default\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null | undefined; } & import(\"node_modules/class-variance-authority/dist/types\").ClassProp) | undefined): string"
+              "signature": "(props?: ({ variant?: \"secondary\" | \"link\" | \"ghost\" | \"default\" | \"outline\" | \"destructive\" | null | undefined; size?: \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"default\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null | undefined; } & import(\"node_modules/class-variance-authority/dist/types\").ClassProp) | undefined): string"
             },
             "Card": {
               "kind": "function",

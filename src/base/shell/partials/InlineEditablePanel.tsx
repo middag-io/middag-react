@@ -407,13 +407,13 @@ export function InlineEditablePanel({
             <Button
               type="button"
               variant="outline"
-              size="sm"
+              defaultSize="sm"
               onClick={requestClose}
               disabled={saving}
             >
               {descriptor.cancelLabel ?? t("middag.ui.cancel")}
             </Button>
-            <Button type="button" size="sm" onClick={onSave} disabled={saving}>
+            <Button type="button" defaultSize="sm" onClick={onSave} disabled={saving}>
               {descriptor.submitLabel ?? t("middag.ui.form.save")}
             </Button>
           </div>

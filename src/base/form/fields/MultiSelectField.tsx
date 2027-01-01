@@ -229,7 +229,7 @@ function ComboboxMultiSelect({
       {selectedLabels.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
           {selectedLabels.map((item) => (
-            <Badge key={item.value} variant="secondary" className="gap-1 pr-1">
+            <Badge key={item.value} defaultVariant="secondary" className="gap-1 pr-1">
               {item.label}
               <button
                 type="button"

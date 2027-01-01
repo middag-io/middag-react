@@ -60,16 +60,55 @@ export function beginPending(key: string = PENDING_FETCH_KEY): () => void {
   };
 }
 
-/** `fetch` with one pending entry open until the request settles, success or failure. */
+/** Aborted while the notice of a session that may have ended is on the screen. */
+let gate = new AbortController();
+
+/** Nothing goes out by `trackedFetch`, and what was asked and did not come yet is dropped. */
+export function holdFetches(): void {
+  gate.abort();
+}
+
+export function releaseFetches(): void {
+  if (gate.signal.aborted) gate = new AbortController();
+}
+
+export function areFetchesHeld(): boolean {
+  return gate.signal.aborted;
+}
+
+/** Aborts with the one of the caller, or with the gate. */
+function withGate(given: AbortSignal | null | undefined): AbortSignal {
+  if (!given) return gate.signal;
+  const either = new AbortController();
+  for (const one of [given, gate.signal]) {
+    if (one.aborted) either.abort(one.reason);
+    else one.addEventListener("abort", () => either.abort(one.reason), { once: true });
+  }
+  return either.signal;
+}
+
+/**
+ * `fetch` with one pending entry open until the request settles, success or failure.
+ *
+ * While the notice of a session that may have ended is on the screen, nothing
+ * goes out: the promise rejects with an `AbortError`, as in a request that was
+ * aborted. A `GET` that was on its way when the notice came ends the same way,
+ * because its answer may be of another person. Another method that already went
+ * out goes on, so the caller knows how it ended.
+ */
 export async function trackedFetch(
   input: RequestInfo | URL,
   init?: RequestInit,
 ): Promise<Response> {
+  gate.signal.throwIfAborted();
   const release = beginPending();
 
   try {
+    const request = input instanceof Request ? input : undefined;
+    const isRead = (init?.method ?? request?.method ?? "GET").toUpperCase() === "GET";
+    const signal = withGate(init?.signal ?? request?.signal);
     // eslint-disable-next-line no-restricted-globals -- the one sanctioned raw fetch
-    return await fetch(input, init);
+    return await fetch(input, isRead ? { ...init, signal } : init);
   } finally {
     release();
   }

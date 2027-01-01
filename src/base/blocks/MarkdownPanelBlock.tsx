@@ -12,7 +12,7 @@ import type { MarkdownPanelBlockData } from "@/contracts/block-data";
 import type { BlockProps } from "@/engine/registries";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
-import { Card, CardContent, CardHeader, CardTitle } from "@/primitives/reui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/primitives/reui/card";
 import { Skeleton } from "@/primitives/reui/skeleton";
 
 // Lazy load MarkdownContent to keep bundle small (react-markdown ~55KB)
@@ -38,14 +38,19 @@ export function MarkdownPanelBlock({ block }: BlockProps<MarkdownPanelBlockData>
   const { data, title, meta } = block;
   const isLoading = meta?.loading === true;
   const level = useHeadingLevel();
+  const heading = renderLabel(title, t);
+  const subtitle = renderLabel(block.subtitle, t);
 
   return (
     <Card>
-      {title && (
+      {(heading || subtitle) && (
         <CardHeader>
-          <CardTitle role="heading" aria-level={level} className="type-heading-md">
-            {renderLabel(title, t)}
-          </CardTitle>
+          {heading && (
+            <CardTitle role="heading" aria-level={level} className="type-heading-md">
+              {heading}
+            </CardTitle>
+          )}
+          {subtitle && <CardDescription>{subtitle}</CardDescription>}
         </CardHeader>
       )}
       <CardContent className="p-6">
@@ -56,7 +61,7 @@ export function MarkdownPanelBlock({ block }: BlockProps<MarkdownPanelBlockData>
             <MarkdownContent
               content={data.content}
               maxHeight={data.maxHeight}
-              headingLevel={title ? deeperHeadingLevel(level) : level}
+              headingLevel={heading ? deeperHeadingLevel(level) : level}
             />
           </Suspense>
         )}
@@ -64,3 +69,5 @@ export function MarkdownPanelBlock({ block }: BlockProps<MarkdownPanelBlockData>
     </Card>
   );
 }
+
+MarkdownPanelBlock.drawsTitle = true;

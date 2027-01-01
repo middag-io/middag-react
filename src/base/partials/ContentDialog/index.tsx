@@ -19,6 +19,7 @@ import { useContext, useMemo, useState, type ReactElement } from "react";
 
 import { UnsavedScope } from "@/base/context/UnsavedScope";
 import { useReturnFocus } from "@/base/hooks/useReturnFocus";
+import { TitledBlock } from "@/base/partials/BlockHeading";
 import { DialogBody } from "@/base/partials/DialogBody";
 import { NavErrorBoundary } from "@/base/partials/NavErrorBoundary";
 import { HeadingLevelProvider } from "@/base/utils/heading-level";
@@ -118,7 +119,13 @@ export function ContentDialog({
         <DialogBody className="space-y-6">
           {/* The dialog title is an h2, wherever the dialog was opened from. */}
           <UnsavedScope.Provider value={scopes}>
-            <HeadingLevelProvider level={3}>{blocks.map(renderBlock)}</HeadingLevelProvider>
+            <HeadingLevelProvider level={3}>
+              {blocks.map((block) => (
+                <div key={block.key}>
+                  <TitledBlock block={block} renderBlock={renderBlock} />
+                </div>
+              ))}
+            </HeadingLevelProvider>
           </UnsavedScope.Provider>
         </DialogBody>
       </DialogContent>

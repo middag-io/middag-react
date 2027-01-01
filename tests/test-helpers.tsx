@@ -28,7 +28,7 @@ export const MOCK_SHARED_PROPS: SharedProps = {
     id: "1",
     name: "Test User",
     email: "test@example.com",
-    capabilities: ["local/middag:view", "local/middag:manage"],
+    capabilities: ["local/yourplugin:view", "local/yourplugin:manage"],
   },
   theme: {
     strings: { "middag.ui.confirm": "Confirm (server)" },

@@ -12,15 +12,32 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { createElement } from "react";
+import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { chromium, firefox, webkit, type Browser, type Page } from "playwright-core";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
+import { DataTable } from "../../src/base/partials/DataTable";
+import { registerDefaultCells } from "../../src/base/partials/DataTable/register-default-cells";
+import { MarkdownContent } from "../../src/base/partials/MarkdownContent";
+import { SlidingTabsList } from "../../src/base/partials/SlidingTabsList";
+import { MIDDAGThemeProvider, registerTheme } from "../../src/base/theme/theme-context";
+import { registerDefaultIcons } from "../../src/base/utils/register-default-icons";
 import { isolateCss } from "../../src/build/vite-plugin-css-isolate";
+import { I18nProvider } from "../../src/i18n/I18nProvider";
 import { Badge } from "../../src/primitives/reui/badge";
 import { Button } from "../../src/primitives/reui/button";
 import { Calendar } from "../../src/primitives/reui/calendar";
+import { RadioGroup, RadioGroupItem } from "../../src/primitives/reui/radio-group";
+import { Switch } from "../../src/primitives/reui/switch";
+import { Tabs, TabsTrigger } from "../../src/primitives/reui/tabs";
+
+// There is no page around the components here.
+vi.mock("../../src/lib/transport-react", async (original) => ({
+  ...(await original<typeof import("../../src/lib/transport-react")>()),
+  usePage: () => ({ url: "/", props: {} }),
+}));
+vi.mock("../../src/primitives/reui/sonner", () => ({ Toaster: () => null }));
 
 const ROOT = path.resolve(__dirname, "../..");
 const THEMES = ["classic", "middag"] as const;
@@ -47,6 +64,9 @@ beforeAll(() => {
   }
 }, 120_000);
 
+registerDefaultIcons();
+registerDefaultCells();
+const TABS = "src/base/blocks/TabsBlock.tsx";
 const month = new Date(2026, 5, 1);
 const day = (n: number) => new Date(2026, 5, n);
 const CONTENT = [
@@ -61,15 +81,73 @@ const CONTENT = [
   `<div id="range">${renderToStaticMarkup(
     createElement(Calendar, { mode: "range", month, selected: { from: day(9), to: day(11) } }),
   )}</div>`,
+  `<div id="tabs" class="bg-card">${html(
+    createElement(
+      Tabs,
+      { value: "a" },
+      createElement(
+        SlidingTabsList,
+        { variant: "line" },
+        ["a", "b"].map((value) =>
+          createElement(
+            TabsTrigger,
+            {
+              key: value,
+              value,
+              className: classIn(TABS, /(data-\[state=active\]:text-primary[^"]*)"/),
+            },
+            value,
+          ),
+        ),
+      ),
+    ),
+  )}</div>`,
+  // Where the line of the active tab is drawn: its place is measured in the browser.
+  `<div class="bg-card"><i id="line" class="block h-0.5 w-8 ${classIn(TABS, /indicatorClassName="([^"]+)"/)}"></i></div>`,
+  `<div id="table">${html(
+    createElement(DataTable<Row>, {
+      columns: [
+        { key: "name", label: "Name", type: "link", href: "/people/{name}", sortable: true },
+        { key: "state", label: "State", type: "rich_status" },
+      ],
+      rows: [
+        { name: "Ada", state: { label: "Sent", tone: "success", icon: "check" } },
+        { name: "Grace", state: { label: "Late", tone: "warning" } },
+      ],
+      rowKey: (row: Row) => row.name,
+    }),
+  )}</div>`,
+  `<button id="density" class="bg-accent text-primary">=</button>`,
+  `<button id="pinned" class="${classIn("src/primitives/reui/data-grid/data-grid-table.tsx", /isPinned && "([^"]+)"/)}">x</button>`,
+  html(createElement(Badge, { id: "light", variant: "primary-light" }, "New")),
+  html(createElement(Badge, { id: "badge-outline", variant: "primary-outline" }, "New")),
+  html(createElement(Button, { id: "link-button", variant: "link" }, "More")),
+  `<div id="markdown">${html(createElement(MarkdownContent, { content: "[A link](/x)" } as never))}</div>`,
+  html(
+    createElement(
+      RadioGroup,
+      { defaultValue: "a" },
+      createElement(RadioGroupItem, { value: "a", id: "radio" }),
+    ),
+  ),
+  html(createElement(Switch, { id: "switch", defaultChecked: true, "data-icons": "" } as never)),
   // The bar of a table with rows selected: its buttons are a tint over the brand.
-  `<div class="bg-primary text-primary-foreground"><button id="bulk" class="${bulkButtonClass()}">Archive</button></div>`,
+  `<div class="bg-primary text-primary-foreground"><button id="bulk" class="${classIn("src/base/partials/DataTable/index.tsx", /className="([^"]*--_primary-away[^"]*)"/)}">Archive</button></div>`,
 ].join("");
 
-/** The classes of the bulk action button, from the component itself. */
-function bulkButtonClass(): string {
-  const source = readFileSync(path.join(ROOT, "src/base/partials/DataTable/index.tsx"), "utf8");
-  const found = /className="([^"]*--_primary-away[^"]*)"/.exec(source);
-  if (!found) throw new Error("no bulk action button in the DataTable");
+interface Row {
+  name: string;
+  state: unknown;
+}
+
+function html(element: ReactElement): string {
+  return renderToStaticMarkup(createElement(I18nProvider, null, element));
+}
+
+/** The classes of an element that only shows after a click, from its own source. */
+function classIn(file: string, pattern: RegExp): string {
+  const found = pattern.exec(readFileSync(path.join(ROOT, file), "utf8"));
+  if (!found) throw new Error(`no ${pattern} in ${file}`);
   return found[1];
 }
 
@@ -273,15 +351,10 @@ describe.each([
                   );
               };
               await lookIn("rest", "#button");
-              for (const place of places) {
-                // This theme ignores the brand here, and its own bar is not the brand's.
-                if (theme === "middag" && mode === "light" && place === "#bulk") continue;
-                check(place, await look(place));
-              }
-              for (const state of ["hover", "focus"] as const)
-                for (const place of theme === "middag" && mode === "light"
-                  ? ["#button"]
-                  : ["#button", "#bulk"])
+              for (const place of places) check(place, await look(place));
+              // The states only in the sheet of a host build: each one takes a real mouse.
+              for (const state of isolated ? (["hover", "focus"] as const) : [])
+                for (const place of ["#button", "#bulk"])
                   check(`${place} ${state}`, await lookIn(state, place));
             }
         }
@@ -372,6 +445,356 @@ describe.each([
       expect((await look("#button")).text).toBe("248,248,248");
       await brand(":root { --middag-brand: #ffd500; --middag-brand-foreground: #102030; }");
       expect((await look("#button")).text).toBe("16,32,48");
+    });
+  });
+
+  describe("text and icons in the brand color", () => {
+    const active = "#tabs [role=tab][data-state=active]";
+    const link = "#table td a";
+    const badges = new Set(["#light", "#badge-outline"]);
+    const texts = [
+      active,
+      link,
+      "#density",
+      "#light",
+      "#badge-outline",
+      "#link-button",
+      "#markdown a",
+    ];
+
+    it("is readable with any brand, at rest, on hover and with focus", async (ctx) => {
+      if (!browser) return ctx.skip();
+      const low: string[] = [];
+      for (const isolated of [false, true]) {
+        await open({ isolated });
+        for (const color of BRANDS) {
+          await brand(`:root { --middag-brand: ${color}; }`);
+          for (const theme of THEMES)
+            for (const mode of MODES) {
+              await change({ theme, on: "root", dark: mode === "dark" });
+              const check = (what: string, ratio: number, min: number) => {
+                if (ratio < min)
+                  low.push(
+                    `${theme} ${mode} ${color} ${what} isolated ${isolated}: ${ratio.toFixed(2)}`,
+                  );
+              };
+              await lookIn("rest", "#button");
+              for (const text of texts) check(text, (await look(text)).ratio, 4.5);
+              // The states only in the sheet of a host build: each one takes a real mouse.
+              for (const state of isolated ? (["hover", "focus"] as const) : [])
+                for (const text of [active, link])
+                  check(`${text} ${state}`, (await lookIn(state, text)).ratio, 4.5);
+              // Lines and icons.
+              check("line", await fillRatio("#line"), 3);
+              check("radio", await fillRatio("#radio svg", "fill"), 3);
+              check("pinned hover", (await lookIn("hover", "#pinned")).ratio, 3);
+              check("switch", await switchRatio(), 3);
+            }
+        }
+      }
+      expect(low).toEqual([]);
+    }, 120_000);
+
+    it("does not change with no brand", async (ctx) => {
+      if (!browser) return ctx.skip();
+      await open();
+      const wrong: string[] = [];
+      for (const theme of THEMES)
+        for (const mode of MODES) {
+          await change({ theme, on: "root", dark: mode === "dark" });
+          await lookIn("rest", "#button");
+          const primary = await token("--primary");
+          for (const text of [...texts, "#radio"]) {
+            const color = await page.evaluate(
+              ([sel, value]) => {
+                const probe = document.createElement("i");
+                probe.style.color = value;
+                document.body.append(probe);
+                const want = getComputedStyle(probe).color;
+                probe.remove();
+                const el = document.querySelector(sel)!;
+                document.getAnimations().forEach((a) => a.finish());
+                return [getComputedStyle(el).color, want];
+              },
+              [text, primary] as const,
+            );
+            // In dark mode the active tab is neutral, as it was, and the badges
+            // have a rule and a test of their own.
+            if (mode === "dark" && (text === active || badges.has(text))) continue;
+            if (color[0] !== color[1]) wrong.push(`${theme} ${mode} ${text}: ${color.join(" ")}`);
+          }
+        }
+      expect(wrong).toEqual([]);
+    });
+
+    it("leaves the link of a table with no underline at rest", async (ctx) => {
+      if (!browser) return ctx.skip();
+      await open({ theme: "classic" });
+      await lookIn("rest", "#button");
+      const line = () =>
+        page.evaluate(
+          (sel) => getComputedStyle(document.querySelector(sel)!).textDecorationLine,
+          link,
+        );
+      expect(await line()).toBe("none");
+      await page.hover(link);
+      expect(await line()).toBe("underline");
+    });
+
+    /** The contrast of a shape, drawn with its background or its fill, over what is behind it. */
+    function fillRatio(selector: string, property = "backgroundColor"): Promise<number> {
+      return page
+        .evaluate(
+          ([sel, prop]) => {
+            const el = document.querySelector(sel)!;
+            document.getAnimations().forEach((a) => a.finish());
+            const probe = document.createElement("i");
+            probe.id = "probe";
+            const color = getComputedStyle(el)[prop as "fill"];
+            probe.style.setProperty("color", color, "important");
+            document.getElementById("probe")?.remove();
+            el.parentElement!.append(probe);
+          },
+          [selector, property] as const,
+        )
+        .then(() => look("#probe"))
+        .then(({ ratio }) => ratio);
+    }
+
+    /** The check of the switch over the thumb. */
+    async function switchRatio(): Promise<number> {
+      await page.evaluate(() => {
+        const thumb = document.querySelector("#switch [data-slot=switch-thumb]")!;
+        const probe = document.createElement("i");
+        probe.id = "probe";
+        probe.style.setProperty(
+          "color",
+          getComputedStyle(thumb, "::before").backgroundColor,
+          "important",
+        );
+        document.getElementById("probe")?.remove();
+        thumb.append(probe);
+      });
+      return (await look("#probe")).ratio;
+    }
+  });
+
+  it("reads a badge in the primary color in dark mode, with any theme and with none", async (ctx) => {
+    if (!browser) return ctx.skip();
+    registerTheme({ id: "plain", badge: { variant: "outline" } });
+    const badge = createElement(Badge, { id: "themed" }, "New");
+    const markup = html(createElement(MIDDAGThemeProvider, { theme: "plain", children: badge }));
+    const wrong: string[] = [];
+    for (const isolated of [false, true]) {
+      await open({ isolated });
+      await page.evaluate((added) => {
+        document.querySelector(".middag-root > div")!.insertAdjacentHTML("beforeend", added);
+      }, markup);
+      for (const mark of ["both", "html class", "html attribute", "root attribute"] as const)
+        for (const on of ["body", "root"] as const)
+          for (const theme of ["", "theme-classic", "theme-middag", "theme-plain"]) {
+            await change({ dark: true, mark });
+            await page.evaluate(
+              ([name, place]) => {
+                const root = document.querySelector(".middag-root")!;
+                if (name) (place === "body" ? document.body : root).classList.add(name);
+              },
+              [theme, on],
+            );
+            for (const id of ["#themed", "#light", "#badge-outline"]) {
+              const { ratio, text } = await look(id);
+              const where = `${isolated ? "isolated" : "plain"} ${mark} ${theme || "none"} ${on} ${id}`;
+              if (ratio < 4.5) wrong.push(`${where}: ${ratio.toFixed(2)}`);
+              // The cyan of middag reads as it is.
+              if (theme === "theme-middag" && text !== "4,196,217") wrong.push(`${where}: ${text}`);
+            }
+          }
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  it("leaves the host alone when its class has theme- in it, and follows a registered theme", async (ctx) => {
+    if (!browser) return ctx.skip();
+    const host = `
+      :root { --color-primary: rgb(200, 0, 100); --color-background: rgb(250, 240, 230);
+        --radius-small: 1px; --elevation-default: 1px 1px red; --highlight-1-text: red; }
+      body { background: var(--color-background); }
+      #host { background: var(--color-primary); color: #fff; }`;
+    const ocean = `
+      .theme-ocean { --primary: rgb(10, 90, 60); --radius: 20px; --highlight-1: rgb(10, 90, 60); }
+      :root.dark .theme-ocean, [data-theme="dark"] .theme-ocean,
+      :where(.middag-root.theme-ocean, .theme-ocean .middag-root)[data-theme="dark"] { --primary: rgb(120, 220, 180); }`;
+    const wrong: string[] = [];
+    for (const sheets of [
+      [host, ...sheetsOf(false), ocean],
+      [...sheetsOf(false), ocean, host],
+    ])
+      for (const dark of [false, true]) {
+        await open({ dark, sheets });
+        const tokens = () =>
+          page.evaluate(() =>
+            ["--radius-small", "--elevation-default", "--highlight-1-text"].map((token) =>
+              getComputedStyle(document.body).getPropertyValue(token),
+            ),
+          );
+        const before = await tokens();
+        if (sheets[0] !== host) expect(before).toEqual(["1px", "1px 1px red", "red"]);
+        await page.evaluate(() => {
+          document.body.className = "home wp-theme-twentytwentyfive wp-child-theme-x";
+          document.body.insertAdjacentHTML("beforeend", '<button id="host">Host</button>');
+        });
+        const back = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+        const where = `${sheets[0] === host ? "host first" : "host last"} ${dark ? "dark" : "light"}`;
+        const { fill } = await look("#host");
+        if (fill !== "200,0,100") wrong.push(`${where} button of the host: ${fill}`);
+        if ((await back()) !== "rgb(250, 240, 230)") wrong.push(`${where} page: ${await back()}`);
+
+        if ((await tokens()).join() !== before.join()) wrong.push(`${where} ${await tokens()}`);
+
+        await page.evaluate(() => document.body.classList.add("theme-ocean"));
+        const derived = await page.evaluate(() => {
+          const probe = document.createElement("i");
+          probe.style.cssText =
+            "border-radius: var(--radius-small); color: var(--highlight-1-text)";
+          document.querySelector(".middag-root")!.append(probe);
+          const { borderTopLeftRadius: radius, color } = getComputedStyle(probe);
+          // The same color, mixed by hand.
+          probe.style.color = `color-mix(in oklab, rgb(10, 90, 60) 58%, ${document.documentElement.classList.contains("dark") ? "white" : "black"})`;
+          const same = getComputedStyle(probe).color === color;
+          probe.remove();
+          return `${radius} ${same}`;
+        });
+        if (derived !== "10px true") wrong.push(`${where} tokens of the theme: ${derived}`);
+        const own = await look("#button");
+        if (own.fill !== (dark ? "120,220,180" : "10,90,60"))
+          wrong.push(`${where} registered theme: ${own.fill}`);
+        const still = await look("#host");
+        if (still.fill !== "200,0,100") wrong.push(`${where} host under the theme: ${still.fill}`);
+      }
+    expect(wrong).toEqual([]);
+  });
+
+  it("takes the brand and the font of Moodle, with the example of the guide", async (ctx) => {
+    if (!browser) return ctx.skip();
+    const guide = readFileSync(path.join(ROOT, "docs/guides/theme.md"), "utf8");
+    const example = /```css\n(\/\* On the page[\s\S]*?)```/.exec(guide)?.[1] ?? "";
+    expect(example).toContain("local_yourplugin");
+    const css = example.replaceAll("local_yourplugin", "test");
+    for (const host of [
+      ":root { --primary: #8b1a1a; --font-family-sans-serif: monospace; }",
+      ":root { --bs-primary: #8b1a1a; --bs-body-font-family: monospace; }",
+    ])
+      for (const theme of THEMES) {
+        await open({ theme, on: "root", sheets: [host, ...sheetsOf(true), css] });
+        const { fill, text } = await lookIn("rest", "#button");
+        expect([fill, text]).toEqual(["139,26,26", "255,255,255"]);
+        for (const place of ["#button", link, "#table th"])
+          expect(await font(place), `${host} ${theme} ${place}`).toBe("monospace");
+      }
+  });
+
+  const link = "#table td a";
+  const font = (selector: string) =>
+    page.evaluate((sel) => getComputedStyle(document.querySelector(sel)!).fontFamily, selector);
+
+  it("reads every badge in every style of a theme, and leaves room to touch a small button", async (ctx) => {
+    if (!browser) return ctx.skip();
+    registerTheme({
+      id: "lined",
+      badge: { variant: "outline", rounded: false },
+      button: { size: "sm" },
+    });
+    registerTheme({ id: "gentle", badge: { variant: "soft" } });
+    const tones = [
+      "default",
+      "secondary",
+      "success",
+      "warning",
+      "destructive",
+      "info",
+      "invert",
+    ] as const;
+    const styles = ["lined", "gentle"].map((theme) =>
+      html(
+        createElement(
+          MIDDAGThemeProvider,
+          { theme, children: null },
+          ...tones.map((tone) =>
+            createElement(Badge, { key: tone, id: `${theme}-${tone}`, defaultVariant: tone }, tone),
+          ),
+          createElement(Button, { key: "button", id: `${theme}-button` }, "Save"),
+        ),
+      ),
+    );
+    await open({ isolated: true });
+    await page.evaluate(
+      (markup) => {
+        document.querySelector(".middag-root > div")!.insertAdjacentHTML("beforeend", markup);
+      },
+      `<div class="text-foreground">${styles.join("")}</div>`,
+    );
+    const low: string[] = [];
+    for (const theme of THEMES)
+      for (const dark of [false, true]) {
+        await change({ theme, on: "root", dark });
+        for (const style of ["lined", "gentle"])
+          for (const tone of tones) {
+            const { ratio } = await look(`#${style}-${tone}`);
+            if (ratio < 4.5) low.push(`${theme} ${dark} ${style} ${tone}: ${ratio.toFixed(2)}`);
+          }
+      }
+    expect(low).toEqual([]);
+    const height = await page.evaluate(
+      () => document.getElementById("lined-button")!.getBoundingClientRect().height,
+    );
+    expect(height).toBe(32);
+  });
+
+  describe("a table under the rule of Moodle 5.3", () => {
+    // theme/boost/scss/moodle/undo.scss, compiled.
+    const HOST = ["thead", "tbody", "tfoot", "tr", "td", "th"]
+      .map(
+        (part) =>
+          `table:not(.table):not(.ygtvtable):not(.table-reboot):not(.yui3-datatable-table) ${part}`,
+      )
+      .join(",")
+      .concat("{border-color:#dee2e6;border-style:solid;border-width:1px}");
+    const borders = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll("#table :is(thead, tbody, tr, th, td)")].map((el) => {
+          const s = getComputedStyle(el);
+          return (["Top", "Right", "Bottom", "Left"] as const)
+            .map((side) =>
+              s[`border${side}Width`] === "0px"
+                ? "0"
+                : `${s[`border${side}Width`]} ${s[`border${side}Style`]} ${s[`border${side}Color`]}`,
+            )
+            .join(" | ");
+        }),
+      );
+
+    it("has the lines that it has outside Moodle, whatever loads last, and leaves the host's tables alone", async (ctx) => {
+      if (!browser) return ctx.skip();
+      for (const dark of [false, true]) {
+        await open({ theme: "classic", on: "root", dark, isolated: true });
+        const alone = await borders();
+        expect(alone.some((b) => b !== "0 | 0 | 0 | 0")).toBe(true);
+        for (const sheets of [
+          [HOST, ...sheetsOf(true)],
+          [...sheetsOf(true), HOST],
+        ]) {
+          await open({ theme: "classic", on: "root", dark, sheets });
+          expect(await borders()).toEqual(alone);
+          const own = await page.evaluate(() => {
+            document.body.insertAdjacentHTML(
+              "beforeend",
+              "<table><tbody><tr><td id='own'>x</td></tr></tbody></table>",
+            );
+            return getComputedStyle(document.getElementById("own")!).borderLeftWidth;
+          });
+          expect(own).toBe("1px");
+        }
+      }
     });
   });
 });

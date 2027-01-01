@@ -36,6 +36,8 @@ import type {
 } from "@/contracts/page-contract";
 import { validatePageContract } from "@/contracts/page-contract-schema";
 import type { FlashMessages, SharedAuth, SharedProps, SharedTheme } from "@/contracts/shared-props";
+// The types the public signatures name are importable from the entry (typecheck:tests).
+import type { ActionTarget, HttpMethod } from "@/index";
 
 // ── PageContract with all optional fields ──────────────────────────────
 
@@ -147,7 +149,7 @@ describe("SharedProps shape", () => {
       name: "Admin",
       email: "admin@example.com",
       avatarUrl: "https://example.com/avatar.jpg",
-      capabilities: ["local/middag:manage", "local/middag:view"],
+      capabilities: ["local/yourplugin:manage", "local/yourplugin:view"],
     };
     const theme: SharedTheme = {
       strings: { "middag.ui.confirm": "Confirm" },
@@ -361,4 +363,12 @@ describe("block data shapes", () => {
   // These moved to @middag-io/react-pro (PageMetaExtensions / PageResourcesExtensions /
   // Pro ContractPageProps). A Community shape test must not depend on react-pro, so
   // those fixtures and assertions were removed rather than re-pointed at the Pro tier.
+});
+
+describe("the types of an action, from the entry", () => {
+  it("writes a request target with the method type", () => {
+    const method: HttpMethod = "post";
+    const target: ActionTarget = { kind: "request", endpoint: "/run", method };
+    expect(target.kind).toBe("request");
+  });
 });
