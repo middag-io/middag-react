@@ -1115,26 +1115,14 @@
         "primaryHue": 264
       },
       {
-        "id": "enterprise",
-        "displayName": "Enterprise",
-        "description": "Issue-tracker style. Cool corporate blue primary, tighter spacing, smaller radii, denser tables.",
-        "primaryHue": 255
-      },
-      {
-        "id": "soft",
-        "displayName": "Soft",
-        "description": "Warm, approachable. Rose/pink primary, larger radii, spacious density, warm cream surfaces.",
-        "primaryHue": 330
-      },
-      {
-        "id": "midnight",
-        "displayName": "Midnight",
-        "description": "Dark-first, high-contrast. Deep indigo primary, tight radii, compact density, dev-tools aesthetic.",
-        "primaryHue": 220
+        "id": "middag",
+        "displayName": "MIDDAG",
+        "description": "The MIDDAG brand theme: cyan primary, Inter and Inter Tight, rounder corners and blue-tinted shadows.",
+        "primaryHue": 208
       }
     ],
     "customThemes": {
-      "howTo": "Create a CSS class .theme-{name} with token overrides. Register via ThemeProvider.",
+      "howTo": "Register it with registerTheme({ id: name }), give its token overrides in CSS under .theme-{name}, and choose it with MIDDAGThemeProvider. A variation left out is the one of classic.",
       "tokenCategories": [
         "colors (40+ tokens: primary, secondary, destructive, success, warning, info, neutral, canvas, sidebar, chart, invert)",
         "colorsDark (separate dark mode overrides)",
@@ -1548,17 +1536,18 @@
     {
       "id": "EX-03",
       "title": "Custom dark mode theme tokens",
-      "description": "Theme token suggestions for a dark-first analytics product. Override only what differs from midnight theme defaults.",
+      "description": "Theme token suggestions for a dark-first analytics product. Override only what differs from the classic theme.",
+      "code": "import { registerTheme } from '@middag-io/react';\n\nimport './analytics.css'; // the tokens below, under .theme-analytics\n\nregisterTheme({ id: 'analytics' });",
       "themeOverrides": {
         "colors": {
-          "canvasBase": "oklch(0.15 0.01 260)",
-          "canvasOverlay": "oklch(0.18 0.01 260)",
+          "background": "oklch(0.15 0.01 260)",
+          "card": "oklch(0.18 0.01 260)",
           "primary": "oklch(0.7 0.15 200)",
-          "primaryFg": "oklch(0.98 0.005 200)"
+          "primaryForeground": "oklch(0.98 0.005 200)"
         },
         "colorsDark": {
-          "canvasBase": "oklch(0.12 0.01 260)",
-          "canvasOverlay": "oklch(0.16 0.01 260)"
+          "background": "oklch(0.12 0.01 260)",
+          "card": "oklch(0.16 0.01 260)"
         },
         "radius": {
           "base": "4px"
@@ -1567,7 +1556,7 @@
           "fontSans": "JetBrains Mono, Figtree, system-ui, sans-serif"
         }
       },
-      "x-ai-purpose": "Shows how to create a custom dark theme. Start from midnight defaults, override only differing tokens. Always use oklch() format."
+      "x-ai-purpose": "Shows how to create a custom dark theme. Register it with registerTheme, start from classic and override only differing tokens. Always use oklch() format."
     },
     {
       "id": "EX-04",

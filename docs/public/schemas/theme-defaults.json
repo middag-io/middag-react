@@ -171,67 +171,35 @@
     "command": 100
   },
   "themes": {
-    "enterprise": {
-      "colors": {
-        "primary": "oklch(0.50 0.18 255)",
-        "primaryForeground": "oklch(0.99 0 0)",
-        "primarySubtle": "oklch(0.95 0.035 255)",
-        "primaryMuted": "oklch(0.85 0.06 255)",
-        "background": "oklch(0.995 0.002 250)",
-        "foreground": "oklch(0.21 0.025 250)",
-        "border": "oklch(0.89 0.008 250)",
-        "sidebar": "oklch(0.97 0.005 250)"
-      },
-      "radius": { "base": "0.375rem", "sm": "4px", "md": "5px", "lg": "6px", "xl": "8px", "xxl": "12px" },
-      "layout": { "sidebarWidth": "248px" },
+    "classic": {
       "componentOverrides": {
-        "badge": { "variant": "outline", "rounded": false },
-        "button": { "size": "sm" },
+        "badge": { "variant": "default", "rounded": true },
+        "button": { "size": "auto" },
         "tabs": { "variant": "line" },
-        "table": { "density": "compact", "stripedRows": true },
-        "card": { "bordered": true }
+        "table": { "density": "comfortable", "stripedRows": false },
+        "card": { "bordered": true },
+        "sidebar": { "width": "16rem", "icon": "3rem" }
       }
     },
-    "soft": {
+    "middag": {
       "colors": {
-        "primary": "oklch(0.52 0.14 330)",
+        "primary": "oklch(0.49 0.116 208.41)",
         "primaryForeground": "oklch(0.99 0 0)",
-        "primarySubtle": "oklch(0.96 0.03 330)",
-        "primaryMuted": "oklch(0.88 0.06 330)",
-        "background": "oklch(0.993 0.004 80)",
-        "foreground": "oklch(0.20 0.02 50)",
-        "border": "oklch(0.91 0.008 70)",
-        "sidebar": "oklch(0.975 0.005 70)"
+        "primarySubtle": "oklch(0.975 0.015 208.41)",
+        "primaryMuted": "oklch(0.895 0.058 208.41)",
+        "background": "oklch(0.992 0.003 276)",
+        "foreground": "oklch(0.21 0.025 276)",
+        "border": "oklch(0.92 0.008 276)",
+        "sidebar": "oklch(0.98 0.005 276)"
       },
-      "radius": { "base": "0.75rem", "sm": "6px", "md": "8px", "lg": "12px", "xl": "16px", "xxl": "20px" },
-      "layout": { "sidebarWidth": "272px" },
+      "radius": { "base": "0.875rem", "sm": "6px", "md": "10px", "lg": "14px", "xl": "18px", "xxl": "24px" },
       "componentOverrides": {
-        "badge": { "variant": "soft", "rounded": true },
-        "button": { "size": "default" },
-        "tabs": { "variant": "pill" },
-        "table": { "density": "spacious", "stripedRows": false },
-        "card": { "bordered": false }
-      }
-    },
-    "midnight": {
-      "colors": {
-        "primary": "oklch(0.45 0.18 220)",
-        "primaryForeground": "oklch(0.99 0 0)",
-        "primarySubtle": "oklch(0.94 0.03 220)",
-        "primaryMuted": "oklch(0.85 0.06 220)",
-        "background": "oklch(0.985 0.003 240)",
-        "foreground": "oklch(0.18 0.02 240)",
-        "border": "oklch(0.90 0.008 240)",
-        "sidebar": "oklch(0.14 0.015 240)"
-      },
-      "radius": { "base": "0.375rem", "sm": "3px", "md": "5px", "lg": "6px", "xl": "8px", "xxl": "10px" },
-      "layout": { "sidebarWidth": "240px" },
-      "componentOverrides": {
-        "badge": { "variant": "outline", "rounded": false },
-        "button": { "size": "sm" },
+        "badge": { "variant": "default", "rounded": true },
+        "button": { "size": "auto" },
         "tabs": { "variant": "line" },
-        "table": { "density": "compact", "stripedRows": false },
-        "card": { "bordered": true }
+        "table": { "density": "comfortable", "stripedRows": false },
+        "card": { "bordered": true },
+        "sidebar": { "width": "16rem", "icon": "3rem" }
       }
     }
   }

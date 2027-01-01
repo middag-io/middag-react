@@ -79,25 +79,11 @@
       "tier": "community"
     },
     {
-      "id": "enterprise",
-      "displayName": "Enterprise",
-      "description": "Issue-tracker style. Cool corporate blue primary, tighter spacing, smaller radii, denser tables.",
-      "primaryHue": 255,
-      "tier": "pro"
-    },
-    {
-      "id": "soft",
-      "displayName": "Soft",
-      "description": "Warm, approachable. Rose/pink primary, larger radii, spacious density, warm cream surfaces.",
-      "primaryHue": 330,
-      "tier": "pro"
-    },
-    {
-      "id": "midnight",
-      "displayName": "Midnight",
-      "description": "Dark-first, high-contrast. Deep indigo primary, tight radii, compact density, dev-tools aesthetic.",
-      "primaryHue": 220,
-      "tier": "pro"
+      "id": "middag",
+      "displayName": "MIDDAG",
+      "description": "The MIDDAG brand theme: cyan primary, Inter and Inter Tight, rounder corners and blue-tinted shadows.",
+      "primaryHue": 208,
+      "tier": "community"
     }
   ],
   "colorSpace": "OKLCH",
