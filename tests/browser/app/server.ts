@@ -44,6 +44,9 @@ const metric = (key: string, more: Block = {}): Block => ({
 /** The address of the other site, when a test has one. */
 let elsewhere = "https://other.example/";
 
+/** Who is signed in. With "absent" the site never says it. */
+let person = "1";
+
 const PAGES: Record<string, (base: string, ticks: number) => unknown> = {
   "": (base) =>
     contract("list", "List page", [
@@ -160,11 +163,14 @@ PAGES.busy = (base) => {
 // The same page, and its session ends when a test says so.
 PAGES.guarded = (base) => {
   const page = PAGES.busy!(base, 0) as ReturnType<typeof contract>;
-  const content = page.layout.regions.content.map((block) =>
-    block.type === "form_panel"
-      ? { ...block, data: { ...(block.data as Block), action: `${base}/save-guarded` } }
-      : block,
-  );
+  const content = page.layout.regions.content.map(({ data, ...block }) => ({
+    ...block,
+    data: {
+      ...(data as Block),
+      ...(block.type === "form_panel" ? { action: `${base}/save-guarded` } : {}),
+      ...(block.type === "dense_table" ? { rows: [{ id: 1, name: `row of ${person}` }] } : {}),
+    },
+  }));
   return contract("guarded", "Guarded page", content);
 };
 
@@ -295,8 +301,6 @@ function host(): Plugin {
   const letGo: (() => void)[] = [];
   /** How the guarded page sends the person to another one, after its session ended. */
   let ended: "" | "redirect" | "load" | "html" = "";
-  /** Who is signed in. With "absent" the site never says it. */
-  let person = "1";
   /** Each sign-in has its own. */
   let token = 1;
   /** What the guarded page does with the question about who is signed in. */

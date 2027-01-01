@@ -1016,7 +1016,7 @@ describe.each(ENGINES)("in %s", (engine, type) => {
     const session = (state: "on" | "redirect" | "load") =>
       context.request.get(`${server.url}/session/${state}`);
     /** Waits for the answers that came after the session ended: one may be on its way. */
-    const askedAgain = async (times = 2) => {
+    const askedAgain = async (times = 1) => {
       await log();
       let parts = 0;
       await settles(async () => {
@@ -1053,7 +1053,7 @@ describe.each(ENGINES)("in %s", (engine, type) => {
           "mine too",
         ]);
         await first().fill("");
-        await askedAgain();
+        await page.waitForTimeout(300);
         expect(await here()).toEqual(STAYED);
 
         await second().fill("");
@@ -1367,6 +1367,10 @@ describe.each(ENGINES)("in %s", (engine, type) => {
     it("does not save for another person, and never shows who it is", async () => {
       await ends();
       await tell("person/2");
+      // The table updates by itself, and would bring what is of the other person.
+      await log();
+      await page.waitForTimeout(700);
+      expect(await log()).toEqual([]);
       await save();
       await notice("Another person signed in on this browser").waitFor();
       // What does not pass by the form, as the action of a row.
@@ -1374,14 +1378,20 @@ describe.each(ENGINES)("in %s", (engine, type) => {
         (to) => window.router.post(to, { title: "direct" }, { only: ["contract"] }),
         `${base}/save-guarded`,
       );
-      await page.waitForTimeout(300);
+      await page.waitForTimeout(700);
       expect(await saved()).toEqual([]);
-      expect(await page.locator("body").innerText()).not.toContain("Person 2");
+      const shown = await page.locator("body").innerText();
+      expect(shown).toContain("row of 1");
+      expect(shown).not.toContain("row of 2");
+      expect(shown).not.toContain("Person 2");
       await keepsBoth();
 
       await tell("person/1");
       await save();
       await settles(saved, [{ title: "mine", person: "1" }]);
+      // And the table goes on.
+      await log();
+      await settles(async () => (await log()).some(({ only }) => only === "contract"), true);
     });
 
     it("does not save when nobody is signed in where somebody was", async () => {

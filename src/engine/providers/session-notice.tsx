@@ -58,7 +58,7 @@ interface Held {
 }
 
 let held: Held | null = null;
-/** What goes out now was checked. */
+/** What goes out now was checked, or is the check. */
 let checked = false;
 let leaveAfterMs = 0;
 
@@ -133,9 +133,11 @@ export function tellSentAway(url: string, props: Record<string, unknown> | undef
   } else {
     const { pathname } = window.location;
     const offTime = leaveInTime();
-    // A custom form, or the action of a row, that does not pass by `whenSamePerson`.
     const offBefore = router.on("before", ({ method, partial, again }) => {
-      if (method === "get" || checked) return undefined;
+      if (checked) return undefined;
+      // Another person may be signed in by now, and their data would come to this screen.
+      if (method === "get") return partial && mine.said !== null ? false : undefined;
+      // A custom form, or the action of a row, that does not pass by `whenSamePerson`.
       // The question about the text comes first, and then this is asked again.
       if (!partial && !mayLeaveUnsaved()) return undefined;
       whenSamePerson(again);
@@ -163,8 +165,7 @@ export function tellSentAway(url: string, props: Record<string, unknown> | undef
   else if (held.said !== "ended") say("maybe");
 }
 
-/** Sends what was checked. */
-function send({ go }: Send): void {
+function asChecked(go: () => void): void {
   checked = true;
   try {
     go();
@@ -186,7 +187,7 @@ function settle(mine: Held, said: Said | null): void {
   }
   mine.said = null;
   toast.dismiss(NOTICE);
-  if (waiting) send(waiting);
+  if (waiting) asChecked(waiting.go);
 }
 
 /**
@@ -220,28 +221,30 @@ export function whenSamePerson(go: () => void, stopped?: () => void): void {
   let now: Who;
   let detour = false;
   let drawn: Promise<void> | undefined;
-  router.reload({
-    only: ["auth", "csrfToken"],
-    preserveErrors: true,
-    signal: slow.signal,
-    mayShow: (props) => {
-      now = whoIn(props);
-      // Who sends the token reads it from the page, so the save waits for it.
-      drawn = new Promise((resolve) => {
-        oncePageShown(resolve);
-        window.setTimeout(resolve, LONGEST_DRAW_MS);
-      });
-      // Nothing about another person goes on the screen.
-      return now === mine.who;
-    },
-    onCancel: () => void (detour = !slow.signal.aborted),
-    onFinish: () => {
-      window.clearTimeout(timer);
-      if (now === mine.who) {
-        void drawn?.then(() => settle(mine, null));
-      } else if (now === null) settle(mine, "ended");
-      else if (now !== undefined) settle(mine, "other");
-      else settle(mine, detour ? "maybe" : "copy");
-    },
-  });
+  asChecked(() =>
+    router.reload({
+      only: ["auth", "csrfToken"],
+      preserveErrors: true,
+      signal: slow.signal,
+      mayShow: (props) => {
+        now = whoIn(props);
+        // Who sends the token reads it from the page, so the save waits for it.
+        drawn = new Promise((resolve) => {
+          oncePageShown(resolve);
+          window.setTimeout(resolve, LONGEST_DRAW_MS);
+        });
+        // Nothing about another person goes on the screen.
+        return now === mine.who;
+      },
+      onCancel: () => void (detour = !slow.signal.aborted),
+      onFinish: () => {
+        window.clearTimeout(timer);
+        if (now === mine.who) {
+          void drawn?.then(() => settle(mine, null));
+        } else if (now === null) settle(mine, "ended");
+        else if (now !== undefined) settle(mine, "other");
+        else settle(mine, detour ? "maybe" : "copy");
+      },
+    }),
+  );
 }

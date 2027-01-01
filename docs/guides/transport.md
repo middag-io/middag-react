@@ -89,7 +89,7 @@ function Notes({ first, close }) {
 
 While something is typed:
 
-- **What updates by itself goes on.** The polling of a block does not stop, also for who leaves the screen open with half a text. In a form, a field that the person changed keeps its text, the one where the cursor is does not change until they leave it, and the others take the new value. After a save that the server took, the form takes all the values of the server, except what was typed after the button was pressed.
+- **What updates by itself goes on.** The polling of a block does not stop, also for who leaves the screen open with half a text. Only [the notice of a session](#session) stops it. In a form, a field that the person changed keeps its text, the one where the cursor is does not change until they leave it, and the others take the new value. After a save that the server took, the form takes all the values of the server, except what was typed after the button was pressed.
 - **The save of another form asks, when its answer is another page.** The question comes after the server took the save and before anything changes on the screen: "Stay here" keeps the page, with the first form saved, and "Leave" opens the next page. With "Stay here", a message that came with that page, such as "Saved", is not shown. When the answer is the same page, or the values were refused, nothing is asked and the text stays.
 - **A new version of the site does not load the page again.** A notice stays on the screen, with a button to do it. When the text is saved or undone, the page loads again by itself. The old page may show old data until then.
 - **A session that may have ended does not take the page away.** See [below](#session).
@@ -102,6 +102,8 @@ When the session ends, the server answers with another page, such as the one of 
 - **"Leave this page"** goes there, with no second question.
 
 When the text is undone, the page loads again by itself.
+
+While the notice is there, no part of the page loads again: another person may be signed in by then, and their data would come to this screen.
 
 **Who is signed in is asked before a save.** The person may come back from the other tab and save, but it may also be another person, on the same browser. So, after the notice, the page asks the server for the props `auth` and `csrfToken` before it sends anything, and compares `auth.id` with the one that the page had:
 
