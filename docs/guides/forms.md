@@ -170,40 +170,31 @@ Form schemas support structural nodes for organizing fields:
 
 `FormFieldNode` is a TypeScript discriminated union — narrow by `component` to access type-specific props:
 
-```
-SimpleFormField      — text, email, url, password, color
-TextareaFormField    — textarea (+ rows)
-NumericFormField     — int, float (+ min, max, step)
-SelectFormField      — select, radio (+ options)
-MultiSelectFormField — multiselect (+ options)
-BooleanFormField     — checkbox, switch
-DateFormField        — date, datetime
-DurationFormField    — duration (+ units, defaultUnit when present)
-FileFormField        — file (+ accept, multiple, maxFiles, maxSize)
-EntityPickerFormField — entity_picker (+ autocomplete props)
-RichtextTimeFormField — richtext, time
-AutocompleteFormField — autocomplete (+ options)
-PhoneFormField       — phone (+ country props)
-DocumentFormField    — document (+ document validation props)
-CurrencyFormField    — currency (+ currency, currencyLocale)
-SlugFormField        — slug (+ sourceField, prefix)
-TagsFormField        — tags (+ maxTags)
-RatingFormField      — rating (+ maxRating)
-DateRangeFormField   — date_range (+ operator)
-HeaderFormField      — header (label only, no FieldPropsBase)
-HiddenFormField      — hidden (key + default value)
-StaticFormField      — static (read-only display)
-```
-
-Narrow by `component` to access type-specific props:
-
 ```ts
 if (field.component === "entity_picker") {
-  // TypeScript narrows to EntityPickerFormField
   field.props.autocompleteHref; // ✓ available
   field.props.entityAvatarField; // ✓ available
 }
 ```
+
+For the type of one kind of field, use `Extract`:
+
+```ts
+type DurationField = Extract<FormFieldNode, { component: "duration" }>;
+type SelectField = Extract<FormFieldNode, { component: "select" | "radio" }>;
+```
+
+Some components share a branch of the union. Name all of them: `Extract` with only `"select"` gives `never`.
+
+| Components of one branch                     | Props beyond the common ones |
+| -------------------------------------------- | ---------------------------- |
+| `text`, `email`, `url`, `password`, `color`  |                              |
+| `int`, `float`                               | `min`, `max`, `step`         |
+| `select`, `radio`                            | `options`                    |
+| `checkbox`, `switch`                         |                              |
+| `richtext`, `time`                           |                              |
+
+Every other component has a branch of its own.
 
 ## Server Errors {#server-errors}
 

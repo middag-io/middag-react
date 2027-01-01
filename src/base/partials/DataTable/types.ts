@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 
 import type { EmptyPlaceholderCTA } from "@/base/partials/EmptyPlaceholder";
 import type { AppliedFilters, FilterDef } from "@/base/partials/FilterBar";
-import type { ExecutableAction, TimestampFormat, Tone } from "@/contracts/block-data";
+import type { Action, TimestampFormat, Tone } from "@/contracts/block-data";
 import type { ActionIntent } from "@/contracts/generated";
 
 // ---------------------------------------------------------------------------
@@ -136,7 +136,7 @@ export interface DataTableRowAction<TData> {
 // Bulk actions (re-export alias)
 // ---------------------------------------------------------------------------
 
-export type DataTableBulkAction = ExecutableAction;
+export type DataTableBulkAction = Action;
 
 // ---------------------------------------------------------------------------
 // Param change callback

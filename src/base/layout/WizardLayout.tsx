@@ -11,7 +11,7 @@ import type { ReactElement } from "react";
 
 import { PageActionButton } from "@/base/partials/PageActionButton";
 import { StepIndicator, type StepItem } from "@/base/partials/StepIndicator";
-import type { PageAction } from "@/contracts/page-contract";
+import type { Action } from "@/contracts/block-data";
 import type { LayoutProps } from "@/engine/registries";
 
 import { BlockRegion } from "./BlockRegion";
@@ -20,7 +20,7 @@ export function WizardLayout({ layout, renderBlock }: LayoutProps): ReactElement
   const { regions, meta } = layout;
   const contentBlocks = regions.content ?? [];
   const steps = (meta?.steps ?? []) as StepItem[];
-  const actions = (meta?.actions ?? []) as PageAction[];
+  const actions = (meta?.actions ?? []) as Action[];
 
   return (
     <div className="flex min-h-0 flex-col">
