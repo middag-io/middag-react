@@ -489,7 +489,7 @@ export function FormPanelBlock({ block, headingLevel }: FormPanelBlockProps): Re
             done();
           },
         });
-      return new Promise<void>((resolve) => unsaved.save(() => send(resolve)));
+      return new Promise<void>((resolve) => unsaved.save(() => send(resolve), resolve));
     },
     [allFields, data, form, t, fieldKeys, unsaved],
   );

@@ -23,12 +23,14 @@ type InertiaOptions = NonNullable<Parameters<typeof router.visit>[1]>;
  * @param onStop gets what stops the visit, when it starts
  */
 function toInertia(
-  { signal, data, onAccepted: _, ...options }: VisitOptions,
+  { signal, data, onAccepted: _, mayShow, ...options }: VisitOptions,
   onStop?: (stop: () => void) => void,
 ): InertiaOptions {
   const given: InertiaOptions = {
     ...(options as InertiaOptions),
     ...(data ? { data: data as InertiaOptions["data"] } : {}),
+    // Who looks at the props first also says that they did not come: no dialog of Inertia over it.
+    ...(mayShow ? { onHttpException: () => false } : {}),
     ...(signal || onStop
       ? {
           onCancelToken: ({ cancel }) => {
@@ -97,13 +99,16 @@ type Asked = Parameters<HttpClient["request"]>[0];
 type Answer = Awaited<ReturnType<HttpClient["request"]>>;
 type Check = (coming: Promise<Answer>, asked: Asked) => Promise<Answer>;
 
-/** The other page that an answer opens, and whether it came because a value was refused. */
-function otherPage({ data, headers }: Answer): { url: string; refused: boolean } | null {
-  if (!headers["x-inertia"]) return null;
-  const { url, props } = (typeof data === "string" ? JSON.parse(data) : data) as {
+const pageOf = ({ data }: Answer) =>
+  (typeof data === "string" ? JSON.parse(data) : data) as {
     url: string;
-    props?: { errors?: object };
+    props?: Record<string, unknown> & { errors?: object };
   };
+
+/** The other page that an answer opens, and whether it came because a value was refused. */
+function otherPage(answer: Answer): { url: string; refused: boolean } | null {
+  if (!answer.headers["x-inertia"]) return null;
+  const { url, props } = pageOf(answer);
   const place = withoutHash(url);
   if (place === withoutHash(window.location.href)) return null;
   return { url: place, refused: Object.keys(props?.errors ?? {}).length > 0 };
@@ -152,37 +157,52 @@ function placeOf(url: string): string {
   return `${origin}${pathname}?${searchParams}`;
 }
 
-/** Whether what loads again may take the person to the page that the server answered with. */
-function mayBeSent(url: string): boolean {
-  // The answer to a save is the one that says where the person goes.
-  if ([...onTheWay].some(({ isSave }) => isSave)) return false;
-  const place = new URL(url, window.location.href).href;
-  return [...sentAway].map((listener) => listener({ url: place })).every((said) => said !== false);
+/** Asks who listens to `sentAway` whether the page that the server answered with opens. */
+function maySend(url: string, method: VisitMethod = "get"): boolean {
+  const detail = { url: new URL(url, window.location.href).href, method };
+  return [...sentAway].map((listener) => listener(detail)).every((said) => said !== false);
 }
+
+/** Whether what loads again may take the person to the page that the server answered with. */
+const mayBeSent = (url: string): boolean =>
+  // The answer to a save is the one that says where the person goes.
+  ![...onTheWay].some(({ isSave }) => isSave) && maySend(url);
+
+/**
+ * A page that is not of the app, as when the server followed its own redirect to
+ * the sign-in. The request does not say its address, so it is the one of this
+ * page: the browser that opens it is sent to the same place.
+ */
+const isForeign = ({ status, headers }: Answer) =>
+  status < 300 && !headers["x-inertia"] && /^text\/html/i.test(headers["content-type"] ?? "");
 
 /** Whether the visit that ends now is one that stayed here. */
 let staying = false;
+
+/** Ends a visit as one that was stopped, so who asked for it knows. */
+function stayHere(stop: () => void, url: string): HttpCancelledError {
+  staying = true;
+  try {
+    stop();
+  } finally {
+    staying = false;
+  }
+  return new HttpCancelledError(undefined, url);
+}
+
+const isSamePlace = (one: string, two: string) => placeOf(one) === placeOf(two);
 
 /**
  * Nobody asked to leave by what loads again: a part that updates by itself, a
  * table that is sorted, or the whole page. When the server answers with another
  * page, such as the one of the sign-in, who has a text says whether it opens.
  *
- * @param stop ends the visit as one that was stopped, so who asked for it knows
+ * @param stop ends the visit
  */
-function checkReload(stop: () => void = () => {}): Check {
+function checkReload(stop: () => void = () => {}, mayShow?: VisitOptions["mayShow"]): Check {
   return async (coming, { url: asked }) => {
     const isHere = (url: string) =>
-      [asked, window.location.href].some((one) => placeOf(one) === placeOf(url));
-    const stay = () => {
-      staying = true;
-      try {
-        stop();
-      } finally {
-        staying = false;
-      }
-      return new HttpCancelledError(undefined, asked);
-    };
+      isSamePlace(asked, url) || isSamePlace(window.location.href, url);
     let answer: Answer;
     try {
       answer = await coming;
@@ -190,13 +210,22 @@ function checkReload(stop: () => void = () => {}): Check {
       const load = fullLoad(error);
       // The same address is a new version of this page, and `watchVersion` has it.
       if (!load || isHere(load.place) || mayBeSent(load.place)) throw error;
-      throw stay();
+      throw stayHere(stop, asked);
     }
     // To read a page costs time, and a part may come many times in a minute.
-    if (sentAway.size === 0 && onTheWay.size === 0) return answer;
+    if (sentAway.size === 0 && onTheWay.size === 0 && !mayShow) return answer;
+    if (isForeign(answer)) {
+      if (mayBeSent(window.location.href)) return answer;
+      throw stayHere(stop, asked);
+    }
     const next = otherPage(answer);
-    if (!next || isHere(next.url) || mayBeSent(next.url)) return answer;
-    throw stay();
+    if (next && !isHere(next.url)) {
+      if (mayBeSent(next.url)) return answer;
+      throw stayHere(stop, asked);
+    }
+    if (mayShow && answer.headers["x-inertia"] && !mayShow(pageOf(answer).props ?? {}))
+      throw stayHere(stop, asked);
+    return answer;
   };
 }
 
@@ -255,6 +284,13 @@ function follow(url: string, options: VisitOptions) {
     }
   });
 
+  let stop: (() => void) | undefined;
+  const end = () => {
+    leaves = false;
+    stop?.();
+  };
+  const stayOn = () => stayHere(end, url);
+
   /** Only the answer to this save says that the server took it. */
   const checkSave: Check = async (coming, { method: sent, signal }) => {
     if (sent === "get") return coming;
@@ -266,11 +302,18 @@ function follow(url: string, options: VisitOptions) {
     };
     try {
       const answer = await coming;
+      if (isForeign(answer) && !maySend(window.location.href, method)) throw stayOn();
       const next = arriving.size > 0 ? otherPage(answer) : null;
       if (!next || next.refused || (await opens(next.url))) return answer;
     } catch (error) {
       const load = fullLoad(error);
-      if (!load?.accepted) throw error;
+      if (!load) throw error;
+      if (!load.accepted) {
+        // The same address is a new version of this page, and `watchVersion` has it.
+        if (isSamePlace(window.location.href, load.place) || maySend(load.place, method))
+          throw error;
+        throw stayOn();
+      }
       leaves = await opens(withoutHash(load.place));
       onAccepted?.();
       if (leaves) throw error;
@@ -285,17 +328,12 @@ function follow(url: string, options: VisitOptions) {
     NEXT_ACTS.forEach((act) => window.removeEventListener(act, stay, true));
   };
 
-  let stop: (() => void) | undefined;
   /** The person agreed to leave by a `get`, but not by one that only loads a part again. */
   const isPart = !isSave && options.only !== undefined;
-  const stayHere = () => {
-    leaves = false;
-    stop?.();
-  };
-  const checkGet: Check = isPart ? checkReload(stayHere) : (coming) => coming;
+  const checkGet: Check = isPart ? checkReload(end, options.mayShow) : (coming) => coming;
 
   return {
-    onStop: isPart ? (given: () => void) => void (stop = given) : undefined,
+    onStop: isPart || isSave ? (given: () => void) => void (stop = given) : undefined,
     options: {
       ...options,
       onFinish: () => {
@@ -418,7 +456,7 @@ export const inertiaTransport: Transport = {
       options,
       () =>
         sendWith(
-          checkReload(() => stop?.()),
+          checkReload(() => stop?.(), options.mayShow),
           () => void router.reload(toInertia(options, (given) => (stop = given))),
         ),
       () => inertiaTransport.reload(options),

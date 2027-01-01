@@ -19,6 +19,7 @@ import {
   getTransport,
   isForBrowser,
   isOwnAddress,
+  pageShown,
   setTransport,
   type Transport,
   type TransportPage,
@@ -36,6 +37,8 @@ export interface TransportProviderProps {
 export function TransportProvider({ transport, page, children }: TransportProviderProps) {
   // Before the children render, and not in an effect: the effect of a child runs first.
   setTransport(transport);
+  // The effects of the children ran before: each one has the new props by now.
+  useEffect(pageShown);
   return <PageContext.Provider value={page}>{children}</PageContext.Provider>;
 }
 

@@ -287,6 +287,7 @@ const EXPECTED_EXPORTS = [
   "setHostHeaderHeight",
   "setHostPendingTracker",
   "setHostStringResolver",
+  "setSessionNotice",
   "setStoragePrefix",
   "setTransport",
   "shellRegistry",

@@ -51,8 +51,15 @@ export interface VisitOptions {
    */
   onAccepted?: () => void;
   /**
-   * Another visit took its place, `signal` stopped it, or the page stayed when
-   * the server answered a reload with another one: see `sentAway`.
+   * For a `reload` with `only`: gets the props that came, before the page takes
+   * any of them. With `false` the page stays as it is, and the request ends with
+   * `onCancel` and `onFinish`. Not called when the answer has no props.
+   */
+  mayShow?: (props: Record<string, unknown>) => boolean;
+  /**
+   * Another visit took its place, `signal` stopped it, `mayShow` refused the
+   * props, or the page stayed when the server sent it to another one: see
+   * `sentAway`.
    */
   onCancel?: () => void;
   onProgress?: (progress?: VisitProgress) => void;
@@ -79,13 +86,14 @@ export interface TransportEvents {
    */
   arrived: { url: string; go: () => void; stay: () => void };
   /**
-   * What only loads this page or a part of it again was answered with another
-   * page, at `url`, such as the one of the sign-in after the session ended.
-   * Nothing changed on the screen yet. A listener that returns `false` keeps the
-   * page as it is, and the request ends there, with `onCancel` and `onFinish`.
-   * Never told while a save is on its way: that page is not opened then.
+   * The server answered with another page, at `url`, such as the one of the
+   * sign-in after the session ended, what only loads this page or a part of it
+   * again (`get`), or a save that it did not say it took. Nothing changed on the
+   * screen yet. A listener that returns `false` keeps the page as it is, and the
+   * request ends there, with `onCancel` and `onFinish`. Of a reload, never told
+   * while a save is on its way: that page is not opened then.
    */
-  sentAway: { url: string };
+  sentAway: { url: string; method: VisitMethod };
   finish: { outcome: "completed" | "interrupted" | "failed" };
   /** Another page is on the screen. */
   navigate: Record<string, never>;
@@ -111,6 +119,20 @@ export type TransportListener<K extends keyof TransportEvents> = (
 export interface TransportPage {
   props: Record<string, unknown>;
   url: string;
+}
+
+const waitingForPage = new Set<() => void>();
+
+/** Runs once, after the components have the next page, or the new props of this one. */
+export function oncePageShown(run: () => void): void {
+  waitingForPage.add(run);
+}
+
+/** The provider of the page calls it after each time it is drawn. */
+export function pageShown(): void {
+  const runs = [...waitingForPage];
+  waitingForPage.clear();
+  runs.forEach((run) => run());
 }
 
 /** The addresses it receives are of this site: see {@link visitElsewhere}. */

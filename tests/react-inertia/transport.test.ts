@@ -336,7 +336,7 @@ describe("what loads again and is answered with another page", () => {
   it("leaves out what makes a visit of Inertia instant", () => {
     const visit = vi.spyOn(router, "visit").mockImplementation(() => {});
     inertiaTransport.visit("/x", { method: "post", component: "Page", pageProps: {} } as never);
-    expect(Object.keys(visit.mock.lastCall![1]!)).toEqual(["method", "onFinish"]);
+    expect(Object.keys(visit.mock.lastCall![1]!)).toEqual(["method", "onFinish", "onCancelToken"]);
   });
 });
 
@@ -347,10 +347,10 @@ describe("the Inertia connector", () => {
     inertiaTransport.visit("/x", { method: "post", data: { a: 1 }, preserveState: true });
     inertiaTransport.visit("/y", { method: "delete", data: undefined });
     inertiaTransport.reload({ only: ["part"] });
-    const onFinish = expect.any(Function);
+    const ends = { onFinish: expect.any(Function), onCancelToken: expect.any(Function) };
     expect(visit.mock.calls).toEqual([
-      ["/x", { method: "post", data: { a: 1 }, preserveState: true, onFinish }],
-      ["/y", { method: "delete", onFinish }],
+      ["/x", { method: "post", data: { a: 1 }, preserveState: true, ...ends }],
+      ["/y", { method: "delete", ...ends }],
     ]);
     expect(reload).toHaveBeenCalledWith({ only: ["part"], onCancelToken: expect.any(Function) });
   });
@@ -524,7 +524,7 @@ describe("the Inertia connector", () => {
       listen("outdated", outdated);
       const onFinish = vi.fn();
       const { onFinish: ends, ...passed } = send("/save", { onFinish });
-      expect(passed).toEqual({ method: "post" });
+      expect(passed).toEqual({ method: "post", onCancelToken: expect.any(Function) });
       // The same address, and still not another version.
       const taken = { "x-inertia-location": here(), "x-middag-accepted": "1" };
       expect(await answer("/save", taken)).toBe(false);
