@@ -76,6 +76,16 @@
     border-color: var(--color-border);
   }
 
+  /* Moodle 5.3 (Boost, undo.scss) draws a border on the four sides of every
+     part of a table without one of these classes. Same selector under the app
+     root: the library's tables keep only the lines of their own utilities, and
+     the host's tables keep the host's. */
+  .middag-root
+    table:not(.table):not(.ygtvtable):not(.table-reboot):not(.yui3-datatable-table)
+    :is(thead, tbody, tfoot, tr, td, th) {
+    border: 0 solid var(--color-border);
+  }
+
   .product-shell__content {
     border-top: 1px solid var(--border);
   }
