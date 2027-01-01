@@ -24,7 +24,15 @@ const ROOT = join(__dirname, "..", "..");
 
 const contract = JSON.parse(
   readFileSync(join(ROOT, "packages/contracts/schema/page-contract.json"), "utf8"),
-) as { $defs: { FormComponent: { enum: string[] }; FieldType: { enum: string[] } } };
+) as {
+  $defs: {
+    FormComponent: { enum: string[] };
+    FieldType: { enum: string[] };
+    FormFieldNode: {
+      oneOf: { properties: { component: { const?: string; enum?: string[] } } }[];
+    };
+  };
+};
 
 const catalog = contract.$defs.FormComponent.enum;
 
@@ -114,11 +122,17 @@ describe("form field catalog coverage", () => {
     expect([...listed].sort()).toEqual([...catalog].sort());
   });
 
-  it("names a public type for every manifest field", () => {
-    const index = readFileSync(join(ROOT, "src/index.ts"), "utf8");
+  it("gives every manifest field the type of its own branch of the union", () => {
+    const branches = contract.$defs.FormFieldNode.oneOf.map(({ properties }) => {
+      const { component } = properties;
+      return component.const !== undefined ? [component.const] : component.enum!;
+    });
     for (const { component, unionType } of manifest.fields) {
       if (!unionType) continue;
-      expect(index, `${component}: ${unionType}`).toMatch(new RegExp(`\\b${unionType}\\b`));
+      const names = branches.find((branch) => branch.includes(component));
+      expect(unionType, component).toBe(
+        `Extract<FormFieldNode, { component: ${names!.map((n) => `"${n}"`).join(" | ")} }>`,
+      );
     }
   });
 });

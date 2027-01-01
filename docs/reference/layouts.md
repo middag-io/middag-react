@@ -169,8 +169,8 @@ Multi-step form layout with a progress indicator and action buttons.
             { key: 'review', label: 'Review', status: 'upcoming' },
         ],
         actions: [
-            { id: 'back', label: 'Back', intent: 'ghost', href: '/wizard/back' },
-            { id: 'next', label: 'Next', intent: 'primary', href: '/wizard/next' },
+            { id: 'back', label: 'Back', intent: 'ghost', target: { kind: 'link', href: '/wizard/back' } },
+            { id: 'next', label: 'Next', intent: 'primary', target: { kind: 'link', href: '/wizard/next' } },
         ],
     },
 }

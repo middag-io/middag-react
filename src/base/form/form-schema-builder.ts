@@ -51,7 +51,7 @@ function durationInput(schema: ZodTypeAny): ZodTypeAny {
  * `props.required`.
  */
 function buildFieldSchema(
-  field: Exclude<FormFieldNode, import("@/contracts/block-data").HeaderFormField>,
+  field: Exclude<FormFieldNode, { component: "header" }>,
   t: TranslateFn,
   required: boolean,
 ): ZodTypeAny {

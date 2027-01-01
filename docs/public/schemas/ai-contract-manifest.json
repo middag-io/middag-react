@@ -428,7 +428,7 @@
       "x-ai-use-when": "Store items, connectors, templates, or any collection that benefits from visual browsing.",
       "x-ai-avoid-when": "Data that needs sorting/filtering (use dense_table instead).",
       "x-ai-generation-priority": "medium",
-      "x-ai-validation-hints": "columns[] and rows[] required. variant can be 'default', 'store', or 'connector'."
+      "x-ai-validation-hints": "columns[] and rows[] required. variant is 'default'; any other value draws the same card."
     },
     {
       "type": "chart",
@@ -728,7 +728,7 @@
       "component": "text",
       "valueType": "string",
       "description": "Single-line text input.",
-      "unionType": "SimpleFormField",
+      "unionType": "Extract<FormFieldNode, { component: \"text\" | \"email\" | \"url\" | \"password\" | \"color\" }>",
       "lazyLoaded": false,
       "x-ai-generation-priority": "high"
     },
@@ -736,7 +736,7 @@
       "component": "textarea",
       "valueType": "string",
       "description": "Multi-line text area. Supports rows prop for height.",
-      "unionType": "TextareaFormField",
+      "unionType": "Extract<FormFieldNode, { component: \"textarea\" }>",
       "extraProps": [
         "rows"
       ],
@@ -747,7 +747,7 @@
       "component": "richtext",
       "valueType": "string (HTML)",
       "description": "Rich text editor (bold, italic, links, bulleted and numbered lists). The value is an HTML fragment limited to p, br, strong, b, em, i, a[href] (http, https, mailto or relative), ul, ol and li; an empty editor is ''. A string without tags is read as plain-text paragraphs. The client sanitises in and out, but the host must sanitise the HTML again when it stores and displays it.",
-      "unionType": "RichtextTimeFormField",
+      "unionType": "Extract<FormFieldNode, { component: \"richtext\" | \"time\" }>",
       "lazyLoaded": true,
       "heavyDependencies": [
         "lexical + @lexical/* (editor)"
@@ -759,7 +759,7 @@
       "component": "email",
       "valueType": "string",
       "description": "Email input with browser validation.",
-      "unionType": "SimpleFormField",
+      "unionType": "Extract<FormFieldNode, { component: \"text\" | \"email\" | \"url\" | \"password\" | \"color\" }>",
       "lazyLoaded": false,
       "x-ai-generation-priority": "high"
     },
@@ -767,7 +767,7 @@
       "component": "password",
       "valueType": "string",
       "description": "Password input with masked characters.",
-      "unionType": "SimpleFormField",
+      "unionType": "Extract<FormFieldNode, { component: \"text\" | \"email\" | \"url\" | \"password\" | \"color\" }>",
       "lazyLoaded": false,
       "x-ai-generation-priority": "medium"
     },
@@ -775,7 +775,7 @@
       "component": "url",
       "valueType": "string",
       "description": "URL input with browser validation.",
-      "unionType": "SimpleFormField",
+      "unionType": "Extract<FormFieldNode, { component: \"text\" | \"email\" | \"url\" | \"password\" | \"color\" }>",
       "lazyLoaded": false,
       "x-ai-generation-priority": "medium"
     },
@@ -783,7 +783,7 @@
       "component": "int",
       "valueType": "number",
       "description": "Integer input. Supports min, max, step.",
-      "unionType": "NumericFormField",
+      "unionType": "Extract<FormFieldNode, { component: \"int\" | \"float\" }>",
       "extraProps": [
         "min",
         "max",
@@ -796,7 +796,7 @@
       "component": "float",
       "valueType": "number",
       "description": "Decimal number input. Supports min, max, step.",
-      "unionType": "NumericFormField",
+      "unionType": "Extract<FormFieldNode, { component: \"int\" | \"float\" }>",
       "extraProps": [
         "min",
         "max",
@@ -809,7 +809,7 @@
       "component": "currency",
       "valueType": "number",
       "description": "Locale-aware currency input with symbol prefix via InputGroup. Props: currency (ISO 4217), currencyLocale.",
-      "unionType": "CurrencyFormField",
+      "unionType": "Extract<FormFieldNode, { component: \"currency\" }>",
       "extraProps": [
         "currency",
         "currencyLocale"
@@ -821,7 +821,7 @@
       "component": "select",
       "valueType": "string",
       "description": "Dropdown select. Requires options array.",
-      "unionType": "SelectFormField",
+      "unionType": "Extract<FormFieldNode, { component: \"select\" | \"radio\" }>",
       "extraProps": [
         "options"
       ],
@@ -832,7 +832,7 @@
       "component": "multiselect",
       "valueType": "string[]",
       "description": "Searchable multi-select with chips (>8 options) or checkboxes (<=8).",
-      "unionType": "MultiSelectFormField",
+      "unionType": "Extract<FormFieldNode, { component: \"multiselect\" }>",
       "extraProps": [
         "options"
       ],
@@ -843,7 +843,7 @@
       "component": "radio",
       "valueType": "string",
       "description": "Radio button group. Requires options array.",
-      "unionType": "SelectFormField",
+      "unionType": "Extract<FormFieldNode, { component: \"select\" | \"radio\" }>",
       "extraProps": [
         "options"
       ],
@@ -854,7 +854,7 @@
       "component": "checkbox",
       "valueType": "boolean",
       "description": "Single checkbox toggle.",
-      "unionType": "BooleanFormField",
+      "unionType": "Extract<FormFieldNode, { component: \"checkbox\" | \"switch\" }>",
       "lazyLoaded": false,
       "x-ai-generation-priority": "high"
     },
@@ -862,7 +862,7 @@
       "component": "switch",
       "valueType": "boolean",
       "description": "Toggle switch control.",
-      "unionType": "BooleanFormField",
+      "unionType": "Extract<FormFieldNode, { component: \"checkbox\" | \"switch\" }>",
       "lazyLoaded": false,
       "x-ai-generation-priority": "medium"
     },
@@ -870,7 +870,7 @@
       "component": "date",
       "valueType": "string",
       "description": "Calendar popover date picker (YYYY-MM-DD).",
-      "unionType": "DateFormField",
+      "unionType": "Extract<FormFieldNode, { component: \"date\" }>",
       "lazyLoaded": true,
       "heavyDependencies": [
         "date-fns (~60KB)",
@@ -882,7 +882,7 @@
       "component": "datetime",
       "valueType": "string",
       "description": "Calendar + time picker (YYYY-MM-DDTHH:mm).",
-      "unionType": "DateFormField",
+      "unionType": "Extract<FormFieldNode, { component: \"datetime\" }>",
       "lazyLoaded": true,
       "heavyDependencies": [
         "date-fns (~60KB)",
@@ -894,7 +894,7 @@
       "component": "time",
       "valueType": "string",
       "description": "Time of day on a 24-hour clock, 'HH:mm'. 'HH:mm:ss' is read and shown as 'HH:mm'; empty is ''.",
-      "unionType": "RichtextTimeFormField",
+      "unionType": "Extract<FormFieldNode, { component: \"richtext\" | \"time\" }>",
       "lazyLoaded": false,
       "x-ai-generation-priority": "medium"
     },
@@ -902,7 +902,7 @@
       "component": "duration",
       "valueType": "number | null",
       "description": "Duration as whole seconds (integer >= 0), or null when empty. A number input plus a unit select; the units come from units/defaultUnit (unit sizes in seconds: 1, 60, 3600, 86400, 604800) when the host sends them, otherwise seconds to weeks. Changing the unit keeps the number and recomputes the seconds.",
-      "unionType": "DurationFormField",
+      "unionType": "Extract<FormFieldNode, { component: \"duration\" }>",
       "extraProps": [
         "units",
         "defaultUnit"
@@ -914,7 +914,7 @@
       "component": "file",
       "valueType": "File | File[]",
       "description": "File upload with drag-drop, previews, and validation. Supports accept filter, multiple files, maxFiles, maxSize.",
-      "unionType": "FileFormField",
+      "unionType": "Extract<FormFieldNode, { component: \"file\" }>",
       "extraProps": [
         "accept",
         "multiple",
@@ -929,7 +929,7 @@
       "component": "entity_picker",
       "valueType": "string",
       "description": "Searchable entity selection with avatar, subtitle, and async autocomplete.",
-      "unionType": "EntityPickerFormField",
+      "unionType": "Extract<FormFieldNode, { component: \"entity_picker\" }>",
       "extraProps": [
         "autocompleteHref",
         "autocompleteMinChars",
@@ -944,7 +944,7 @@
       "component": "autocomplete",
       "valueType": "string",
       "description": "Single choice from static options with type-ahead filtering by label. The value is the chosen option's value; empty is ''. A stored value missing from options is kept and shown as is. For server-side search use entity_picker.",
-      "unionType": "AutocompleteFormField",
+      "unionType": "Extract<FormFieldNode, { component: \"autocomplete\" }>",
       "extraProps": [
         "options"
       ],
@@ -955,7 +955,7 @@
       "component": "phone",
       "valueType": "string",
       "description": "International phone input (E.164 format) with country selector and flags.",
-      "unionType": "PhoneFormField",
+      "unionType": "Extract<FormFieldNode, { component: \"phone\" }>",
       "extraProps": [
         "defaultCountry",
         "fixedCountry"
@@ -970,7 +970,7 @@
       "component": "document",
       "valueType": "string",
       "description": "Country-aware document input (CPF, CNPJ, SSN, etc.) with locale-based validation and masking.",
-      "unionType": "DocumentFormField",
+      "unionType": "Extract<FormFieldNode, { component: \"document\" }>",
       "extraProps": [
         "documentType",
         "documentScope",
@@ -987,7 +987,7 @@
       "component": "color",
       "valueType": "string",
       "description": "Color picker + hex input.",
-      "unionType": "SimpleFormField",
+      "unionType": "Extract<FormFieldNode, { component: \"text\" | \"email\" | \"url\" | \"password\" | \"color\" }>",
       "lazyLoaded": false,
       "x-ai-generation-priority": "low"
     },
@@ -995,7 +995,7 @@
       "component": "slug",
       "valueType": "string",
       "description": "URL-friendly slug with auto-generation from source field and URL prefix display via InputGroup.",
-      "unionType": "SlugFormField",
+      "unionType": "Extract<FormFieldNode, { component: \"slug\" }>",
       "extraProps": [
         "sourceField",
         "prefix"
@@ -1007,7 +1007,7 @@
       "component": "tags",
       "valueType": "string[]",
       "description": "Chip-based tag input with optional max limit.",
-      "unionType": "TagsFormField",
+      "unionType": "Extract<FormFieldNode, { component: \"tags\" }>",
       "extraProps": [
         "maxTags"
       ],
@@ -1018,7 +1018,7 @@
       "component": "rating",
       "valueType": "number",
       "description": "Star rating input via ReUI Rating component.",
-      "unionType": "RatingFormField",
+      "unionType": "Extract<FormFieldNode, { component: \"rating\" }>",
       "extraProps": [
         "maxRating"
       ],
@@ -1030,7 +1030,7 @@
       "component": "slider",
       "valueType": "number",
       "description": "Range slider via ReUI Slider. Single thumb by default; set multiple for a two-thumb range.",
-      "unionType": "SliderFormField",
+      "unionType": "Extract<FormFieldNode, { component: \"slider\" }>",
       "extraProps": [
         "min",
         "max",
@@ -1045,7 +1045,7 @@
       "component": "otp",
       "valueType": "string",
       "description": "One-time-code input via ReUI InputOTP, rendered as grouped slots.",
-      "unionType": "OtpFormField",
+      "unionType": "Extract<FormFieldNode, { component: \"otp\" }>",
       "extraProps": [
         "maxLength",
         "pattern",
@@ -1059,7 +1059,7 @@
       "component": "native_select",
       "valueType": "string",
       "description": "Native HTML <select> dropdown. Requires an options array; safe fallback for iframe/Moodle contexts where the styled Select misbehaves.",
-      "unionType": "NativeSelectFormField",
+      "unionType": "Extract<FormFieldNode, { component: \"native_select\" }>",
       "extraProps": [
         "options"
       ],
@@ -1071,7 +1071,7 @@
       "component": "date_range",
       "valueType": "string[]",
       "description": "Date range selector with filter operators and presets via ReUI DateSelector.",
-      "unionType": "DateRangeFormField",
+      "unionType": "Extract<FormFieldNode, { component: \"date_range\" }>",
       "extraProps": [
         "operator"
       ],
@@ -1083,7 +1083,7 @@
       "component": "hidden",
       "valueType": "string",
       "description": "Hidden field — not rendered visually. Carries data in form submission.",
-      "unionType": "HiddenFormField",
+      "unionType": "Extract<FormFieldNode, { component: \"hidden\" }>",
       "lazyLoaded": false,
       "x-ai-generation-priority": "medium"
     },
@@ -1091,7 +1091,7 @@
       "component": "static",
       "valueType": "string",
       "description": "Read-only display value (not editable). Shows label and value but does not allow input.",
-      "unionType": "StaticFormField",
+      "unionType": "Extract<FormFieldNode, { component: \"static\" }>",
       "lazyLoaded": false,
       "x-ai-generation-priority": "low"
     },
@@ -1099,7 +1099,7 @@
       "component": "header",
       "valueType": "n/a",
       "description": "Visual section header label inside a form group. Non-interactive — only has label prop, not FieldPropsBase.",
-      "unionType": "HeaderFormField",
+      "unionType": "Extract<FormFieldNode, { component: \"header\" }>",
       "lazyLoaded": false,
       "x-ai-generation-priority": "low"
     }

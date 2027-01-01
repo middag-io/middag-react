@@ -24,7 +24,8 @@ import { ContentDialog } from "@/base/partials/ContentDialog";
 import { buttonPropsForIntent } from "@/base/utils/action-intent";
 import { getIcon, hasIcon } from "@/base/utils/icons";
 import { questionOf } from "@/base/utils/question-of";
-import type { BlockDescriptor, PageAction } from "@/contracts/page-contract";
+import type { Action } from "@/contracts/block-data";
+import type { BlockDescriptor } from "@/contracts/page-contract";
 import { PageLink, usePageLinks } from "@/engine/PageLinks";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
@@ -35,7 +36,7 @@ import { actionTestId } from "@/lib/test-ids";
 import { router } from "@/lib/transport";
 import { Button } from "@/primitives/reui/button";
 
-export function PageActionButton({ action }: { action: PageAction }): ReactElement {
+export function PageActionButton({ action }: { action: Action }): ReactElement {
   const { t } = useTranslation();
   const [isLoading, setIsLoading] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);

@@ -87,7 +87,7 @@ export type FieldDescriptor = import("@/contracts/block-data").FormFieldNode;
 type OptionFieldProps = import("@/contracts/generated").OptionFieldProps;
 
 /** Duration props as the generated contract declares them. */
-type DurationProps = import("@/contracts/block-data").DurationFormField["props"];
+type DurationProps = Extract<FieldDescriptor, { component: "duration" }>["props"];
 
 /** The texts of a field, already translated. */
 interface FieldTexts {
