@@ -335,7 +335,7 @@ What wins, in this order:
 - `badge.variant` keeps the tone and changes the style: with `outline`, a `success` badge is `success-outline`, and with `soft` it is `success-light`.
 - `badge.rounded` set to `false` gives the small corner of the theme.
 - The color of a state and the focus are the same in every theme.
-- The contrast of your own colors is up to your CSS. Check `--primary` as a text on `--background`, in dark mode too: with `outline` or `soft`, a badge with no tone uses it, and 4.5:1 is the minimum. The default dark `--primary` has 4.0:1 there, which only `classic` corrects.
+- The contrast of your own colors is up to your CSS: check them in light and in dark mode, with 4.5:1 as the minimum for a text. A theme with no colors of its own has the default ones, which pass.
 
 A component of your own reads them with `useThemeOverrides()`, also outside a provider:
 
