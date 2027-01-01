@@ -91,9 +91,14 @@
 }
 
 /* Classic dark: the primary (blue-grey) is under 4.5:1 as the text of the
- * -light and -outline badges. Lightens only the text of those badges. */
+ * -light and -outline badges. Lightens only the text of those badges, with the
+ * theme inside the root, on it or above it. */
 .dark .middag-root .theme-classic [data-slot="badge"].text-primary,
-[data-theme="dark"] .middag-root .theme-classic [data-slot="badge"].text-primary {
+[data-theme="dark"] .middag-root .theme-classic [data-slot="badge"].text-primary,
+.dark .middag-root:is(.theme-classic, .theme-classic *) [data-slot="badge"].text-primary,
+[data-theme="dark"]
+  .middag-root:is(.theme-classic, .theme-classic *)
+  [data-slot="badge"].text-primary {
   color: color-mix(in oklab, var(--_brand-text, var(--primary)) 55%, white) !important;
 }
 

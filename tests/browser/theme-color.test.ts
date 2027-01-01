@@ -21,6 +21,7 @@ import { DataTable } from "../../src/base/partials/DataTable";
 import { registerDefaultCells } from "../../src/base/partials/DataTable/register-default-cells";
 import { MarkdownContent } from "../../src/base/partials/MarkdownContent";
 import { SlidingTabsList } from "../../src/base/partials/SlidingTabsList";
+import { MIDDAGThemeProvider, registerTheme } from "../../src/base/theme/theme-context";
 import { registerDefaultIcons } from "../../src/base/utils/register-default-icons";
 import { isolateCss } from "../../src/build/vite-plugin-css-isolate";
 import { I18nProvider } from "../../src/i18n/I18nProvider";
@@ -450,6 +451,7 @@ describe.each([
   describe("text and icons in the brand color", () => {
     const active = "#tabs [role=tab][data-state=active]";
     const link = "#table td a";
+    const badges = new Set(["#light", "#badge-outline"]);
     const texts = [
       active,
       link,
@@ -516,8 +518,10 @@ describe.each([
               },
               [text, primary] as const,
             );
-            // In dark mode the active tab is neutral, as it was.
-            if (text === active && mode === "dark") continue;
+            // In dark mode the active tab is neutral, as it was, and classic has a
+            // lighter text for its badges.
+            if (mode === "dark" && (text === active || (theme === "classic" && badges.has(text))))
+              continue;
             if (color[0] !== color[1]) wrong.push(`${theme} ${mode} ${text}: ${color.join(" ")}`);
           }
         }
@@ -598,6 +602,59 @@ describe.each([
   const link = "#table td a";
   const font = (selector: string) =>
     page.evaluate((sel) => getComputedStyle(document.querySelector(sel)!).fontFamily, selector);
+
+  it("reads every badge in every style of a theme, and leaves room to touch a small button", async (ctx) => {
+    if (!browser) return ctx.skip();
+    registerTheme({
+      id: "lined",
+      badge: { variant: "outline", rounded: false },
+      button: { size: "sm" },
+    });
+    registerTheme({ id: "gentle", badge: { variant: "soft" } });
+    const tones = [
+      "default",
+      "secondary",
+      "success",
+      "warning",
+      "destructive",
+      "info",
+      "invert",
+    ] as const;
+    const styles = ["lined", "gentle"].map((theme) =>
+      html(
+        createElement(
+          MIDDAGThemeProvider,
+          { theme, children: null },
+          ...tones.map((tone) =>
+            createElement(Badge, { key: tone, id: `${theme}-${tone}`, defaultVariant: tone }, tone),
+          ),
+          createElement(Button, { key: "button", id: `${theme}-button` }, "Save"),
+        ),
+      ),
+    );
+    await open({ isolated: true });
+    await page.evaluate(
+      (markup) => {
+        document.querySelector(".middag-root > div")!.insertAdjacentHTML("beforeend", markup);
+      },
+      `<div class="text-foreground">${styles.join("")}</div>`,
+    );
+    const low: string[] = [];
+    for (const theme of THEMES)
+      for (const dark of [false, true]) {
+        await change({ theme, on: "root", dark });
+        for (const style of ["lined", "gentle"])
+          for (const tone of tones) {
+            const { ratio } = await look(`#${style}-${tone}`);
+            if (ratio < 4.5) low.push(`${theme} ${dark} ${style} ${tone}: ${ratio.toFixed(2)}`);
+          }
+      }
+    expect(low).toEqual([]);
+    const height = await page.evaluate(
+      () => document.getElementById("lined-button")!.getBoundingClientRect().height,
+    );
+    expect(height).toBe(32);
+  });
 
   describe("a table under the rule of Moodle 5.3", () => {
     // theme/boost/scss/moodle/undo.scss, compiled.

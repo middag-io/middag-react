@@ -226,7 +226,7 @@
             },
             "Badge": {
               "kind": "function",
-              "signature": "({ className, variant, size, radius, asChild, ...props }: BadgeProps): import(\"node_modules/@types/react/jsx-runtime\").JSX.Element"
+              "signature": "({ className, variant: asked, defaultVariant, size, radius: askedRadius, asChild, ...props }: BadgeProps): import(\"node_modules/@types/react/jsx-runtime\").JSX.Element"
             },
             "BadgeOverrides": {
               "kind": "interface",
@@ -234,11 +234,11 @@
             },
             "BadgeProps": {
               "kind": "interface",
-              "signature": "extends React.ComponentProps<\"span\">; extends VariantProps<typeof badgeVariants>; asChild?: boolean | undefined"
+              "signature": "extends React.ComponentProps<\"span\">; extends VariantProps<typeof badgeVariants>; asChild?: boolean | undefined; defaultVariant?: BadgeVariant | undefined"
             },
             "badgeVariants": {
               "kind": "const",
-              "signature": "(props?: ({ variant?: \"info\" | \"success\" | \"warning\" | \"secondary\" | \"default\" | \"outline\" | \"destructive\" | \"invert\" | \"primary-light\" | \"warning-light\" | \"success-light\" | \"info-light\" | \"destructive-light\" | \"invert-light\" | \"primary-outline\" | \"warning-outline\" | \"success-outline\" | \"info-outline\" | \"destructive-outline\" | \"invert-outline\" | null | undefined; size?: \"xs\" | \"sm\" | \"lg\" | \"xl\" | \"default\" | null | undefined; radius?: \"full\" | \"default\" | null | undefined; } & import(\"node_modules/class-variance-authority/dist/types\").ClassProp) | undefined): string"
+              "signature": "(props?: ({ variant?: \"info\" | \"success\" | \"warning\" | \"secondary\" | \"default\" | \"outline\" | \"destructive\" | \"invert\" | \"primary-light\" | \"warning-light\" | \"success-light\" | \"info-light\" | \"destructive-light\" | \"invert-light\" | \"primary-outline\" | \"warning-outline\" | \"success-outline\" | \"info-outline\" | \"destructive-outline\" | \"invert-outline\" | null | undefined; size?: \"xs\" | \"sm\" | \"lg\" | \"xl\" | \"default\" | null | undefined; radius?: \"full\" | \"default\" | \"small\" | null | undefined; } & import(\"node_modules/class-variance-authority/dist/types\").ClassProp) | undefined): string"
             },
             "Banner": {
               "kind": "function",
@@ -306,7 +306,7 @@
             },
             "Button": {
               "kind": "function",
-              "signature": "({ className, variant, size, asChild, ...props }: React.ComponentProps<\"button\"> & VariantProps<typeof buttonVariants> & { asChild?: boolean; }): import(\"node_modules/@types/react/jsx-runtime\").JSX.Element"
+              "signature": "({ className, variant, size: asked, defaultSize, asChild, ...props }: React.ComponentProps<\"button\"> & VariantProps<typeof buttonVariants> & { asChild?: boolean; defaultSize?: VariantProps<typeof buttonVariants>[\"size\"]; }): import(\"node_modules/@types/react/jsx-runtime\").JSX.Element"
             },
             "ButtonOverrides": {
               "kind": "interface",
@@ -1214,7 +1214,7 @@
             },
             "LoadingButtonProps": {
               "kind": "type",
-              "signature": "import(\"node_modules/@types/react/index\").ClassAttributes<HTMLButtonElement> & import(\"node_modules/@types/react/index\").ButtonHTMLAttributes<HTMLButtonElement> & import(\"node_modules/class-variance-authority/dist/index\").VariantProps<(props?: ({ variant?: \"secondary\" | \"link\" | \"ghost\" | \"default\" | \"outline\" | \"destructive\" | null | undefined; size?: \"icon\" | \"xs\" | \"sm\" | \"lg\" | \"default\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null | undefined; } & import(\"node_modules/class-variance-authority/dist/types\").ClassProp) | undefined) => string> & { asChild?: boolean; } & { loading?: boolean; loadingText?: ReactNode; }"
+              "signature": "import(\"node_modules/@types/react/index\").ClassAttributes<HTMLButtonElement> & import(\"node_modules/@types/react/index\").ButtonHTMLAttributes<HTMLButtonElement> & import(\"node_modules/class-variance-authority/dist/index\").VariantProps<(props?: ({ variant?: \"secondary\" | \"link\" | \"ghost\" | \"default\" | \"outline\" | \"destructive\" | null | undefined; size?: \"icon\" | \"xs\" | \"sm\" | \"lg\" | \"default\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null | undefined; } & import(\"node_modules/class-variance-authority/dist/types\").ClassProp) | undefined) => string> & { asChild?: boolean; defaultSize?: import(\"node_modules/class-variance-authority/dist/index\").VariantProps<(props?: ({ variant?: \"secondary\" | \"link\" | \"ghost\" | \"default\" | \"outline\" | \"destructive\" | null | undefined; size?: \"icon\" | \"xs\" | \"sm\" | \"lg\" | \"default\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null | undefined; } & import(\"node_modules/class-variance-authority/dist/types\").ClassProp) | undefined) => string>[\"size\"]; } & { loading?: boolean; loadingText?: ReactNode; }"
             },
             "LogSeverity": {
               "kind": "type",
@@ -2637,15 +2637,15 @@
           "exports": {
             "Badge": {
               "kind": "function",
-              "signature": "({ className, variant, size, radius, asChild, ...props }: BadgeProps): import(\"node_modules/@types/react/jsx-runtime\").JSX.Element"
+              "signature": "({ className, variant: asked, defaultVariant, size, radius: askedRadius, asChild, ...props }: BadgeProps): import(\"node_modules/@types/react/jsx-runtime\").JSX.Element"
             },
             "BadgeProps": {
               "kind": "interface",
-              "signature": "extends React.ComponentProps<\"span\">; extends VariantProps<typeof badgeVariants>; asChild?: boolean | undefined"
+              "signature": "extends React.ComponentProps<\"span\">; extends VariantProps<typeof badgeVariants>; asChild?: boolean | undefined; defaultVariant?: BadgeVariant | undefined"
             },
             "badgeVariants": {
               "kind": "const",
-              "signature": "(props?: ({ variant?: \"info\" | \"success\" | \"warning\" | \"secondary\" | \"default\" | \"outline\" | \"destructive\" | \"invert\" | \"primary-light\" | \"warning-light\" | \"success-light\" | \"info-light\" | \"destructive-light\" | \"invert-light\" | \"primary-outline\" | \"warning-outline\" | \"success-outline\" | \"info-outline\" | \"destructive-outline\" | \"invert-outline\" | null | undefined; size?: \"xs\" | \"sm\" | \"lg\" | \"xl\" | \"default\" | null | undefined; radius?: \"full\" | \"default\" | null | undefined; } & import(\"node_modules/class-variance-authority/dist/types\").ClassProp) | undefined): string"
+              "signature": "(props?: ({ variant?: \"info\" | \"success\" | \"warning\" | \"secondary\" | \"default\" | \"outline\" | \"destructive\" | \"invert\" | \"primary-light\" | \"warning-light\" | \"success-light\" | \"info-light\" | \"destructive-light\" | \"invert-light\" | \"primary-outline\" | \"warning-outline\" | \"success-outline\" | \"info-outline\" | \"destructive-outline\" | \"invert-outline\" | null | undefined; size?: \"xs\" | \"sm\" | \"lg\" | \"xl\" | \"default\" | null | undefined; radius?: \"full\" | \"default\" | \"small\" | null | undefined; } & import(\"node_modules/class-variance-authority/dist/types\").ClassProp) | undefined): string"
             }
           }
         },
@@ -2687,7 +2687,7 @@
           "exports": {
             "Button": {
               "kind": "function",
-              "signature": "({ className, variant, size, asChild, ...props }: React.ComponentProps<\"button\"> & VariantProps<typeof buttonVariants> & { asChild?: boolean; }): import(\"node_modules/@types/react/jsx-runtime\").JSX.Element"
+              "signature": "({ className, variant, size: asked, defaultSize, asChild, ...props }: React.ComponentProps<\"button\"> & VariantProps<typeof buttonVariants> & { asChild?: boolean; defaultSize?: VariantProps<typeof buttonVariants>[\"size\"]; }): import(\"node_modules/@types/react/jsx-runtime\").JSX.Element"
             },
             "buttonVariants": {
               "kind": "const",
@@ -3779,19 +3779,19 @@
             },
             "Badge": {
               "kind": "function",
-              "signature": "({ className, variant, size, radius, asChild, ...props }: BadgeProps): import(\"node_modules/@types/react/jsx-runtime\").JSX.Element"
+              "signature": "({ className, variant: asked, defaultVariant, size, radius: askedRadius, asChild, ...props }: BadgeProps): import(\"node_modules/@types/react/jsx-runtime\").JSX.Element"
             },
             "BadgeProps": {
               "kind": "interface",
-              "signature": "extends React.ComponentProps<\"span\">; extends VariantProps<typeof badgeVariants>; asChild?: boolean | undefined"
+              "signature": "extends React.ComponentProps<\"span\">; extends VariantProps<typeof badgeVariants>; asChild?: boolean | undefined; defaultVariant?: BadgeVariant | undefined"
             },
             "badgeVariants": {
               "kind": "const",
-              "signature": "(props?: ({ variant?: \"info\" | \"success\" | \"warning\" | \"secondary\" | \"default\" | \"outline\" | \"destructive\" | \"invert\" | \"primary-light\" | \"warning-light\" | \"success-light\" | \"info-light\" | \"destructive-light\" | \"invert-light\" | \"primary-outline\" | \"warning-outline\" | \"success-outline\" | \"info-outline\" | \"destructive-outline\" | \"invert-outline\" | null | undefined; size?: \"xs\" | \"sm\" | \"lg\" | \"xl\" | \"default\" | null | undefined; radius?: \"full\" | \"default\" | null | undefined; } & import(\"node_modules/class-variance-authority/dist/types\").ClassProp) | undefined): string"
+              "signature": "(props?: ({ variant?: \"info\" | \"success\" | \"warning\" | \"secondary\" | \"default\" | \"outline\" | \"destructive\" | \"invert\" | \"primary-light\" | \"warning-light\" | \"success-light\" | \"info-light\" | \"destructive-light\" | \"invert-light\" | \"primary-outline\" | \"warning-outline\" | \"success-outline\" | \"info-outline\" | \"destructive-outline\" | \"invert-outline\" | null | undefined; size?: \"xs\" | \"sm\" | \"lg\" | \"xl\" | \"default\" | null | undefined; radius?: \"full\" | \"default\" | \"small\" | null | undefined; } & import(\"node_modules/class-variance-authority/dist/types\").ClassProp) | undefined): string"
             },
             "Button": {
               "kind": "function",
-              "signature": "({ className, variant, size, asChild, ...props }: React.ComponentProps<\"button\"> & VariantProps<typeof buttonVariants> & { asChild?: boolean; }): import(\"node_modules/@types/react/jsx-runtime\").JSX.Element"
+              "signature": "({ className, variant, size: asked, defaultSize, asChild, ...props }: React.ComponentProps<\"button\"> & VariantProps<typeof buttonVariants> & { asChild?: boolean; defaultSize?: VariantProps<typeof buttonVariants>[\"size\"]; }): import(\"node_modules/@types/react/jsx-runtime\").JSX.Element"
             },
             "buttonVariants": {
               "kind": "const",

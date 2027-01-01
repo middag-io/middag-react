@@ -140,7 +140,7 @@ function FieldValue({ field }: { field: DetailField }): ReactElement {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Badge variant resolved dynamically
       const variant = resolveBadgeVariant(String(value)) as any;
       return (
-        <Badge variant={variant} size="sm">
+        <Badge defaultVariant={variant} size="sm">
           {String(value)}
         </Badge>
       );
