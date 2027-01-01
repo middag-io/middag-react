@@ -43,6 +43,7 @@ export function EmptyStateBlock({ block }: BlockProps<EmptyStateBlockData>): Rea
         icon={data.icon}
         lottieUrl={data.lottieUrl}
         title={renderLabel(title ?? defaultTitle(variant, t), t)}
+        subtitle={renderLabel(block.subtitle, t) || undefined}
         description={renderLabel(data.description, t) || undefined}
         cta={
           data.cta
@@ -65,3 +66,5 @@ export function EmptyStateBlock({ block }: BlockProps<EmptyStateBlockData>): Rea
     </div>
   );
 }
+
+EmptyStateBlock.drawsTitle = true;

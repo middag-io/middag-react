@@ -236,6 +236,7 @@ export function BasicShell({
   const actions = allowedByCapability(page.actions, can);
   const logoutUrl = auth?.logoutUrl;
   const csrfToken = (props as Record<string, unknown>).csrfToken as string | undefined;
+  const pageSubtitle = renderLabel(page.subtitle, t);
   // `editablePanel` (a page prop): the page-level source of the drawer — the
   // form URL with its `{id}`, the save URL and the width.
   //
@@ -370,6 +371,11 @@ export function BasicShell({
                 <TruncatedText as={TitleTag} data-slot="page-title">
                   {renderLabel(page.title, t)}
                 </TruncatedText>
+              </div>
+            )}
+            {pageSubtitle && (
+              <div className="text-muted-foreground type-body-sm min-w-0">
+                <TruncatedText data-slot="page-subtitle">{pageSubtitle}</TruncatedText>
               </div>
             )}
           </div>

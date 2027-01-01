@@ -80,6 +80,14 @@ export function resolveLayout(key: string): ComponentType<LayoutProps> | undefin
   return component;
 }
 
+/**
+ * Whether the block of this type draws its own title and subtitle: its
+ * component says so with `drawsTitle = true`.
+ */
+export function drawsOwnTitle(key: string): boolean {
+  return (blockRegistry.get(key) as { drawsTitle?: boolean } | undefined)?.drawsTitle === true;
+}
+
 export function resolveBlock(key: string): ComponentType<BlockProps> | undefined {
   const component = blockRegistry.get(key);
   if (!component && import.meta.env.DEV) {

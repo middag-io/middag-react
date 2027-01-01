@@ -9,18 +9,14 @@
 
 import type { ReactElement } from "react";
 
+import { useBlockHeading } from "@/base/hooks/useBlockHeading";
+import { BlockHeading, TitledBlock } from "@/base/partials/BlockHeading";
 import { StatRow } from "@/base/partials/StatRow";
-import {
-  deeperHeadingLevel,
-  HeadingLevelProvider,
-  useHeadingLevel,
-} from "@/base/utils/heading-level";
+import { HeadingLevelProvider } from "@/base/utils/heading-level";
 import type { BlockDescriptor } from "@/contracts/page-contract";
-import type { LayoutProps } from "@/engine/registries";
-import { renderLabel } from "@/i18n/render-label";
-import { useTranslation } from "@/i18n/useTranslation";
+import { drawsOwnTitle, type LayoutProps } from "@/engine/registries";
 import { blockTestId } from "@/lib/test-ids";
-import { Card, CardContent, CardHeader, CardTitle } from "@/primitives/reui/card";
+import { Card, CardContent, CardHeader } from "@/primitives/reui/card";
 
 function BlockCard({
   block,
@@ -29,19 +25,16 @@ function BlockCard({
   block: BlockDescriptor;
   renderBlock: (b: BlockDescriptor) => ReactElement | null;
 }): ReactElement {
-  const { t } = useTranslation();
-  const level = useHeadingLevel();
+  const heading = useBlockHeading(block);
   return (
     <Card data-testid={blockTestId(block.key)}>
-      {block.title && (
+      {(heading.title || heading.subtitle) && (
         <CardHeader>
-          <CardTitle role="heading" aria-level={level} className="type-body">
-            {renderLabel(block.title, t)}
-          </CardTitle>
+          <BlockHeading {...heading} />
         </CardHeader>
       )}
       <CardContent>
-        <HeadingLevelProvider level={block.title ? deeperHeadingLevel(level) : level}>
+        <HeadingLevelProvider level={heading.contentLevel}>
           {renderBlock(block)}
         </HeadingLevelProvider>
       </CardContent>
@@ -89,7 +82,7 @@ export function DashboardLayout({ layout, renderBlock }: LayoutProps): ReactElem
         <div className="space-y-4">
           {headerBlocks.map((block) => (
             <div key={block.key} data-testid={blockTestId(block.key)}>
-              {renderBlock(block)}
+              <TitledBlock block={block} renderBlock={renderBlock} />
             </div>
           ))}
         </div>
@@ -100,7 +93,17 @@ export function DashboardLayout({ layout, renderBlock }: LayoutProps): ReactElem
         <div className="space-y-6">
           {metricsBlocks.length > 0 && (
             <StatRow columns={metricsBlocks.length <= 3 ? 3 : 4}>
-              {metricsBlocks.map(renderBlock)}
+              {metricsBlocks.map((block) =>
+                // A block with its own title is the cell of the grid, so the
+                // cards of the row stay aligned.
+                drawsOwnTitle(block.type) ? (
+                  <TitledBlock key={block.key} block={block} renderBlock={renderBlock} />
+                ) : (
+                  <div key={block.key} className="flex flex-col *:last:flex-1">
+                    <TitledBlock block={block} renderBlock={renderBlock} />
+                  </div>
+                ),
+              )}
             </StatRow>
           )}
           {contentBlocks.map((block) => (

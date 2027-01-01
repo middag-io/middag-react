@@ -6,6 +6,8 @@ import type { ReactElement } from "react";
 import { ArrowDown01Icon, ArrowUp01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 
+import { BlockHeading } from "@/base/partials/BlockHeading";
+import { useHeadingLevel } from "@/base/utils/heading-level";
 import { getIcon } from "@/base/utils/icons";
 import { knownValue } from "@/base/utils/php-wire";
 import type { MetricCardBlockData } from "@/contracts/block-data";
@@ -56,6 +58,12 @@ export function MetricCardBlock({ block }: BlockProps<MetricCardBlockData>): Rea
   const { data, meta } = block;
   const opens = usePageLinks().placeOf(data.href) !== null;
   const label = renderLabel(data.label, t);
+  const level = useHeadingLevel();
+  // A title that only repeats the name of the number is not drawn twice.
+  const blockTitle = renderLabel(block.title, t);
+  const title = blockTitle === label ? "" : blockTitle;
+  const subtitle = renderLabel(block.subtitle, t);
+  const heading = <BlockHeading title={title} subtitle={subtitle} level={level} />;
   const isLoading = meta?.loading === true;
   const direction = inferDeltaDirection(
     data.delta,
@@ -66,6 +74,7 @@ export function MetricCardBlock({ block }: BlockProps<MetricCardBlockData>): Rea
     return (
       <Card>
         <CardHeader className="pb-2">
+          {heading}
           <Skeleton className="rounded-small h-5 w-5" />
         </CardHeader>
         <CardContent className="space-y-2">
@@ -82,11 +91,12 @@ export function MetricCardBlock({ block }: BlockProps<MetricCardBlockData>): Rea
   const cardContent = (
     <Card
       className={cn(
-        "duration-normal gap-3 py-4 transition-shadow",
+        "duration-normal flex-1 gap-3 py-4 transition-shadow",
         opens && "hover:bg-accent/50 hover:shadow-raised cursor-pointer",
       )}
     >
       <CardHeader className="pb-0">
+        {heading}
         {data.icon && (
           <HugeiconsIcon icon={getIcon(data.icon)} className="icon-lg text-muted-foreground" />
         )}
@@ -122,7 +132,12 @@ export function MetricCardBlock({ block }: BlockProps<MetricCardBlockData>): Rea
       <TooltipProvider>
         <Tooltip>
           <TooltipTrigger asChild>
-            <PageLink href={data.href} aria-label={ariaLabel}>
+            <PageLink
+              href={data.href}
+              // The name of the link is its whole content, so it starts with the heading.
+              aria-label={[title, subtitle, ariaLabel].filter(Boolean).join(". ")}
+              className="flex h-full flex-col"
+            >
               {cardContent}
             </PageLink>
           </TooltipTrigger>
@@ -134,3 +149,5 @@ export function MetricCardBlock({ block }: BlockProps<MetricCardBlockData>): Rea
 
   return cardContent;
 }
+
+MetricCardBlock.drawsTitle = true;

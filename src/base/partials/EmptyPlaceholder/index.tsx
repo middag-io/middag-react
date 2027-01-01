@@ -44,6 +44,8 @@ export interface EmptyPlaceholderProps {
   /** Lottie JSON animation URL. Replaces the icon when provided. */
   lottieUrl?: string;
   title: string;
+  /** A second line under the title, quieter. */
+  subtitle?: string;
   description?: string;
   cta?: EmptyPlaceholderCTA;
   ctaSecondary?: { label: string; href: string };
@@ -104,6 +106,7 @@ export function EmptyPlaceholder({
   icon,
   lottieUrl,
   title,
+  subtitle,
   description,
   cta,
   ctaSecondary,
@@ -149,6 +152,7 @@ export function EmptyPlaceholder({
       )}
 
       <Heading className="text-foreground type-heading-sm">{title}</Heading>
+      {subtitle && <p className="text-muted-foreground type-body-sm mt-1">{subtitle}</p>}
 
       {description && (
         <p className={cn("text-secondary-foreground type-body mt-1.5", config.maxDescWidth)}>
