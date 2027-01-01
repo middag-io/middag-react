@@ -16,18 +16,27 @@ import {
 } from "@middag-io/react";
 
 type InertiaOptions = NonNullable<Parameters<typeof router.visit>[1]>;
+type Visit = Parameters<NonNullable<InertiaOptions["onBefore"]>>[0];
+type OnVisit = (visit: Visit) => void;
 
 /**
  * The names are the same; only what stops a visit is asked in another way.
  *
+ * @param onVisit gets the visit of Inertia before anybody hears of it
  * @param onStop gets what stops the visit, when it starts
  */
 function toInertia(
   { signal, data, onAccepted: _, mayShow, ...options }: VisitOptions,
+  onVisit: OnVisit,
   onStop?: (stop: () => void) => void,
 ): InertiaOptions {
+  const { onBefore } = options as InertiaOptions;
   const given: InertiaOptions = {
     ...(options as InertiaOptions),
+    onBefore: (visit) => {
+      onVisit(visit);
+      return onBefore?.(visit);
+    },
     ...(data ? { data: data as InertiaOptions["data"] } : {}),
     // Who looks at the props first also says that they did not come: no dialog of Inertia over it.
     ...(mayShow ? { onHttpException: () => false } : {}),
@@ -56,11 +65,13 @@ let starting: { again: () => void; reload: boolean; stopped: boolean } | null = 
 /** Starts a visit, and ends it when somebody stops it before it begins. */
 function begin(options: VisitOptions, send: () => void, again: () => void, reload = false): void {
   const mine = { again, reload, stopped: false };
+  // Who hears of a visit may start another one, and then others still hear of the first.
+  const outer = starting;
   starting = mine;
   try {
     send();
   } finally {
-    starting = null;
+    starting = outer;
   }
   if (mine.stopped) {
     options.onCancel?.();
@@ -117,11 +128,12 @@ function otherPage(answer: Answer): { url: string; refused: boolean } | null {
 /** A request that is starting, and who has its answer first. */
 interface Expected {
   check: Check;
-  /** Its method and where it goes: another visit may start in the same turn. Unknown until Inertia says it. */
-  target?: string;
+  /** Another one may start in the same turn. Unknown until Inertia says it. */
+  visit?: Visit;
 }
 
-const targetOf = (method: string, url: string) => `${method.toLowerCase()} ${withoutHash(url)}`;
+const isOf = ({ visit }: Expected, { method, url }: Asked) =>
+  visit?.method === method && withoutHash(visit.url.href) === withoutHash(url);
 
 const expected: Expected[] = [];
 let installed: { client: HttpClient; takeAway: () => void } | null = null;
@@ -131,12 +143,11 @@ function install(): void {
   const before = http.getClient();
   const client: HttpClient = {
     request: (asked) => {
-      const coming = before.request(asked);
+      // One that throws before it sends ends as any request that failed: Inertia
+      // would never end its visit.
+      const coming = (async () => before.request(asked))();
       if (installed?.client !== client) return coming;
-      const target = targetOf(asked.method, asked.url);
-      const mine = expected
-        .filter((one) => one.target === undefined || one.target === target)
-        .at(-1);
+      const mine = expected.filter((one) => isOf(one, asked)).at(-1);
       if (!mine) return coming;
       // For one request only: the next one may be of anybody.
       forget(mine);
@@ -167,17 +178,12 @@ function forget(one: Expected): void {
  * has it. The handlers of Inertia hear every answer, and none says which request
  * it is of; the request itself does, and it starts in the same turn as the visit.
  */
-function sendWith(check: Check, start: () => void): void {
+function sendWith(check: Check, start: (onVisit: OnVisit) => void): void {
   const mine: Expected = { check };
-  // The first one is of this visit, and the others are of what begins inside it.
-  const off = router.on("before", ({ detail: { visit } }) => {
-    mine.target ??= targetOf(visit.method, visit.url.href);
-  });
   expectRequest(mine);
   try {
-    start();
+    start((visit) => void (mine.visit = visit));
   } finally {
-    off();
     forget(mine);
   }
 }
@@ -279,10 +285,10 @@ const loadsAgain = (visit: { async: boolean; only: string[]; except: string[] })
  */
 export function watchReloads(): () => void {
   return router.on("before", ({ detail: { visit } }) => {
-    // `sendWith` hears this after: what has no target yet is the visit that it is starting.
-    if (expected.some(({ target }) => target === undefined)) return;
+    // The ones of this connector have their own check.
+    if (expected.some((one) => one.visit === visit)) return;
     if (visit.prefetch || visit.method !== "get" || !loadsAgain(visit)) return;
-    const mine = { check: checkReload(), target: targetOf(visit.method, visit.url.href) };
+    const mine = { check: checkReload(), visit };
     expectRequest(mine);
     // The request goes out in this same turn, when nobody stops the visit.
     queueMicrotask(() => forget(mine));
@@ -384,16 +390,20 @@ function follow(url: string, options: VisitOptions) {
         onFinish?.();
       },
     },
-    send: (visit: () => void) => {
-      // The data of a `get` goes in the address, and only Inertia knows how.
-      const offBefore = router.on("before", ({ detail }) => {
-        mine.address = withoutHash(detail.visit.url.href);
-      });
+    send: (start: (onVisit: OnVisit) => void) => {
       onTheWay.add(mine);
       try {
-        sendWith(isSave ? checkSave : checkGet, visit);
-      } finally {
-        offBefore();
+        sendWith(isSave ? checkSave : checkGet, (onVisit) =>
+          start((visit) => {
+            // The data of a `get` goes in the address, and only Inertia knows how.
+            mine.address = withoutHash(visit.url.href);
+            onVisit(visit);
+          }),
+        );
+      } catch (error) {
+        // It never went out, so nothing ends it.
+        stay();
+        throw error;
       }
     },
   };
@@ -487,7 +497,10 @@ export const inertiaTransport: Transport = {
     const mine = follow(url, options);
     begin(
       mine.options,
-      () => mine.send(() => void router.visit(url, toInertia(mine.options, mine.onStop))),
+      () =>
+        mine.send(
+          (onVisit) => void router.visit(url, toInertia(mine.options, onVisit, mine.onStop)),
+        ),
       () => inertiaTransport.visit(url, options),
     );
   },
@@ -498,7 +511,7 @@ export const inertiaTransport: Transport = {
       () =>
         sendWith(
           checkReload(() => stop?.(), options.mayShow),
-          () => void router.reload(toInertia(options, (given) => (stop = given))),
+          (onVisit) => void router.reload(toInertia(options, onVisit, (given) => (stop = given))),
         ),
       () => inertiaTransport.reload(options),
       true,

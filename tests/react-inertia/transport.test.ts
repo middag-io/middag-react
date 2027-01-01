@@ -57,12 +57,20 @@ function requests() {
     given.set(url, answer);
   };
   const stop = new AbortController();
-  vi.spyOn(router, "visit").mockImplementation((url, options) =>
-    send(String(url), options?.method ?? "get", stop.signal),
-  );
-  vi.spyOn(router, "reload").mockImplementation(() => send("/part", "get"));
+  const tell = (options: Parameters<typeof router.visit>[1], url: string, method = "get") =>
+    void options?.onBefore?.(visitOf({ url: at(url), method }).visit as never);
+  vi.spyOn(router, "visit").mockImplementation((url, options) => {
+    tell(options, String(url), options?.method);
+    send(String(url), options?.method ?? "get", stop.signal);
+  });
+  const reloadAt = (url: string) =>
+    vi.spyOn(router, "reload").mockImplementation((options) => {
+      tell(options, url);
+      send(url, "get");
+    });
+  reloadAt("/part");
   const of = (url: string) => sent.filter((one) => one.url === url).at(-1)!;
-  return { given: (url: string) => given.get(url)!, of, send, stop };
+  return { given: (url: string) => given.get(url)!, of, reloadAt, send, stop };
 }
 
 describe("the answer to a save that is another page", () => {
@@ -295,7 +303,7 @@ describe("what loads again and is answered with another page", () => {
 
   it("is not another page when only the spelling of the address differs", async () => {
     hold();
-    vi.mocked(router.reload).mockImplementation(() => void sent.send("/list?b=x%20y&a=[1]", "get"));
+    sent.reloadAt("/list?b=x%20y&a=[1]");
     inertiaTransport.reload();
     sent.of("/list?b=x%20y&a=[1]").answer(pageAt("/list?a=%5B1%5D&b=x+y"));
     expect(await sent.given("/list?b=x%20y&a=[1]")).toMatchObject({ status: 200 });
@@ -377,7 +385,8 @@ describe("what loads again and is answered with another page", () => {
   it("leaves out what makes a visit of Inertia instant", () => {
     const visit = vi.spyOn(router, "visit").mockImplementation(() => {});
     inertiaTransport.visit("/x", { method: "post", component: "Page", pageProps: {} } as never);
-    expect(Object.keys(visit.mock.lastCall![1]!)).toEqual(["method", "onFinish", "onCancelToken"]);
+    const keys = ["method", "onFinish", "onBefore", "onCancelToken"];
+    expect(Object.keys(visit.mock.lastCall![1]!)).toEqual(keys);
   });
 });
 
@@ -388,12 +397,13 @@ describe("the Inertia connector", () => {
     inertiaTransport.visit("/x", { method: "post", data: { a: 1 }, preserveState: true });
     inertiaTransport.visit("/y", { method: "delete", data: undefined });
     inertiaTransport.reload({ only: ["part"] });
-    const ends = { onFinish: expect.any(Function), onCancelToken: expect.any(Function) };
+    const [onBefore, onCancelToken] = [expect.any(Function), expect.any(Function)];
+    const more = { onBefore, onCancelToken, onFinish: expect.any(Function) };
     expect(visit.mock.calls).toEqual([
-      ["/x", { method: "post", data: { a: 1 }, preserveState: true, ...ends }],
-      ["/y", { method: "delete", ...ends }],
+      ["/x", { method: "post", data: { a: 1 }, preserveState: true, ...more }],
+      ["/y", { method: "delete", ...more }],
     ]);
-    expect(reload).toHaveBeenCalledWith({ only: ["part"], onCancelToken: expect.any(Function) });
+    expect(reload).toHaveBeenCalledWith({ only: ["part"], onBefore, onCancelToken });
   });
 
   it("stops a visit with the signal, also one that was aborted before", () => {
@@ -565,7 +575,8 @@ describe("the Inertia connector", () => {
       listen("outdated", outdated);
       const onFinish = vi.fn();
       const { onFinish: ends, ...passed } = send("/save", { onFinish });
-      expect(passed).toEqual({ method: "post", onCancelToken: expect.any(Function) });
+      const fn = expect.any(Function);
+      expect(passed).toEqual({ method: "post", onBefore: fn, onCancelToken: fn });
       // The same address, and still not another version.
       const taken = { "x-inertia-location": here(), "x-middag-accepted": "1" };
       expect(await answer("/save", taken)).toBe(false);
@@ -607,8 +618,8 @@ describe("the Inertia connector", () => {
     });
 
     it("knows its own answer when the data went in the address", async () => {
-      vi.spyOn(router, "visit").mockImplementation(() => {
-        fire("before", { visit: { ...post("/list?q=ana").visit, method: "get" } });
+      vi.spyOn(router, "visit").mockImplementation((_url, options) => {
+        options?.onBefore?.({ ...post("/list?q=ana").visit, method: "get" } as never);
       });
       inertiaTransport.visit("/list", { data: { q: "ana" } });
       const old = { "x-inertia-location": here() };
