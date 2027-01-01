@@ -12,7 +12,7 @@ import "../setup";
 import { block, cardGridData, denseTableData, detailPanelData } from "../helpers";
 import { mockUsePage } from "../setup";
 
-const MANAGE = "local/middag:manage";
+const MANAGE = "local/yourplugin:manage";
 
 function withCapabilities(capabilities: string[]) {
   mockUsePage.mockReturnValue({

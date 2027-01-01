@@ -199,7 +199,7 @@
 /*
  * OUTWARD ISOLATION — Tailwind utility class name collisions
  *
- * This file is compiled into `local/middag/styles.css` by Vite and
+ * This file is compiled into the plugin's stylesheet by Vite and
  * Moodle auto-loads that file on EVERY page via theme compilation.
  * Therefore any Tailwind utility emitted here leaks onto every Moodle
  * page, including ones that don't render the React app.

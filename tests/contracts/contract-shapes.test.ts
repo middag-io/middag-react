@@ -149,7 +149,7 @@ describe("SharedProps shape", () => {
       name: "Admin",
       email: "admin@example.com",
       avatarUrl: "https://example.com/avatar.jpg",
-      capabilities: ["local/middag:manage", "local/middag:view"],
+      capabilities: ["local/yourplugin:manage", "local/yourplugin:view"],
     };
     const theme: SharedTheme = {
       strings: { "middag.ui.confirm": "Confirm" },

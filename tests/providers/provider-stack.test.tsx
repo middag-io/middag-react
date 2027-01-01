@@ -21,7 +21,7 @@ vi.mock("@/lib/transport-react", () => ({
         id: 42,
         name: "Michael",
         email: "michael@middag.io",
-        capabilities: ["local/middag:manage", "local/middag:view"],
+        capabilities: ["local/yourplugin:manage", "local/yourplugin:view"],
       },
       theme: {
         strings: { "server.greeting": "Hello from server" },
@@ -53,16 +53,16 @@ function AllHooksConsumer() {
       <span data-testid="t-default">{t("middag.ui.confirm")}</span>
       <span data-testid="user-name">{user?.name}</span>
       <span data-testid="user-email">{user?.email}</span>
-      <span data-testid="can-manage">{String(can("local/middag:manage"))}</span>
-      <span data-testid="can-delete">{String(can("local/middag:delete"))}</span>
+      <span data-testid="can-manage">{String(can("local/yourplugin:manage"))}</span>
+      <span data-testid="can-delete">{String(can("local/yourplugin:delete"))}</span>
       <span data-testid="scope-keys">{Object.keys(scope).join(",")}</span>
       <span data-testid="org-name">{org?.name ?? "none"}</span>
       <span data-testid="format-number">{formatNumber(1234.5)}</span>
       <span data-testid="format-currency">{formatCurrency(99.9)}</span>
-      <Can capability="local/middag:manage">
+      <Can capability="local/yourplugin:manage">
         <span data-testid="can-gate">visible</span>
       </Can>
-      <Cannot capability="local/middag:manage">
+      <Cannot capability="local/yourplugin:manage">
         <span data-testid="cannot-gate">hidden</span>
       </Cannot>
     </div>
