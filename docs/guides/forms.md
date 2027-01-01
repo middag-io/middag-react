@@ -309,6 +309,7 @@ The screen counts and reads a text as the server does:
 - **A `pattern` is ECMAScript under the `v` flag,** with no delimiters, over the whole value. `\p{L}+` takes "João". Inside a class, `(`, `)`, `[`, `{`, `}`, `/`, `|` and a hyphen at the edge need a `\`.
 - **The pattern of a `matches` condition has the same grammar,** and looks anywhere in the value.
 - **A browser from before that flag** (Chrome 112, Firefox 116, Safari 17) lets the `pattern` of a field pass, and the server checks it. A condition is read there with the `u` flag.
+- **The spaces at the ends count on the screen.** A server may take them out first, as `middag-io/framework` does, except in a password. So `" a "` passes a `minLength` of 3 on the screen, and the server refuses it.
 
 ### Validation Modes {#validation-modes}
 
