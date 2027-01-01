@@ -165,7 +165,7 @@ export function InlineEditablePanel({
     selectedId,
     descriptor,
     loading,
-    saving,
+    saving: sending,
     submit,
     errors: refused,
     close,
@@ -177,6 +177,9 @@ export function InlineEditablePanel({
     descriptor?.values ? { ...descriptor.values } : {},
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
+  // Who is signed in is asked before the save, after the notice of a session that ended.
+  const [asking, setAsking] = useState(false);
+  const saving = sending || asking;
 
   // Re-seed the form whenever a new descriptor arrives (new selection) and at
   // each opening: what was given up does not come back with it. Done as
@@ -316,7 +319,14 @@ export function InlineEditablePanel({
       setErrors(next);
       return;
     }
-    unsaved.save(() => submit(result.data as Values));
+    setAsking(true);
+    unsaved.save(
+      () => {
+        setAsking(false);
+        submit(result.data as Values);
+      },
+      () => setAsking(false),
+    );
   };
 
   return (

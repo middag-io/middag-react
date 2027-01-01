@@ -3,7 +3,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   beginPending,
   getHostPendingTracker,
+  holdFetches,
   PENDING_FETCH_KEY,
+  releaseFetches,
   setHostPendingTracker,
   trackedFetch,
 } from "@/lib/host-pending";
@@ -85,7 +87,10 @@ describe("host-pending", () => {
     respond(new Response("[]"));
     await request;
     expect(open).toEqual([]);
-    expect(fetch).toHaveBeenCalledWith("/items", { headers: { Accept: "application/json" } });
+    expect(fetch).toHaveBeenCalledWith("/items", {
+      headers: { Accept: "application/json" },
+      signal: expect.any(AbortSignal),
+    });
   });
 
   it("trackedFetch closes the entry when the request fails", async () => {
@@ -95,5 +100,62 @@ describe("host-pending", () => {
 
     await expect(trackedFetch("/items")).rejects.toThrow("Failed to fetch");
     expect(open).toEqual([]);
+  });
+
+  describe("while the requests are held", () => {
+    /** A `fetch` that ends only when it is aborted, or when the test answers. */
+    const pending = () => {
+      let respond!: (response: Response) => void;
+      const fetch = vi.fn(
+        (_input: RequestInfo | URL, init?: RequestInit) =>
+          new Promise<Response>((resolve, reject) => {
+            respond = resolve;
+            init?.signal?.addEventListener("abort", () => reject(init.signal!.reason as Error));
+          }),
+      );
+      vi.stubGlobal("fetch", fetch);
+      return { fetch, respond: (response: Response) => respond(response) };
+    };
+    const aborted = { name: "AbortError" };
+    afterEach(releaseFetches);
+
+    it("sends nothing, and sends again after it", async () => {
+      const { open, tracker } = listTracker();
+      setHostPendingTracker(tracker);
+      const { fetch, respond } = pending();
+      holdFetches();
+      await expect(trackedFetch("/items")).rejects.toMatchObject(aborted);
+      await expect(trackedFetch("/items", { method: "POST" })).rejects.toMatchObject(aborted);
+      expect([fetch.mock.calls.length, open]).toEqual([0, []]);
+      releaseFetches();
+      const request = trackedFetch("/items");
+      respond(new Response("[]"));
+      expect((await request).ok).toBe(true);
+    });
+
+    it("drops a read that was on its way, and not another method", async () => {
+      const read = pending();
+      const reading = trackedFetch("/items");
+      const write = pending();
+      const writing = trackedFetch("/items", { method: "POST" });
+      holdFetches();
+      await expect(reading).rejects.toMatchObject(aborted);
+      write.respond(new Response("[]"));
+      expect((await writing).ok).toBe(true);
+      expect(read.fetch).toHaveBeenCalledTimes(1);
+    });
+
+    it("keeps the signal of the caller", async () => {
+      for (const given of [new AbortController(), new AbortController()]) {
+        pending();
+        const request = trackedFetch("/items", { signal: given.signal });
+        given.abort(new Error("mine"));
+        await expect(request).rejects.toThrow("mine");
+      }
+      pending();
+      const request = trackedFetch("/items", { signal: new AbortController().signal });
+      holdFetches();
+      await expect(request).rejects.toMatchObject(aborted);
+    });
   });
 });

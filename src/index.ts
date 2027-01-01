@@ -279,6 +279,7 @@ export {
   type WhenVisibleProps,
 } from "@/lib/transport-react";
 export { describeHostPage, type HostPage } from "@/base/theme/host-page";
+export { setSessionNotice, type SessionNoticeOptions } from "@/engine/providers/session-notice";
 
 // ── Sidebar (for consumer shells) ──────────────────────────────────────────
 

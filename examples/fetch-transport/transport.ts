@@ -115,6 +115,20 @@ export function createFetchTransport(first: Page) {
       leaving = mine;
     }
 
+    const from = addressOf(screen.page.url);
+    /** Whether the page that the server answered with opens, when nobody asked to leave. */
+    const maySend = (url: string) => {
+      if (method === "get" && !background && !only) return true;
+      // Only the answer to the visit on its way says where the person goes.
+      if (method === "get" && leaving && leaving !== mine) return false;
+      return emit("sentAway", { url: new URL(url, window.location.href).href, method });
+    };
+    /** Ends this visit here, as one that was stopped. */
+    const stay = () => {
+      mine.abort();
+      mine.signal.throwIfAborted();
+    };
+
     let outcome: TransportEvents["finish"]["outcome"] = "failed";
     emit("start", {});
     try {
@@ -129,6 +143,9 @@ export function createFetchTransport(first: Page) {
         const sent = bodyOf(options);
         body = sent.body;
         if (sent.json) headers.set("Content-Type", "application/json");
+        // Read now, and not when the form was drawn: a new sign-in brings another one.
+        const { csrfToken } = screen.page.props;
+        if (typeof csrfToken === "string") headers.set("X-CSRF-Token", csrfToken);
       }
       const response = await fetch(target, {
         method: method.toUpperCase(),
@@ -140,10 +157,15 @@ export function createFetchTransport(first: Page) {
         signal: mine.signal,
       });
 
-      const place = response.headers.get("X-Full-Load");
+      const isJson = response.headers.get("Content-Type")?.includes("json");
+      const place =
+        response.headers.get("X-Full-Load") ??
+        // The server sent the request to a page that is not of this app.
+        (response.ok && response.redirected && !isJson ? response.url : null);
       if (place) {
         const { href, protocol } = new URL(place, window.location.href);
         const accepted = method !== "get" && response.headers.get("X-Accepted") === "1";
+        if (!accepted && !maySend(href)) stay();
         const goes = !accepted || (await mayOpen(href));
         if (accepted) options.onAccepted?.();
         if (goes && /^https?:$/.test(protocol)) window.location.assign(href);
@@ -165,9 +187,16 @@ export function createFetchTransport(first: Page) {
             return;
           }
         }
-        if (only || (background && !same && leaving)) {
-          // A part of a page that is no longer on the screen has no place to go,
-          // and what loads by itself does not open another page in the place of a visit.
+        const left = from !== addressOf(screen.page.url);
+        const moved = addressOf(page.url) !== addressOf(target.href);
+        const sent = method === "get" && moved && !same && !left;
+        if (sent && !maySend(page.url)) stay();
+        if (sent && only) {
+          // It came with only a part of its props.
+          window.location.assign(page.url);
+        } else if (only || (background && left)) {
+          if (options.mayShow?.(page.props) === false) stay();
+          // A part of a page that is no longer on the screen has no place to go.
           if (only && same) {
             show({ ...screen.page, props: { ...screen.page.props, ...page.props } }, true);
           }

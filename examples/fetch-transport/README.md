@@ -1,7 +1,7 @@
 # A connector that is not Inertia
 
 `@middag-io/react` draws the page contract and asks a _transport_ to open pages,
-send forms and load parts again. This example gives it one of about 200 lines,
+send forms and load parts again. This example gives it one of about 250 lines,
 over the browser's `fetch` and `history`, with no Inertia and no React in it.
 
 ```bash

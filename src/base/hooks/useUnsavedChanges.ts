@@ -23,7 +23,9 @@ import { flushSync } from "react-dom";
 
 import { UnsavedScope } from "@/base/context/UnsavedScope";
 import { reloadWhenSaved } from "@/engine/providers/new-version";
+import { tellSentAway, whenSamePerson } from "@/engine/providers/session-notice";
 import { router } from "@/lib/transport";
+import { usePageOrNull } from "@/lib/transport-react";
 import {
   firstLeftOut,
   firstUnsaved,
@@ -41,8 +43,12 @@ export interface UnsavedChanges {
   ask: (then: () => void) => void;
   /** Like `ask`, for what takes the person out of the page. */
   leave: (go: () => void) => void;
-  /** Sends the save of this form, which asks nothing. */
-  save: (send: () => void) => void;
+  /**
+   * Sends the save of this form, which asks nothing. While the notice of a
+   * session that ended is on the screen, `send` waits until the server says who
+   * is signed in. When it is not sent, `stopped` is called in its place.
+   */
+  save: (send: () => void, stopped?: () => void) => void;
   /**
    * For `onAccepted` of the save. `settle` makes what was sent the saved text,
    * before the browser asks whether something is unsaved.
@@ -71,6 +77,12 @@ export function useUnsavedChanges(unsaved: boolean): UnsavedChanges {
   /** Ends the answer that waits for the person. */
   const letGo = useRef<(() => void) | null>(null);
 
+  const page = usePageOrNull();
+  const props = useRef(page?.props);
+  useEffect(() => {
+    props.current = page?.props;
+  });
+
   useEffect(() => {
     if (!unsaved) return undefined;
 
@@ -98,8 +110,12 @@ export function useUnsavedChanges(unsaved: boolean): UnsavedChanges {
       reloadWhenSaved(undefined, method !== "get");
       return false;
     });
-    // Nobody asked to leave, also when the person agreed to go elsewhere.
-    const offSentAway = router.on("sentAway", () => false);
+    const offSentAway = router.on("sentAway", ({ url, method }) => {
+      // Nobody asked to leave by what loads again, also when they agreed to go elsewhere.
+      if (method !== "get" && mayLeaveUnsaved()) return undefined;
+      tellSentAway(url, props.current);
+      return false;
+    });
     const onUnload = (event: BeforeUnloadEvent) => {
       if (!mayLeaveUnsaved()) event.preventDefault();
     };
@@ -138,7 +154,7 @@ export function useUnsavedChanges(unsaved: boolean): UnsavedChanges {
     () => ({
       ask,
       leave,
-      save: (send) => sendSave(send, holder),
+      save: (send, stopped) => whenSamePerson(() => sendSave(send, holder), stopped),
       accepted: acceptSave,
       question: {
         open: asked !== null,

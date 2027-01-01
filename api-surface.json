@@ -1524,6 +1524,10 @@
               "kind": "function",
               "signature": "({ ...props }: React.ComponentProps<typeof SelectPrimitive.Value>): import(\"node_modules/@types/react/jsx-runtime\").JSX.Element"
             },
+            "SessionNoticeOptions": {
+              "kind": "interface",
+              "signature": "leaveAfterMinutes?: number | undefined"
+            },
             "setAppearance": {
               "kind": "function",
               "signature": "(preference: Appearance): void"
@@ -1539,6 +1543,10 @@
             "setHostStringResolver": {
               "kind": "function",
               "signature": "(fn: HostStringResolver | null): void"
+            },
+            "setSessionNotice": {
+              "kind": "function",
+              "signature": "({ leaveAfterMinutes }: SessionNoticeOptions): void"
             },
             "setStoragePrefix": {
               "kind": "function",
@@ -1854,7 +1862,7 @@
             },
             "TransportEvents": {
               "kind": "interface",
-              "signature": "arrived: { url: string; go: () => void; stay: () => void; }; before: { url: string; method: VisitMethod; partial: boolean; again: () => void; }; finish: { outcome: \"completed\" | \"interrupted\" | \"failed\"; }; httpException: { status: number; }; navigate: Record<string, never>; networkError: { error: Error; }; outdated: { method: VisitMethod; partial: boolean; }; sentAway: { url: string; }; start: Record<string, never>"
+              "signature": "arrived: { url: string; go: () => void; stay: () => void; }; before: { url: string; method: VisitMethod; partial: boolean; again: () => void; }; finish: { outcome: \"completed\" | \"interrupted\" | \"failed\"; }; httpException: { status: number; }; navigate: Record<string, never>; networkError: { error: Error; }; outdated: { method: VisitMethod; partial: boolean; }; sentAway: { url: string; method: VisitMethod; }; start: Record<string, never>"
             },
             "TransportListener": {
               "kind": "type",
@@ -1894,7 +1902,7 @@
             },
             "UnsavedChanges": {
               "kind": "interface",
-              "signature": "accepted: (settle: () => void) => void; ask: (then: () => void) => void; leave: (go: () => void) => void; question: { open: boolean; afterSave: boolean; stay: () => void; agree: () => void; }; save: (send: () => void) => void"
+              "signature": "accepted: (settle: () => void) => void; ask: (then: () => void) => void; leave: (go: () => void) => void; question: { open: boolean; afterSave: boolean; stay: () => void; agree: () => void; }; save: (send: () => void, stopped?: () => void) => void"
             },
             "UnsavedChangesDialog": {
               "kind": "function",
@@ -2014,7 +2022,7 @@
             },
             "VisitOptions": {
               "kind": "interface",
-              "signature": "data?: VisitData; forceFormData?: boolean | undefined; headers?: Record<string, string> | undefined; method?: VisitMethod | undefined; onAccepted?: (() => void) | undefined; onCancel?: (() => void) | undefined; onError?: ((errors: Record<string, string>) => void) | undefined; onFinish?: (() => void) | undefined; onProgress?: ((progress?: VisitProgress) => void) | undefined; onSuccess?: (() => void) | undefined; only?: Array<string> | undefined; preserveErrors?: boolean | undefined; preserveScroll?: boolean | undefined; preserveState?: boolean | undefined; replace?: boolean | undefined; signal?: AbortSignal | undefined"
+              "signature": "data?: VisitData; forceFormData?: boolean | undefined; headers?: Record<string, string> | undefined; mayShow?: ((props: Record<string, unknown>) => boolean) | undefined; method?: VisitMethod | undefined; onAccepted?: (() => void) | undefined; onCancel?: (() => void) | undefined; onError?: ((errors: Record<string, string>) => void) | undefined; onFinish?: (() => void) | undefined; onProgress?: ((progress?: VisitProgress) => void) | undefined; onSuccess?: (() => void) | undefined; only?: Array<string> | undefined; preserveErrors?: boolean | undefined; preserveScroll?: boolean | undefined; preserveState?: boolean | undefined; replace?: boolean | undefined; signal?: AbortSignal | undefined"
             },
             "VisitProgress": {
               "kind": "interface",

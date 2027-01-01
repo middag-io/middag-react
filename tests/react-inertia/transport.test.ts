@@ -385,7 +385,8 @@ describe("what loads again and is answered with another page", () => {
   it("leaves out what makes a visit of Inertia instant", () => {
     const visit = vi.spyOn(router, "visit").mockImplementation(() => {});
     inertiaTransport.visit("/x", { method: "post", component: "Page", pageProps: {} } as never);
-    expect(Object.keys(visit.mock.lastCall![1]!)).toEqual(["method", "onFinish", "onBefore"]);
+    const keys = ["method", "onFinish", "onBefore", "onCancelToken"];
+    expect(Object.keys(visit.mock.lastCall![1]!)).toEqual(keys);
   });
 });
 
@@ -396,12 +397,12 @@ describe("the Inertia connector", () => {
     inertiaTransport.visit("/x", { method: "post", data: { a: 1 }, preserveState: true });
     inertiaTransport.visit("/y", { method: "delete", data: undefined });
     inertiaTransport.reload({ only: ["part"] });
-    const [onBefore, onFinish] = [expect.any(Function), expect.any(Function)];
+    const [onBefore, onCancelToken] = [expect.any(Function), expect.any(Function)];
+    const more = { onBefore, onCancelToken, onFinish: expect.any(Function) };
     expect(visit.mock.calls).toEqual([
-      ["/x", { method: "post", data: { a: 1 }, preserveState: true, onBefore, onFinish }],
-      ["/y", { method: "delete", onBefore, onFinish }],
+      ["/x", { method: "post", data: { a: 1 }, preserveState: true, ...more }],
+      ["/y", { method: "delete", ...more }],
     ]);
-    const onCancelToken = expect.any(Function);
     expect(reload).toHaveBeenCalledWith({ only: ["part"], onBefore, onCancelToken });
   });
 
@@ -574,7 +575,8 @@ describe("the Inertia connector", () => {
       listen("outdated", outdated);
       const onFinish = vi.fn();
       const { onFinish: ends, ...passed } = send("/save", { onFinish });
-      expect(passed).toEqual({ method: "post", onBefore: expect.any(Function) });
+      const fn = expect.any(Function);
+      expect(passed).toEqual({ method: "post", onBefore: fn, onCancelToken: fn });
       // The same address, and still not another version.
       const taken = { "x-inertia-location": here(), "x-middag-accepted": "1" };
       expect(await answer("/save", taken)).toBe(false);
