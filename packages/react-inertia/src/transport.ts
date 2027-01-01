@@ -2,6 +2,7 @@
 import {
   http,
   HttpCancelledError,
+  HttpNetworkError,
   HttpResponseError,
   router,
   type HttpClient,
@@ -272,6 +273,22 @@ function checkReload(stop: () => void = () => {}, mayShow?: VisitOptions["maySho
   };
 }
 
+/** The pages that Inertia is loading before somebody asks for them. */
+const prefetching = new Set<object>();
+
+/** Notes them down when they start. Returns the function that stops watching. */
+function watchPrefetches(): () => void {
+  const offStart = router.on("start", ({ detail: { visit } }) => {
+    if (visit.prefetch) prefetching.add(visit);
+  });
+  const offFinish = router.on("finish", ({ detail: { visit } }) => void prefetching.delete(visit));
+  return () => {
+    offStart();
+    offFinish();
+    prefetching.clear();
+  };
+}
+
 /** Whether a visit of Inertia leaves the page where it is, and only loads it or a part of it again. */
 const loadsAgain = (visit: { async: boolean; only: string[]; except: string[] }) =>
   visit.async || visit.only.length > 0 || visit.except.length > 0;
@@ -284,7 +301,8 @@ const loadsAgain = (visit: { async: boolean; only: string[]; except: string[] })
  * @returns the function that stops watching
  */
 export function watchReloads(): () => void {
-  return router.on("before", ({ detail: { visit } }) => {
+  const offPrefetches = watchPrefetches();
+  const offBefore = router.on("before", ({ detail: { visit } }) => {
     // The ones of this connector have their own check.
     if (expected.some((one) => one.visit === visit)) return;
     if (visit.prefetch || visit.method !== "get" || !loadsAgain(visit)) return;
@@ -293,6 +311,10 @@ export function watchReloads(): () => void {
     // The request goes out in this same turn, when nobody stops the visit.
     queueMicrotask(() => forget(mine));
   });
+  return () => {
+    offBefore();
+    offPrefetches();
+  };
 }
 
 /** Whether an answer about the page on the screen came while another one is on its way. */
@@ -488,7 +510,13 @@ const subscribe: Subscribe = {
     ),
   outdated: watchVersion,
   networkError: (listener) =>
-    router.on("networkError", ({ detail }) => void listener({ error: detail.error })),
+    router.on("networkError", ({ detail: { error } }) => {
+      listener({ error });
+      // Somebody knows, so Inertia does not also throw it where nobody can catch it.
+      // An error of the code is still thrown. So is one while a page is loaded before
+      // it is asked for: without it, a link to that page would wait forever.
+      return error instanceof HttpNetworkError && prefetching.size === 0 ? false : undefined;
+    }),
 };
 
 export const inertiaTransport: Transport = {

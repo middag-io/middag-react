@@ -1,5 +1,5 @@
 /** The connector over the router of Inertia as it is, with a client that the test answers. */
-import { http, HttpCancelledError, router } from "@inertiajs/core";
+import { http, HttpCancelledError, HttpNetworkError, router } from "@inertiajs/core";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { inertiaTransport, watchReloads } from "../../packages/react-inertia/src/transport";
@@ -12,7 +12,7 @@ const path = () => window.location.pathname;
 /** Inertia reads the answer and opens its page in some turns. */
 const settled = () => new Promise((resolve) => setTimeout(resolve, 15));
 
-let sent: { method: string; answer: (url: string) => void }[] = [];
+let sent: { method: string; answer: (url: string) => void; lose: () => void }[] = [];
 let breaks = false;
 const client: Client = {
   request: ({ method, signal, url }) => {
@@ -24,7 +24,8 @@ const client: Client = {
           headers: { "x-inertia": "true" },
           data: JSON.stringify({ component: "Page", url: place, props: {}, version: "1" }),
         });
-      sent.push({ method, answer });
+      const lose = () => reject(new HttpNetworkError("lost", url));
+      sent.push({ method, answer, lose });
       signal?.addEventListener("abort", () => reject(new HttpCancelledError(undefined, url)));
     });
   },
@@ -160,5 +161,78 @@ describe("a save that never went out", () => {
     };
     expect(() => save({ onBefore })).toThrow("no");
     await isForgotten();
+  });
+});
+
+describe("a request that is lost", () => {
+  /** What Inertia does with the error after everybody heard of it. */
+  const thrown = () => {
+    const said: boolean[] = [];
+    const hear = (event: Event) => {
+      said.push(!event.defaultPrevented);
+      // Not in the middle of the tests.
+      event.preventDefault();
+    };
+    document.addEventListener("inertia:networkError", hear);
+    offs.push(() => document.removeEventListener("inertia:networkError", hear));
+    return said;
+  };
+  const told = () => {
+    const listener = vi.fn();
+    offs.push(inertiaTransport.on("networkError", listener));
+    return listener;
+  };
+
+  it("is told, and not thrown where nobody can catch it", async () => {
+    const [listener, said] = [told(), thrown()];
+    const onFinish = vi.fn();
+    inertiaTransport.reload({ only: ["part"], onFinish });
+    sentBy("get")!.lose();
+    await settled();
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(onFinish).toHaveBeenCalledTimes(1);
+    expect(said).toEqual([false]);
+  });
+
+  it("is thrown by Inertia when nobody hears of it", async () => {
+    const said = thrown();
+    inertiaTransport.reload({ only: ["part"] });
+    sentBy("get")!.lose();
+    await settled();
+    expect(said).toEqual([true]);
+  });
+
+  it("does not hide an error of the code", async () => {
+    const [listener, said] = [told(), thrown()];
+    const onSuccess = () => {
+      throw new Error("of the code");
+    };
+    inertiaTransport.reload({ only: ["part"], onSuccess });
+    sentBy("get")!.answer("/");
+    await settled();
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(said).toEqual([true]);
+  });
+
+  it("leaves a link working after its page was lost before it was asked for", async () => {
+    told();
+    const unhandled = vi.fn((_: unknown, lost: Promise<unknown>) => void lost.catch(() => {}));
+    const others = process.listeners("unhandledRejection");
+    process.removeAllListeners("unhandledRejection");
+    process.on("unhandledRejection", unhandled);
+    try {
+      router.prefetch("/next");
+      await settled();
+      sentBy("get")!.lose();
+      await settled();
+      router.visit("/next");
+      expect(sent).toHaveLength(2);
+      sent[1]!.answer("/next");
+      await settled();
+      expect(path()).toBe("/next");
+    } finally {
+      process.removeAllListeners("unhandledRejection");
+      others.forEach((one) => process.on("unhandledRejection", one));
+    }
   });
 });
