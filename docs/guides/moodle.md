@@ -1,13 +1,13 @@
 # Moodle Integration
 
-Integrate MIDDAG React UI into a Moodle plugin using the `local_middag` framework and Inertia.js.
+Integrate MIDDAG React UI into a Moodle plugin with the [`middag-io/moodle`](https://github.com/middag-io/middag-php-moodle) adapter, the [`middag-io/ui`](https://github.com/middag-io/middag-php-ui) page builders and Inertia.js.
 
 ## Prerequisites
 
-- **Moodle 4.5+** with the `local_middag` framework plugin installed
-- **PHP 8.2+** with Composer dependencies resolved
-- **Inertia.js adapter** configured — the `http_kernel` handles routing and renders Inertia responses
-- **Node.js 20+** and npm for the frontend build
+- **Moodle 4.5 to 5.3** and **PHP 8.3+**
+- `middag-io/moodle` and `middag-io/ui` installed with Composer in your plugin
+- A kernel and a composition root of your plugin. The adapter documents their shape, and [moodle-local_middagboilerplate](https://github.com/middag-io/moodle-local_middagboilerplate) is a whole plugin to start from
+- **Node.js 22+** and npm for the frontend build
 
 ## Install @middag-io/react in your plugin {#install}
 
@@ -15,8 +15,10 @@ Navigate to your plugin's UI directory and install the package:
 
 ```bash
 cd /path/to/moodle/local/your_plugin/ui
-npm install @middag-io/react @middag-io/react-inertia @inertiajs/react @inertiajs/core react react-dom
+npm install @middag-io/react@rc @middag-io/react-inertia@rc @inertiajs/react @inertiajs/core react react-dom
 ```
+
+The `@rc` is needed [while 2.0.0 is not stable](/getting-started#release-candidate).
 
 ::: tip Monorepo setup
 If your plugin uses a monorepo or workspace layout, install at the workspace root and let the package manager hoist the dependency.
@@ -86,37 +88,68 @@ For performance, pre-load frequently used strings via Inertia shared props (`the
 
 ## PHP Controller {#php-controller}
 
-Define a controller that extends `base\controller` and return an Inertia response with the PageContract:
+A controller extends the adapter's `AbstractController`, builds the page with the `middag-io/ui` builders and returns it with `inertia()`:
 
 ```php
-// classes/controller/my_controller.php
-class my_controller extends \local_middag\base\controller {
+<?php
+// classes/app/DashboardController.php
 
-    #[Route('/local/yourplugin/dashboard', methods: ['GET'])]
-    public function dashboard(): Response {
-        return $this->inertia('Dashboard', [
-            'contract' => $this->build_contract('product', 'dashboard', [
-                'page' => [
-                    'key'   => 'dashboard',
-                    'title' => get_string('dashboard', 'local_yourplugin'),
-                ],
-                'layout' => [
-                    'template' => 'stack',
-                    'regions'  => [
-                        'content' => [
-                            // Your blocks here
-                        ],
-                    ],
-                ],
-            ]),
-        ]);
+namespace local_yourplugin\app;
+
+use Middag\Framework\Http\Attribute\Auth;
+use Middag\Framework\Http\Inertia\InertiaResponse;
+use Middag\Moodle\Http\Controller\AbstractController;
+use Middag\Ui\Block\BlockBuilder;
+use Middag\Ui\Page\PageBuilder;
+use Symfony\Component\Routing\Attribute\Route;
+
+#[Auth(login: true, capabilities: ['local/yourplugin:view'])]
+#[Route(name: 'dashboard_')]
+final class DashboardController extends AbstractController {
+    #[Route('/dashboard', name: 'index', methods: ['GET'])]
+    public function index(): InertiaResponse {
+        $title = get_string('dashboard', 'local_yourplugin');
+        $this->setPageTitle($title);
+        $this->setPageHeading($title);
+
+        $contract = PageBuilder::page('yourplugin.dashboard')
+            ->shell('basic')
+            ->layout('stack')
+            ->title($title)
+            ->region('content', [
+                BlockBuilder::metricCard('users', $this->countUsers(), get_string('users')),
+            ])
+            ->build();
+
+        return $this->inertia('Dashboard', ['contract' => $contract]);
+    }
+
+    private function countUsers(): int {
+        global $DB;
+
+        return $DB->count_records('user', ['deleted' => 0]);
     }
 }
 ```
 
-::: info Route discovery
-Routes are auto-discovered during `boot()` via PHP 8 attributes. No manual route registration needed.
-:::
+`'Dashboard'` is the name your `resolve` receives in the [entry file](#entry-point), and `contract` is the prop that reaches `ContractPage`. The capability is declared in `db/access.php` and the title in the language file, as in any plugin.
+
+A route is not found by itself. The composition root of your plugin gives each controller to the router:
+
+```php
+$router->scanAnnotations($container, DashboardController::class);
+```
+
+The page then answers at `/local/yourplugin/index.php/dashboard`, through the entry point of the plugin:
+
+```php
+<?php
+// index.php
+
+require_once(__DIR__ . '/../../config.php');
+
+\local_yourplugin\app\Kernel::handle();
+```
 
 ## Boost Header Integration {#boost-header}
 

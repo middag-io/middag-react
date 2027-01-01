@@ -4,10 +4,10 @@ Integrate MIDDAG React UI into a WordPress admin plugin using Inertia.js and the
 
 ## Prerequisites
 
-- **WordPress 6.x+** with admin access
-- **PHP 8.2+** with Composer autoloading
-- **Inertia.js WordPress adapter** — community package or custom integration
-- **Node.js 20+** and npm for the frontend build
+- **WordPress 7.0 to 7.2** and **PHP 8.3+**
+- [`middag-io/wordpress`](https://github.com/middag-io/middag-php-wordpress) and [`middag-io/ui`](https://github.com/middag-io/middag-php-ui) installed with Composer in your plugin
+- A kernel of your plugin. The adapter documents its shape, and [wp-plugin-middag-boilerplate](https://github.com/middag-io/wp-plugin-middag-boilerplate) is a whole plugin to start from
+- **Node.js 22+** and npm for the frontend build
 
 ## Install {#install}
 
@@ -15,8 +15,10 @@ Navigate to your plugin's UI directory and install the package:
 
 ```bash
 cd /path/to/wp-content/plugins/your-plugin/ui
-npm install @middag-io/react @middag-io/react-inertia @inertiajs/react @inertiajs/core react react-dom
+npm install @middag-io/react@rc @middag-io/react-inertia@rc @inertiajs/react @inertiajs/core react react-dom
 ```
+
+The `@rc` is needed [while 2.0.0 is not stable](/getting-started#release-candidate).
 
 ## Vite Config {#vite-config}
 
@@ -154,43 +156,78 @@ The WordPress admin bar and sidebar are always visible in the admin area. Design
 
 ## PHP Controller {#php-controller}
 
-Register a WordPress admin page and render the contract via Inertia:
+A controller extends the adapter's `AbstractWpController`, builds the page with the `middag-io/ui` builders and returns it with `render()`:
 
 ```php
-// your-plugin.php
-add_menu_page(
-    'MIDDAG',
-    'MIDDAG',
-    'manage_options',
-    'middag',
-    function() {
-        $contract = [
-            'version' => '2',
-            'shell'   => 'immersive',
-            'page'    => [
-                'key'   => 'dashboard',
-                'title' => __('Dashboard', 'your-plugin'),
-            ],
-            'layout' => [
-                'template' => 'stack',
-                'regions'  => [
-                    'content' => [
-                        // Your blocks here
-                    ],
-                ],
-            ],
-        ];
+<?php
+// src/UI/DashboardController.php
 
-        // Render via Inertia
-        wp_middag_render('Dashboard', [
-            'contract' => $contract,
-        ]);
+namespace Acme\YourPlugin\UI;
+
+use Middag\Ui\Block\BlockBuilder;
+use Middag\Ui\Page\PageBuilder;
+use Middag\WordPress\Http\Controller\AbstractWpController;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+
+final class DashboardController extends AbstractWpController
+{
+    #[Route('/', name: 'dashboard_index', methods: ['GET'])]
+    public function index(): Response
+    {
+        $contract = PageBuilder::page('yourplugin.dashboard')
+            ->shell('immersive')
+            ->layout('stack')
+            ->title(__('Dashboard', 'your-plugin'))
+            ->region('content', [
+                BlockBuilder::metricCard('users', count_users()['total_users'], __('Users', 'your-plugin')),
+            ])
+            ->build();
+
+        return $this->render('Dashboard', ['contract' => $contract]);
     }
-);
+}
 ```
 
-::: tip wp_middag_render
-The `wp_middag_render()` helper handles Inertia response setup, shared props injection, and asset enqueuing. It mirrors what `$this->inertia()` does in the Moodle framework.
+`'Dashboard'` is the name your `resolve` receives in the entry file, and `contract` is the prop that reaches `ContractPage`.
+
+The kernel of your plugin adds the menu page, answers its requests and loads the bundle. `MANAGE_KEY` is the capability key that the kernel's capability map turns into a WordPress capability:
+
+```php
+// src/Core/Kernel.php, inside your WpKernel
+
+protected function wire(): void
+{
+    $this->on('admin_menu', static function (): void {
+        self::get(WpRouter::class)->scanAnnotations(self::container(), DashboardController::class);
+        self::get(AdminRouteRegistrar::class)->register(
+            new MenuPage('Your plugin', 'Your plugin', self::MANAGE_KEY),
+            [],
+        );
+    });
+
+    // Answers the request of the page, before WordPress prints the admin.
+    $this->on('admin_init', static fn () => self::handle());
+
+    $this->on('admin_enqueue_scripts', static function (string $hook): void {
+        if (!\in_array($hook, self::get(AdminRouteRegistrar::class)->pageHookSuffixes(), true)) {
+            return;
+        }
+
+        $assets = plugin_dir_url(self::plugin()->pluginFile) . 'assets/dist/';
+        wp_enqueue_script(self::COMPONENT, $assets . 'app.js', [], '1.0.0', true);
+        wp_enqueue_style(self::COMPONENT, $assets . 'style.css', [], '1.0.0');
+    });
+}
+
+protected static function hostEntries(): array
+{
+    return [DashboardController::class];
+}
+```
+
+::: warning A form needs the nonce
+The kernel refuses a `POST`, `PUT`, `PATCH` or `DELETE` that does not send the page's nonce back in the `X-WP-Nonce` header, and `connect()` does not add it. The nonce is the shared prop `csrfToken`: [the boilerplate sends it from its entry file](https://github.com/middag-io/wp-plugin-middag-boilerplate/blob/main/ui/src/app/nonce.ts).
 :::
 
 ## Host Theme Detection {#theme-detection}
