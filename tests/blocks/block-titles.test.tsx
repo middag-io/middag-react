@@ -3,7 +3,7 @@
  * every layout, and the subtitle of the page in the common shell.
  */
 
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import "../setup";
@@ -12,6 +12,7 @@ import { EmptyStateBlock } from "@/base/blocks/EmptyStateBlock";
 import { FormPanelBlock } from "@/base/blocks/FormPanelBlock";
 import { MarkdownPanelBlock } from "@/base/blocks/MarkdownPanelBlock";
 import { MetricCardBlock } from "@/base/blocks/MetricCardBlock";
+import { TabsBlock } from "@/base/blocks/TabsBlock";
 import { DashboardLayout } from "@/base/layout/DashboardLayout";
 import { SidebarLayout } from "@/base/layout/SidebarLayout";
 import { StackLayout } from "@/base/layout/StackLayout";
@@ -33,6 +34,7 @@ function Probe() {
 }
 
 registerBlock("probe", Probe);
+registerBlock("field", () => <input aria-label="Note" />);
 registerBlock("markdown_panel", MarkdownPanelBlock as never);
 registerBlock("empty_state", EmptyStateBlock as never);
 registerBlock("metric_card", MetricCardBlock as never);
@@ -160,6 +162,80 @@ describe("a block in a modal", () => {
 
     expect(screen.getByText("Only the open ones")).toBeInTheDocument();
     expect(outline()).toEqual(["2 Guide", "3 Classes", "4 inside"]);
+  });
+});
+
+describe("a block in a tab", () => {
+  const inTab = (label: string, inner: BlockDescriptor) =>
+    ({
+      type: "tabs",
+      key: "tabs",
+      data: { tabs: [{ id: "a", label, blocks: [inner] }] },
+    }) as never;
+
+  const tabs = (label: string, inner: BlockDescriptor) => (
+    <I18nProvider>
+      <h1>Page</h1>
+      <TabsBlock block={inTab(label, inner)} />
+    </I18nProvider>
+  );
+
+  it("shows its title and subtitle, and what is inside goes one level down", () => {
+    render(tabs("People", block("probe", { title: "Classes", subtitle: "Only the open ones" })));
+
+    expect(outline()).toEqual(["1 Page", "2 Classes", "3 inside"]);
+    expect(screen.getByText("Only the open ones")).toBeInTheDocument();
+  });
+
+  it.each(["Classes", " classes "])(
+    "does not repeat the name of the tab as a title (%j), and keeps the subtitle",
+    (title) => {
+      render(tabs("Classes", block("probe", { title, subtitle: "Only the open ones" })));
+
+      expect(outline()).toEqual(["1 Page", "2 inside"]);
+      expect(screen.getAllByText(/classes/i)).toHaveLength(1);
+      expect(screen.getByText("Only the open ones")).toBeInTheDocument();
+    },
+  );
+
+  it("draws nothing more than before for a title equal to the name of the tab", () => {
+    const bare = render(tabs("Classes", block("probe"))).container.innerHTML;
+    cleanup();
+    const same = render(tabs("Classes", block("probe", { title: "Classes" }))).container.innerHTML;
+
+    // The ids of the tabs change from one render to the next.
+    const noIds = (html: string) => html.replace(/radix-[^"]*/g, "id");
+    expect(noIds(same)).toBe(noIds(bare));
+  });
+
+  it("does not repeat the title that a block draws", () => {
+    render(tabs("People", block("empty_state", { title: "Classes" }, { description: "None" })));
+    expect(screen.getAllByText("Classes")).toHaveLength(1);
+  });
+
+  it("keeps what was typed when a title arrives in a reload", () => {
+    const typed = (extra: Record<string, unknown>) => tabs("People", block("field", extra));
+    const { rerender } = render(typed({}));
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "half written" } });
+
+    rerender(typed({ title: "Classes" }));
+
+    expect(screen.getByRole("heading", { name: "Classes" })).toBeInTheDocument();
+    expect(screen.getByRole("textbox")).toHaveValue("half written");
+  });
+});
+
+describe("the heading of an edge to edge block", () => {
+  it.each([
+    [true, "px-6", ""],
+    [false, "", "px-6"],
+  ])("keeps the side margin of the title (full bleed: %s)", (fullBleed, onHeading, onBlock) => {
+    draw(PLACES[0]!, block("probe", { title: "Classes", meta: { fullBleed } }));
+
+    const heading = document.querySelector('[data-slot="block-heading"]')!;
+    const wrapper = screen.getByTestId(blockTestId("one"));
+    expect(heading.classList.contains("px-6")).toBe(onHeading === "px-6");
+    expect(wrapper.classList.contains("px-6")).toBe(onBlock === "px-6");
   });
 });
 

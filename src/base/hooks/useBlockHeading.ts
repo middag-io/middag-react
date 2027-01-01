@@ -18,12 +18,20 @@ export interface BlockHeadingText {
   contentLevel: HeadingLevel;
 }
 
-/** The texts to draw above `block`: empty when there is nothing to draw. */
-export function useBlockHeading(block: BlockDescriptor): BlockHeadingText {
+const sameName = (a: string, b: string) =>
+  a.trim().toLocaleLowerCase() === b.trim().toLocaleLowerCase();
+
+/**
+ * The texts to draw above `block`: empty when there is nothing to draw.
+ * `nameAbove` is a name already on the screen over the block, such as the one of
+ * its tab: a title equal to it is not drawn again.
+ */
+export function useBlockHeading(block: BlockDescriptor, nameAbove = ""): BlockHeadingText {
   const { t } = useTranslation();
   const level = useHeadingLevel();
   const own = drawsOwnTitle(block.type);
-  const title = own ? "" : renderLabel(block.title, t);
+  const written = own ? "" : renderLabel(block.title, t);
+  const title = sameName(written, nameAbove) ? "" : written;
   const subtitle = own ? "" : renderLabel(block.subtitle, t);
   return { title, subtitle, level, contentLevel: title ? deeperHeadingLevel(level) : level };
 }
