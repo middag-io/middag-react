@@ -160,7 +160,12 @@ PAGES.busy = (base) => {
 // The same page, and its session ends when a test says so.
 PAGES.guarded = (base) => {
   const page = PAGES.busy!(base, 0) as ReturnType<typeof contract>;
-  return contract("guarded", "Guarded page", page.layout.regions.content);
+  const content = page.layout.regions.content.map((block) =>
+    block.type === "form_panel"
+      ? { ...block, data: { ...(block.data as Block), action: `${base}/save-guarded` } }
+      : block,
+  );
+  return contract("guarded", "Guarded page", content);
 };
 
 PAGES.tabs = (base) => {
@@ -279,7 +284,15 @@ function host(): Plugin {
   /** What lets each one of them be answered: a test does it, and not a clock. */
   const letGo: (() => void)[] = [];
   /** How the guarded page sends the person to another one, after its session ended. */
-  let ended: "" | "redirect" | "load" = "";
+  let ended: "" | "redirect" | "load" | "html" = "";
+  /** Who is signed in. With "absent" the site never says it. */
+  let person = "1";
+  /** Each sign-in has its own. */
+  let token = 1;
+  /** What the guarded page does with the question about who is signed in. */
+  let check: "" | "broken" | "slow" = "";
+  /** What was saved, and in the name of whom. */
+  let saved: { title: string; person: string }[] = [];
 
   async function answer(
     server: ViteDevServer,
@@ -362,10 +375,38 @@ function host(): Plugin {
       response.end();
       return;
     }
-    if (name === "guarded" && ended && isPage) {
+    if (name === "sign-in") {
+      response.setHeader("Content-Type", "text/html");
+      response.end("<!doctype html><title>Sign in</title><h1>Sign in</h1>");
+      return;
+    }
+    if ((name === "guarded" && ended && isPage) || (name === "save-guarded" && ended)) {
       response.statusCode = ended === "load" ? 409 : 303;
       const header = kind === "i" ? "X-Inertia-Location" : "X-Full-Load";
-      response.setHeader(ended === "load" ? header : "Location", `${base}/other`);
+      response.setHeader(
+        ended === "load" ? header : "Location",
+        `${base}/${ended === "html" ? "sign-in" : "other"}`,
+      );
+      response.end();
+      return;
+    }
+    if (name === "guarded" && only.includes("auth") && check) {
+      if (check === "slow") await new Promise<void>((done) => letGo.push(done));
+      else {
+        response.statusCode = 500;
+        response.end("broken");
+        return;
+      }
+    }
+    if (name === "save-guarded") {
+      if (ask("x-csrf-token") !== `token-${token}`) {
+        response.statusCode = 403;
+        response.end("old token");
+        return;
+      }
+      saved.push({ title: titleOf(body), person });
+      response.statusCode = 303;
+      response.setHeader("Location", `${base}/guarded`);
       response.end();
       return;
     }
@@ -406,13 +447,15 @@ function host(): Plugin {
 
     const shared: Record<string, unknown> = {
       contract: PAGES[name]!(base, ticks),
-      auth: { id: "1", name: "Ana", capabilities: [] },
+      auth: person === "none" ? null : { id: person, name: `Person ${person}`, capabilities: [] },
+      csrfToken: `token-${token}`,
       theme: { appearance: "light", strings: {} },
       flash: {},
       locale: "en",
       scope: {},
       errors: refused ?? {},
     };
+    if (person === "absent") delete shared.auth;
     if (!only) refused = null;
     const props = only
       ? { errors: {}, ...Object.fromEntries(only.split(",").map((k) => [k, LAZY[k] ?? shared[k]])) }
@@ -460,6 +503,27 @@ function host(): Plugin {
         }
         if (pathname === "/answer-saves") {
           letGo.splice(0).forEach((go) => go());
+          response.end();
+          return;
+        }
+        if (pathname === "/saved") {
+          response.end(JSON.stringify(saved));
+          return;
+        }
+        if (pathname.startsWith("/check/")) {
+          check = pathname.slice("/check/".length).replace("good", "") as typeof check;
+          response.end();
+          return;
+        }
+        if (pathname.startsWith("/person/")) {
+          person = pathname.slice("/person/".length);
+          token += 1;
+          ended = "";
+          response.end();
+          return;
+        }
+        if (pathname === "/session/new") {
+          [ended, person, check, saved] = ["", "1", "", []];
           response.end();
           return;
         }

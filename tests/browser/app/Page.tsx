@@ -17,6 +17,8 @@ declare global {
     router: typeof router;
     transport: Transport;
     finished: string[];
+    /** The token of the page that the components have. */
+    csrfToken?: string;
   }
 }
 
@@ -24,8 +26,11 @@ window.router = router;
 window.finished = [];
 
 export function Page() {
-  const { props } = usePage<{ contract: PageContract }>();
+  const { props } = usePage<{ contract: PageContract; csrfToken?: string }>();
 
+  useEffect(() => {
+    window.csrfToken = props.csrfToken;
+  });
   useEffect(() => router.on("finish", ({ outcome }) => void window.finished.push(outcome)), []);
 
   return (

@@ -65,7 +65,7 @@ afterAll(async () => {
   await other.close();
 });
 
-describe.each(ENGINES)("in %s", (_engine, type) => {
+describe.each(ENGINES)("in %s", (engine, type) => {
   let browser: Browser | null;
   let context: BrowserContext;
   let page: Page;
@@ -411,11 +411,12 @@ describe.each(ENGINES)("in %s", (_engine, type) => {
         expect(questions).toEqual([]);
       });
 
-      it("asks when the server did not say that it took the text, and keeps it", async () => {
+      it("stays with a notice when the server did not say that it took the text", async () => {
         await first().click();
         await page.keyboard.type("expired");
         await save();
-        await settles(() => questions, ["beforeunload"]);
+        await page.getByText("Your session may have ended").waitFor();
+        expect(questions).toEqual([]);
         expect(await heading()).toBe("Pay page");
         expect(await first().inputValue()).toBe("expired");
         await link("Other").click();
@@ -1009,7 +1010,6 @@ describe.each(ENGINES)("in %s", (_engine, type) => {
     });
   });
 
-  // The example of fetch learns the same together with the notice.
   describe("with Inertia, when what loads again is answered with another page", () => {
     const first = () => page.getByLabel("first", { exact: true });
     const second = () => page.getByLabel("second", { exact: true });
@@ -1187,6 +1187,240 @@ describe.each(ENGINES)("in %s", (_engine, type) => {
       await answer("Leave");
       await settles(heading, "List page");
       expect(errors).toEqual([]);
+    });
+  });
+
+  describe.each([
+    ["Inertia", "/i"],
+    ["fetch", "/f"],
+  ])("with %s, when the session may have ended", (_connector, base) => {
+    const first = () => page.getByLabel("first", { exact: true });
+    const second = () => page.getByLabel("second", { exact: true });
+    const tell = (what: string) => context.request.get(`${server.url}/${what}`);
+    const saved = async () => (await (await tell("saved")).json()) as unknown[];
+    const notice = (text: string) => page.locator("[data-sonner-toast]").getByText(text);
+    const MAYBE = "Your session may have ended";
+    const COME_BACK = "Sign in again in another tab and come back to save";
+    const button = (name: string) => page.getByRole("button", { name, exact: true });
+    const save = () => button("Save first").click();
+    /** The page with two texts, and its notice. */
+    const ends = async (way = "load") => {
+      await first().fill("mine");
+      await second().fill("mine too");
+      await tell(`session/${way}`);
+      await notice(MAYBE).waitFor();
+    };
+    const keepsBoth = async () => {
+      expect([await first().inputValue(), await second().inputValue()]).toEqual([
+        "mine",
+        "mine too",
+      ]);
+      expect([at(), await heading(), await neverReloaded()]).toEqual([
+        `${base}/guarded`,
+        "Guarded page",
+        true,
+      ]);
+      expect(questions).toEqual([]);
+      expect(errors).toEqual([]);
+    };
+    let questions: string[];
+
+    beforeEach(async () => {
+      await tell("session/new");
+      await start(`${server.url}${base}/guarded`);
+      questions = [];
+      page.on("dialog", (dialog) => {
+        questions.push(dialog.type());
+        void dialog.accept();
+      });
+    });
+    afterEach(async () => {
+      await tell("answer-saves");
+      await tell("session/new");
+    });
+
+    it.each(["redirect", "load", "html"])(
+      "keeps the text, and says it once, by a %s",
+      async (way) => {
+        await ends(way);
+        await notice(COME_BACK).waitFor();
+        await page.waitForTimeout(700);
+        expect(await page.locator("[data-sonner-toast]").count()).toBe(1);
+        await keepsBoth();
+      },
+    );
+
+    it("changes the page by itself when the text is undone", async () => {
+      await ends();
+      await first().fill("");
+      await second().fill("");
+      await settles(heading, "Other page");
+      expect(questions).toEqual([]);
+    });
+
+    it("signs in in another tab, and leaves with no second question", async () => {
+      await ends();
+      const [tab] = await Promise.all([
+        context.waitForEvent("page"),
+        button("Sign in in another tab").click(),
+      ]);
+      await settles(() => new URL(tab.url()).pathname, `${base}/other`);
+      await tab.close();
+      await keepsBoth();
+      await button("Leave this page").click();
+      await settles(heading, "Other page");
+      expect(at()).toBe(`${base}/other`);
+      expect(questions).toEqual([]);
+    });
+
+    it("is announced, and its buttons are reached by the keyboard", async () => {
+      await ends();
+      expect(await page.locator("[aria-live=polite]").getByText(MAYBE).count()).toBe(1);
+      const focused = () => page.evaluate(() => document.activeElement?.textContent ?? "");
+      const reached: string[] = [];
+      // Safari on a Mac reaches a button only with the Option key, on every site.
+      const tab = engine === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab";
+      for (let n = 0; n < 60 && !reached.includes("Leave this page"); n += 1) {
+        await page.keyboard.press(tab);
+        reached.push(await focused());
+      }
+      expect(reached.slice(-2)).toEqual(["Sign in in another tab", "Leave this page"]);
+    });
+
+    it("saves for the same person, with the new token, and keeps the other text", async () => {
+      await ends();
+      await tell("person/1");
+      await save();
+      await settles(saved, [{ title: "mine", person: "1" }]);
+      await notice(MAYBE).waitFor({ state: "detached" });
+      // The form that was saved takes what the server has, which here is nothing.
+      await settles(() => first().inputValue(), "");
+      expect(await second().inputValue()).toBe("mine too");
+      expect([at(), await neverReloaded(), questions, errors]).toEqual([
+        `${base}/guarded`,
+        true,
+        [],
+        [],
+      ]);
+    });
+
+    it("saves once when the check is slow and the person asks twice", async () => {
+      await ends();
+      await tell("person/1");
+      await tell("check/slow");
+      await page.evaluate(() => {
+        const [form] = document.querySelectorAll("form");
+        form!.requestSubmit();
+        setTimeout(() => form!.requestSubmit(), 100);
+      });
+      await page.waitForTimeout(400);
+      expect(await saved()).toEqual([]);
+      await keepsBoth();
+      await tell("check/good");
+      await tell("answer-saves");
+      await settles(saved, [{ title: "mine", person: "1" }]);
+      await page.waitForTimeout(300);
+      expect(await saved()).toHaveLength(1);
+      expect(await second().inputValue()).toBe("mine too");
+    });
+
+    it("does not save for another person, and never shows who it is", async () => {
+      await ends();
+      await tell("person/2");
+      await save();
+      await notice("Another person signed in on this browser").waitFor();
+      // What does not pass by the form, as the action of a row.
+      await page.evaluate(
+        (to) => window.router.post(to, { title: "direct" }, { only: ["contract"] }),
+        `${base}/save-guarded`,
+      );
+      await page.waitForTimeout(300);
+      expect(await saved()).toEqual([]);
+      expect(await page.locator("body").innerText()).not.toContain("Person 2");
+      await keepsBoth();
+
+      await tell("person/1");
+      await save();
+      await settles(saved, [{ title: "mine", person: "1" }]);
+    });
+
+    it("does not save when nobody is signed in where somebody was", async () => {
+      await ends();
+      await tell("person/none");
+      await save();
+      await notice("Your session ended, and saving no longer works").waitFor();
+      expect(await saved()).toEqual([]);
+      await keepsBoth();
+    });
+
+    it("does not save while the session is still over, and the notice stays", async () => {
+      await ends();
+      await save();
+      await settles(() => button("Save first").isEnabled(), true);
+      await notice(COME_BACK).waitFor();
+      expect(await saved()).toEqual([]);
+      await keepsBoth();
+    });
+
+    it("only offers to copy when who is signed in could not be asked", async () => {
+      await ends();
+      await tell("person/1");
+      await tell("check/broken");
+      await save();
+      await notice(COME_BACK).waitFor({ state: "detached" });
+      await notice(MAYBE).waitFor();
+      expect(await button("Sign in in another tab").count()).toBe(0);
+      expect(await saved()).toEqual([]);
+      await keepsBoth();
+
+      await tell("check/good");
+      await save();
+      await settles(saved, [{ title: "mine", person: "1" }]);
+    });
+
+    it("only offers to copy on a site that never says who is signed in", async () => {
+      await tell("person/absent");
+      await start(`${server.url}${base}/guarded`);
+      await ends();
+      expect(await notice(COME_BACK).count()).toBe(0);
+      await tell("session/on");
+      await save();
+      await page.waitForTimeout(300);
+      expect(await saved()).toEqual([]);
+      await keepsBoth();
+    });
+
+    it("shows nothing when the same person signed in again before the page asked", async () => {
+      await page.route("**/guarded", (route) => route.abort());
+      await first().fill("mine");
+      await tell("session/load");
+      await tell("person/1");
+      await page.unroute("**/guarded");
+      await page.waitForTimeout(700);
+      expect(await notice(MAYBE).count()).toBe(0);
+      expect(await first().inputValue()).toBe("mine");
+    });
+
+    it("stays with the notice when it is the save that the session refused", async () => {
+      await page.route("**/guarded", (route) => route.abort());
+      await first().fill("mine");
+      await second().fill("mine too");
+      await tell("session/html");
+      await save();
+      await notice(MAYBE).waitFor();
+      await settles(() => button("Save first").isEnabled(), true);
+      // Of the requests that this test stopped.
+      errors.length = 0;
+      await keepsBoth();
+    });
+
+    it("leaves by itself only when the site gave it a time", async () => {
+      await start(`${server.url}${base}/guarded?leaveAfter=0.03`);
+      await ends();
+      const began = Date.now();
+      await settles(heading, "Other page");
+      expect(Date.now() - began).toBeGreaterThan(1000);
+      expect(questions).toEqual([]);
     });
   });
 
