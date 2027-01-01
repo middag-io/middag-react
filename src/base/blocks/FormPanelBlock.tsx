@@ -7,7 +7,7 @@
  * Validation modes (meta.validation):
  *   - 'both' (default): client + server validation
  *   - 'client': client-only (no server error handling)
- *   - 'server': server-only (legacy, no Zod schema)
+ *   - 'server': server-only (no Zod schema)
  *
  * Heavy deps (react-hook-form + zod) are isolated to this module so the engine
  * only loads them when a page actually renders a form_panel — see the lazy
@@ -16,7 +16,9 @@
 
 import {
   useCallback,
+  useContext,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -26,7 +28,9 @@ import {
 import { useForm, useWatch } from "react-hook-form";
 import type { FieldValues, Resolver, ResolverOptions } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { toast } from "sonner";
 
+import { HiddenPart } from "@/base/context/HiddenPart";
 import { buildFormSchema } from "@/base/form/form-schema-builder";
 import {
   extractFields,
@@ -407,6 +411,17 @@ export function FormPanelBlock({ block, headingLevel }: FormPanelBlockProps): Re
   const links = usePageLinks();
   const unsaved = useUnsavedChanges(isDirty);
 
+  // The person may open another tab while the save is on its way, and the errors
+  // are in the one that is hidden now: a notice says it, until they come back.
+  const isHidden = useContext(HiddenPart);
+  const hiddenNow = useRef(isHidden);
+  const noticeId = useId();
+  useEffect(() => {
+    hiddenNow.current = isHidden;
+    if (!isHidden) toast.dismiss(noticeId);
+    return () => void toast.dismiss(noticeId);
+  }, [isHidden, noticeId]);
+
   // ── Handlers ───────────────────────────────────────────────────────────
 
   const handleFieldChange = useCallback(
@@ -467,6 +482,11 @@ export function FormPanelBlock({ block, headingLevel }: FormPanelBlockProps): Re
           },
           onAccepted: () => unsaved.accepted(() => settleSent.current()),
           onError: (errors) => {
+            if (hiddenNow.current) {
+              const form = renderLabel(block.title, t) || t("middag.ui.form.default_title");
+              const text = t("middag.ui.form.refused_hidden", { form });
+              toast.error(text, { id: noticeId, duration: Infinity });
+            }
             // The transport types the errors as flat strings; the wire may carry rich
             // messages, which 'resolveFieldError' handles.
             const nonField: FormErrors = {};
@@ -491,7 +511,7 @@ export function FormPanelBlock({ block, headingLevel }: FormPanelBlockProps): Re
         });
       return new Promise<void>((resolve) => unsaved.save(() => send(resolve), resolve));
     },
-    [allFields, data, form, t, fieldKeys, unsaved],
+    [allFields, block.title, data, form, t, fieldKeys, noticeId, unsaved],
   );
 
   const handleCancel = useCallback(() => {

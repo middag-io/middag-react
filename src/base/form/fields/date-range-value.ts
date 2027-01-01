@@ -58,15 +58,11 @@ export function fromCalendarDate(input: string): Date | undefined {
 
 /**
  * A date of a stored or initial value: a `YYYY-MM-DD` string is read as local
- * midnight of that day; a `Date`, or an older value sent as an ISO instant,
- * is kept as the instant it names.
+ * midnight of that day, and a `Date` is kept as the instant it names.
  */
 function readDate(input: unknown): Date | undefined {
   if (input instanceof Date) return Number.isNaN(input.getTime()) ? undefined : input;
-  if (typeof input !== "string" || input === "") return undefined;
-  if (CALENDAR_DATE.test(input)) return fromCalendarDate(input);
-  const date = new Date(input);
-  return Number.isNaN(date.getTime()) ? undefined : date;
+  return typeof input === "string" ? fromCalendarDate(input) : undefined;
 }
 
 /** A form value (wire payload, or selector value) as the selector reads it. */
@@ -98,7 +94,7 @@ function rangeKey(input: unknown): [unknown, unknown] | null {
 
 /**
  * A stable string for what the selector reads from a value: the two dates as
- * sent (`YYYY-MM-DD`, an older ISO instant, or a `Date` as its instant), the
+ * sent (`YYYY-MM-DD`, or a `Date` as its instant), the
  * scalar keys, and the range ends by year and value. Two values with the same
  * key select the same thing, so the field neither re-emits nor rebuilds its
  * `Date` objects for them.

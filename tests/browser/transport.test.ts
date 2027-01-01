@@ -812,6 +812,66 @@ describe.each(ENGINES)("in %s", (engine, type) => {
       expect(errors).toEqual([]);
     });
 
+    it("says outside the tab that the save of a hidden form was refused", async () => {
+      const tab = (name: string) => page.getByRole("tab", { name });
+      const typed = () => page.getByLabel("first", { exact: true });
+      const notice = () => page.locator("[aria-live]").getByText("“My form” was not saved.");
+      const save = () => page.getByRole("button", { name: "Save first" }).click();
+      const isSent = () =>
+        settles(async () => (await log()).some(({ path }) => path.endsWith("/save-tabs")), true);
+      const isAnswered = () => context.request.get(`${server.url}/answer-saves`);
+      await start(`${server.url}${base}/slow-tabs`);
+      await typed().fill("mine");
+
+      // With the tab open the error is there to be seen, and nothing else says it.
+      await save();
+      await isSent();
+      await isAnswered();
+      await seen("REFUSED");
+      await page.waitForTimeout(200);
+      expect(await notice().count()).toBe(0);
+
+      await save();
+      await isSent();
+      await tab("Tab B").click();
+      await isAnswered();
+      await notice().waitFor();
+      await tab("Tab A").click();
+      await settles(() => notice().count(), 0);
+      await seen("REFUSED");
+      expect(await typed().inputValue()).toBe("mine");
+      expect(errors).toEqual([]);
+    });
+
+    it("reads a character as the server does", async () => {
+      await start(`${server.url}${base}/text`);
+      const field = (name: string) => page.getByLabel(name, { exact: true });
+      const save = () => page.getByRole("button", { name: "Save" }).click();
+      const refusals = () => page.locator("form [aria-invalid=true]").count();
+      const emoji = "\u{1F600}";
+
+      await field("name").fill("João 2");
+      await field("most").fill(emoji.repeat(16));
+      await field("least").fill(emoji);
+      await save();
+      await seen("ONLY LETTERS");
+      await settles(refusals, 3);
+
+      // One letter, or one emoji, and the field that depends on it is there.
+      for (const one of ["é", emoji]) {
+        await field("name").fill(one);
+        await field("one").waitFor();
+      }
+      await field("name").fill("João");
+      await settles(() => field("one").count(), 0);
+      await field("most").fill(emoji.repeat(15));
+      await field("least").fill(emoji.repeat(2));
+      await log();
+      await save();
+      await settles(async () => (await log()).some(({ path }) => path.endsWith("/save")), true);
+      expect(errors).toEqual([]);
+    });
+
     it("gives twice the time to each request of a server that says nothing", async () => {
       const sent: number[] = [];
       context.on("request", (request) => {

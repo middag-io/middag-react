@@ -183,6 +183,7 @@
   "middag.ui.form.option_not_allowed": "{label} (não pode mais ser escolhida)",
   "middag.ui.form.no_fields": "Nenhum campo configurado para este formulário.",
   "middag.ui.form.phone_placeholder": "Número de telefone",
+  "middag.ui.form.refused_hidden": "“{form}”: não foi possível salvar. Veja os erros na aba deste formulário.",
   "middag.ui.form.required_hint": "(obrigatório)",
   "middag.ui.form.richtext_bold": "Negrito",
   "middag.ui.form.richtext_bullet_list": "Lista com marcadores",

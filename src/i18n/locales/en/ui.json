@@ -183,6 +183,7 @@
   "middag.ui.form.option_not_allowed": "{label} (cannot be chosen any more)",
   "middag.ui.form.no_fields": "No fields configured for this form.",
   "middag.ui.form.phone_placeholder": "Phone number",
+  "middag.ui.form.refused_hidden": "“{form}” was not saved. See the errors in its tab.",
   "middag.ui.form.required_hint": "(required)",
   "middag.ui.form.richtext_bold": "Bold",
   "middag.ui.form.richtext_bullet_list": "Bulleted list",

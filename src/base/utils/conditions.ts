@@ -17,11 +17,13 @@
  * - `empty`: the key is missing, or its value is null/undefined, '' or [].
  *   Unlike `falsy`, 0, '0' and false are not empty.
  * - `matches`: the condition value is an ECMAScript pattern without
- *   delimiters or flags, compiled with `new RegExp(pattern)`. An invalid
- *   pattern, a non-string pattern or a non-string field value gives false.
+ *   delimiters, read with the `v` flag, as the `pattern` of a field. It looks
+ *   anywhere in the value. A pattern that the browser does not read, a
+ *   non-string pattern or a non-string field value gives false.
  * - Any unknown operator gives false.
  */
 
+import { readPatternInAnyBrowser } from "@/base/utils/pattern";
 import type { FormCondition } from "@/contracts/block-data";
 
 /** PHP's `(bool)` cast for the values a JSON payload or form state can hold. */
@@ -75,13 +77,7 @@ function compareNumbers(
 
 function matchesPattern(fieldValue: unknown, pattern: unknown): boolean {
   if (typeof fieldValue !== "string" || typeof pattern !== "string") return false;
-  let regex: RegExp;
-  try {
-    regex = new RegExp(pattern);
-  } catch {
-    return false;
-  }
-  return regex.test(fieldValue);
+  return readPatternInAnyBrowser(pattern)?.test(fieldValue) ?? false;
 }
 
 export function evaluateCondition(
