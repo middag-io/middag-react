@@ -17,20 +17,33 @@ import {
 
 type InertiaOptions = NonNullable<Parameters<typeof router.visit>[1]>;
 
-/** The names are the same; only what stops a visit is asked in another way. */
-function toInertia({ signal, data, onAccepted: _, ...options }: VisitOptions): InertiaOptions {
-  return {
+/**
+ * The names are the same; only what stops a visit is asked in another way.
+ *
+ * @param onStop gets what stops the visit, when it starts
+ */
+function toInertia(
+  { signal, data, onAccepted: _, ...options }: VisitOptions,
+  onStop?: (stop: () => void) => void,
+): InertiaOptions {
+  const given: InertiaOptions = {
     ...(options as InertiaOptions),
     ...(data ? { data: data as InertiaOptions["data"] } : {}),
-    ...(signal
+    ...(signal || onStop
       ? {
           onCancelToken: ({ cancel }) => {
-            if (signal.aborted) cancel();
-            else signal.addEventListener("abort", cancel, { once: true });
+            onStop?.(cancel);
+            if (signal?.aborted) cancel();
+            else signal?.addEventListener("abort", cancel, { once: true });
           },
         }
       : {}),
   };
+  // An instant visit of Inertia changes the page before the server answers, so
+  // nobody could ask about the text. It is not an option of the port.
+  delete given.component;
+  delete given.pageProps;
+  return given;
 }
 
 const leaving = new Set<TransportListener<"before">>();
@@ -102,30 +115,109 @@ function otherPage({ data, headers }: Answer): { url: string; refused: boolean }
  * it is of; the request itself does, and it starts in the same turn as the visit.
  */
 function sendWith(check: Check, start: () => void): void {
-  const client = http.getClient();
-  const mine: HttpClient = { request: (asked) => check(client.request(asked), asked) };
-  http.setClient(mine);
+  const takeAway = putClient(check);
   try {
     start();
   } finally {
-    if (http.getClient() === mine) http.setClient(client);
+    takeAway();
   }
+}
+
+/** The clients that this connector made, and the one that carries the requests of each. */
+const carriers = new WeakMap<HttpClient, HttpClient>();
+
+/** @returns the function that takes the check away */
+function putClient(check: Check): () => void {
+  const before = http.getClient();
+  // A visit may start inside another one that is starting. The answer of each
+  // one is only for its own check, so the new client does not go through the old.
+  const carrier = carriers.get(before) ?? before;
+  const mine: HttpClient = { request: (asked) => check(carrier.request(asked), asked) };
+  carriers.set(mine, carrier);
+  http.setClient(mine);
+  return () => {
+    if (http.getClient() === mine) http.setClient(before);
+  };
 }
 
 /** The visits of the page that are on their way, and the one that the browser is opening. */
 const onTheWay = new Set<{ address: string; isSave: boolean }>();
 
+const sentAway = new Set<TransportListener<"sentAway">>();
+
+/** With the names of the address in one order and one spelling: a server may write them in another. */
+function placeOf(url: string): string {
+  const { origin, pathname, searchParams } = new URL(url, window.location.href);
+  searchParams.sort();
+  return `${origin}${pathname}?${searchParams}`;
+}
+
+/** Whether what loads again may take the person to the page that the server answered with. */
+function mayBeSent(url: string): boolean {
+  // The answer to a save is the one that says where the person goes.
+  if ([...onTheWay].some(({ isSave }) => isSave)) return false;
+  const place = new URL(url, window.location.href).href;
+  return [...sentAway].map((listener) => listener({ url: place })).every((said) => said !== false);
+}
+
+/** Whether the visit that ends now is one that stayed here. */
+let staying = false;
+
 /**
- * A part that loads again may be sent to another page while a save is on its
- * way. That page ends there: it says nothing of the save, and it would take the
- * text away. The answer to the save is the one that says where the person goes.
+ * Nobody asked to leave by what loads again: a part that updates by itself, a
+ * table that is sorted, or the whole page. When the server answers with another
+ * page, such as the one of the sign-in, who has a text says whether it opens.
+ *
+ * @param stop ends the visit as one that was stopped, so who asked for it knows
  */
-const stayForSave: Check = async (coming) => {
-  const answer = await coming;
-  const saving = [...onTheWay].some(({ isSave }) => isSave);
-  if (saving && otherPage(answer)) throw new HttpCancelledError();
-  return answer;
-};
+function checkReload(stop: () => void = () => {}): Check {
+  return async (coming, { url: asked }) => {
+    const isHere = (url: string) =>
+      [asked, window.location.href].some((one) => placeOf(one) === placeOf(url));
+    const stay = () => {
+      staying = true;
+      try {
+        stop();
+      } finally {
+        staying = false;
+      }
+      return new HttpCancelledError(undefined, asked);
+    };
+    let answer: Answer;
+    try {
+      answer = await coming;
+    } catch (error) {
+      const load = fullLoad(error);
+      // The same address is a new version of this page, and `watchVersion` has it.
+      if (!load || isHere(load.place) || mayBeSent(load.place)) throw error;
+      throw stay();
+    }
+    // To read a page costs time, and a part may come many times in a minute.
+    if (sentAway.size === 0 && onTheWay.size === 0) return answer;
+    const next = otherPage(answer);
+    if (!next || isHere(next.url) || mayBeSent(next.url)) return answer;
+    throw stay();
+  };
+}
+
+/** Whether a visit of Inertia leaves the page where it is, and only loads it or a part of it again. */
+const loadsAgain = (visit: { async: boolean; only: string[]; except: string[] }) =>
+  visit.async || visit.only.length > 0 || visit.except.length > 0;
+
+/**
+ * Inertia loads by itself the props that were left for later, and a screen may
+ * call its `router`. Those do not pass by this connector, so it learns of them
+ * when they start.
+ *
+ * @returns the function that stops watching
+ */
+export function watchReloads(): () => void {
+  return router.on("before", ({ detail: { visit } }) => {
+    if (starting || visit.prefetch || visit.method !== "get" || !loadsAgain(visit)) return;
+    // The request goes out in this same turn.
+    queueMicrotask(putClient(checkReload()));
+  });
+}
 
 /** Whether an answer about the page on the screen came while another one is on its way. */
 const isLate = (error: { url?: string }) =>
@@ -193,7 +285,17 @@ function follow(url: string, options: VisitOptions) {
     NEXT_ACTS.forEach((act) => window.removeEventListener(act, stay, true));
   };
 
+  let stop: (() => void) | undefined;
+  /** The person agreed to leave by a `get`, but not by one that only loads a part again. */
+  const isPart = !isSave && options.only !== undefined;
+  const stayHere = () => {
+    leaves = false;
+    stop?.();
+  };
+  const checkGet: Check = isPart ? checkReload(stayHere) : (coming) => coming;
+
   return {
+    onStop: isPart ? (given: () => void) => void (stop = given) : undefined,
     options: {
       ...options,
       onFinish: () => {
@@ -210,8 +312,7 @@ function follow(url: string, options: VisitOptions) {
       });
       onTheWay.add(mine);
       try {
-        if (isSave) sendWith(checkSave, visit);
-        else visit();
+        sendWith(isSave ? checkSave : checkGet, visit);
       } finally {
         offBefore();
       }
@@ -226,13 +327,11 @@ function follow(url: string, options: VisitOptions) {
 function watchVersion(listener: TransportListener<"outdated">): () => void {
   /** The addresses of the visits on their way, but not of a part that loads again. */
   const visits = new Map<string, VisitMethod>();
-  const isPart = (visit: { async: boolean; only: string[]; except: string[] }) =>
-    visit.async || visit.only.length > 0 || visit.except.length > 0;
   const offStart = router.on("start", ({ detail: { visit } }) => {
-    if (!isPart(visit)) visits.set(withoutHash(visit.url.href), visit.method);
+    if (!loadsAgain(visit)) visits.set(withoutHash(visit.url.href), visit.method);
   });
   const offFinish = router.on("finish", ({ detail: { visit } }) => {
-    if (!isPart(visit)) visits.delete(withoutHash(visit.url.href));
+    if (!loadsAgain(visit)) visits.delete(withoutHash(visit.url.href));
   });
   const offError = http.onError((error) => {
     const load = fullLoad(error);
@@ -281,10 +380,15 @@ const subscribe: Subscribe = {
     arriving.add(listener);
     return () => void arriving.delete(listener);
   },
+  sentAway(listener) {
+    sentAway.add(listener);
+    return () => void sentAway.delete(listener);
+  },
   start: (listener) => router.on("start", () => void listener({})),
   finish: (listener) =>
     router.on("finish", ({ detail: { visit } }) => {
-      const outcome = visit.completed ? "completed" : visit.interrupted ? "interrupted" : "failed";
+      const stopped = visit.interrupted || staying ? "interrupted" : "failed";
+      const outcome = visit.completed ? "completed" : stopped;
       listener({ outcome });
     }),
   navigate: (listener) => router.on("navigate", () => void listener({})),
@@ -304,17 +408,23 @@ export const inertiaTransport: Transport = {
     const mine = follow(url, options);
     begin(
       mine.options,
-      () => mine.send(() => void router.visit(url, toInertia(mine.options))),
+      () => mine.send(() => void router.visit(url, toInertia(mine.options, mine.onStop))),
       () => inertiaTransport.visit(url, options),
     );
   },
-  reload: (options = {}) =>
+  reload: (options = {}) => {
+    let stop: (() => void) | undefined;
     begin(
       options,
-      () => sendWith(stayForSave, () => void router.reload(toInertia(options))),
+      () =>
+        sendWith(
+          checkReload(() => stop?.()),
+          () => void router.reload(toInertia(options, (given) => (stop = given))),
+        ),
       () => inertiaTransport.reload(options),
       true,
-    ),
+    );
+  },
   on: (event, listener) => subscribe[event](listener),
   prefetch: (url) => {
     if (new URL(url, window.location.href).origin === window.location.origin) router.prefetch(url);
