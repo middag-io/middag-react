@@ -80,7 +80,6 @@ const READ_BY: Record<string, string> = {
   "Action.capability": "src/lib/actions/capability.ts",
   "ConditionalAction.capability": "src/lib/actions/capability.ts",
   "ActionGridItem.capability": "src/lib/actions/capability.ts",
-  "ActionGridItem.target": "src/base/blocks/ActionGridBlock.tsx",
   "ActionGridItem.confirmation": "src/base/blocks/ActionGridBlock.tsx",
   "ActionGridBlockData.items": "src/base/blocks/ActionGridBlock.tsx",
   "DenseTablePagination.total": "src/base/partials/DataTable/index.tsx",

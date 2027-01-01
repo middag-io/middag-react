@@ -21,7 +21,7 @@ function renderAction(extra: Partial<PageAction>) {
     id: "new-store",
     label: "New Store",
     intent: "primary",
-    href: "/stores/create",
+    target: { kind: "link", href: "/stores/create" },
     ...extra,
   } as PageAction;
   return render(
