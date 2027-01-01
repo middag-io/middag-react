@@ -519,10 +519,9 @@ describe.each([
               },
               [text, primary] as const,
             );
-            // In dark mode the active tab is neutral, as it was, and classic has a
-            // lighter text for its badges.
-            if (mode === "dark" && (text === active || (theme === "classic" && badges.has(text))))
-              continue;
+            // In dark mode the active tab is neutral, as it was, and the badges
+            // have a rule and a test of their own.
+            if (mode === "dark" && (text === active || badges.has(text))) continue;
             if (color[0] !== color[1]) wrong.push(`${theme} ${mode} ${text}: ${color.join(" ")}`);
           }
         }
@@ -628,6 +627,40 @@ describe.each([
         if (clear === dark || seen.width !== "1px" || !seen.touch)
           wrong.push(`${where} ${JSON.stringify(seen)}`);
       }
+    expect(wrong).toEqual([]);
+  });
+
+  it("reads a badge in the primary color in dark mode, with any theme and with none", async (ctx) => {
+    if (!browser) return ctx.skip();
+    registerTheme({ id: "plain", badge: { variant: "outline" } });
+    const badge = createElement(Badge, { id: "themed" }, "New");
+    const markup = html(createElement(MIDDAGThemeProvider, { theme: "plain", children: badge }));
+    const wrong: string[] = [];
+    for (const isolated of [false, true]) {
+      await open({ isolated });
+      await page.evaluate((added) => {
+        document.querySelector(".middag-root > div")!.insertAdjacentHTML("beforeend", added);
+      }, markup);
+      for (const mark of ["both", "html class", "html attribute", "root attribute"] as const)
+        for (const on of ["body", "root"] as const)
+          for (const theme of ["", "theme-classic", "theme-middag", "theme-plain"]) {
+            await change({ dark: true, mark });
+            await page.evaluate(
+              ([name, place]) => {
+                const root = document.querySelector(".middag-root")!;
+                if (name) (place === "body" ? document.body : root).classList.add(name);
+              },
+              [theme, on],
+            );
+            for (const id of ["#themed", "#light", "#badge-outline"]) {
+              const { ratio, text } = await look(id);
+              const where = `${isolated ? "isolated" : "plain"} ${mark} ${theme || "none"} ${on} ${id}`;
+              if (ratio < 4.5) wrong.push(`${where}: ${ratio.toFixed(2)}`);
+              // The cyan of middag reads as it is.
+              if (theme === "theme-middag" && text !== "4,196,217") wrong.push(`${where}: ${text}`);
+            }
+          }
+    }
     expect(wrong).toEqual([]);
   });
 

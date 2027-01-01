@@ -336,7 +336,8 @@ What wins, in this order:
 - `badge.rounded` set to `false` gives the small corner of the theme.
 - `tabs.variant` changes the tabs. With `auto`, the tabs block has a line and a `TabsList` has the block. The small switch inside the date selector keeps its own.
 - `card.bordered` set to `false` takes the border from a card in light mode only: in dark mode the card and the page are almost the same color, and the border stays. Give the page a `--background` that is different from `--card`. The cards of a card grid keep the border, which shows the one under the pointer.
-- The color of a state, the contrast and the focus are the same in every theme.
+- The color of a state and the focus are the same in every theme.
+- The contrast of your own colors is up to your CSS: check them in light and in dark mode, with 4.5:1 as the minimum for a text. A theme with no colors of its own has the default ones, which pass.
 
 A component of your own reads them with `useThemeOverrides()`, also outside a provider:
 
