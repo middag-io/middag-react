@@ -58,7 +58,9 @@ export function fromCalendarDate(input: string): Date | undefined {
 
 /**
  * A date of a stored or initial value: a `YYYY-MM-DD` string is read as local
- * midnight of that day, and a `Date` is kept as the instant it names.
+ * midnight of that day, and a `Date` is kept as the instant it names. An
+ * instant as text is not read: the day it falls on depends on the time zone,
+ * and only the server knows the one in which it was picked.
  */
 function readDate(input: unknown): Date | undefined {
   if (input instanceof Date) return Number.isNaN(input.getTime()) ? undefined : input;

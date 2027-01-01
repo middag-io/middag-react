@@ -2,6 +2,10 @@
  * The patterns that come from the server: ECMAScript under the `v` flag, as the
  * server reads them and as a browser reads the `pattern` of an input. With it a
  * character is one code point, and `\p{L}` is a letter of any alphabet.
+ *
+ * It refuses some of what a pattern with no flag takes: an escape that is not
+ * needed (`a\-b`), and inside a class a sign such as `(` or a hyphen at the edge
+ * with no escape (`[(]`, `[a-]`).
  */
 
 /** The pattern as a `RegExp`, or null when this browser does not read it. */
