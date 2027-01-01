@@ -268,7 +268,8 @@ function topLevelBlocks(css) {
         const prelude = source.slice(start, open).trim();
         if (!prelude.startsWith("@")) {
           blocks.push({
-            selectors: prelude.split(",").map((sel) => sel.trim().replace(/\s+/g, " ")),
+            // A comma inside :where(…) does not separate selectors.
+            selectors: prelude.split(/,(?![^(]*\))/).map((sel) => sel.trim().replace(/\s+/g, " ")),
             body: source.slice(open + 1, i),
           });
         }
@@ -295,9 +296,15 @@ function lightTarget(sel) {
  * dark-mode token block: `.dark` and `[data-theme="dark"] .theme-x` target
  * `.theme-x`; `.dark`, `:root.dark` and `[data-theme="dark"]` alone target
  * `:root`. A selector that reaches further (`.dark .theme-x .bg-destructive`)
- * styles one element, not the theme, and is skipped.
+ * styles one element, not the theme, and is skipped. The app root that carries
+ * data-theme itself, with the theme on it or above it, targets the theme too.
  */
+const DARK_ROOT_RE =
+  /^:where\(\.middag-root(\.theme-[a-z0-9-]+), \1 \.middag-root\)\[data-theme="dark"\]$/;
+
 function darkTarget(sel) {
+  const root = DARK_ROOT_RE.exec(sel);
+  if (root) return root[1];
   if (!new RegExp(DARK_MARK_RE.source).test(sel)) return null;
   const rest = sel.replace(DARK_MARK_RE, " ").trim();
   if (rest === "" || rest === ":root") return ":root";
