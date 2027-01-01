@@ -25,7 +25,6 @@ import { verifyDocsPayload } from "./verify-docs-payload.mjs";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = resolve(ROOT, ".docs-dist");
 const PACKAGE = "middag-react";
-const FALLBACK_VERSION = "0.19.0";
 
 const pathExists = async (p) => {
   try {
@@ -37,12 +36,9 @@ const pathExists = async (p) => {
 };
 
 const readVersion = async () => {
-  try {
-    const pkg = JSON.parse(await readFile(resolve(ROOT, "package.json"), "utf8"));
-    return pkg.version || FALLBACK_VERSION;
-  } catch {
-    return FALLBACK_VERSION;
-  }
+  const pkg = JSON.parse(await readFile(resolve(ROOT, "package.json"), "utf8"));
+  if (!pkg.version) throw new Error("[docs-payload] package.json has no version");
+  return pkg.version;
 };
 
 const version = await readVersion();

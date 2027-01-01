@@ -1,9 +1,9 @@
 /**
- * panelRecordOf — which record a `panel` action opens (UI-006).
+ * panelRecordOf — which record a `panel` action opens.
  *
  * One helper for every surface that draws an action, so the answer cannot
  * drift between a table row, a card, a detail panel section, an action grid
- * item and a page action. The order is the one the decision record fixes:
+ * item and a page action. The order:
  *
  * 1. the record the target names, on any surface;
  * 2. otherwise the identity of the surface that drew the action — the row key

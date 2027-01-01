@@ -7,11 +7,8 @@
  * - confirmation → ConfirmationDialog before executing
  * - loading state while request in-flight
  *
- * Navigation/request is resolved through `resolveActionTarget` (Phase-0 adapter seam)
- * so the later flip from flat `href`/`method` to the canonical `target` is a no-op
- * here; labels render through `renderLabel` for the same reason.
- *
- * @see Page Builder v2 spec §Gap 6
+ * Navigation/request is resolved through `resolveActionTarget`, and labels
+ * render through `renderLabel`.
  */
 
 import { useCallback, useState, type ReactElement } from "react";
@@ -55,7 +52,7 @@ export function PageActionButton({ action }: { action: PageAction }): ReactEleme
   const executeAction = useCallback(() => {
     // A page action has no record of its own, so the panel opens on the record
     // the target names, and otherwise as a fixed resource — a create form, a
-    // settings screen (UI-006).
+    // settings screen.
     if (target.kind === "panel") {
       // No provider on the page: nothing can open, so the action says so
       // instead of going quiet.

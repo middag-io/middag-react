@@ -230,9 +230,9 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
       // DataTable speaks a 0-based pageIndex; the block contract is 1-based.
       const next: TableQueryState & { page: number; search: string } = {
         page: params.page !== undefined ? params.page + 1 : current.page,
-        // UI-004 wants per_page on every request. A contract with no pagination
+        // per_page goes on every request. A contract with no pagination
         // block leaves both the toolbar and the echo without a page size, and
-        // the fallback the issue names is the one the user is looking at: the
+        // the fallback is the one the user is looking at: the
         // rows on screen. Sending nothing made the server guess instead.
         perPage: params.perPage ?? current.perPage ?? (rows.length || undefined),
         sort: params.sort === undefined ? current.sort : params.sort ? params.sort.key : undefined,
@@ -286,7 +286,7 @@ export function DenseTableBlock({ block }: BlockProps<DenseTableBlockData>): Rea
         },
         onCancel: () => {
           if (searchOnly && !replace) lastSearchWriteRef.current = null;
-          // UI-004: the box never shows a value the table no longer applies.
+          // The box never shows a value the table no longer applies.
           // The optimistic setUrlSearch above is what keeps typing responsive;
           // when the request does not land, the URL is the truth and the box
           // goes back to it, rather than reading a search that is not in

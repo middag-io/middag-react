@@ -55,14 +55,13 @@ function nameOf(record: PanelRecord | null): string {
  * EditablePanelProvider — free provider that fills EditablePanelContext with real
  * data fetching + submission. Mounted by the shell whenever the page can open a
  * panel: because it ships an `editablePanel` config, or because an action
- * carries its own URLs (UI-006). Does NOT render the panel — InlineEditablePanel
+ * carries its own URLs. Does NOT render the panel — InlineEditablePanel
  * renders as a flex sibling and reads the same context via useEditablePanel().
  *
  * Each opening has one source. The action that opens the panel may carry its
  * own `endpoint`, `submitEndpoint` and `submitMethod`, and then the page config
- * gives only its `width`; otherwise the page config is the source, hybrid as
- * before (D-02): an inline `descriptor` is used verbatim, else the descriptor is
- * fetched from `endpoint`. Submission goes through the transport (same
+ * gives only its `width`; otherwise the page config is the source. Either way
+ * the descriptor is fetched from `endpoint`. Submission goes through the transport (same
  * transport as the form_panel block), so hosts get server-driven refresh +
  * validation errors for free.
  *
@@ -75,45 +74,36 @@ export function EditablePanelProvider({ config, children }: EditablePanelProvide
   const [selectedId, setSelectedId] = useState<string | number | null>(null);
   const [selectedType, setSelectedType] = useState<string | null>(null);
   const [source, setSource] = useState<PanelSource | undefined>(undefined);
-  const [descriptor, setDescriptor] = useState<EditablePanelDescriptor | null>(
-    config.descriptor ?? null,
-  );
+  const [descriptor, setDescriptor] = useState<EditablePanelDescriptor | null>(null);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [size, setSize] = useState<Size | undefined>(undefined);
   const [isOpen, setIsOpen] = useState(false);
 
-  // The page's inline descriptor belongs to the page source. An action that
-  // carries its own endpoint asked for that form, not for the page's.
-  const inlineDescriptor = source ? undefined : config.descriptor;
   const endpoint = source?.endpoint ?? config.endpoint;
 
   const open = useCallback(
     (record: PanelRecord | null, options?: EditablePanelOpenOptions) => {
       const openingSource = options?.source;
-      const openingInline = openingSource ? undefined : config.descriptor;
       const openingEndpoint = openingSource?.endpoint ?? config.endpoint;
       const id = record?.id ?? null;
 
-      // An inline descriptor needs no URL at all, so it opens on anything.
-      if (!openingInline) {
-        if (!openingEndpoint) {
-          warn(
-            `The editable panel cannot open on ${nameOf(record)}: the action carries no ` +
-              "`endpoint` and the page ships no `editablePanel` config to fall back on.",
-          );
-          return;
-        }
+      if (!openingEndpoint) {
+        warn(
+          `The editable panel cannot open on ${nameOf(record)}: the action carries no ` +
+            "`endpoint` and the page ships no `editablePanel` config to fall back on.",
+        );
+        return;
+      }
 
-        if (urlFor(openingEndpoint, id) === null) {
-          warn(
-            `The editable panel cannot open on ${nameOf(record)}: "${openingEndpoint}" still ` +
-              "needs an id, and no record was given. A panel opened with no record is a fixed " +
-              "resource — its `endpoint` and `submitEndpoint` must carry no `{id}`.",
-          );
-          return;
-        }
+      if (urlFor(openingEndpoint, id) === null) {
+        warn(
+          `The editable panel cannot open on ${nameOf(record)}: "${openingEndpoint}" still ` +
+            "needs an id, and no record was given. A panel opened with no record is a fixed " +
+            "resource — its `endpoint` and `submitEndpoint` must carry no `{id}`.",
+        );
+        return;
       }
 
       setSelectedId(id);
@@ -122,16 +112,10 @@ export function EditablePanelProvider({ config, children }: EditablePanelProvide
       setIsOpen(true);
       setErrors({});
       setSize(options?.size);
-
-      if (openingInline) {
-        setDescriptor(openingInline);
-        return;
-      }
-
       setDescriptor(null);
       setLoading(true);
     },
-    [config.descriptor, config.endpoint],
+    [config.endpoint],
   );
 
   const close = useCallback(() => {
@@ -139,14 +123,14 @@ export function EditablePanelProvider({ config, children }: EditablePanelProvide
     setSelectedType(null);
     setSource(undefined);
     setIsOpen(false);
-    setDescriptor(config.descriptor ?? null);
-  }, [config.descriptor]);
+    setDescriptor(null);
+  }, []);
 
-  // Fetch the descriptor of the opening (endpoint source only). Keyed on
+  // Fetch the descriptor of the opening. Keyed on
   // `isOpen` as well as on the id: a fixed resource opens with no id, and
   // waiting for one would leave it loading forever.
   useEffect(() => {
-    if (!isOpen || inlineDescriptor) return;
+    if (!isOpen) return;
 
     const url = urlFor(endpoint, selectedId);
     if (url === null) return;
@@ -170,7 +154,7 @@ export function EditablePanelProvider({ config, children }: EditablePanelProvide
     return () => {
       cancelled = true;
     };
-  }, [isOpen, selectedId, inlineDescriptor, endpoint]);
+  }, [isOpen, selectedId, endpoint]);
 
   const submit = useCallback(
     (values: Record<string, unknown>) => {

@@ -2,7 +2,7 @@
  * The library-owned i18next instance.
  *
  * Uses createInstance() so @middag-io/react never mutates a host app's global
- * i18next singleton. ICU plugin intentionally omitted (see plan D1): native
+ * i18next singleton. ICU plugin intentionally omitted: native
  * CLDR plurals + single-brace interpolation cover every need without the
  * untested i18next-icu@v26 combination.
  */

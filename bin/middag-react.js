@@ -287,12 +287,6 @@ const [,, command, ...args] = process.argv;
 const cwd = process.cwd();
 
 switch (command) {
-  case "init":
-    log("The init command has moved to a separate package.");
-    console.log("  Run: npx create-middag-ui\n");
-    console.log("  This works without GitHub Packages auth.");
-    console.log("  Docs: https://docs.middag.io/cli\n");
-    break;
   case "doctor":
     cmdDoctor(cwd);
     break;
