@@ -89,6 +89,20 @@ const CLASSIC: ThemeOverrides = {
 /** The brand theme changes the colors, the fonts and the radius, all in its CSS. */
 const MIDDAG: ThemeOverrides = { ...CLASSIC, id: "middag", className: "theme-middag" };
 
+/** A theme that is handed out cannot be written on: it is the one that every screen reads. */
+function frozen(theme: ThemeOverrides): ThemeOverrides {
+  Object.values(theme).forEach(Object.freeze);
+  return Object.freeze(theme);
+}
+frozen(CLASSIC);
+frozen(MIDDAG);
+
+/** The variations of `classic`, with the ones that are given. `undefined` is not given. */
+function filled<T extends object>(classic: T, given: Partial<T> = {}): T {
+  const set = Object.entries(given).filter(([, value]) => value !== undefined);
+  return { ...classic, ...Object.fromEntries(set) };
+}
+
 export const THEME_IDS: readonly ThemeId[] = ["classic", "middag"];
 
 interface ThemeStore {
@@ -128,12 +142,14 @@ const current = store;
 export const ThemeContext = context;
 
 const NAME = /^[a-z][a-z0-9-]*$/;
+/** One class. The CSS of the package finds a theme by the `theme-` in it. */
+const CLASS = /^[\w-]*theme-[\w-]+$/;
 
 /**
  * Registers a theme, or registers it again with other variations. It can come
  * before or after the screen is drawn. Load the CSS of the theme yourself.
  *
- * Throws on a name that cannot be a class, and on the two names of this
+ * Throws on a name or a class that cannot be one, and on the two names of this
  * package: `classic` is the screen with no theme, and has to stay that.
  */
 export function registerTheme(definition: ThemeDefinition): void {
@@ -148,16 +164,22 @@ export function registerTheme(definition: ThemeDefinition): void {
       `[@middag-io/react] registerTheme: "${id}" is a theme of this package. Register yours with another name.`,
     );
   }
-  themes.set(id, {
+  if (!CLASS.test(className)) {
+    throw new Error(
+      `[@middag-io/react] registerTheme: "${className}" is not a class for the theme "${id}". Use one class with "theme-" in it, like "theme-${id}".`,
+    );
+  }
+  const theme: ThemeOverrides = {
     id,
     className,
-    badge: { ...CLASSIC.badge, ...definition.badge },
-    button: { ...CLASSIC.button, ...definition.button },
-    tabs: { ...CLASSIC.tabs, ...definition.tabs },
-    table: { ...CLASSIC.table, ...definition.table },
-    card: { ...CLASSIC.card, ...definition.card },
-    sidebar: { ...CLASSIC.sidebar, ...definition.sidebar },
-  });
+    badge: filled(CLASSIC.badge, definition.badge),
+    button: filled(CLASSIC.button, definition.button),
+    tabs: filled(CLASSIC.tabs, definition.tabs),
+    table: filled(CLASSIC.table, definition.table),
+    card: filled(CLASSIC.card, definition.card),
+    sidebar: filled(CLASSIC.sidebar, definition.sidebar),
+  };
+  themes.set(id, frozen(theme));
   current.list = [...themes.values()];
   listeners.forEach((listener) => listener());
 }

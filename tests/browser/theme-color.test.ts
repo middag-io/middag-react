@@ -580,6 +580,43 @@ describe.each([
     }
   });
 
+  it("leaves the host alone when its class has theme- in it, and follows a registered theme", async (ctx) => {
+    if (!browser) return ctx.skip();
+    const host = `
+      :root { --color-primary: rgb(200, 0, 100); --color-background: rgb(250, 240, 230); }
+      body { background: var(--color-background); }
+      #host { background: var(--color-primary); color: #fff; }`;
+    const ocean = `
+      .theme-ocean { --primary: rgb(10, 90, 60); }
+      :root.dark .theme-ocean, [data-theme="dark"] .theme-ocean,
+      :where(.middag-root.theme-ocean, .theme-ocean .middag-root)[data-theme="dark"] { --primary: rgb(120, 220, 180); }`;
+    const wrong: string[] = [];
+    for (const sheets of [
+      [host, ...sheetsOf(false), ocean],
+      [...sheetsOf(false), ocean, host],
+    ])
+      for (const dark of [false, true]) {
+        await open({ dark, sheets });
+        await page.evaluate(() => {
+          document.body.className = "home wp-theme-twentytwentyfive wp-child-theme-x";
+          document.body.insertAdjacentHTML("beforeend", '<button id="host">Host</button>');
+        });
+        const back = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+        const where = `${sheets[0] === host ? "host first" : "host last"} ${dark ? "dark" : "light"}`;
+        const { fill } = await look("#host");
+        if (fill !== "200,0,100") wrong.push(`${where} button of the host: ${fill}`);
+        if ((await back()) !== "rgb(250, 240, 230)") wrong.push(`${where} page: ${await back()}`);
+
+        await page.evaluate(() => document.body.classList.add("theme-ocean"));
+        const own = await look("#button");
+        if (own.fill !== (dark ? "120,220,180" : "10,90,60"))
+          wrong.push(`${where} registered theme: ${own.fill}`);
+        const still = await look("#host");
+        if (still.fill !== "200,0,100") wrong.push(`${where} host under the theme: ${still.fill}`);
+      }
+    expect(wrong).toEqual([]);
+  });
+
   it("takes the brand and the font of Moodle, with the example of the guide", async (ctx) => {
     if (!browser) return ctx.skip();
     const guide = readFileSync(path.join(ROOT, "docs/guides/theme.md"), "utf8");
