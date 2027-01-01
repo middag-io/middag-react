@@ -671,6 +671,6 @@
         "change": "$ref #/$defs/OptionFieldProps -> #/$defs/FieldPropsBase"
       }
     ],
-    "reason": "datetime gets a branch of its own in FormFieldNode, so that date and datetime each declare their own format. The gate compares the branches of a union by position, so every branch after it reads as changed. The only narrowing is the format of the other component in min and max, which the producer already refused."
+    "reason": "datetime gets a branch of its own in FormFieldNode, so that date and datetime each declare their own format. The gate compares the branches of a union by position, so every branch after it reads as changed. Compared by component, only date and datetime change: min and max of each now refuse the format of the other and a day that is not in the calendar."
   }
 ]

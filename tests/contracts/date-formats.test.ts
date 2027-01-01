@@ -31,4 +31,11 @@ describe("the limits of a date field", () => {
   ] as const)("a %s refuses the format of the other", (component, bound) => {
     expect(FormFieldNodeSchema.safeParse(field(component, bound)).success).toBe(false);
   });
+
+  it.each([
+    ["date", "2027-02-30"],
+    ["datetime", "2027-02-30T08:30"],
+  ] as const)("a %s refuses a day that is not in the calendar", (component, bound) => {
+    expect(FormFieldNodeSchema.safeParse(field(component, bound)).success).toBe(false);
+  });
 });
