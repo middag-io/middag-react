@@ -1102,10 +1102,11 @@ describe.each(ENGINES)("in %s", (_engine, type) => {
         expect(await here()).toEqual(STAYED);
         expect(await first().inputValue()).toBe("mine");
         expect(questions).toEqual([]);
-        // The one of Inertia has no connector in the middle to say it.
+        // The one of Inertia has no connector in the middle to say it. An update
+        // of the table that was on its way may end first.
         if (what !== "a part, by the router of Inertia")
-          expect(told).toEqual(["cancel", "interrupted"]);
-        else expect(told).not.toContain("success");
+          expect(told.slice(-2)).toEqual(["cancel", "interrupted"]);
+        expect(told).not.toContain("success");
       });
 
       it("opens the other page by itself when nothing is typed", async () => {
