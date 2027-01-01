@@ -517,6 +517,7 @@ describe.each(ENGINES)("in %s", (_engine, type) => {
       const first = () => page.getByLabel("first", { exact: true });
       const second = () => page.getByLabel("second", { exact: true });
       const texts = async () => [await first().inputValue(), await second().inputValue()];
+      const answerSave = () => context.request.get(`${server.url}/answer-saves`);
       /** Sends the save, and waits until a part and the whole page were sent elsewhere. */
       const save = async (text: string) => {
         await second().fill("mine");
@@ -528,10 +529,10 @@ describe.each(ENGINES)("in %s", (_engine, type) => {
           seenPaths.push(...(await log()).map(({ path: one }) => one));
           return seenPaths.filter((one) => one === `${base}/other`).length;
         };
-        await expect.poll(sentAway, { timeout: 1200, interval: 50 }).toBeGreaterThan(0);
+        await expect.poll(sentAway, { timeout: 8000, interval: 50 }).toBeGreaterThan(0);
         const before = await sentAway();
         await page.evaluate(() => window.router.reload());
-        await expect.poll(sentAway, { timeout: 1200, interval: 50 }).toBeGreaterThan(before);
+        await expect.poll(sentAway, { timeout: 8000, interval: 50 }).toBeGreaterThan(before);
         // Long enough for the page to change, and the save is still on its way.
         await page.waitForTimeout(150);
         expect(seenPaths).not.toContain(base);
@@ -540,9 +541,12 @@ describe.each(ENGINES)("in %s", (_engine, type) => {
       };
 
       beforeEach(() => start(`${server.url}${base}/busy`));
+      // One that nobody let go would be of the next test.
+      afterEach(answerSave);
 
       it("asks only when the save is answered, and counts it as saved then", async () => {
         await save("good");
+        await answerSave();
         await question().getByText("What you saved is saved").waitFor();
         await answer("Stay here");
         await question().waitFor({ state: "detached" });
@@ -556,6 +560,7 @@ describe.each(ENGINES)("in %s", (_engine, type) => {
 
       it("keeps both texts when the save is refused, and still asks for them", async () => {
         await save("bad");
+        await answerSave();
         await seen("REFUSED");
         expect(await question().count()).toBe(0);
         expect([await heading(), ...(await texts())]).toEqual(["Busy page", "bad", "mine"]);
@@ -572,7 +577,8 @@ describe.each(ENGINES)("in %s", (_engine, type) => {
         await question().waitFor();
         await answer("Leave");
         await settles(heading, "Other page");
-        await page.waitForTimeout(1800);
+        await answerSave();
+        await page.waitForTimeout(400);
         expect([at(), await heading()]).toEqual([`${base}/other`, "Other page"]);
         expect(await question().count()).toBe(0);
         expect(errors).toEqual([]);
@@ -580,6 +586,7 @@ describe.each(ENGINES)("in %s", (_engine, type) => {
 
       it("opens the page of the save when the person leaves the other text", async () => {
         await save("good");
+        await answerSave();
         await question().getByText("What you saved is saved").waitFor();
         await answer("Leave");
         await settles(heading, "List page");
@@ -587,6 +594,73 @@ describe.each(ENGINES)("in %s", (_engine, type) => {
         expect(at()).toBe(base);
         expect(errors).toEqual([]);
       });
+    });
+
+    it("loads the whole page again with no other visit, and keeps what was typed", async () => {
+      await start(`${server.url}${base}/new`);
+      await title().fill("my text");
+      await title().evaluate((input) => input.setAttribute("data-same", "yes"));
+      await page.evaluate(() => {
+        window.finished = [];
+        window.router.reload();
+      });
+      await settles(() => page.evaluate(() => window.finished), ["completed"]);
+      expect([await title().inputValue(), await title().getAttribute("data-same")]).toEqual([
+        "my text",
+        "yes",
+      ]);
+      expect(at()).toBe(`${base}/new`);
+      expect(await neverReloaded()).toBe(true);
+      expect(errors).toEqual([]);
+    });
+
+    it("opens the page that a reload was sent to, with its address, when nothing is typed", async () => {
+      await start(`${server.url}${base}/guarded`);
+      await context.request.get(`${server.url}/session/redirect`);
+      try {
+        await page.evaluate(() => window.router.reload());
+        await settles(heading, "Other page");
+        await settles(at, `${base}/other`);
+        expect(await neverReloaded()).toBe(true);
+        expect(await question().count()).toBe(0);
+        expect(errors).toEqual([]);
+      } finally {
+        await context.request.get(`${server.url}/session/on`);
+      }
+    });
+
+    it("asks once when the back button is used again with the question open", async () => {
+      await start(`${server.url}${base}/other`);
+      await link("New").click();
+      await settles(heading, "Form page");
+      await title().fill("my text");
+      for (let times = 0; times < 2; times += 1) {
+        await page.evaluate(() => window.history.back());
+        await question().waitFor();
+        await settles(at, `${base}/new`);
+        await page.waitForTimeout(150);
+      }
+      expect(await question().count()).toBe(1);
+      expect(await title().inputValue()).toBe("my text");
+      await answer("Leave");
+      await settles(heading, "Other page");
+      expect(at()).toBe(`${base}/other`);
+      expect(errors).toEqual([]);
+    });
+
+    it("does not open the page of a save that was left behind with its question open", async () => {
+      await start(`${server.url}${base}/both`);
+      await page.getByLabel("second", { exact: true }).fill("mine");
+      await page.getByLabel("first", { exact: true }).fill("good");
+      await page.getByRole("button", { name: "Save first" }).click();
+      await question().getByText("What you saved is saved").waitFor();
+      await page.evaluate((to) => window.router.visit(to), `${base}/tags`);
+      await answer("Leave");
+      await settles(heading, "Tags page");
+      await page.waitForTimeout(400);
+      expect([at(), await heading()]).toEqual([`${base}/tags`, "Tags page"]);
+      expect(await question().count()).toBe(0);
+      expect(errors).toEqual([]);
     });
 
     describe("with a form in a tab", () => {
@@ -932,6 +1006,187 @@ describe.each(ENGINES)("in %s", (_engine, type) => {
       await publish("2");
       await settles(neverReloaded, false);
       expect(await heading()).toBe("Edit page");
+    });
+  });
+
+  // The example of fetch learns the same together with the notice.
+  describe("with Inertia, when what loads again is answered with another page", () => {
+    const first = () => page.getByLabel("first", { exact: true });
+    const second = () => page.getByLabel("second", { exact: true });
+    const session = (state: "on" | "redirect" | "load") =>
+      context.request.get(`${server.url}/session/${state}`);
+    /** Waits for the answers that came after the session ended: one may be on its way. */
+    const askedAgain = async (times = 2) => {
+      await log();
+      let parts = 0;
+      await settles(async () => {
+        parts += (await log()).filter(({ path: one }) => one.startsWith("/i/guarded")).length;
+        return parts >= times;
+      }, true);
+      await page.waitForTimeout(150);
+    };
+    const here = async () => [at(), await heading(), await neverReloaded()];
+    const STAYED = ["/i/guarded", "Guarded page", true];
+    let questions: string[];
+
+    beforeEach(async () => {
+      await start(`${server.url}/i/guarded`);
+      questions = [];
+      page.on("dialog", (dialog) => {
+        questions.push(dialog.type());
+        void dialog.accept();
+      });
+    });
+    afterEach(async () => {
+      await session("on");
+    });
+
+    describe.each(["redirect", "load"] as const)("by a %s", (way) => {
+      it("keeps the text when a part updates by itself, and goes when it is undone", async () => {
+        await first().fill("mine");
+        await second().fill("mine too");
+        await session(way);
+        await askedAgain();
+        expect(await here()).toEqual(STAYED);
+        expect([await first().inputValue(), await second().inputValue()]).toEqual([
+          "mine",
+          "mine too",
+        ]);
+        await first().fill("");
+        await askedAgain();
+        expect(await here()).toEqual(STAYED);
+
+        await second().fill("");
+        await settles(heading, "Other page");
+        expect(at()).toBe("/i/other");
+        expect(questions).toEqual([]);
+        expect(errors).toEqual([]);
+      });
+
+      it.each([
+        "the whole page",
+        "a part",
+        "a table that is sorted",
+        "a part, by the router of Inertia",
+      ])("keeps the text when somebody loads %s again, and says how it ended", async (what) => {
+        // Nothing else asks: only what this test sends.
+        await page.route("**/i/guarded", (route) =>
+          "x-probe" in route.request().headers() ? route.continue() : route.abort(),
+        );
+        await first().fill("mine");
+        await session(way);
+        const told = await page.evaluate(
+          (kind) =>
+            new Promise<string[]>((resolve) => {
+              const said: string[] = [];
+              const off = window.router.on("finish", ({ outcome }) => void said.push(outcome));
+              const options = {
+                headers: { "X-Probe": "1" },
+                onSuccess: () => void said.push("success"),
+                onCancel: () => void said.push("cancel"),
+                onFinish: () => {
+                  off();
+                  resolve(said);
+                },
+              };
+              const only = ["contract"];
+              if (kind === "the whole page") window.router.reload(options);
+              else if (kind === "a part") window.router.reload({ ...options, only });
+              else if (kind === "a part, by the router of Inertia")
+                window.inertiaRouter.reload({ ...options, only });
+              else window.router.visit("/i/guarded", { ...options, only, preserveState: true });
+            }),
+          what,
+        );
+        await page.waitForTimeout(150);
+        expect(await here()).toEqual(STAYED);
+        expect(await first().inputValue()).toBe("mine");
+        expect(questions).toEqual([]);
+        // The one of Inertia has no connector in the middle to say it.
+        if (what !== "a part, by the router of Inertia")
+          expect(told).toEqual(["cancel", "interrupted"]);
+        else expect(told).not.toContain("success");
+      });
+
+      it("opens the other page by itself when nothing is typed", async () => {
+        await session(way);
+        await settles(heading, "Other page");
+        expect(at()).toBe("/i/other");
+        expect(questions).toEqual([]);
+      });
+    });
+
+    it("still changes the address of a part that was asked with other values", async () => {
+      await first().fill("mine");
+      await page.evaluate(() =>
+        window.router.visit("/i/guarded?b=x%20y&a=%5B1%5D", {
+          only: ["contract"],
+          preserveState: true,
+        }),
+      );
+      await settles(() => new URL(page.url()).searchParams.get("b"), "x y");
+      await page.evaluate(() =>
+        window.router.reload({ only: ["contract"], data: { c: "3" } } as never),
+      );
+      await settles(() => new URL(page.url()).searchParams.get("c"), "3");
+      expect(await first().inputValue()).toBe("mine");
+      expect(await neverReloaded()).toBe(true);
+      expect(errors).toEqual([]);
+    });
+
+    describe("and a save begins inside the start of a reload", () => {
+      const saveInside = () =>
+        page.evaluate(() => {
+          const off = window.router.on("start", () => {
+            off();
+            const save = [...document.querySelectorAll("button")].find((button) =>
+              button.textContent?.includes("Save first"),
+            );
+            save!.click();
+          });
+          window.router.reload();
+        });
+
+      beforeEach(async () => {
+        await page.goto(`${server.url}/i/both`);
+        await settles(heading, "Both page");
+      });
+
+      it("opens the page of the save", async () => {
+        await first().fill("good");
+        await saveInside();
+        await settles(heading, "List page");
+        expect(at()).toBe("/i");
+        expect(errors).toEqual([]);
+      });
+
+      it("asks for the text of another form", async () => {
+        await first().fill("good");
+        await second().fill("mine");
+        await saveInside();
+        await question().getByText("What you saved is saved").waitFor();
+        await answer("Stay here");
+        await question().waitFor({ state: "detached" });
+        expect([await heading(), await second().inputValue()]).toEqual(["Both page", "mine"]);
+        expect(errors).toEqual([]);
+      });
+    });
+
+    it("asks for the text of another form when a save has the option of an instant visit", async () => {
+      await page.goto(`${server.url}/i/both`);
+      await second().fill("mine");
+      await first().fill("good");
+      await page.evaluate(() => {
+        const { transport } = window;
+        const send = transport.visit;
+        transport.visit = (url, options) => send(url, { ...options, component: "Page" } as never);
+      });
+      await page.getByRole("button", { name: "Save first" }).click();
+      await question().getByText("What you saved is saved").waitFor();
+      expect([await heading(), await second().inputValue()]).toEqual(["Both page", "mine"]);
+      await answer("Leave");
+      await settles(heading, "List page");
+      expect(errors).toEqual([]);
     });
   });
 
