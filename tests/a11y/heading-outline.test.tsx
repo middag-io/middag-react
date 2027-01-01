@@ -4,6 +4,7 @@
  */
 
 import { cleanup, render, screen } from "@testing-library/react";
+import axe from "axe-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import "../setup";
@@ -13,6 +14,9 @@ import { DetailPanelBlock } from "@/base/blocks/DetailPanelBlock";
 import { FormPanelBlock } from "@/base/blocks/FormPanelBlock";
 import { MarkdownPanelBlock } from "@/base/blocks/MarkdownPanelBlock";
 import { DashboardLayout } from "@/base/layout/DashboardLayout";
+import { SidebarLayout } from "@/base/layout/SidebarLayout";
+import { StackLayout } from "@/base/layout/StackLayout";
+import { WizardLayout } from "@/base/layout/WizardLayout";
 import { ContentDialog } from "@/base/partials/ContentDialog";
 import { DetailSection } from "@/base/partials/DetailSection";
 import { EmptyPlaceholder } from "@/base/partials/EmptyPlaceholder";
@@ -72,6 +76,34 @@ const form = block("form_panel", undefined, {
 
 describe("heading outline", () => {
   afterEach(() => cleanup());
+
+  it("puts a block title under the page title, and what is inside under it, in every layout", async () => {
+    const layouts = [
+      ["stack", StackLayout, "content"],
+      ["sidebar", SidebarLayout, "main"],
+      ["wizard", WizardLayout, "content"],
+      ["dashboard", DashboardLayout, "content"],
+    ] as const;
+    for (const [name, Layout, region] of layouts) {
+      const { container } = render(
+        <I18nProvider>
+          <h1>Page</h1>
+          <Layout
+            layout={
+              { template: name, regions: { [region]: [{ ...detail, title: "Person" }] } } as never
+            }
+            renderBlock={(b) => <DetailPanelBlock key={b.key} block={b as never} />}
+          />
+        </I18nProvider>,
+      );
+      expect(outline(), name).toEqual(["1 Page", "2 Person", "3 Who"]);
+      const { violations } = await axe.run(container, {
+        runOnly: { type: "rule", values: ["heading-order", "empty-heading"] },
+      });
+      expect(violations, name).toEqual([]);
+      cleanup();
+    }
+  });
 
   it("goes one level deeper inside the title of a card", () => {
     render(

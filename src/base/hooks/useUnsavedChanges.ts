@@ -98,6 +98,8 @@ export function useUnsavedChanges(unsaved: boolean): UnsavedChanges {
       reloadWhenSaved(undefined, method !== "get");
       return false;
     });
+    // Nobody asked to leave, also when the person agreed to go elsewhere.
+    const offSentAway = router.on("sentAway", () => false);
     const onUnload = (event: BeforeUnloadEvent) => {
       if (!mayLeaveUnsaved()) event.preventDefault();
     };
@@ -108,6 +110,7 @@ export function useUnsavedChanges(unsaved: boolean): UnsavedChanges {
       offBefore();
       offArrived();
       offOutdated();
+      offSentAway();
       around.forEach((scope) => scope.delete(holder));
       release();
       setAsked(null);

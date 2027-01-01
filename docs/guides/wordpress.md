@@ -51,7 +51,7 @@ Create your app entry point. WordPress plugins typically build as IIFE (single J
 ```tsx
 // main.tsx
 import '@middag-io/react/style.css';
-import './theme.css';  // ACCOUNT-specific token overrides
+import './theme.css';  // Token overrides of your plugin
 import { connect, InertiaProvider } from '@middag-io/react-inertia/wordpress';
 
 import {

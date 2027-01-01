@@ -20,7 +20,7 @@ describe("useHostString", () => {
 
     render(
       <I18nextProvider i18n={i18n}>
-        <Probe k="coursename" c="mod_unidade" />
+        <Probe k="coursename" c="mod_yourplugin" />
       </I18nextProvider>,
     );
 

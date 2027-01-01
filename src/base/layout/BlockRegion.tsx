@@ -9,6 +9,7 @@
 
 import type { ReactElement } from "react";
 
+import { TitledBlock } from "@/base/partials/BlockHeading";
 import type { BlockDescriptor } from "@/contracts/page-contract";
 import { blockTestId } from "@/lib/test-ids";
 import { cn } from "@/lib/utils";
@@ -30,7 +31,12 @@ export function BlockRegion({ blocks, renderBlock, className }: BlockRegionProps
             data-testid={blockTestId(block.key)}
             className={cn(!fullBleed && "px-6")}
           >
-            {renderBlock(block)}
+            <TitledBlock
+              block={block}
+              renderBlock={renderBlock}
+              // A full bleed block goes from edge to edge, and its heading does not.
+              headingClassName={fullBleed ? "px-6" : undefined}
+            />
           </div>
         );
       })}

@@ -57,7 +57,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
  *
  * @example
  * const { user, can } = useAuth();
- * if (can('local/middag:manage')) { ... }
+ * if (can('local/yourplugin:manage')) { ... }
  */
 // eslint-disable-next-line react-refresh/only-export-components
 export function useAuth(): AuthContextValue {

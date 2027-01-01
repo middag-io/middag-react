@@ -27,7 +27,7 @@
  * theme ships ~1 MB of UNLAYERED CSS. So every Boost rule outranks every
  * utility we emit — `.bg-primary` on a button loses to Boost's button styling,
  * and the component renders with Moodle's blue instead of the design token.
- * Measured on /local/middag/index.php/customform before this plugin:
+ * Measured on a Moodle page before this plugin:
  *
  *     [data-slot=button]  background-color: rgb(15,108,191)   (Boost blue)
  *                         color:            rgb(15,108,191)   (label invisible)
@@ -95,12 +95,12 @@ import type { Plugin } from "vite";
 /** The stable class every library root and portal container carries. */
 const ROOT_CLASS = ".middag-root";
 
-/** A scope name: the plugin's component name (`local_middag`, `mod_x`…). */
+/** A scope name: the plugin's component name (`local_yourplugin`, `mod_x`…). */
 const SCOPE_NAME = /^[a-z0-9][a-z0-9_-]*$/;
 
 export interface CssIsolateOptions {
   /**
-   * The plugin scope, usually its component name (`local_middag`). Every rule
+   * The plugin scope, usually its component name (`local_yourplugin`). Every rule
    * is scoped to `.middag-root[data-middag-scope="<scope>"]`, which the mount
    * element and the portal containers carry. Required: two plugins on one page
    * must not share a scope.
@@ -118,7 +118,7 @@ function assertScope(scope: unknown): asserts scope is string {
     throw new Error(
       '[middag-css-isolate] the `scope` option is required: cssIsolate({ scope: "<component>" }), ' +
         "the plugin's component name in lowercase letters, digits, `_` or `-` (for example " +
-        'cssIsolate({ scope: "local_middag" })). The mount element must carry the same ' +
+        'cssIsolate({ scope: "local_yourplugin" })). The mount element must carry the same ' +
         "value in data-middag-scope.",
     );
   }

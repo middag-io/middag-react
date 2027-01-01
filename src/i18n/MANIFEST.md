@@ -24,7 +24,7 @@ namespaces; hosts contribute a third axis at runtime.
 | ---------------------------- | ---------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | `ui`                         | this library           | yes      | Default namespace. UI chrome strings (`middag.ui.*`), EN + pt-BR.                                                              |
 | `validators`                 | this library           | yes      | Validation messages mirroring the framework violation keys, EN + pt-BR.                                                        |
-| host component / text-domain | the host (Moodle / WP) | **no**   | Moodle component (e.g. `mod_unidade`) or WP text-domain. Added at runtime via `addResource`; returned RAW (D5). Never bundled. |
+| host component / text-domain | the host (Moodle / WP) | **no**   | Moodle component (e.g. `local_yourplugin`) or WP text-domain. Added at runtime via `addResource`; returned RAW (D5). Never bundled. |
 
 Bundled catalogs live in `src/i18n/locales/<locale>/<namespace>.json`. Supported
 locales: `en` (fallback) and `pt-BR`. Server locales like `pt_BR` are normalized
