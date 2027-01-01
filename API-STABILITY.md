@@ -15,8 +15,8 @@ MAJOR with the PHP libraries:
 | `@middag-io/ui-contracts` | yes | `2.0.0` |
 | `@middag-io/ui-contracts-codegen` | no — build tool, own version line | — |
 
-`@middag-io/react-pro` is proprietary, lives in another repository and keeps
-its own line. The family rules (what each part of a version may carry,
+`@middag-io/react-pro` is proprietary, lives in another repository and does
+not follow the version family of this file. The family rules (what each part of a version may carry,
 deprecation, the previous-MAJOR security line, the compatibility matrix) are on
 the hub page [Versioning and compatibility](https://docs.middag.dev/libraries/reference/versioning-and-compatibility).
 This file lists the public surface of the three packages that follow them.
@@ -110,10 +110,10 @@ scoped to its own root (decided in #212, built in #252):
 - **Portals.** One container per scope, `#middag-portals-<scope>`, with
   `middag-root`, `data-middag-portals`, `data-middag-scope` and the theme of
   the root of the same scope, never of the first root on the page.
-- **Runtime.** `mountContract` reads the scope from its target. A host that
-  calls `createRoot` itself calls `registerMountElement(el)` with the mount
-  element. Without it, the only scoped root on the page is used; with several,
-  the first one, and a warning in development names the fix.
+- **Runtime.** The host calls `registerMountElement(el)` with the element it
+  passes to `createRoot`, and the scope is read from it. Without it, the only
+  scoped root on the page is used; with several, the first one, and a warning
+  in development names the fix.
 
 ### `@middag-io/react-inertia`
 

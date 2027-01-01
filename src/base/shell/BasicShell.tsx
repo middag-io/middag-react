@@ -135,13 +135,11 @@ function NavLeaf({ node, activeKey }: { node: NavigationNode; activeKey: string 
 /**
  * HeaderUserMenu — account avatar + dropdown (identity, logout).
  *
- * The Community shell previously exposed no signed-in identity and no logout
- * affordance (only the sidebar-footer theme toggle). Logout is intentionally
- * data-driven: it POSTs to `logoutUrl` (canonically `auth.logoutUrl`; a
- * top-level `logoutUrl` shared prop is accepted as a fallback) so consumers
- * with different auth backends (Moodle, WordPress) set their own endpoint and
- * the generic shell never hard-codes an app route. The item is hidden entirely
- * when no `logoutUrl` is provided.
+ * Logout is intentionally data-driven: it POSTs to `logoutUrl` (canonically
+ * `auth.logoutUrl`; a top-level `logoutUrl` shared prop is accepted as a
+ * fallback) so consumers with different auth backends (Moodle, WordPress) set
+ * their own endpoint and the generic shell never hard-codes an app route. The
+ * item is hidden entirely when no `logoutUrl` is provided.
  */
 function HeaderUserMenu({
   auth,
@@ -232,7 +230,7 @@ export function BasicShell({
     ?.page ?? { key: "unknown", title: "", breadcrumbs: [], actions: [] };
 
   // Header-right chrome inputs. `actions` are the contract's page-level actions
-  // (Edit, back, etc.) — previously destructured into `page` but never rendered.
+  // (Edit, back, etc.).
   // `logoutUrl`/`csrfToken` are optional shared props the app supplies.
   const auth: SharedAuth | null | undefined = (props as SharedProps).auth;
   // The host gates an action the user may not run; the server still refuses it.
@@ -245,7 +243,7 @@ export function BasicShell({
   // `editablePanel` (a page prop): the page-level source of the drawer — the
   // form URL with its `{id}`, the save URL and the width.
   //
-  // The provider is mounted either way. Since UI-006 a `panel` action can
+  // The provider is mounted either way. A `panel` action can
   // carry its own `endpoint`, `submitEndpoint` and `submitMethod`, so a page
   // with no `editablePanel` prop can still open a panel, and mounting only on
   // the prop would make those actions do nothing. The provider costs a context

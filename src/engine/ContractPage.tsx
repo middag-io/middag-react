@@ -5,10 +5,10 @@
  * Feature pages compose their contract in the backend; the runtime
  * handles rendering deterministically.
  *
- * Validation (D4): Zod validates the contract shape on entry. Invalid
+ * Validation: Zod validates the contract shape on entry. Invalid
  * contracts render a diagnostic panel in dev, preventing white screens.
  *
- * Fallbacks (D5): Unknown layout falls back to "stack" with console.warn.
+ * Fallbacks: Unknown layout falls back to "stack" with console.warn.
  *
  * Contract version: a contract whose `version` this client does not know
  * reloads the page once (see `contract-version.ts`); if the same version comes

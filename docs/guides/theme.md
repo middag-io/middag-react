@@ -549,7 +549,7 @@ cssIsolate({ scope: "local_yourplugin" }); // the plugin's component name
 - The appearance switch is global: `html.dark` (or `.dark` on an ancestor) and `data-theme="dark"`. Each plugin's tokens read it inside their scope.
 - Portals mount into `#middag-portals-<scope>`, which carries the scope and the theme of the same plugin's root.
 - A host overrides one plugin's tokens with `html .middag-root[data-middag-scope="local_yourplugin"] { … }`, and its dark values with `html.dark .middag-root[data-middag-scope="local_yourplugin"] { … }`. Both win whatever the load order.
-- `mountContract` reads the scope from its target. A host that calls `createRoot` itself calls `registerMountElement(el)` with the mount element.
+- The host calls `registerMountElement(el)` with the element it passes to `createRoot`, and the scope is read from it.
 
 The full contract is in `API-STABILITY.md` (The root contract).
 

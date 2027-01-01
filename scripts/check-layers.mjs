@@ -52,7 +52,7 @@ export const LAYERS = [
   // What puts the page together, and so knows every layer.
   {
     name: "engine assembly",
-    paths: ["engine/ContractPage.tsx", "engine/register-defaults.ts", "engine/bootstrap.tsx"],
+    paths: ["engine/ContractPage.tsx", "engine/register-defaults.ts"],
   },
   { name: "public entry", paths: ["index.ts"] },
 ];

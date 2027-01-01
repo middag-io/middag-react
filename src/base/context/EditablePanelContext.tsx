@@ -30,17 +30,16 @@ export interface EditablePanelDescriptor {
 
 /**
  * EditablePanelConfig — page-level config delivered as a shared prop (like the
- * inspector). Hybrid source (D-02): the descriptor may ship inline OR be fetched
- * from `endpoint` per selected id.
+ * inspector). The form it edits is not in the page: the panel asks `endpoint`
+ * for it, per selected id.
  */
 export interface EditablePanelConfig {
   /**
    * GET endpoint returning an EditablePanelDescriptor; `{id}` is interpolated
-   * with the opened row id. Omit when `descriptor` is supplied inline.
+   * with the opened row id. Without it, only an action that carries its own URLs
+   * opens the panel.
    */
   endpoint?: string;
-  /** Inline descriptor — skips the GET (contract-embedded source). */
-  descriptor?: EditablePanelDescriptor;
   /** Save endpoint; `{id}` interpolated. Defaults to `endpoint`. */
   submitEndpoint?: string;
   /** Save HTTP method. Default "post". */
@@ -57,10 +56,10 @@ export interface EditablePanelOpenOptions {
    */
   size?: Size;
   /**
-   * The URLs the action carries itself (UI-006). All or nothing: with them
+   * The URLs the action carries itself. All or nothing: with them
    * this opening takes `endpoint`, `submitEndpoint` and `submitMethod` from
    * the action and the page config gives only its `width`; without them the
-   * page config is the source, as before.
+   * page config is the source.
    */
   source?: PanelSource;
 }
@@ -102,10 +101,10 @@ export interface EditablePanelContextValue {
 
 // ── Context ──────────────────────────────────────────────────────────────────
 //
-// The Community engine owns the editable-panel CONTEXT and PROVIDER (unlike the
-// inspector, whose provider is Pro — D-03: this primitive is fully free). Blocks
-// (DenseTable) call useEditablePanel() and degrade gracefully to the disabled
-// no-op default when a page ships no `editablePanel` config.
+// The Community engine owns the editable-panel CONTEXT and PROVIDER, which is
+// not so for the inspector: this primitive is fully free. Blocks (DenseTable)
+// call useEditablePanel() and degrade gracefully to the disabled no-op default
+// when a page ships no `editablePanel` config.
 
 export const EditablePanelContext = createContext<EditablePanelContextValue>({
   selectedId: null,

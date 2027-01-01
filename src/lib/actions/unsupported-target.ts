@@ -26,8 +26,8 @@ export type ActionSurface =
 
 const WHY: Record<string, string> = {
   modal: "this surface does not open a modal yet",
-  // Since UI-006 the record is no longer the obstacle: the target can name it,
-  // and a panel with no record is a fixed resource. What is left is a page with
+  // The record is not the obstacle: the target can name it, and a panel with
+  // no record is a fixed resource. What is left is a page with
   // no panel to open at all, or a surface that cannot be about one record.
   panel:
     "the page mounts no editable panel: it ships no `editablePanel` config and the action " +

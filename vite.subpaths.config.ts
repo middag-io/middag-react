@@ -4,15 +4,13 @@ import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 
 /**
- *  * Vite config for the deep-subpath ESM build.
+ * Vite config for the deep-subpath ESM build.
  *
- * The package exports wildcard subpath families (./reui/*, ./shell/*, ./lib/*,
- * ./utils/*, ./theme/*, ./i18n/*) that historically resolved to raw src/*.tsx —
- * forcing every consumer bundler to compile engine sources and resolve the
- * internal "@/" alias. This build emits one stable ESM file per module of those
- * families into dist-lib/, mirroring the src/ tree, so package.json#exports can
- * point at built JS instead (the matching .d.ts are already emitted there by
- * tsc -p tsconfig.build.json).
+ * So that no consumer bundler compiles engine sources or resolves the internal
+ * "@/" alias for a subpath export, this build emits one stable ESM file per
+ * module of those families into dist-lib/, mirroring the src/ tree, so
+ * package.json#exports can point at built JS (the matching .d.ts are already
+ * emitted there by tsc -p tsconfig.build.json).
  *
  * Design constraints:
  *  - Runs AFTER the main `vite build` (which has emptyOutDir: true) — see the
