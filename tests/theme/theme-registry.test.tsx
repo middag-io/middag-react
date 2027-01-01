@@ -80,7 +80,7 @@ describe("registerTheme", () => {
     registerTheme({ id, card: { bordered: false } });
     expect(getThemes().filter((theme) => theme.id === id)).toHaveLength(1);
     expect(getThemeOverrides(id)).toMatchObject({
-      button: { size: "default" },
+      button: { size: "auto" },
       card: { bordered: false },
     });
   });

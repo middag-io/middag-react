@@ -371,7 +371,7 @@
         "button": {
           "type": "object",
           "properties": {
-            "size": { "type": "string", "enum": ["default", "sm"] }
+            "size": { "type": "string", "enum": ["auto", "default", "sm"] }
           }
         },
         "tabs": {

@@ -313,17 +313,17 @@ The CSS of a theme is in [Custom Themes](#custom-themes).
 
 ### The variations
 
-| Variation           | Values                               | `classic` and `middag` | Read by           |
-| ------------------- | ------------------------------------ | ---------------------- | ----------------- |
-| `sidebar.width`     | any CSS length                       | `16rem`                | `SidebarProvider` |
-| `sidebar.icon`      | any CSS length                       | `3rem`                 | `SidebarProvider` |
-| `badge.variant`     | `default`, `outline`, `soft`         | `default`              | Not yet           |
-| `badge.rounded`     | `true`, `false`                      | `true`                 | Not yet           |
-| `button.size`       | `default`, `sm`                      | `default`              | Not yet           |
-| `tabs.variant`      | `default`, `line`, `pill`            | `line`                 | Not yet           |
-| `table.density`     | `compact`, `comfortable`, `spacious` | `comfortable`          | Not yet           |
-| `table.stripedRows` | `true`, `false`                      | `false`                | Not yet           |
-| `card.bordered`     | `true`, `false`                      | `true`                 | Not yet           |
+| Variation           | Values                                           | `classic` and `middag` | Read by           |
+| ------------------- | ------------------------------------------------ | ---------------------- | ----------------- |
+| `sidebar.width`     | any CSS length                                   | `16rem`                | `SidebarProvider` |
+| `sidebar.icon`      | any CSS length                                   | `3rem`                 | `SidebarProvider` |
+| `badge.variant`     | `default`, `outline`, `soft`                     | `default`              | Not yet           |
+| `badge.rounded`     | `true`, `false`                                  | `true`                 | Not yet           |
+| `button.size`       | `auto` (each place has its own), `default`, `sm` | `auto`                 | Not yet           |
+| `tabs.variant`      | `default`, `line`, `pill`                        | `line`                 | Not yet           |
+| `table.density`     | `compact`, `comfortable`, `spacious`             | `comfortable`          | Not yet           |
+| `table.stripedRows` | `true`, `false`                                  | `false`                | Not yet           |
+| `card.bordered`     | `true`, `false`                                  | `true`                 | Not yet           |
 
 A component of your own reads them with `useThemeOverrides()`, also outside a provider:
 

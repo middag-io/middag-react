@@ -310,7 +310,7 @@
             },
             "ButtonOverrides": {
               "kind": "interface",
-              "signature": "size: \"sm\" | \"default\""
+              "signature": "size: \"sm\" | \"default\" | \"auto\""
             },
             "buttonVariants": {
               "kind": "const",
@@ -2346,7 +2346,7 @@
             },
             "ButtonOverrides": {
               "kind": "interface",
-              "signature": "size: \"sm\" | \"default\""
+              "signature": "size: \"sm\" | \"default\" | \"auto\""
             },
             "CardOverrides": {
               "kind": "interface",

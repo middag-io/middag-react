@@ -24,7 +24,8 @@ export interface BadgeOverrides {
 }
 
 export interface ButtonOverrides {
-  size: "default" | "sm";
+  /** One size for the text buttons of the library. `auto`: each place has its own. */
+  size: "auto" | "default" | "sm";
 }
 
 export interface TabsOverrides {
@@ -78,7 +79,7 @@ const CLASSIC: ThemeOverrides = {
   id: "classic",
   className: "theme-classic",
   badge: { variant: "default", rounded: true },
-  button: { size: "default" },
+  button: { size: "auto" },
   tabs: { variant: "line" },
   table: { density: "comfortable", stripedRows: false },
   card: { bordered: true },
