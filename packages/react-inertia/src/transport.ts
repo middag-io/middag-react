@@ -117,9 +117,11 @@ function otherPage(answer: Answer): { url: string; refused: boolean } | null {
 /** A request that is starting, and who has its answer first. */
 interface Expected {
   check: Check;
-  /** Where its visit goes: another one may start in the same turn. Unknown until Inertia says it. */
-  address?: string;
+  /** Its method and where it goes: another visit may start in the same turn. Unknown until Inertia says it. */
+  target?: string;
 }
+
+const targetOf = (method: string, url: string) => `${method.toLowerCase()} ${withoutHash(url)}`;
 
 const expected: Expected[] = [];
 let installed: { client: HttpClient; takeAway: () => void } | null = null;
@@ -131,9 +133,9 @@ function install(): void {
     request: (asked) => {
       const coming = before.request(asked);
       if (installed?.client !== client) return coming;
-      const address = withoutHash(asked.url);
+      const target = targetOf(asked.method, asked.url);
       const mine = expected
-        .filter((one) => one.address === undefined || one.address === address)
+        .filter((one) => one.target === undefined || one.target === target)
         .at(-1);
       if (!mine) return coming;
       // For one request only: the next one may be of anybody.
@@ -169,7 +171,7 @@ function sendWith(check: Check, start: () => void): void {
   const mine: Expected = { check };
   // The first one is of this visit, and the others are of what begins inside it.
   const off = router.on("before", ({ detail: { visit } }) => {
-    mine.address ??= withoutHash(visit.url.href);
+    mine.target ??= targetOf(visit.method, visit.url.href);
   });
   expectRequest(mine);
   try {
@@ -277,10 +279,10 @@ const loadsAgain = (visit: { async: boolean; only: string[]; except: string[] })
  */
 export function watchReloads(): () => void {
   return router.on("before", ({ detail: { visit } }) => {
-    // `sendWith` hears this after: what has no address yet is the visit that it is starting.
-    if (expected.some(({ address }) => address === undefined)) return;
+    // `sendWith` hears this after: what has no target yet is the visit that it is starting.
+    if (expected.some(({ target }) => target === undefined)) return;
     if (visit.prefetch || visit.method !== "get" || !loadsAgain(visit)) return;
-    const mine = { check: checkReload(), address: withoutHash(visit.url.href) };
+    const mine = { check: checkReload(), target: targetOf(visit.method, visit.url.href) };
     expectRequest(mine);
     // The request goes out in this same turn, when nobody stops the visit.
     queueMicrotask(() => forget(mine));
