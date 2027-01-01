@@ -111,14 +111,14 @@ function consumerProblems() {
     writeFileSync(
       join(consumer, "runtime.mjs"),
       [
-        'import { NavigationNodeSchema, pageContractSchemaCore, PageContractSchema, CONTRACT_VERSION } from "@middag-io/ui-contracts";',
+        'import { NavigationNodeSchema, PageContractSchema, CONTRACT_VERSION } from "@middag-io/ui-contracts";',
         'import { createRequire } from "node:module";',
         "const require = createRequire(import.meta.url);",
         'const schema = require("@middag-io/ui-contracts/schemas/page-contract.json");',
         'const nested = { key: "a", label: "A", children: [{ key: "b", label: "B" }] };',
         "const ok = NavigationNodeSchema.safeParse(nested).success",
         '  && !NavigationNodeSchema.safeParse({ key: "a" }).success',
-        "  && pageContractSchemaCore === PageContractSchema",
+        "  && typeof PageContractSchema.safeParse === 'function'",
         "  && CONTRACT_VERSION === schema['x-contract-version'];",
         "if (!ok) { console.error('runtime smoke failed'); process.exit(1); }",
         "",

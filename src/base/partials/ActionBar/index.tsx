@@ -11,7 +11,7 @@ import { useMayStillRun } from "@/base/hooks/useMayStillRun";
 import { ConfirmationDialog } from "@/base/partials/ConfirmationDialog";
 import { buttonPropsForIntent } from "@/base/utils/action-intent";
 import { questionOf } from "@/base/utils/question-of";
-import type { ExecutableAction } from "@/contracts/block-data";
+import type { Action } from "@/contracts/block-data";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
 import { actionTestId } from "@/lib/test-ids";
@@ -21,7 +21,7 @@ import { Spinner } from "@/primitives/reui/spinner";
 export interface ActionBarProps {
   selectedCount: number;
   totalCount: number;
-  actions: ExecutableAction[];
+  actions: Action[];
   onAction: (actionId: string) => void;
   onSelectAll?: () => void;
   isLoading?: boolean;
@@ -37,9 +37,9 @@ export function ActionBar({
 }: ActionBarProps): ReactElement {
   const { t } = useTranslation();
   const mayStillRun = useMayStillRun();
-  const [confirmAction, setConfirmAction] = useState<ExecutableAction | null>(null);
+  const [confirmAction, setConfirmAction] = useState<Action | null>(null);
 
-  const handleAction = (action: ExecutableAction) => {
+  const handleAction = (action: Action) => {
     if (action.confirmation) {
       setConfirmAction(action);
     } else {

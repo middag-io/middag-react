@@ -57,6 +57,7 @@ const IGNORED: Record<string, string> = {
   "RichStatusValue.icon":
     "a state is drawn with its words and its color (docs/guides/contracts.md#not-drawn)",
   "DetailPanelBlockData.columns": "the panel draws one field in each line",
+  "CardGridBlockData.variant": "every card is the common card, the only variant the contract names",
   "ActivityTimelineBlockData.limit": "the Community client renders every entry it receives",
 };
 
@@ -80,7 +81,6 @@ const READ_BY: Record<string, string> = {
   "Action.capability": "src/lib/actions/capability.ts",
   "ConditionalAction.capability": "src/lib/actions/capability.ts",
   "ActionGridItem.capability": "src/lib/actions/capability.ts",
-  "ActionGridItem.target": "src/base/blocks/ActionGridBlock.tsx",
   "ActionGridItem.confirmation": "src/base/blocks/ActionGridBlock.tsx",
   "ActionGridBlockData.items": "src/base/blocks/ActionGridBlock.tsx",
   "DenseTablePagination.total": "src/base/partials/DataTable/index.tsx",

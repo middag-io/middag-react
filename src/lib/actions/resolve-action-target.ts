@@ -1,37 +1,19 @@
 /**
- * resolveActionTarget — normalizes an action's navigation target into a single
- * shape that both the legacy flat contract (href + method on the action) and the
- * canonical php-ui v0.5.0 contract (discriminated `target: ActionTarget`) collapse to.
- *
- * Phase-0 adapter seam: block components route every navigation/request through this
- * helper instead of reading `action.href` / `action.method` inline, so the later
- * structural flip to the canonical Action shape is a type-only change with no
- * per-call-site churn.
- *
- * Transitional: the local `ActionTargetInput` / `ResolvableAction` types are replaced
- * by the generated contracts types in Phase 2. Until then this reads BOTH shapes.
+ * resolveActionTarget — turns the `target` of an action (the canonical
+ * `ActionTarget` of the page contract) into the one shape every surface runs.
  *
  * NOTE: `url` may contain `{placeholder}` tokens (DenseTable interpolates them per
  * row). This helper does NOT interpolate — callers interpolate `resolved.url`.
  */
 
-import type {
-  ActionTargetInput,
-  ActionTargetKind,
-  ResolvedActionMethod,
-} from "@/contracts/action-target";
-import type { Label, Size } from "@/contracts/generated";
+import type { ActionTarget, HttpMethod, Label, Size } from "@/contracts/generated";
 
-export type { ActionTargetInput, ActionTargetKind, ResolvedActionMethod };
+/** The kind of a target. */
+export type ActionTargetKind = ActionTarget["kind"];
 
-/**
- * Any action this helper can resolve: carries either a canonical `target` (new) or
- * legacy flat `href` + `method` fields (current), or both during the migration.
- */
+/** Any action this helper can resolve. */
 export interface ResolvableAction {
-  href?: string;
-  method?: string;
-  target?: ActionTargetInput;
+  target?: ActionTarget;
 }
 
 /** Normalized navigation target. */
@@ -44,7 +26,7 @@ export interface ResolvedActionTarget {
    */
   url: string;
   /** HTTP method. "get" for a link, the request method otherwise. */
-  method: ResolvedActionMethod;
+  method: HttpMethod;
   /** Whether the link points outside the app. */
   external: boolean;
   /** kind=modal: body of the modal, as block descriptors. */
@@ -73,10 +55,7 @@ export interface PanelSource {
   submitMethod?: "post" | "put" | "patch";
 }
 
-function normalizeMethod(
-  method: string | undefined,
-  fallback: ResolvedActionMethod,
-): ResolvedActionMethod {
+function normalizeMethod(method: string | undefined): HttpMethod {
   switch (method) {
     case "get":
     case "post":
@@ -85,16 +64,14 @@ function normalizeMethod(
     case "delete":
       return method;
     default:
-      return fallback;
+      return "post";
   }
 }
 
 /**
- * Resolve an action (legacy flat or canonical `target`) to a normalized target.
- *
- * Resolution order: a canonical `target` wins when present; otherwise the legacy
- * flat `href` + `method` are read and the kind is derived from the method
- * (`get` → link, anything else → request).
+ * Resolve the `target` of an action. An action with none, or with a kind the
+ * client does not know, resolves to a link with an empty url, which every
+ * surface refuses.
  */
 export function resolveActionTarget(action: ResolvableAction): ResolvedActionTarget {
   const target = action.target;
@@ -111,8 +88,8 @@ export function resolveActionTarget(action: ResolvableAction): ResolvedActionTar
       case "request":
         return {
           kind: "request",
-          url: target.endpoint ?? target.href ?? "",
-          method: normalizeMethod(target.method, "post"),
+          url: target.endpoint ?? "",
+          method: normalizeMethod(target.method),
           external: false,
         };
       case "panel":
@@ -156,14 +133,7 @@ export function resolveActionTarget(action: ResolvableAction): ResolvedActionTar
     }
   }
 
-  // Legacy flat shape: derive kind from method.
-  const method = normalizeMethod(action.method, "get");
-  return {
-    kind: method === "get" ? "link" : "request",
-    url: action.href ?? "",
-    method,
-    external: false,
-  };
+  return { kind: "link", url: "", method: "get", external: false };
 }
 
 /** True when the target is navigation: a GET link, in-app or external. */

@@ -7,9 +7,9 @@
  * Regenerate:  npm run gen:contracts
  * Drift gate:  npm run gen:contracts:check
  *
- * @source middag-io/middag-php-ui@v2.0.0-rc.16 schema/{page-contract.json,fragment.json,shared-props.json,page-props.json}
+ * @source middag-io/middag-php-ui@v2.0.0-rc.18 schema/{page-contract.json,fragment.json,shared-props.json,page-props.json}
  * @contract-version 2
- * @hash 82bd7e891dec7ffa
+ * @hash db3dfb9dc6380175
  */
 export type Label = string | Translatable;
 export type ActionTarget =
@@ -380,21 +380,46 @@ export type FormFieldNode =
   | {
       kind: "field";
       key: string;
-      component: "date" | "datetime";
+      component: "date";
       props: FieldPropsBase & {
         /**
-         * ISO date (YYYY-MM-DD) for `date`; ISO local date-time without a zone (YYYY-MM-DDTHH:MM or YYYY-MM-DDTHH:MM:SS) for `datetime`; year 0001 to 9999. The schema accepts either form on both components; the producer (FormFieldNode) refuses the form of the other component.
+         * ISO date (YYYY-MM-DD) that exists in the calendar, year 0001 to 9999.
          */
         min?: string;
         /**
-         * ISO date (YYYY-MM-DD) for `date`; ISO local date-time without a zone (YYYY-MM-DDTHH:MM or YYYY-MM-DDTHH:MM:SS) for `datetime`; year 0001 to 9999. The schema accepts either form on both components; the producer (FormFieldNode) refuses the form of the other component.
+         * ISO date (YYYY-MM-DD) that exists in the calendar, year 0001 to 9999. Not before `min`: the producer (FormFieldNode) refuses it, and the schema cannot compare the two.
          */
         max?: string;
         /**
-         * Step of the native input: a whole number of days (at least 1) for `date`, a finite number of seconds for `datetime`. The schema accepts any positive number on both; the producer (FormFieldNode) refuses a fractional step on `date`.
+         * Step of the native input: a whole number of days, at least 1.
          */
         step?: number;
       };
+    }
+  | {
+      kind: "field";
+      key: string;
+      component: "datetime";
+      props: FieldPropsBase & {
+        /**
+         * ISO local date-time without a zone (YYYY-MM-DDTHH:MM or YYYY-MM-DDTHH:MM:SS) that exists in the calendar, year 0001 to 9999.
+         */
+        min?: string;
+        /**
+         * ISO local date-time without a zone (YYYY-MM-DDTHH:MM or YYYY-MM-DDTHH:MM:SS) that exists in the calendar, year 0001 to 9999. Not before `min`: the producer (FormFieldNode) refuses it, and the schema cannot compare the two.
+         */
+        max?: string;
+        /**
+         * Step of the native input: a number of seconds greater than 0.
+         */
+        step?: number;
+      };
+    }
+  | {
+      kind: "field";
+      key: string;
+      component: "richtext" | "time";
+      props: FieldPropsBase;
     }
   | {
       kind: "field";
@@ -418,6 +443,12 @@ export type FormFieldNode =
         maxFiles?: number;
         maxSize?: number;
       };
+    }
+  | {
+      kind: "field";
+      key: string;
+      component: "autocomplete";
+      props: OptionFieldProps;
     }
   | {
       kind: "field";
@@ -516,18 +547,6 @@ export type FormFieldNode =
       props: {
         label: Label;
       };
-    }
-  | {
-      kind: "field";
-      key: string;
-      component: "richtext" | "time";
-      props: FieldPropsBase;
-    }
-  | {
-      kind: "field";
-      key: string;
-      component: "autocomplete";
-      props: OptionFieldProps;
     };
 export type OptionFieldProps = FieldPropsBase & {
   options?: {
@@ -578,7 +597,7 @@ export type FieldConstraints =
       minLength?: number;
       maxLength?: number;
       /**
-       * A regular expression pattern without delimiters or flags, in the common ECMAScript/PCRE subset (the same rule as the `matches` condition operator); the client tests it against the whole field value.
+       * An ECMAScript regular expression pattern without delimiters or flags, read as the `v` flag reads it (the same grammar as the `matches` condition operator); the client tests it against the whole field value. The operations between sets (`&&` and `--` inside a class) are not part of it.
        */
       pattern?: string;
       step?: string;
@@ -964,7 +983,7 @@ export interface FormFieldValidation {
   minLength?: number;
   maxLength?: number;
   /**
-   * A regular expression pattern without delimiters or flags, in the common ECMAScript/PCRE subset (the same rule as the `matches` condition operator); the client tests it against the whole field value.
+   * An ECMAScript regular expression pattern without delimiters or flags, read as the `v` flag reads it (the same grammar as the `matches` condition operator); the client tests it against the whole field value. The operations between sets (`&&` and `--` inside a class) are not part of it.
    */
   pattern?: string;
   patternMessage?: Label;
