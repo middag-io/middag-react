@@ -1128,8 +1128,3 @@ export const FieldTypeSchema = z.union([z.enum(["text", "textarea", "richtext", 
 export const FormComponentSchema = z.union([z.enum(["text", "textarea", "password", "otp", "email", "url", "int", "float", "slider", "select", "native_select", "multiselect", "radio", "checkbox", "switch", "date", "datetime", "duration", "file", "entity_picker", "phone", "document", "currency", "color", "slug", "tags", "rating", "date_range", "hidden", "static", "header", "richtext", "time", "autocomplete"]), z.string()]);
 
 export const RenderTargetSchema = z.enum(["html", "props"]);
-
-export const pageContractSchemaCore = PageContractSchema;
-export const fragmentSchemaCore = FragmentSchema;
-export const sharedPropsSchemaCore = SharedPropsSchema;
-export const pagePropsSchemaCore = PagePropsSchema;

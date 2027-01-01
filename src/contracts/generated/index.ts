@@ -13,8 +13,8 @@
  */
 export * from "./types.js";
 export {
-  pageContractSchemaCore,
-  fragmentSchemaCore,
-  sharedPropsSchemaCore,
-  pagePropsSchemaCore,
+  PageContractSchema,
+  FragmentSchema,
+  SharedPropsSchema,
+  PagePropsSchema,
 } from "./schemas.js";
