@@ -1,5 +1,111 @@
 # Changelog
 
+## [2.0.0-rc.8](https://github.com/middag-io/middag-react/compare/v2.0.0-rc.7...v2.0.0-rc.8) (2027-01-01)
+
+
+### ⚠ BREAKING CHANGES
+
+* **blocks:** a block inside a tab now shows its title and subtitle, as the blocks of a layout do. A title that was there only to name the block in the data now appears on the screen, unless it repeats the name of the tab.
+* **form:** the pattern of a field and of a matches condition is read with the v flag, as the server reads it. A condition such as a\-b, [(] or [a-] has to be written again: see UPGRADING.md of middag-io/framework.
+* **blocks:** a block of your own that already draws block.title shows it twice until it sets Component.drawsTitle = true, and a block that got a title and did not show it now shows it.
+* **theme:** ThemeId and THEME_IDS have two names. THEME_CLASSES and THEME_SIDEBAR_DIMS leave: read className and sidebar from getThemes() or getThemeOverrides(). ThemeOverrides has className and sidebar.
+* **contracts:** PageAction is now Action. ActionBase, ExecutableAction, ActionMethod, FormFieldEntityOption, SimpleFormField and the 24 other *FormField types are gone from the entry. Extract with a single component of a shared branch is never: name all of them.
+* **card-grid:** a card grid with variant store or connector draws the common
+* **contracts:** pageContractSchema no longer declares resources.
+* **contracts:** pageContractSchemaCore, fragmentSchemaCore, sharedPropsSchemaCore and pagePropsSchemaCore are gone from @middag-io/ui-contracts. Use PageContractSchema, FragmentSchema, SharedPropsSchema and PagePropsSchema.
+* **shell:** a logoutUrl loose in the shared props is not read, so the user menu has no sign out item. Send it as auth.logoutUrl.
+* **notifications:** a notification with level error shows the info toast, as any level the contract does not have. The contract name is danger. The error key of the flash is another field and does not change.
+* **actions:** an action without target does nothing, and a request target needs endpoint. ResolvableAction carries only target.
+* **panel:** `EditablePanelConfig.descriptor` is gone. A page that put the form inside `editablePanel` serves it at `editablePanel.endpoint`.
+* **cli:** `middag-react init` is gone. Use `npx create-middag-ui`.
+
+### Features
+
+* **actions:** read only the target of an action ([1a68601](https://github.com/middag-io/middag-react/commit/1a686018f64fd60a411d013f73232512ac13b349)), closes [#293](https://github.com/middag-io/middag-react/issues/293)
+* **blocks:** draw the title and subtitle of a block in every layout ([903dd2b](https://github.com/middag-io/middag-react/commit/903dd2bf76ce9ecd42bfece22d01887d4b609b98))
+* **blocks:** draw the title and the subtitle of a block in every layout ([d10a314](https://github.com/middag-io/middag-react/commit/d10a3149a49217b89fb29768064ffa73bcfbdbaa)), closes [#292](https://github.com/middag-io/middag-react/issues/292)
+* **blocks:** say what the block titles change for a block of your own ([d682d8b](https://github.com/middag-io/middag-react/commit/d682d8b6bf162804240373da034095cc14ca6f7d)), closes [#292](https://github.com/middag-io/middag-react/issues/292)
+* **blocks:** show the title and subtitle of a block inside a tab ([e79d18f](https://github.com/middag-io/middag-react/commit/e79d18f92980244f067bdd5bdfd21ec98be79242))
+* **card-grid:** draw every card as the common card ([91cc8d9](https://github.com/middag-io/middag-react/commit/91cc8d9b84e0d85571ba3df2536accd3c1e3c314)), closes [#293](https://github.com/middag-io/middag-react/issues/293)
+* **cli:** remove the init command and the codemod of 0.7.0 ([ccc80d3](https://github.com/middag-io/middag-react/commit/ccc80d3eeb3d403aeb6a96ddef75ecb81f67a318)), closes [#293](https://github.com/middag-io/middag-react/issues/293)
+* **contracts:** drop the resources override of the page schema ([849aaed](https://github.com/middag-io/middag-react/commit/849aaed622ba93c55d5d4705ccc84fb858ce2280)), closes [#293](https://github.com/middag-io/middag-react/issues/293)
+* **contracts:** drop the second names of the four root schemas ([c0b05c7](https://github.com/middag-io/middag-react/commit/c0b05c7d480d88f4c047c8e17e2d70b30a76bcb3)), closes [#293](https://github.com/middag-io/middag-react/issues/293)
+* **contracts:** mirror the middag-php-ui v2.0.0-rc.18 schemas ([88d4c2a](https://github.com/middag-io/middag-react/commit/88d4c2a0ddc8b54092f5c520ccb6da4de30db0f3)), closes [#293](https://github.com/middag-io/middag-react/issues/293)
+* **contracts:** one name for each type of the contract ([7f89f92](https://github.com/middag-io/middag-react/commit/7f89f920cdf83e9d80b212159b79a4ed9e513e87)), closes [#293](https://github.com/middag-io/middag-react/issues/293)
+* **example:** the fetch connector follows the rules of a session that ended ([09c9e51](https://github.com/middag-io/middag-react/commit/09c9e51595b7441daafd7377c3e327c7848aadb7))
+* **form:** read a character as the server does, in a pattern, a size and a condition ([f4a9227](https://github.com/middag-io/middag-react/commit/f4a9227e8c5a7cca1995d22dff4e8ae13fdad8da))
+* **form:** say what a pattern and a date range do not read any more ([16b4e35](https://github.com/middag-io/middag-react/commit/16b4e35696b5879aff2109a0f097fb0e46e89139))
+* **notifications:** drop the level error ([0e99ee4](https://github.com/middag-io/middag-react/commit/0e99ee40023323b24a0bda9b79411ded715b1954)), closes [#293](https://github.com/middag-io/middag-react/issues/293)
+* **panel:** take the descriptor out of the editable panel config ([1c6c549](https://github.com/middag-io/middag-react/commit/1c6c5492e28eff1fd265a9d2edf8d166e208de7d)), closes [#293](https://github.com/middag-io/middag-react/issues/293)
+* **session:** a notice when the session may have ended, and no save before knowing who is signed in ([bbec518](https://github.com/middag-io/middag-react/commit/bbec51804a43043923e2bb10bd23bcea7df60559))
+* **session:** no part loads again while the notice is there, so nothing of another person comes to the screen ([b1970c9](https://github.com/middag-io/middag-react/commit/b1970c99360264fe89ab262d2ff54aac9da78fa9))
+* **session:** the requests outside the connector also stop while the notice is there ([555a37b](https://github.com/middag-io/middag-react/commit/555a37b1003e0d5df0ffda23d77f7111975bed4c))
+* **shell:** read the logout URL only from auth.logoutUrl ([b26d0c9](https://github.com/middag-io/middag-react/commit/b26d0c9e2dea438fc83cbdd3cb6a762bccdcb312)), closes [#293](https://github.com/middag-io/middag-react/issues/293)
+* **table:** draw the icon of a rich status ([069bb83](https://github.com/middag-io/middag-react/commit/069bb830acdb139e37d39421a5db55a7599be14d)), closes [#292](https://github.com/middag-io/middag-react/issues/292)
+* **theme:** a registry of themes, and only the two of this package by name ([8a1481d](https://github.com/middag-io/middag-react/commit/8a1481d3781027bd4537cb0fa4998e387b56feeb)), closes [#294](https://github.com/middag-io/middag-react/issues/294)
+* **theme:** let a theme leave the size of each button to its place ([387d459](https://github.com/middag-io/middag-react/commit/387d4597480ac9603dff4801e4d6258e0306ab20)), closes [#294](https://github.com/middag-io/middag-react/issues/294)
+* **theme:** the button and the badge follow the theme ([b44d44f](https://github.com/middag-io/middag-react/commit/b44d44f2e1408336a83d67db52823ae772877abb))
+* **theme:** the button and the badge follow the theme ([699eeb5](https://github.com/middag-io/middag-react/commit/699eeb5b114d2547fca20e62dfaf41064767cbd5)), closes [#294](https://github.com/middag-io/middag-react/issues/294)
+* **theme:** the table and the pill of a state follow the theme ([5c0a174](https://github.com/middag-io/middag-react/commit/5c0a1745bd94736be4f3bf73fcd38ebadc4722c8))
+* **theme:** the table and the pill of a state follow the theme ([3a75b88](https://github.com/middag-io/middag-react/commit/3a75b883f9f39dbc654784a346edb5f2da0bb056)), closes [#294](https://github.com/middag-io/middag-react/issues/294)
+* **theme:** the tabs and the card follow the theme ([db434bb](https://github.com/middag-io/middag-react/commit/db434bbe66f141141b2724500ae24c4eba50d367))
+* **theme:** the tabs and the card follow the theme ([8353e3c](https://github.com/middag-io/middag-react/commit/8353e3ca2c62e271255822025b54260b477b08f2)), closes [#294](https://github.com/middag-io/middag-react/issues/294)
+
+
+### Bug Fixes
+
+* **contracts:** export ActionTarget and HttpMethod from the entry ([44b7bf5](https://github.com/middag-io/middag-react/commit/44b7bf5172c199fad72f70a45daced9252a29c12)), closes [#293](https://github.com/middag-io/middag-react/issues/293)
+* **deps:** move js-yaml and ws past their high severity advisories ([eefc120](https://github.com/middag-io/middag-react/commit/eefc1202fba8c93f483d040513fa2c891d9c67a8))
+* **example:** the address is of the page that a reload was sent to ([acf6ac6](https://github.com/middag-io/middag-react/commit/acf6ac6900bd00bb85c17faaf68c7355c4236fd0))
+* **form:** close the notice of a hidden form only when there is one ([154bb3b](https://github.com/middag-io/middag-react/commit/154bb3b6b0d9f81b580cf2785cf83c97807daa59))
+* **layout:** keep the numbers of a titled row aligned, and the untitled row as it was ([e422bc4](https://github.com/middag-io/middag-react/commit/e422bc42d86cc2ea5c3fa2a7dafa3d81be453160)), closes [#292](https://github.com/middag-io/middag-react/issues/292)
+* **shell:** cut a long page subtitle instead of widening the page ([da3f027](https://github.com/middag-io/middag-react/commit/da3f027ebc8852e95c9010d7c7f5d0dde8e2a620))
+* **shell:** cut a long page subtitle instead of widening the page ([f9da10a](https://github.com/middag-io/middag-react/commit/f9da10ac117b3294bfa115689626777adeeb356d)), closes [#293](https://github.com/middag-io/middag-react/issues/293)
+* **table:** keep the host's borders of Moodle 5.3 out of the tables ([4bfa596](https://github.com/middag-io/middag-react/commit/4bfa596e8d29aab9b89a2df64959b8164eea1cdd))
+* **theme:** a card without a border keeps the border color that the page asks for, in dark mode ([19b9bc1](https://github.com/middag-io/middag-react/commit/19b9bc1fae9601493a587d79f70842f0f10e569b))
+* **theme:** a readable primary badge in dark mode, with any theme and with none ([6cff3fb](https://github.com/middag-io/middag-react/commit/6cff3fbc949205e322db1bdba3055381b6344baf)), closes [#294](https://github.com/middag-io/middag-react/issues/294)
+* **theme:** check the class of a theme in linear time ([0393e65](https://github.com/middag-io/middag-react/commit/0393e65eb97debb5136a1804da43b562762fc883)), closes [#294](https://github.com/middag-io/middag-react/issues/294)
+* **theme:** freeze the list of themes, and a dark recipe that isolation keeps ([058c7f4](https://github.com/middag-io/middag-react/commit/058c7f4077312a1a2dc7a7c0d4b146659ccb0fa4)), closes [#294](https://github.com/middag-io/middag-react/issues/294)
+* **theme:** keep a theme's colors in dark mode with its class on the body ([12b1d09](https://github.com/middag-io/middag-react/commit/12b1d0991ecd415822bc9a0431b5ef317e4ec6c1))
+* **theme:** keep the tokens of the host when its class has theme- in it ([6cad129](https://github.com/middag-io/middag-react/commit/6cad1295b39889d71abdddffd47687213b09e668)), closes [#294](https://github.com/middag-io/middag-react/issues/294)
+* **theme:** leave the host alone when its class has theme- in it ([327e46a](https://github.com/middag-io/middag-react/commit/327e46a053d2675b0301ad93be2b9bdefd8e3d23)), closes [#294](https://github.com/middag-io/middag-react/issues/294)
+* **theme:** make the text in the brand color readable ([c8703ec](https://github.com/middag-io/middag-react/commit/c8703ecac47a929af2100fa38bfc71ce80716935)), closes [#300](https://github.com/middag-io/middag-react/issues/300)
+* **theme:** make the text on the brand color follow --middag-brand ([d0063f7](https://github.com/middag-io/middag-react/commit/d0063f7fd7ce6de6d2b7bfee88c23993fea78a6b)), closes [#300](https://github.com/middag-io/middag-react/issues/300)
+* **theme:** readable text in the brand color, and no host lines in the tables ([ea3dbc9](https://github.com/middag-io/middag-react/commit/ea3dbc9548782289948278cff86d9edd41525bbc))
+* **theme:** readable text on the brand color, and a theme's own colors in dark mode ([29178b4](https://github.com/middag-io/middag-react/commit/29178b4cadd74bb61dfc9a3c852e1bb16f8c78e3))
+* **transport:** a check is for a request of the same method ([4e3f4e2](https://github.com/middag-io/middag-react/commit/4e3f4e2c63e2f5f101eaa21b895103cef3c46846))
+* **transport:** a check is for one request, also when two reloads begin in the same turn ([c3034a7](https://github.com/middag-io/middag-react/commit/c3034a73cbca78667c11387fb1e658d9eeb8ecb0))
+* **transport:** a reload that is answered with another page does not take away what was typed ([4a177ae](https://github.com/middag-io/middag-react/commit/4a177ae3dc79c38867d28c61e1214ad77c833367))
+* **transport:** a save keeps its check when a reload begins inside its before event ([87a2160](https://github.com/middag-io/middag-react/commit/87a2160e0e055c0d40ed4f8727614ce5026813da))
+* **transport:** do not throw a lost request that somebody already heard of ([c425c1a](https://github.com/middag-io/middag-react/commit/c425c1a7661bb48724ce06cf0a37b91e6a4871b4))
+* **transport:** keep a link working after its prefetch was lost, also without connect() ([7affd12](https://github.com/middag-io/middag-react/commit/7affd12704e61c5a9cd59efea383cd7799f68b94))
+
+
+### Refactoring
+
+* **badge:** two badges of the library say their variant in defaultVariant ([a218dda](https://github.com/middag-io/middag-react/commit/a218dda55448281bbec96c3685118c053882c40d)), closes [#294](https://github.com/middag-io/middag-react/issues/294)
+* **button:** the small buttons of the library say their size in defaultSize ([24bd5c1](https://github.com/middag-io/middag-react/commit/24bd5c1638e5910235d003744f1adf58ff6b1275)), closes [#294](https://github.com/middag-io/middag-react/issues/294)
+* **contracts:** export pageContractSchema as the generated schema ([9a3afd5](https://github.com/middag-io/middag-react/commit/9a3afd5c76f476fa6afea134e1f7943ebfa628f2)), closes [#293](https://github.com/middag-io/middag-react/issues/293)
+* remove mountContract, which the package never exported ([39e417a](https://github.com/middag-io/middag-react/commit/39e417ae9c0ebc0ce4d00146b03ac395a9f64265)), closes [#293](https://github.com/middag-io/middag-react/issues/293)
+* remove two files that nothing imports ([0740a94](https://github.com/middag-io/middag-react/commit/0740a94fc47d56a9345c6ac342d3a859cce827f8)), closes [#293](https://github.com/middag-io/middag-react/issues/293)
+
+
+### Build System
+
+* **deps:** drop four dependencies that nothing imports ([5b2366a](https://github.com/middag-io/middag-react/commit/5b2366a733eb2d0b37dd2c12ef3077d6730c17cf)), closes [#293](https://github.com/middag-io/middag-react/issues/293)
+
+
+### Documentation
+
+* controller examples that run, the release candidate steps and the two themes ([37a41e2](https://github.com/middag-io/middag-react/commit/37a41e207c837053ba264e7f2b3a50478c75cd35))
+* name no product in the texts and examples of the library ([802deb0](https://github.com/middag-io/middag-react/commit/802deb0314621bfbd2a49238b41cd3a8b50913b5))
+* name only the themes of this package in the schemas ([b314420](https://github.com/middag-io/middag-react/commit/b314420c5a73a52db787914f1a0b4d4f17b646ca))
+* name the resolver type that exists, and reword a comment ([7064d7e](https://github.com/middag-io/middag-react/commit/7064d7e9e2dcc288f03ab4f69be91f1d7591b6e2)), closes [#293](https://github.com/middag-io/middag-react/issues/293)
+* remove a plan and a design of the 0.68 ([bc35b4b](https://github.com/middag-io/middag-react/commit/bc35b4b4fb84dc6b25dc88a4a23125f9b3b6f949)), closes [#293](https://github.com/middag-io/middag-react/issues/293)
+* say how to install the release candidate while 2.0.0 is not stable ([6952aea](https://github.com/middag-io/middag-react/commit/6952aea61bb48eb2aec569cef09f0d8f225b3f7b))
+* say only that the proprietary package does not follow this version family ([de4ea72](https://github.com/middag-io/middag-react/commit/de4ea7203778e7313818e0c8e678f6f54f4d9ebe)), closes [#292](https://github.com/middag-io/middag-react/issues/292)
+* teach only what exists and drop codes that say nothing to the reader ([60815d9](https://github.com/middag-io/middag-react/commit/60815d95f7becf0c9777773f574542f7123dcccd)), closes [#293](https://github.com/middag-io/middag-react/issues/293)
+
 ## [2.0.0-rc.7](https://github.com/middag-io/middag-react/compare/v2.0.0-rc.6...v2.0.0-rc.7) (2026-12-30)
 
 
