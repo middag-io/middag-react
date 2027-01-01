@@ -30,7 +30,7 @@ peer: the types alone (`@middag-io/ui-contracts/types`) need no runtime.
 
 ```ts
 import type { PageContract, Fragment, SharedProps } from "@middag-io/ui-contracts";
-import { PageContractSchema, pageContractSchemaCore } from "@middag-io/ui-contracts";
+import { PageContractSchema } from "@middag-io/ui-contracts";
 import { CONTRACT_VERSION, SCHEMA_HASH, PRODUCER } from "@middag-io/ui-contracts/meta";
 import pageContract from "@middag-io/ui-contracts/schemas/page-contract.json";
 ```
@@ -43,8 +43,6 @@ import pageContract from "@middag-io/ui-contracts/schemas/page-contract.json";
 | `./schemas/*.json` | the raw JSON Schemas and `SOURCE.json` |
 
 Every `$def` has a type (`PageContract`) and a zod schema (`PageContractSchema`).
-`pageContractSchemaCore`, `fragmentSchemaCore` and `sharedPropsSchemaCore` are
-kept as aliases of the three roots.
 
 The zod schemas are lenient: an object strips unknown keys instead of rejecting
 them, so a newer producer or a host overlay does not break validation. The
