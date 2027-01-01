@@ -82,7 +82,8 @@ export function resolveLayout(key: string): ComponentType<LayoutProps> | undefin
 
 /**
  * Whether the block of this type draws its own title and subtitle: its
- * component says so with `drawsTitle = true`.
+ * component says so with `drawsTitle = true`. Without it the layouts draw them
+ * above the block, so a component that also draws them shows them twice.
  */
 export function drawsOwnTitle(key: string): boolean {
   return (blockRegistry.get(key) as { drawsTitle?: boolean } | undefined)?.drawsTitle === true;
