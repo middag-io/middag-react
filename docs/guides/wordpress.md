@@ -4,10 +4,10 @@ Integrate MIDDAG React UI into a WordPress admin plugin using Inertia.js and the
 
 ## Prerequisites
 
-- **WordPress 6.x+** with admin access
-- **PHP 8.2+** with Composer autoloading
-- **Inertia.js WordPress adapter** — community package or custom integration
-- **Node.js 20+** and npm for the frontend build
+- **WordPress 7.0 to 7.2** and **PHP 8.3+**
+- [`middag-io/wordpress`](https://github.com/middag-io/middag-php-wordpress) and [`middag-io/ui`](https://github.com/middag-io/middag-php-ui) installed with Composer in your plugin
+- A kernel of your plugin. The adapter documents its shape, and [wp-plugin-middag-boilerplate](https://github.com/middag-io/wp-plugin-middag-boilerplate) is a whole plugin to start from
+- **Node.js 22+** and npm for the frontend build
 
 ## Install {#install}
 
@@ -15,30 +15,46 @@ Navigate to your plugin's UI directory and install the package:
 
 ```bash
 cd /path/to/wp-content/plugins/your-plugin/ui
-npm install @middag-io/react @middag-io/react-inertia @inertiajs/react @inertiajs/core react react-dom
+npm install @middag-io/react@rc @middag-io/react-inertia@rc @inertiajs/react @inertiajs/core react react-dom
 ```
+
+The `@rc` is needed [while 2.0.0 is not stable](/getting-started#release-candidate).
 
 ## Vite Config {#vite-config}
 
-Configure Vite to output a manifest for WordPress asset enqueuing:
+Add Vite to the `ui/` directory:
+
+```bash
+npm install -D vite @vitejs/plugin-react
+```
+
+WordPress loads a classic script, so the build is one IIFE file, `assets/dist/app.js`, with `assets/dist/style.css`:
 
 ```ts
-// vite.config.ts
-import { defineConfig } from 'vite';
+// ui/vite.config.ts
 import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
 
 export default defineConfig({
     plugins: [react()],
+    base: './', // files beside style.css load from the plugin, not from the root of the site
     build: {
         outDir: '../assets/dist',
-        manifest: true,
+        emptyOutDir: true,
+        cssCodeSplit: false,
+        rollupOptions: {
+            input: 'src/main.tsx',
+            output: {
+                format: 'iife',
+                inlineDynamicImports: true,
+                entryFileNames: 'app.js',
+                assetFileNames: (asset) =>
+                    asset.names.some((name) => name.endsWith('.css')) ? 'style.css' : '[name]-[hash][extname]',
+            },
+        },
     },
 });
 ```
-
-::: tip Asset enqueuing
-Use the Vite manifest (`manifest.json`) to resolve hashed filenames when calling `wp_enqueue_script()` and `wp_enqueue_style()` in PHP.
-:::
 
 ::: tip Load order
 Enqueue the stylesheet from `admin_enqueue_scripts`: WordPress prints it after the core admin CSS, so host class rules lose to the library inside `.middag-root`. Core form rules such as `input[type="text"]` have a higher specificity and still apply. See [Host CSS isolation](/guides/theme#host-css-isolation).
@@ -46,21 +62,24 @@ Enqueue the stylesheet from `admin_enqueue_scripts`: WordPress prints it after t
 
 ## Entry Point {#entry-point}
 
-Create your app entry point. WordPress plugins typically build as IIFE (single JS file) via `wp_enqueue_script()`. Use **selective registration** instead of `registerDefaults()` to avoid bundling heavy dependencies.
+Create your app entry point. Use **selective registration** instead of `registerDefaults()` to avoid bundling heavy dependencies.
 
 ```tsx
-// main.tsx
+// ui/src/main.tsx
 import '@middag-io/react/style.css';
 import './theme.css';  // Token overrides of your plugin
 import { connect, InertiaProvider } from '@middag-io/react-inertia/wordpress';
 
+import { createInertiaApp } from '@inertiajs/react';
+import { createRoot } from 'react-dom/client';
+import type { PageContract } from '@middag-io/react';
+
 import {
-  ContractPage, I18nProvider,
+  ContractPage, I18nProvider, ProgressProvider,
   registerShell, registerLayout, registerBlock,
   ImmersiveShell, StackLayout, SidebarLayout, DashboardLayout,
   DenseTableBlock, MetricCardBlock, EmptyStateBlock,
   FormPanelBlock, DetailPanelBlock, ActivityTimelineBlock,
-  TabbedPanelBlock, WorkflowProgressBlock,
 } from '@middag-io/react';
 
 // Selective registration -- only blocks this plugin uses
@@ -74,22 +93,40 @@ registerBlock('empty_state', EmptyStateBlock);
 registerBlock('form_panel', FormPanelBlock);
 registerBlock('detail_panel', DetailPanelBlock);
 registerBlock('activity_timeline', ActivityTimelineBlock);
-registerBlock('tabbed_panel', TabbedPanelBlock);
-registerBlock('workflow_progress', WorkflowProgressBlock);
 
 // WordPress i18n resolver
+declare const wp: { i18n: { __: (text: string, domain: string) => string } };
+
 const wpResolver = async (key: string) => {
     return wp.i18n.__(key, 'your-plugin-textdomain');
 };
 
+// Every page of this plugin draws the contract it gets
+function Page({ contract }: { contract: PageContract }) {
+    return <ContractPage contract={contract} />;
+}
+
 connect(); // before createInertiaApp(): see /guides/transport#inertia
 
-// Render (inside <App> of Inertia)
-<InertiaProvider>
-    <I18nProvider asyncResolver={wpResolver}>
-        <ContractPage contract={contract} />
-    </I18nProvider>
-</InertiaProvider>
+createInertiaApp({
+    id: 'your-plugin-app', // the adapter mounts on `<component name>-app`
+    resolve: () => Page,
+    setup({ el, App, props }) {
+        createRoot(el).render(
+            <ProgressProvider>
+                <App {...props}>
+                    {({ Component, props: pageProps, key }) => (
+                        <InertiaProvider>
+                            <I18nProvider asyncResolver={wpResolver}>
+                                <Component key={key} {...pageProps} />
+                            </I18nProvider>
+                        </InertiaProvider>
+                    )}
+                </App>
+            </ProgressProvider>,
+        );
+    },
+});
 ```
 
 ::: info wp.i18n
@@ -104,32 +141,6 @@ The Community engine exports `BasicShell` and `ImmersiveShell` (used above). The
 `registerDefaults()` registers all blocks including lazy-loaded ones that pull in large dependencies. With `inlineDynamicImports: true` (required for WordPress enqueue), these get inlined into the bundle even if unused. Use selective registration to keep the bundle lean.
 
 The same holds for the lazy form fields (`date`, `phone`, `document`, `date_range` and `richtext`, which carries the Lexical editor): they are inlined into the IIFE bundle whenever `FormField` is in the build graph, that is, when you register `form_panel` or use a component that imports it, such as the inline editable panel. A build that never reaches `FormField` does not carry them.
-:::
-
-### Vite IIFE config
-
-```ts
-// vite.config.ts
-import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
-
-export default defineConfig({
-    plugins: [react()],
-    build: {
-        outDir: '../assets/dist',
-        rollupOptions: {
-            output: {
-                format: 'iife',
-                entryFileNames: 'app.js',
-                inlineDynamicImports: true,
-            },
-        },
-    },
-});
-```
-
-::: tip Asset enqueuing
-With IIFE output, enqueue the single `app.js` file directly — no manifest needed.
 :::
 
 ## WP Admin Chrome {#wp-admin-chrome}
@@ -154,43 +165,78 @@ The WordPress admin bar and sidebar are always visible in the admin area. Design
 
 ## PHP Controller {#php-controller}
 
-Register a WordPress admin page and render the contract via Inertia:
+A controller extends the adapter's `AbstractWpController`, builds the page with the `middag-io/ui` builders and returns it with `render()`:
 
 ```php
-// your-plugin.php
-add_menu_page(
-    'MIDDAG',
-    'MIDDAG',
-    'manage_options',
-    'middag',
-    function() {
-        $contract = [
-            'version' => '2',
-            'shell'   => 'immersive',
-            'page'    => [
-                'key'   => 'dashboard',
-                'title' => __('Dashboard', 'your-plugin'),
-            ],
-            'layout' => [
-                'template' => 'stack',
-                'regions'  => [
-                    'content' => [
-                        // Your blocks here
-                    ],
-                ],
-            ],
-        ];
+<?php
+// src/UI/DashboardController.php
 
-        // Render via Inertia
-        wp_middag_render('Dashboard', [
-            'contract' => $contract,
-        ]);
+namespace Acme\YourPlugin\UI;
+
+use Middag\Ui\Block\BlockBuilder;
+use Middag\Ui\Page\PageBuilder;
+use Middag\WordPress\Http\Controller\AbstractWpController;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+
+final class DashboardController extends AbstractWpController
+{
+    #[Route('/', name: 'dashboard_index', methods: ['GET'])]
+    public function index(): Response
+    {
+        $contract = PageBuilder::page('yourplugin.dashboard')
+            ->shell('immersive')
+            ->layout('stack')
+            ->title(__('Dashboard', 'your-plugin'))
+            ->region('content', [
+                BlockBuilder::metricCard('users', count_users()['total_users'], __('Users', 'your-plugin')),
+            ])
+            ->build();
+
+        return $this->render('Dashboard', ['contract' => $contract]);
     }
-);
+}
 ```
 
-::: tip wp_middag_render
-The `wp_middag_render()` helper handles Inertia response setup, shared props injection, and asset enqueuing. It mirrors what `$this->inertia()` does in the Moodle framework.
+`'Dashboard'` is the name your `resolve` receives in the entry file, and `contract` is the prop that reaches `ContractPage`.
+
+The kernel of your plugin adds the menu page, answers its requests and loads the bundle. `MANAGE_KEY` is the capability key that the kernel's capability map turns into a WordPress capability:
+
+```php
+// src/Core/Kernel.php, inside your WpKernel
+
+protected function wire(): void
+{
+    $this->on('admin_menu', static function (): void {
+        self::get(WpRouter::class)->scanAnnotations(self::container(), DashboardController::class);
+        self::get(AdminRouteRegistrar::class)->register(
+            new MenuPage('Your plugin', 'Your plugin', self::MANAGE_KEY),
+            [],
+        );
+    });
+
+    // Answers the request of the page, before WordPress prints the admin.
+    $this->on('admin_init', static fn () => self::handle());
+
+    $this->on('admin_enqueue_scripts', static function (string $hook): void {
+        if (!\in_array($hook, self::get(AdminRouteRegistrar::class)->pageHookSuffixes(), true)) {
+            return;
+        }
+
+        $assets = plugin_dir_url(self::plugin()->pluginFile) . 'assets/dist/';
+        wp_enqueue_script(self::COMPONENT, $assets . 'app.js', ['wp-i18n'], '1.0.0', true);
+        wp_enqueue_style(self::COMPONENT, $assets . 'style.css', [], '1.0.0');
+    });
+}
+
+protected static function hostEntries(): array
+{
+    return [DashboardController::class];
+}
+```
+
+::: warning A form needs the nonce
+The kernel refuses a `POST`, `PUT`, `PATCH` or `DELETE` that does not send the page's nonce back in the `X-WP-Nonce` header, and `connect()` does not add it. The nonce is the shared prop `csrfToken`: [the boilerplate sends it from its entry file](https://github.com/middag-io/wp-plugin-middag-boilerplate/blob/main/ui/src/app/nonce.ts).
 :::
 
 ## Host Theme Detection {#theme-detection}

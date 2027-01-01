@@ -61,6 +61,10 @@ Backend (PHP)  -->  Connector  -->  ContractPage  -->  Shell  -->  Layout  -->  
 
 ## Install
 
+::: warning While 2.0.0 is not stable
+The wizard prepares a project of the 0.x line: [install the release candidate by hand](/getting-started#release-candidate).
+:::
+
 ```bash
 # Community — wizard auto-detects your host and scaffolds ui/
 npx create-middag-ui
