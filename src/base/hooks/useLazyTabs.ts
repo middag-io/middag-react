@@ -54,6 +54,15 @@ export function useLazyTabs(defaultTab: string): UseLazyTabsReturn {
       return next;
     });
 
+    const failed = () => {
+      setErrorTabs((prev) => new Set([...prev, tab]));
+      setLoadingTabs((prev) => {
+        const next = new Set(prev);
+        next.delete(tab);
+        return next;
+      });
+    };
+
     router.reload({
       only: [tab],
       onSuccess: () => {
@@ -64,14 +73,9 @@ export function useLazyTabs(defaultTab: string): UseLazyTabsReturn {
           return next;
         });
       },
-      onError: () => {
-        setErrorTabs((prev) => new Set([...prev, tab]));
-        setLoadingTabs((prev) => {
-          const next = new Set(prev);
-          next.delete(tab);
-          return next;
-        });
-      },
+      onError: failed,
+      // The page stayed when the server answered with another one: nothing came.
+      onCancel: failed,
     });
   }, []);
 

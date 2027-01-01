@@ -78,6 +78,17 @@ Register a custom block component for a given block type key.
 | `key`       | `string`                           | Block type key (e.g. 'dense_table', 'metric_card').    |
 | `component` | `ComponentType<BlockProps<TData>>` | React component receiving `{ block }` with typed data. |
 
+The layouts draw the `title` and the `subtitle` of a block above it. A component that draws them itself says so, or they show twice:
+
+```tsx
+function ReportBlock({ block }: BlockProps<ReportData>) {
+  // draws block.title and block.subtitle in its own card
+}
+ReportBlock.drawsTitle = true;
+```
+
+`markdown_panel`, `empty_state` and `metric_card` are such components.
+
 ### Selective registration {#selective-registration}
 
 For IIFE consumers, import and register only the components you need:

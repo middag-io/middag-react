@@ -10,7 +10,7 @@
  * ## Host side (PHP — Moodle Boost renderer example)
  *
  * ```php
- * // In theme_boost/layout/columns2.php or local_middag output hook:
+ * // In theme_boost/layout/columns2.php or an output hook of your plugin:
  * echo '<div id="middag-global-search" data-middag-slot="search" class="middag-slot"></div>';
  * echo '<div id="middag-org-selector" data-middag-slot="org" class="middag-slot"></div>';
  * echo '<div id="middag-quick-menu" data-middag-slot="menu" class="middag-slot"></div>';
@@ -44,9 +44,9 @@
  *
  * | Slot ID                  | Purpose                      | Injected by     |
  * |--------------------------|------------------------------|-----------------|
- * | `middag-global-search`   | Central search bar (⌘K)      | local_middag    |
- * | `middag-org-selector`    | Organization/scope switcher  | local_middag    |
- * | `middag-quick-menu`      | MIDDAG quick-access grid     | local_middag    |
+ * | `middag-global-search`   | Central search bar (⌘K)      | the host        |
+ * | `middag-org-selector`    | Organization/scope switcher  | the host        |
+ * | `middag-quick-menu`      | Quick-access grid            | the host        |
  */
 
 "use client";

@@ -42,7 +42,7 @@ describe("form section label", () => {
 
   it.each([
     ["a string", "Details"],
-    ["a translatable", { key: "form.details", domain: "local_middag" }],
+    ["a translatable", { key: "form.details", domain: "local_yourplugin" }],
     ["null", null],
   ])("accepts %s", (_name, label) => {
     expect(FormSchemaNodeSchema.safeParse(section(label)).success).toBe(true);
@@ -50,7 +50,7 @@ describe("form section label", () => {
 
   it.each([
     ["a number", 3],
-    ["a translatable without a key", { domain: "local_middag" }],
+    ["a translatable without a key", { domain: "local_yourplugin" }],
   ])("rejects %s", (_name, label) => {
     expect(FormSchemaNodeSchema.safeParse(section(label)).success).toBe(false);
   });
