@@ -15,8 +15,8 @@ MAJOR with the PHP libraries:
 | `@middag-io/ui-contracts` | yes | `2.0.0` |
 | `@middag-io/ui-contracts-codegen` | no — build tool, own version line | — |
 
-`@middag-io/react-pro` is proprietary, lives in another repository and keeps
-its own line. The family rules (what each part of a version may carry,
+`@middag-io/react-pro` is proprietary, lives in another repository and does
+not follow the version family of this file. The family rules (what each part of a version may carry,
 deprecation, the previous-MAJOR security line, the compatibility matrix) are on
 the hub page [Versioning and compatibility](https://docs.middag.dev/libraries/reference/versioning-and-compatibility).
 This file lists the public surface of the three packages that follow them.
