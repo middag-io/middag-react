@@ -247,30 +247,27 @@ An illustration is not an icon: the large icon of an empty state (32–56px) and
 
 ## Built-in Themes {#built-in-themes}
 
-::: tip Community + PRO
-The **classic** theme ships with the Community package (`@middag-io/react`). The **enterprise**, **soft**, and **midnight** themes ship with the PRO package from GitHub Packages. Community users can also create unlimited custom themes using the same CSS token system — see [Custom Themes](#custom-themes) below.
-:::
+A theme is two things: a CSS file, with the colors, the radius and the shadows under a class, and a set of **variations**, the choices that a component makes and CSS cannot (the variant of a badge, the density of a table).
 
-MIDDAG ships 4 built-in themes that produce **visually distinct** appearances — not just color swaps, but different radius, density, shadows, and component-level behavior.
+This package ships two themes:
 
-| Theme              | Primary Hue        | Radius   | Table Row        | Personality                      |
-| ------------------ | ------------------ | -------- | ---------------- | -------------------------------- |
-| **Classic** (Maia) | 264 dark blue      | 0.625rem | 48px comfortable | Default MIDDAG, shadcn/ui feel   |
-| **Enterprise**     | 255 corporate blue | 0.375rem | 40px compact     | Jira/Linear, dense issue-tracker |
-| **Soft**           | 330 rose/pink      | 0.75rem  | 52px spacious    | Notion/Craft, friendly consumer  |
-| **Midnight**       | 220 deep indigo    | 0.375rem | 36px compact     | GitHub Dark/Vercel, dev-tools    |
+| Theme         | Class           | CSS                                   | What it is                                      |
+| ------------- | --------------- | ------------------------------------- | ----------------------------------------------- |
+| **`classic`** | `theme-classic` | `@middag-io/react/themes/classic.css` | The default. A page with no theme has its look. |
+| **`middag`**  | `theme-middag`  | `@middag-io/react/themes/middag.css`  | The MIDDAG brand: its colors, fonts and radius. |
 
-### Using built-in themes
+The two have the same variations, so only the colors, the fonts and the radius change between them. Any other theme comes from whoever has its CSS, and is [registered](#register-a-theme).
 
-Import the theme CSS file after `style.css`:
+### Using a theme
+
+1. Import its CSS file **after** `style.css`:
 
 ```ts
-// In your main entry point
 import "@middag-io/react/style.css";
-import "@middag-io/react/themes/middag.css"; // or classic; the others come with the PRO package
+import "@middag-io/react/themes/middag.css";
 ```
 
-Apply the theme class on `<body>` (so portals like toasts and modals also pick it up):
+2. Put its class on `<body>`, so portals like toasts and modals also pick it up:
 
 ```ts
 document.body.classList.add("theme-middag");
@@ -278,81 +275,105 @@ document.body.classList.add("theme-middag");
 
 The class also works on the `.middag-root` element. In both places `classic` and `middag` show their own colors in light and in dark mode, when the theme file loads **after** `style.css`. In the other order the dark colors are not guaranteed. With no theme class, the page has the default tokens of this guide.
 
-Or use the exported constants:
-
-```ts
-import { THEME_CLASSES } from "@middag-io/react";
-
-document.body.classList.add(THEME_CLASSES.middag); // "theme-middag"
-```
-
-### Multiple themes with runtime switching
-
-Import all themes you want to support, then toggle the class:
-
-```ts
-import "@middag-io/react/style.css";
-import "@middag-io/react/themes/classic.css";
-import "@middag-io/react/themes/enterprise.css";
-import "@middag-io/react/themes/soft.css";
-import "@middag-io/react/themes/midnight.css";
-import "@middag-io/react/themes/middag.css"; // MIDDAG brand theme
-```
-
-```ts
-import { THEME_CLASSES, THEME_IDS, type ThemeId } from "@middag-io/react";
-
-function switchTheme(newTheme: ThemeId) {
-  const body = document.body;
-  for (const cls of Object.values(THEME_CLASSES)) body.classList.remove(cls);
-  body.classList.add(THEME_CLASSES[newTheme]);
-}
-```
-
-### Component-level overrides (ThemeContext)
-
-CSS tokens control colors, radius, shadows, and sizing. But some differences require component-level variant selection (e.g., enterprise uses outline badges, soft uses pill tabs). The `MIDDAGThemeProvider` exposes these overrides:
+3. Tell the components, so they take the variations of the theme:
 
 ```tsx
-import { MIDDAGThemeProvider, useThemeOverrides } from "@middag-io/react";
+import { MIDDAGThemeProvider } from "@middag-io/react";
 
-// Wrap your app
-<MIDDAGThemeProvider theme="enterprise">
+<MIDDAGThemeProvider theme="middag">
   <App />
 </MIDDAGThemeProvider>;
+```
 
-// Inside any component
-function MyBadge({ label }: { label: string }) {
-  const { badge } = useThemeOverrides();
-  // badge.variant = "outline" for enterprise, "soft" for soft, "default" for classic
-  // badge.rounded = true for soft, false for others
-  return <Badge variant={badge.variant}>{label}</Badge>;
+With no provider, the components look like `classic`.
+
+### Registering a theme {#register-a-theme}
+
+Register a theme once, where the app starts:
+
+```ts
+import { registerTheme } from "@middag-io/react";
+
+import "./ocean.css"; // the tokens, under .theme-ocean
+
+registerTheme({
+  id: "ocean",
+  sidebar: { width: "248px", icon: "56px" },
+});
+```
+
+- The name has lowercase letters, digits and `-`, and starts with a letter. The class is `theme-<id>`; pass `className` for another one, and keep `theme-` in it.
+- A variation that you leave out is the one of `classic`.
+- It can come before or after the screen is drawn: the provider follows the registry.
+- To register the same name again replaces the theme. `classic` and `middag` cannot be replaced: that throws an error, and so does a name that cannot be a class.
+- A provider with a name that nobody registered looks like `classic`, and a warning in development says so.
+- The themes of one plugin do not reach another plugin on the page, as long as each one brings its own React.
+
+The CSS of a theme is in [Custom Themes](#custom-themes).
+
+### The variations
+
+| Variation           | Values                               | `classic` and `middag` | Read by           |
+| ------------------- | ------------------------------------ | ---------------------- | ----------------- |
+| `sidebar.width`     | any CSS length                       | `16rem`                | `SidebarProvider` |
+| `sidebar.icon`      | any CSS length                       | `3rem`                 | `SidebarProvider` |
+| `badge.variant`     | `default`, `outline`, `soft`         | `default`              | Not yet           |
+| `badge.rounded`     | `true`, `false`                      | `true`                 | Not yet           |
+| `button.size`       | `default`, `sm`                      | `default`              | Not yet           |
+| `tabs.variant`      | `default`, `line`, `pill`            | `line`                 | Not yet           |
+| `table.density`     | `compact`, `comfortable`, `spacious` | `comfortable`          | Not yet           |
+| `table.stripedRows` | `true`, `false`                      | `false`                | Not yet           |
+| `card.bordered`     | `true`, `false`                      | `true`                 | Not yet           |
+
+A component of your own reads them with `useThemeOverrides()`, also outside a provider:
+
+```tsx
+import { useThemeOverrides } from "@middag-io/react";
+
+function Panel({ children }) {
+  const { card } = useThemeOverrides();
+  return <div className={card.bordered ? "border" : undefined}>{children}</div>;
 }
 ```
 
-Override definitions per theme:
+### Switching themes
 
-| Component     | Classic     | Enterprise | Soft      | Midnight  |
-| ------------- | ----------- | ---------- | --------- | --------- |
-| Badge variant | `default`   | `outline`  | `soft`    | `outline` |
-| Badge rounded | no          | no         | yes       | no        |
-| Button size   | `default`   | `sm`       | `default` | `sm`      |
-| Tabs variant  | `default`   | `line`     | `pill`    | `line`    |
-| Table density | comfortable | compact    | spacious  | compact   |
-| Table striped | no          | yes        | no        | no        |
-| Card bordered | no          | yes        | no        | yes       |
+`useThemes()` gives every theme that can be chosen, the registered ones too, and `getThemes()` gives the same list outside React. Import the CSS of each theme that you offer, and change the class and the provider together:
 
-`useThemeOverrides()` is safe to call without a provider — returns classic defaults.
+```tsx
+import { getThemes, MIDDAGThemeProvider, useThemes } from "@middag-io/react";
+
+function ThemedApp() {
+  const [theme, setTheme] = useState("classic");
+  const themes = useThemes();
+
+  useEffect(() => {
+    for (const { className } of getThemes()) document.body.classList.remove(className);
+    document.body.classList.add(`theme-${theme}`);
+  }, [theme]);
+
+  return (
+    <MIDDAGThemeProvider theme={theme}>
+      <select value={theme} onChange={(event) => setTheme(event.target.value)}>
+        {themes.map(({ id }) => (
+          <option key={id}>{id}</option>
+        ))}
+      </select>
+      <App />
+    </MIDDAGThemeProvider>
+  );
+}
+```
 
 ### Theme architecture (3 layers)
 
-1. **CSS tokens** (`@middag-io/react/themes/*.css`) — colors, radius, shadows, sizing. Applied via `.theme-*` class on `<body>`.
-2. **Theme bridge** (built into `style.css`) — forces re-resolution of Tailwind `--color-*` tokens at theme scope. Transparent to consumers.
-3. **ThemeContext** (`MIDDAGThemeProvider`) — component-level overrides (badge variant, button size, etc.). Optional React provider.
+1. **CSS tokens** (`@middag-io/react/themes/*.css`): colors, radius, shadows and fonts, under the class of the theme.
+2. **Theme bridge** (built into `style.css`): reads the Tailwind `--color-*` tokens again at the class of the theme. Nothing to do.
+3. **Variations** (`registerTheme` and `MIDDAGThemeProvider`): what the components choose.
 
 ---
 
-## Custom Themes (Community + PRO) {#custom-themes}
+## Custom Themes {#custom-themes}
 
 Any consumer — Community or PRO — can create custom themes using CSS custom properties.
 
@@ -532,6 +553,33 @@ Set these properties in your host adapter or inline style:
 ```
 
 For Moodle, `--host-header-height` is typically `50px` and `--host-sidebar-width` is `0px` (Moodle uses a top navigation, not a sidebar).
+
+### The brand and the font of the host {#host-brand-and-font}
+
+A plugin can take the main color and the font of the host theme. Both are CSS custom properties, so there is nothing to build. This is the example for Moodle, whose names change between versions:
+
+| What       | Moodle 4.5                 | Moodle 5.3              | Variable of the library |
+| ---------- | -------------------------- | ----------------------- | ----------------------- |
+| Main color | `--primary`                | `--bs-primary`          | `--middag-brand`        |
+| Font       | `--font-family-sans-serif` | `--bs-body-font-family` | `--font-sans`           |
+
+```css
+/* On the page, where the names are still the host's. */
+:root {
+  --yourplugin-brand: var(--bs-primary, var(--primary));
+}
+
+html .middag-root[data-middag-scope="local_yourplugin"] {
+  --middag-brand: var(--yourplugin-brand);
+  --font-sans: var(--bs-body-font-family, var(--font-family-sans-serif));
+}
+```
+
+- **Read `--primary` on `:root`, never on the root of the plugin.** Moodle 4.5 and the library use the same name. On the root of the plugin it is already the color of the library, and `--primary: var(--primary)` points to itself and leaves the buttons with no fill.
+- This needs the build with [`cssIsolate`](#plugin-scope). Without it the library declares its own `--primary` on `:root`.
+- The text on the color [follows it](#brand-foreground), and so do the links and the active tab.
+- A host theme may keep its main color somewhere else. Then `--bs-primary` has the default of Moodle: check each theme that you support.
+- For the background, the border and the corners, set `--background`, `--card`, `--border` and `--radius` in the same rule. Check the contrast, in light and in dark mode.
 
 ### Plugin scope {#plugin-scope}
 

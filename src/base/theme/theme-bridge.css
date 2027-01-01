@@ -3,11 +3,11 @@
  *
  * Problem: Tailwind v4 @theme generates `--color-primary: var(--primary)` on :root.
  * CSS resolves `var(--primary)` at :root level (computed value = classic default),
- * and descendants inherit the resolved value. When .theme-enterprise sets
+ * and descendants inherit the resolved value. When .theme-ocean sets
  * `--primary: new-value`, it doesn't affect --color-primary because that was
  * already computed on :root.
  *
- * Fix: Re-declare ALL --color-* mappings on .theme-* selectors. This forces
+ * Fix: Re-declare ALL --color-* mappings on every theme class, whatever its name. This forces
  * the browser to re-evaluate var(--primary) at the theme class level, where
  * the theme's own --primary is in scope.
  *
@@ -23,11 +23,7 @@
 
 /* ── Light mode ────────────────────────────────────────────────────────────── */
 
-.theme-classic,
-.theme-enterprise,
-.theme-soft,
-.theme-midnight,
-.theme-middag,
+[class*="theme-"],
 .middag-root {
   /* Canvas */
   --color-background: var(--background);
@@ -121,16 +117,8 @@
 
 /* ── Dark mode ─────────────────────────────────────────────────────────────── */
 
-.dark .theme-classic,
-.dark .theme-enterprise,
-.dark .theme-soft,
-.dark .theme-midnight,
-.dark .theme-middag,
-[data-theme="dark"] .theme-classic,
-[data-theme="dark"] .theme-enterprise,
-[data-theme="dark"] .theme-soft,
-[data-theme="dark"] .theme-midnight,
-[data-theme="dark"] .theme-middag,
+.dark [class*="theme-"],
+[data-theme="dark"] [class*="theme-"],
 .dark .middag-root,
 [data-theme="dark"] .middag-root {
   --color-background: var(--background);

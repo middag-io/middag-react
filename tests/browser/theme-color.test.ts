@@ -576,6 +576,29 @@ describe.each([
     }
   });
 
+  it("takes the brand and the font of Moodle, with the example of the guide", async (ctx) => {
+    if (!browser) return ctx.skip();
+    const guide = readFileSync(path.join(ROOT, "docs/guides/theme.md"), "utf8");
+    const example = /```css\n(\/\* On the page[\s\S]*?)```/.exec(guide)?.[1] ?? "";
+    expect(example).toContain("local_yourplugin");
+    const css = example.replaceAll("local_yourplugin", "test");
+    for (const host of [
+      ":root { --primary: #8b1a1a; --font-family-sans-serif: monospace; }",
+      ":root { --bs-primary: #8b1a1a; --bs-body-font-family: monospace; }",
+    ])
+      for (const theme of THEMES) {
+        await open({ theme, on: "root", sheets: [host, ...sheetsOf(true), css] });
+        const { fill, text } = await lookIn("rest", "#button");
+        expect([fill, text]).toEqual(["139,26,26", "255,255,255"]);
+        for (const place of ["#button", link, "#table th"])
+          expect(await font(place), `${host} ${theme} ${place}`).toBe("monospace");
+      }
+  });
+
+  const link = "#table td a";
+  const font = (selector: string) =>
+    page.evaluate((sel) => getComputedStyle(document.querySelector(sel)!).fontFamily, selector);
+
   describe("a table under the rule of Moodle 5.3", () => {
     // theme/boost/scss/moodle/undo.scss, compiled.
     const HOST = ["thead", "tbody", "tfoot", "tr", "td", "th"]
