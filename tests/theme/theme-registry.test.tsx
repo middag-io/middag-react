@@ -74,6 +74,33 @@ describe("registerTheme", () => {
       expect(() => registerTheme({ id })).toThrow(/not a theme name/);
   });
 
+  it("refuses a class that the CSS of the package does not find", () => {
+    for (const className of ["", "ocean", "theme-", "theme-a theme-b"])
+      expect(() => registerTheme({ id: fresh(), className })).toThrow(/is not a class/);
+    const id = fresh();
+    registerTheme({ id, className: "my-theme-ocean" });
+    expect(getThemeOverrides(id).className).toBe("my-theme-ocean");
+  });
+
+  it("takes undefined as left out", () => {
+    const id = fresh();
+    registerTheme({ id, badge: { variant: undefined, rounded: false }, card: undefined });
+    const { badge, card } = getThemeOverrides("classic");
+    expect(getThemeOverrides(id)).toMatchObject({ badge: { ...badge, rounded: false }, card });
+  });
+
+  it("hands out themes that cannot be written on", () => {
+    const id = fresh();
+    const given = { id, sidebar: { width: "200px" } };
+    registerTheme(given);
+    given.sidebar.width = "1px";
+    expect(getThemeOverrides(id).sidebar.width).toBe("200px");
+    for (const theme of getThemes()) {
+      expect(() => (theme.sidebar.width = "1px")).toThrow(TypeError);
+      expect(() => (theme.className = "x")).toThrow(TypeError);
+    }
+  });
+
   it("replaces a theme registered with the same name, without a second entry", () => {
     const id = fresh();
     registerTheme({ id, button: { size: "sm" } });

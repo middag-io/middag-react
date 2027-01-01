@@ -302,12 +302,12 @@ registerTheme({
 });
 ```
 
-- The name has lowercase letters, digits and `-`, and starts with a letter. The class is `theme-<id>`; pass `className` for another one, and keep `theme-` in it.
+- The name has lowercase letters, digits and `-`, and starts with a letter. The class is `theme-<id>`; pass `className` for another one, a single class with `theme-` in it. Anything else throws an error.
 - A variation that you leave out is the one of `classic`.
 - It can come before or after the screen is drawn: the provider follows the registry.
-- To register the same name again replaces the theme. `classic` and `middag` cannot be replaced: that throws an error, and so does a name that cannot be a class.
+- To register the same name again replaces the theme. What `getThemes()` and `getThemeOverrides()` give cannot be written on. `classic` and `middag` cannot be replaced: that throws an error, and so does a name that cannot be a class.
 - A provider with a name that nobody registered looks like `classic`, and a warning in development says so.
-- The themes of one plugin do not reach another plugin on the page, as long as each one brings its own React.
+- The themes of one plugin do not reach another plugin on the page, as long as each one brings its own React. Plugins that share one React share the themes too, and there the same name registered twice is replaced.
 
 The CSS of a theme is in [Custom Themes](#custom-themes).
 
@@ -466,8 +466,8 @@ Apply it to `<body>` so portals (toasts, modals) also pick up the tokens:
 </body>
 ```
 
-::: warning Theme bridge
-If you use Tailwind v4 `@theme` with `var()` references, custom theme classes need a **theme bridge** — re-declarations of `--color-*: var(--*)` at the `.theme-*` scope. See the [built-in theme bridge](https://github.com/middag-io/middag-react/blob/main/src/base/theme/theme-bridge.css) for the pattern. Without this, Tailwind utilities like `bg-primary` won't react to your custom theme's `--primary` value.
+::: tip Tailwind utilities
+Inside `.middag-root`, utilities like `bg-primary` follow the tokens of any class with `theme-` in it, and there is nothing to add. Outside it they follow only `classic` and `middag`, so that the classes of a host, like `wp-theme-x`, change nothing on its page.
 :::
 
 ---
