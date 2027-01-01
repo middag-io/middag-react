@@ -446,7 +446,7 @@ Create named theme variants by nesting token overrides under a class:
   --sidebar-width: 256px;
 }
 
-:root.dark .theme-ocean,
+.dark .theme-ocean,
 [data-theme="dark"] .theme-ocean,
 :where(.middag-root.theme-ocean, .theme-ocean .middag-root)[data-theme="dark"] {
   --primary: oklch(0.65 0.14 230);

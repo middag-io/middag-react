@@ -129,7 +129,7 @@ function createStore(): ThemeStore {
   return {
     themes,
     listeners: new Set(),
-    list: [...themes.values()],
+    list: Object.freeze([...themes.values()]),
     context: createContext(CLASSIC),
   };
 }
@@ -180,7 +180,7 @@ export function registerTheme(definition: ThemeDefinition): void {
     sidebar: filled(CLASSIC.sidebar, definition.sidebar),
   };
   themes.set(id, frozen(theme));
-  current.list = [...themes.values()];
+  current.list = Object.freeze([...themes.values()]);
   listeners.forEach((listener) => listener());
 }
 
