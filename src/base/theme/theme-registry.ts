@@ -143,7 +143,7 @@ export const ThemeContext = context;
 
 const NAME = /^[a-z][a-z0-9-]*$/;
 /** One class. The CSS of the package finds a theme by the `theme-` in it. */
-const CLASS = /^[\w-]*theme-[\w-]+$/;
+const isThemeClass = (name: string) => /^[\w-]+$/.test(name) && /theme-./.test(name);
 
 /**
  * Registers a theme, or registers it again with other variations. It can come
@@ -164,7 +164,7 @@ export function registerTheme(definition: ThemeDefinition): void {
       `[@middag-io/react] registerTheme: "${id}" is a theme of this package. Register yours with another name.`,
     );
   }
-  if (!CLASS.test(className)) {
+  if (!isThemeClass(className)) {
     throw new Error(
       `[@middag-io/react] registerTheme: "${className}" is not a class for the theme "${id}". Use one class with "theme-" in it, like "theme-${id}".`,
     );
