@@ -453,10 +453,10 @@ If you use Tailwind v4 `@theme` with `var()` references, custom theme classes ne
 
 ## Example: WordPress Plugin Theme {#wordpress-plugin-theme}
 
-The `middag-account` WordPress plugin overrides the default Figtree font and injects a brand color. The plugin's PHP enqueues a stylesheet that sets:
+A WordPress plugin can override the default Figtree font and inject a brand color. Its PHP enqueues a stylesheet that sets:
 
 ```css
-html .middag-root[data-middag-scope="middag_account"] {
+html .middag-root[data-middag-scope="your_plugin"] {
   /* Override the font stack to match WordPress admin */
   --font-sans:
     -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell,
@@ -476,7 +476,7 @@ The text on the brand color (the main button, a solid badge, the chosen day of a
 `--middag-brand-foreground` is optional. When the page sets it, it wins over the calculated color, and the hover follows it. The library does not check its contrast. Set it in the same place as `--middag-brand`, on `:root` or on one plugin's root:
 
 ```css
-html .middag-root[data-middag-scope="middag_account"] {
+html .middag-root[data-middag-scope="your_plugin"] {
   --middag-brand: #ffd500;
   --middag-brand-foreground: #1a1a1a; /* optional */
 }
@@ -537,18 +537,18 @@ Two plugins on one host page, from one vendor or several and on different versio
 
 ```ts
 // vite.config.ts of the plugin
-cssIsolate({ scope: "local_middag" }); // the plugin's component name
+cssIsolate({ scope: "local_yourplugin" }); // the plugin's component name
 ```
 
 ```html
-<div class="middag-root" data-middag-scope="local_middag">…</div>
+<div class="middag-root" data-middag-scope="local_yourplugin">…</div>
 ```
 
-- Every rule, the token blocks and Tailwind's `@layer theme` land on `.middag-root[data-middag-scope="local_middag"]` (specificity (0,2,0)). The stable class stays, so a host rule on `.middag-root` still matches every plugin.
+- Every rule, the token blocks and Tailwind's `@layer theme` land on `.middag-root[data-middag-scope="local_yourplugin"]` (specificity (0,2,0)). The stable class stays, so a host rule on `.middag-root` still matches every plugin.
 - Rules about the host page stay global: a selector that starts at the document with a qualifier or a combinator (`body.middag-active #middag-app`, `html.x …`, `body > …`) is not scoped. To keep any other rule global, precede it with `/*! middag-isolate: global */`.
 - The appearance switch is global: `html.dark` (or `.dark` on an ancestor) and `data-theme="dark"`. Each plugin's tokens read it inside their scope.
 - Portals mount into `#middag-portals-<scope>`, which carries the scope and the theme of the same plugin's root.
-- A host overrides one plugin's tokens with `html .middag-root[data-middag-scope="local_middag"] { … }`, and its dark values with `html.dark .middag-root[data-middag-scope="local_middag"] { … }`. Both win whatever the load order.
+- A host overrides one plugin's tokens with `html .middag-root[data-middag-scope="local_yourplugin"] { … }`, and its dark values with `html.dark .middag-root[data-middag-scope="local_yourplugin"] { … }`. Both win whatever the load order.
 - `mountContract` reads the scope from its target. A host that calls `createRoot` itself calls `registerMountElement(el)` with the mount element.
 
 The full contract is in `API-STABILITY.md` (The root contract).
