@@ -53,12 +53,12 @@ export interface ResolvedActionTarget {
   title?: Label;
   /** kind=modal or kind=panel: width hint (open vocabulary). */
   size?: Size;
-  /** kind=panel: the record the target names, when it names one (UI-006). */
+  /** kind=panel: the record the target names, when it names one. */
   entity?: { type: string; id: string | number };
   /**
    * kind=panel: the URLs the target carries, when it carries them. All or
    * nothing: with them the opening ignores the page `editablePanel` apart from
-   * its width; without them that descriptor is the source, as before.
+   * its width; without them the page config is the source.
    */
   source?: PanelSource;
 }

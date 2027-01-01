@@ -5,8 +5,8 @@
  * the same), plus an Edit action in the page header.
  *
  * It also carries a `detail_panel` whose section action opens the editable
- * panel on the record the page is about (UI-006). That is the surface the
- * record was written for: a section has no identity of its own —
+ * panel on the record the page is about. That is the surface the
+ * `target.entity` was written for: a section has no identity of its own —
  * `DetailPanelFieldDef.entity` belongs to one field and often points at
  * another record — so before the target could name it, the action was refused
  * outright and the record on screen could not be edited in a panel.
@@ -15,33 +15,13 @@ import type { EditablePanelConfig, PageContract } from "@middag-io/react";
 
 /**
  * The `editablePanel` page prop of the detail page. As on the tasks list, the
- * demo has no backend, so the form travels inline as `descriptor`.
+ * endpoint is a file the demo serves.
  */
 export const taskDetailEditablePanel: EditablePanelConfig = {
+  endpoint: "/demo/task-edit.json",
   submitEndpoint: "/tasks/{id}",
   submitMethod: "patch",
   width: 420,
-  descriptor: {
-    title: "Edit task",
-    subtitle: "Opened from the detail panel section, on the record this page shows",
-    submitLabel: "Save",
-    schema: [
-      { kind: "field", key: "title", component: "text", props: { label: "Title", required: true } },
-      {
-        kind: "field",
-        key: "status",
-        component: "select",
-        props: {
-          label: "Status",
-          options: [
-            { value: "open", label: "Open" },
-            { value: "done", label: "Done" },
-          ],
-        },
-      },
-    ],
-    values: { title: "Write onboarding docs", status: "open" },
-  },
 };
 
 export const taskDetailContract: PageContract = {

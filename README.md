@@ -9,7 +9,7 @@ Shared React UI library for the MIDDAG ecosystem. Consumed by Moodle (`local_mid
 - React 19, TypeScript, Tailwind CSS v4
 - No Inertia.js in the main package: it is in [`@middag-io/react-inertia`](packages/react-inertia), with one entry for Moodle and one for WordPress. [Any other connector](docs/guides/transport.md) works too
 - ReUI components (Radix-based)
-- TanStack Table, @xyflow/react, @dnd-kit
+- TanStack Table, @dnd-kit
 
 ## Install
 
@@ -83,8 +83,6 @@ one: a bundle carries several Tailwind emissions, and the plugin orders them
 into a single block with variants last. Running it per package leaves two
 independent blocks whose ordering cannot be reconciled.
 
-Available from **0.69.0**.
-
 ## Usage
 
 ```tsx
@@ -100,7 +98,7 @@ registerDefaults();
 
 ### Selective registration (IIFE consumers)
 
-WordPress and other IIFE consumers should import only the blocks they need to avoid bundling heavy dependencies (@xyflow/react, @dnd-kit, zod, react-hook-form) via `inlineDynamicImports`:
+WordPress and other IIFE consumers should import only the blocks they need to avoid bundling heavy dependencies (@dnd-kit, zod, react-hook-form) via `inlineDynamicImports`:
 
 ```tsx
 import {

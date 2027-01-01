@@ -14,6 +14,7 @@ import { DenseTableBlock } from "@/base/blocks/DenseTableBlock";
 import { BasicShell } from "@/base/shell/BasicShell";
 import { I18nProvider } from "@/i18n/I18nProvider";
 
+import { serveForm } from "../helpers";
 import { mockUsePage } from "../setup";
 
 const table = {
@@ -45,7 +46,7 @@ function renderShell(children?: ReactElement) {
         activeKey: "",
         footer: [],
       },
-      editablePanel: { descriptor: { title: "Edit the task", schema: [], values: {} } },
+      editablePanel: { endpoint: "/tasks/{id}/form" },
     },
     url: "/tasks",
   });
@@ -63,6 +64,7 @@ afterEach(() => {
 
 describe("the focus after closing", () => {
   it("goes back to the button of the row that opened the panel", async () => {
+    serveForm({ title: "Edit the task", schema: [], values: {} });
     renderShell(<DenseTableBlock block={table as never} />);
     const opener = screen.getAllByRole("button", { name: "Quick edit" })[0];
     act(() => opener.focus());

@@ -476,7 +476,7 @@ export {
 // blocks; call registerProDefaults() from @middag-io/react-pro/runtime to add
 // the Pro blocks (and the rich ProductShell).
 
-// Former wildcard-subpath imports kept reachable from the barrel (middag-react#222).
+// What a host needs from the internal modules, on the barrel (middag-react#222).
 export {
   resolveActionTarget,
   type ResolvableAction,

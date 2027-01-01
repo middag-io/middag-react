@@ -25,7 +25,7 @@ import type {
 /** Breadcrumb — canonical (i18n-aware label, external flag). */
 export type Breadcrumb = WireBreadcrumb;
 
-/** Page-level action button — the canonical Action (DA-05). */
+/** Page-level action button — the canonical Action. */
 export type PageAction = Action;
 
 /**

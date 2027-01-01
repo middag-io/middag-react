@@ -32,7 +32,7 @@
  *     [data-slot=button]  background-color: rgb(15,108,191)   (Boost blue)
  *                         color:            rgb(15,108,191)   (label invisible)
  *
- * The `all: initial` barrier in ui/src/theme.css (ADR-807) only blocks
+ * The `all: initial` barrier in ui/src/theme.css only blocks
  * INHERITED properties. Direct matches on descendants need this.
  *
  * WHAT

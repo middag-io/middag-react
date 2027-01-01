@@ -13,7 +13,7 @@ The `@middag-io/react` package ships a CLI for bootstrapping and maintaining the
 | `npx @middag-io/react add-block <type>` | Scaffold a new block type              |
 | `npx @middag-io/react upgrade`          | Check for updates and run codemods     |
 
-## init
+## create-middag-ui
 
 Bootstraps a `ui/` directory inside your plugin project with everything needed to run a standalone dev server.
 
@@ -225,7 +225,7 @@ When breaking changes are introduced, `upgrade` will also run codemods to automa
 
 `@middag-io/react` is published on **npm public** (no auth needed) and **GitHub Packages** (includes TypeScript source, needs token).
 
-The `init` wizard asks which registry you prefer:
+The `create-middag-ui` wizard asks which registry you prefer:
 
 - **npm public (default):** No configuration needed. Works out of the box.
 - **GitHub Packages:** The wizard asks for your GitHub token, validates it, and saves it to global `~/.npmrc` automatically.
