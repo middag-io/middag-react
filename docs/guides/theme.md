@@ -338,7 +338,8 @@ What wins, in this order:
 - `card.bordered` set to `false` takes the border from a card in light mode only: in dark mode the card and the page are almost the same color, and the border stays. Give the page a `--background` that is different from `--card`. The cards of a card grid keep the border, which shows the one under the pointer.
 - `table.density` is the height of the rows until the person chooses another one in the table, and that choice wins. The page can ask for its own with `density` and `stripedRows` on `DataTable`.
 - The pill of a state in a table follows `badge.variant` and `badge.rounded`. It is already soft with `default`.
-- The color of a state, the contrast and the focus are the same in every theme.
+- The color of a state and the focus are the same in every theme.
+- The contrast of your own colors is up to your CSS: check them in light and in dark mode, with 4.5:1 as the minimum for a text. A theme with no colors of its own has the default ones, which pass.
 
 A component of your own reads them with `useThemeOverrides()`, also outside a provider:
 
