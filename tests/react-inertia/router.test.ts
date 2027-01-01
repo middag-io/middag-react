@@ -214,25 +214,62 @@ describe("a request that is lost", () => {
     expect(said).toEqual([true]);
   });
 
-  it("leaves a link working after its page was lost before it was asked for", async () => {
-    told();
-    const unhandled = vi.fn((_: unknown, lost: Promise<unknown>) => void lost.catch(() => {}));
+  /** Loses a page that was loaded before it was asked for: Inertia rejects its promise. */
+  const losePrefetch = async (url: string, meanwhile = () => {}) => {
     const others = process.listeners("unhandledRejection");
     process.removeAllListeners("unhandledRejection");
-    process.on("unhandledRejection", unhandled);
+    process.on("unhandledRejection", () => {});
     try {
-      router.prefetch("/next");
+      router.prefetch(url);
       await settled();
+      meanwhile();
       sentBy("get")!.lose();
       await settled();
-      router.visit("/next");
-      expect(sent).toHaveLength(2);
-      sent[1]!.answer("/next");
-      await settled();
-      expect(path()).toBe("/next");
     } finally {
       process.removeAllListeners("unhandledRejection");
       others.forEach((one) => process.on("unhandledRejection", one));
     }
+  };
+
+  const opens = async (url: string) => {
+    router.visit(url);
+    expect(sent).toHaveLength(2);
+    sent[1]!.answer(url);
+    await settled();
+    expect(path()).toBe(url);
+  };
+
+  it("leaves a link working after its page was lost before it was asked for", async () => {
+    told();
+    await losePrefetch("/next");
+    await opens("/next");
+  });
+
+  it("leaves that link working also when somebody else connects in the meantime", async () => {
+    told();
+    await losePrefetch("/next", () => offs.push(watchReloads()));
+    await opens("/next");
+  });
+
+  it("leaves that link working in an app that sets the transport by hand", async () => {
+    vi.resetModules();
+    // One that nobody connected.
+    const { inertiaTransport: byHand } = await import("../../packages/react-inertia/src/transport");
+    expect(byHand).not.toBe(inertiaTransport);
+    const listener = vi.fn();
+    offs.push(byHand.on("networkError", listener));
+    await losePrefetch("/next");
+    expect(listener).toHaveBeenCalledTimes(1);
+    await opens("/next");
+  });
+
+  it("is not thrown after a page that was loaded before it was asked for ended", async () => {
+    told();
+    await losePrefetch("/other");
+    const said = thrown();
+    inertiaTransport.reload({ only: ["part"] });
+    sent.at(-1)!.lose();
+    await settled();
+    expect(said).toEqual([false]);
   });
 });

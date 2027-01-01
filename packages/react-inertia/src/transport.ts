@@ -273,20 +273,20 @@ function checkReload(stop: () => void = () => {}, mayShow?: VisitOptions["maySho
   };
 }
 
-/** The pages that Inertia is loading before somebody asks for them. */
-const prefetching = new Set<object>();
+/**
+ * The pages that Inertia is loading before somebody asks for them. Null while
+ * nobody watches, as in an app that sets the transport by hand: unknown, not none.
+ */
+let prefetching: Set<object> | null = null;
 
-/** Notes them down when they start. Returns the function that stops watching. */
-function watchPrefetches(): () => void {
-  const offStart = router.on("start", ({ detail: { visit } }) => {
-    if (visit.prefetch) prefetching.add(visit);
+/** Watches from the first time on: one that is on its way must not be forgotten. */
+function watchPrefetches(): void {
+  if (prefetching) return;
+  const all = (prefetching = new Set<object>());
+  router.on("start", ({ detail: { visit } }) => {
+    if (visit.prefetch) all.add(visit);
   });
-  const offFinish = router.on("finish", ({ detail: { visit } }) => void prefetching.delete(visit));
-  return () => {
-    offStart();
-    offFinish();
-    prefetching.clear();
-  };
+  router.on("finish", ({ detail: { visit } }) => void all.delete(visit));
 }
 
 /** Whether a visit of Inertia leaves the page where it is, and only loads it or a part of it again. */
@@ -301,8 +301,8 @@ const loadsAgain = (visit: { async: boolean; only: string[]; except: string[] })
  * @returns the function that stops watching
  */
 export function watchReloads(): () => void {
-  const offPrefetches = watchPrefetches();
-  const offBefore = router.on("before", ({ detail: { visit } }) => {
+  watchPrefetches();
+  return router.on("before", ({ detail: { visit } }) => {
     // The ones of this connector have their own check.
     if (expected.some((one) => one.visit === visit)) return;
     if (visit.prefetch || visit.method !== "get" || !loadsAgain(visit)) return;
@@ -311,10 +311,6 @@ export function watchReloads(): () => void {
     // The request goes out in this same turn, when nobody stops the visit.
     queueMicrotask(() => forget(mine));
   });
-  return () => {
-    offBefore();
-    offPrefetches();
-  };
 }
 
 /** Whether an answer about the page on the screen came while another one is on its way. */
@@ -515,7 +511,7 @@ const subscribe: Subscribe = {
       // Somebody knows, so Inertia does not also throw it where nobody can catch it.
       // An error of the code is still thrown. So is one while a page is loaded before
       // it is asked for: without it, a link to that page would wait forever.
-      return error instanceof HttpNetworkError && prefetching.size === 0 ? false : undefined;
+      return error instanceof HttpNetworkError && prefetching?.size === 0 ? false : undefined;
     }),
 };
 
