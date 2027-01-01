@@ -58,7 +58,6 @@ Everything in `ui/src/` that is specific to the product.
 | Providers       | `I18nProvider`, `AuthProvider`, `FlashProvider`, etc.      |
 | Theme tokens    | `import "@middag-io/react/style.css"`                      |
 | ReUI components | `import { Button } from "@middag-io/react/reui/button"`    |
-| Mock utilities  | `import { MockPageProvider } from "@middag-io/react/mock"` |
 
 ### Rules
 
@@ -77,7 +76,7 @@ Host (PHP/Moodle) → Inertia props → entry-{host}.tsx → page-resolver → C
 
 - **Contract pages:** Host sends `{ contract: PageContract }` → `ContractPage` renders
 - **Direct pages:** Host sends custom props → React component consumes via `usePage()`
-- **Dev mode:** `app.tsx` provides mock data via `MockPageProvider`
+- **Dev mode:** `app.tsx` provides mock data as static page props of a `TransportProvider`
 
 ## Scaffold template
 
@@ -113,10 +112,11 @@ Components that live inside the host's chrome (e.g. a search bar in Moodle Boost
 
 2. React detects these containers via `HostSlot` and portals widgets into them:
    ```tsx
-   import { HostSlot, BoostSearchBar } from '@middag-io/react';
+   import { HostSlot } from '@middag-io/react';
 
+   // SearchButton is a component of your application.
    <HostSlot selector="#middag-global-search">
-     <BoostSearchBar onActivate={() => openCommandPalette()} />
+     <SearchButton onActivate={() => openSearch()} />
    </HostSlot>
    ```
 
@@ -124,10 +124,10 @@ Components that live inside the host's chrome (e.g. a search bar in Moodle Boost
 
 **Reserved slots:**
 
-| Slot ID                | React Component    | Purpose                       |
-|------------------------|--------------------|-------------------------------|
-| `middag-global-search` | `BoostSearchBar`   | Central search bar (⌘K)       |
-| `middag-org-selector`  | `ScopeProvider` UI | Organization/scope selector   |
-| `middag-quick-menu`    | Quick-access grid  | MIDDAG quick menu (dashboard) |
+| Slot ID                | Purpose                       |
+|------------------------|-------------------------------|
+| `middag-global-search` | Central search bar (⌘K)       |
+| `middag-org-selector`  | Organization/scope selector   |
+| `middag-quick-menu`    | MIDDAG quick menu (dashboard) |
 
 All three widgets share the same provider tree (i18n, auth, scope, flash).

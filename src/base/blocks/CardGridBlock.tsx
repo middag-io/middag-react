@@ -126,7 +126,7 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
     ) => {
       const target = resolveActionTarget(action);
       // The record is the one the target names, and otherwise the card's own
-      // id; with neither, the panel opens as a fixed resource (UI-006).
+      // id; with neither, the panel opens as a fixed resource.
       if (target.kind === "panel") {
         // No provider on the page: nothing can open, and silence would read as
         // a broken server.

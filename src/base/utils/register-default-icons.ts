@@ -1,8 +1,7 @@
 /**
  * Registers all built-in icons in the icon registry.
  *
- * Called by registerDefaults(). Merges icons from the former static maps
- * in icons.ts (block/page icons) and SidebarNav.tsx (navigation icons).
+ * Called by registerDefaults(). Block, page and navigation icons.
  *
  * Consumers can register additional icons via registerIcon() / registerEntityIcon()
  * without modifying this file.

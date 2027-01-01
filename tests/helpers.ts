@@ -5,6 +5,9 @@
  * Use spread to override individual fields in specific tests.
  */
 
+import { vi } from "vitest";
+
+import type { EditablePanelDescriptor } from "@/base/context/EditablePanelContext";
 import type { BlockDescriptor } from "@/contracts/page-contract";
 
 /** Build a BlockDescriptor with defaults. */
@@ -449,4 +452,18 @@ export function gradebookData() {
     aggregations: [{ columnId: "q1", value: 8.25 as string | number | null, label: "Average" }],
     saveEndpoint: "/grades/save",
   };
+}
+
+// ── EditablePanel ───────────────────────────────────────────────────────
+
+/**
+ * The server of an editable panel: every GET answers with this form. Returns the
+ * stub, to read what was asked; `vi.unstubAllGlobals()` takes it away.
+ */
+export function serveForm(form: EditablePanelDescriptor) {
+  const fetch = vi.fn<(url: string) => Promise<Response>>(
+    async () => new Response(JSON.stringify(form)),
+  );
+  vi.stubGlobal("fetch", fetch);
+  return fetch;
 }

@@ -20,11 +20,11 @@
  *
  * ```tsx
  * import { HostSlot } from '@middag-io/react';
- * import { BoostSearchBar } from '@middag-io/react';
  *
- * // Inside your provider tree (after I18nProvider):
+ * // Inside your provider tree (after I18nProvider). SearchButton and
+ * // OrgSelector are components of your application:
  * <HostSlot selector="#middag-global-search">
- *   <BoostSearchBar onActivate={() => openCommandPalette()} />
+ *   <SearchButton onActivate={() => openSearch()} />
  * </HostSlot>
  *
  * <HostSlot selector="#middag-org-selector">

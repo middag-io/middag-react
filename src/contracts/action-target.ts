@@ -42,7 +42,7 @@ export interface ActionTargetInput {
   /**
    * kind=panel: the record this panel opens. The client takes the record from
    * here first, then from the identity of the surface that drew the action,
-   * and otherwise opens the panel with no record (UI-006).
+   * and otherwise opens the panel with no record.
    */
   entity?: { type: string; id: string | number };
   /** kind=panel: save URL of the opening. Defaults to `endpoint`. */

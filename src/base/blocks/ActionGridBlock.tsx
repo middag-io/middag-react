@@ -97,7 +97,7 @@ function ActionCard({ item }: { item: ActionGridBlockData["items"][number] }): R
   const executeAction = useCallback(() => {
     const target = resolveActionTarget(item);
     // An action grid item has no record of its own, so the panel opens on the
-    // record the target names, and otherwise as a fixed resource (UI-006).
+    // record the target names, and otherwise as a fixed resource.
     if (target.kind === "panel") {
       if (!panelEnabled) {
         warnUnsupportedActionTarget(target, {
