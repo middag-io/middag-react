@@ -13,8 +13,8 @@
     },
     "extends": {
       "type": "string",
-      "enum": ["classic", "enterprise", "soft", "midnight"],
-      "description": "PRO: Extend a built-in theme. Only override tokens that differ."
+      "enum": ["classic", "middag"],
+      "description": "The theme of this package to start from. Only override tokens that differ."
     },
     "displayName": {
       "type": "string",
@@ -354,12 +354,12 @@
     },
     "ThemeId": {
       "type": "string",
-      "enum": ["classic", "enterprise", "soft", "midnight"],
-      "description": "Built-in theme identifiers (PRO). Import via @middag-io/react/themes/{id}.css"
+      "enum": ["classic", "middag"],
+      "description": "The themes of this package. Import via @middag-io/react/themes/{id}.css"
     },
     "ThemeComponentOverrides": {
       "type": "object",
-      "description": "Component-level overrides applied via MIDDAGThemeProvider (PRO). These control variant/size/behavior beyond CSS tokens.",
+      "description": "The variations of a theme, passed to registerTheme and read under MIDDAGThemeProvider. They control what CSS tokens cannot.",
       "properties": {
         "badge": {
           "type": "object",
@@ -371,7 +371,7 @@
         "button": {
           "type": "object",
           "properties": {
-            "size": { "type": "string", "enum": ["default", "sm"] }
+            "size": { "type": "string", "enum": ["auto", "default", "sm"] }
           }
         },
         "tabs": {
@@ -391,6 +391,13 @@
           "type": "object",
           "properties": {
             "bordered": { "type": "boolean" }
+          }
+        },
+        "sidebar": {
+          "type": "object",
+          "properties": {
+            "width": { "type": "string" },
+            "icon": { "type": "string" }
           }
         }
       },

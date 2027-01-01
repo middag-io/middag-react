@@ -155,6 +155,9 @@ describe("ContractPage diagnostics", () => {
     });
 
     afterEach(() => {
+      // First, while the mocks are on: an effect that is still to run would
+      // store the guard and reload for real, and the next test would find it.
+      cleanup();
       Object.defineProperty(window, "location", { configurable: true, value: original });
       vi.restoreAllMocks();
       vi.useRealTimers();

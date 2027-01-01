@@ -25,12 +25,11 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/primitives/reui/tooltip";
+import { useThemeOverrides } from "@/base/theme/theme-context";
 
 const SIDEBAR_COOKIE_NAME = "middag_sidebar_state";
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
-const SIDEBAR_WIDTH = "16rem";
 const SIDEBAR_WIDTH_MOBILE = "var(--sidebar-width-mobile, 300px)";
-const SIDEBAR_WIDTH_ICON = "3rem";
 const SIDEBAR_KEYBOARD_SHORTCUT = "b";
 
 /** useLayoutEffect on the client, useEffect during server rendering. */
@@ -153,6 +152,9 @@ function SidebarProvider({
     [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar],
   );
 
+  // The widths of the theme around; 16rem and 3rem with none.
+  const { sidebar } = useThemeOverrides();
+
   return (
     <SidebarContext.Provider value={contextValue}>
       <TooltipProvider delayDuration={0}>
@@ -160,8 +162,8 @@ function SidebarProvider({
           data-slot="sidebar-wrapper"
           style={
             {
-              "--sidebar-width": SIDEBAR_WIDTH,
-              "--sidebar-width-icon": SIDEBAR_WIDTH_ICON,
+              "--sidebar-width": sidebar.width,
+              "--sidebar-width-icon": sidebar.icon,
               ...style,
             } as React.CSSProperties
           }
