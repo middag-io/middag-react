@@ -630,6 +630,56 @@ describe.each([
     expect(wrong).toEqual([]);
   });
 
+  it("reads the pills, the text and the links of a table with stripes", async (ctx) => {
+    if (!browser) return ctx.skip();
+    registerTheme({
+      id: "striped",
+      badge: { variant: "outline", rounded: false },
+      table: { stripedRows: true },
+    });
+    const tones = ["success", "warning", "danger", "info", "neutral"];
+    const rows = tones.flatMap((tone) => [`odd-${tone}`, `even-${tone}`]);
+    const markup = html(
+      createElement(
+        MIDDAGThemeProvider,
+        { theme: "striped", children: null },
+        createElement(DataTable<Row>, {
+          columns: [
+            { key: "name", label: "Name", type: "link", href: "/people/{name}" },
+            { key: "state", label: "State", type: "rich_status" },
+          ],
+          rows: rows.map((name) => ({ name, state: { label: name, tone: name.split("-")[1] } })),
+          rowKey: (row: Row) => row.name,
+        }),
+      ),
+    );
+    await open({ isolated: true });
+    await page.evaluate((added) => {
+      document.querySelector(".middag-root > div")!.insertAdjacentHTML("beforeend", added);
+    }, `<div id="striped" class="bg-card text-foreground">${markup}</div>`);
+    const wrong: string[] = [];
+    for (const theme of THEMES)
+      for (const dark of [false, true]) {
+        await change({ theme, on: "root", dark });
+        const where = `${theme} ${dark ? "dark" : "light"}`;
+        const row = (n: number) => `#striped tbody tr:nth-child(${n})`;
+        const [odd, even] = [await lookIn("rest", row(1)), await lookIn("rest", row(2))];
+        if (odd.fill === even.fill) wrong.push(`${where}: no stripe`);
+        const colors = new Set<string>();
+        for (const n of [1, 3, 5, 7, 9]) colors.add((await look(`${row(n)} span.border`)).text);
+        if (colors.size !== tones.length) wrong.push(`${where}: ${colors.size} colors of state`);
+        for (const [index, name] of rows.entries())
+          for (const part of ["a", "span.border"]) {
+            const { ratio } = await lookIn(
+              index === 1 && part === "a" ? "hover" : "rest",
+              `${row(index + 1)} ${part}`,
+            );
+            if (ratio < 4.5) wrong.push(`${where} ${name} ${part}: ${ratio.toFixed(2)}`);
+          }
+      }
+    expect(wrong).toEqual([]);
+  });
+
   it("reads a badge in the primary color in dark mode, with any theme and with none", async (ctx) => {
     if (!browser) return ctx.skip();
     registerTheme({ id: "plain", badge: { variant: "outline" } });

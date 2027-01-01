@@ -1,12 +1,15 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import type { ReactElement } from "react";
-import { cleanup, render } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import "../setup";
 
 import { TabsBlock } from "@/base/blocks/TabsBlock";
+import { DataTable } from "@/base/partials/DataTable";
+import { registerDefaultCells } from "@/base/partials/DataTable/register-default-cells";
+import type { DataTableProps } from "@/base/partials/DataTable/types";
 import { SlidingTabsList } from "@/base/partials/SlidingTabsList";
 import { MIDDAGThemeProvider, registerTheme } from "@/base/theme/theme-context";
 import { I18nProvider } from "@/i18n/I18nProvider";
@@ -185,5 +188,99 @@ describe("Card", () => {
     expect(borderless(<Card>x</Card>, "opposite")).toBe(true);
     expect(borderless(<Card bordered>x</Card>, "opposite")).toBe(false);
     expect(borderless(<Card bordered={false}>x</Card>, "classic")).toBe(true);
+  });
+});
+
+describe("the table", () => {
+  registerDefaultCells();
+  interface Row {
+    id: string;
+    state: string;
+    rich: unknown;
+  }
+  const table = (props: Partial<DataTableProps<Row>> = {}) => (
+    <I18nProvider>
+      <DataTable<Row>
+        columns={[
+          { key: "id", label: "Id" },
+          { key: "state", label: "State", type: "status", statusMap: { open: "success" } },
+          { key: "rich", label: "Rich", type: "rich_status" },
+        ]}
+        rows={["a", "b"].map((id) => ({
+          id,
+          state: "open",
+          rich: { label: `late ${id}`, tone: "warning" },
+        }))}
+        rowKey={(row) => row.id}
+        {...props}
+      />
+    </I18nProvider>
+  );
+  const inTheme = (theme: string, element: ReactElement) => (
+    <MIDDAGThemeProvider theme={theme}>{element}</MIDDAGThemeProvider>
+  );
+  const height = () => screen.getByTestId("row-a").querySelector("td")!.style.height;
+  const striped = () => screen.getByTestId("row-a").className.includes("even:bg-");
+  const choose = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
+
+  it("is the one of today with no theme, and with the two of this package", () => {
+    for (const element of [table(), inTheme("classic", table()), inTheme("middag", table())]) {
+      render(element);
+      expect([height(), striped()]).toEqual(["40px", false]);
+      cleanup();
+    }
+  });
+
+  it("takes the height and the stripes of the theme, and the page wins", () => {
+    render(inTheme("opposite", table()));
+    expect([height(), striped()]).toEqual(["32px", true]);
+    expect(screen.getByRole("button", { name: "Compact" })).toHaveAttribute("aria-pressed", "true");
+    cleanup();
+    render(inTheme("opposite", table({ density: "spacious", stripedRows: false })));
+    expect([height(), striped()]).toEqual(["48px", false]);
+  });
+
+  it("keeps the height that the person chose, before or after the theme changes", () => {
+    const { rerender } = render(inTheme("classic", table()));
+    choose("Spacious");
+    rerender(inTheme("opposite", table()));
+    expect(height()).toBe("48px");
+    cleanup();
+
+    const late = render(inTheme("classic", table()));
+    late.rerender(inTheme("opposite", table()));
+    expect(height()).toBe("32px");
+    choose("Comfortable");
+    expect(height()).toBe("40px");
+    late.rerender(inTheme("opposite", table({ density: "spacious" })));
+    expect(height()).toBe("40px");
+  });
+
+  it("changes the style and the corner of the pill of a state, and never its color", () => {
+    const pills = () => {
+      const row = screen.getByTestId("row-a");
+      const found = [...row.querySelectorAll("span")].filter((span) =>
+        span.className.includes("leading-none"),
+      );
+      return found.map(({ classList }) => ({
+        text: [...classList].find((name) => name.endsWith("-text")),
+        fill: [...classList].find((name) => /^bg-.*-subtle$/.test(name)),
+        round: classList.contains("rounded-round"),
+        border: classList.contains("border"),
+      }));
+    };
+    const soft = [
+      { text: "text-success-text", fill: "bg-success-subtle", round: true, border: false },
+      { text: "text-warning-text", fill: "bg-warning-subtle", round: true, border: false },
+    ];
+    for (const theme of ["classic", "middag", "soft-badges"]) {
+      render(inTheme(theme, table()));
+      expect(pills(), theme).toEqual(soft);
+      cleanup();
+    }
+    render(inTheme("opposite", table()));
+    expect(pills()).toEqual(
+      soft.map(({ text }) => ({ text, fill: undefined, round: false, border: true })),
+    );
   });
 });

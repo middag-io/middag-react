@@ -237,8 +237,6 @@ describe("the sidebar", () => {
 });
 
 describe("every variation", () => {
-  /** Declared, and no component reads it yet. Take a line away with the component that reads it. */
-  const NOT_READ_YET = ["table.density", "table.stripedRows"];
   const variations = Object.entries(getThemeOverrides("classic")).flatMap(([group, values]) =>
     typeof values === "string" ? [] : Object.keys(values).map((key) => [group, key] as const),
   );
@@ -262,6 +260,6 @@ describe("every variation", () => {
     const unread = variations
       .map(([group, key]) => `${group}.${key}`)
       .filter((name) => !readers.some((code) => new RegExp(`\\b${name}\\b`).test(code)));
-    expect(unread).toEqual(NOT_READ_YET);
+    expect(unread).toEqual([]);
   });
 });

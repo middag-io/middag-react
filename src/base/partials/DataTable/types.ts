@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 
 import type { EmptyPlaceholderCTA } from "@/base/partials/EmptyPlaceholder";
 import type { AppliedFilters, FilterDef } from "@/base/partials/FilterBar";
+import type { TableOverrides } from "@/base/theme/theme-registry";
 import type { Action, TimestampFormat, Tone } from "@/contracts/block-data";
 import type { ActionIntent } from "@/contracts/generated";
 
@@ -237,6 +238,14 @@ export interface DataTableProps<TData> {
   rowHref?: (row: TData) => string | undefined;
   /** Key of the currently selected row (for visual highlight). */
   selectedRowKey?: string;
+
+  /**
+   * The height of the rows until the person chooses another one. Without it, the
+   * theme says.
+   */
+  density?: TableOverrides["density"];
+  /** A background on every other row. Without it, the theme says. */
+  stripedRows?: boolean;
 
   /**
    * Persist client-only view state (column visibility, density) across history
