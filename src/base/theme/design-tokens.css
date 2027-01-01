@@ -89,10 +89,14 @@
  * Built on each theme's shadow scale, so the MIDDAG theme keeps its tinted
  * shadows and dark mode its heavier ones. Declared on every theme class too:
  * a custom property on :root would resolve with the :root shadows only.
+ * Outside the app root, here and below, only the two themes of this package
+ * count: a host has classes like `wp-theme-x` on its body (theme-bridge.css).
  * Sunken and default have no shadow (a transparent one, so the value still
  * composes with Tailwind's ring and inset shadows). */
 :root,
-[class*="theme-"],
+.theme-classic,
+.theme-middag,
+:where(.middag-root) [class*="theme-"],
 .middag-root {
   --elevation-sunken: 0 0 #0000; /* below the page: wells, kanban columns */
   --elevation-default: 0 0 #0000; /* the page and flat cards: border, no shadow */
@@ -325,7 +329,9 @@
  * fixed scale (--radius-sm … --radius-2xl, rounded-sm …) keeps working.
  * Also declared on the theme class, so the math uses the active theme's --radius. */
 :root,
-[class*="theme-"],
+.theme-classic,
+.theme-middag,
+:where(.middag-root) [class*="theme-"],
 .middag-root {
   --radius-small: calc(var(--radius) * 0.5);
   --radius-medium: var(--radius);
@@ -354,7 +360,9 @@
 }
 @supports (color: color(from white xyz-d65 calc(x * clamp(0, y, 1)) y z / 1)) {
   :root,
-  [class*="theme-"],
+  .theme-classic,
+  .theme-middag,
+  :where(.middag-root) [class*="theme-"],
   .middag-root {
     --_white-if-dark: clamp(0, (0.179 - y) * 1000000, 1);
     --_on-brand: color(
@@ -411,7 +419,9 @@
  * (outline) and text (text on subtle, at least 4.5:1). Declared on the theme class so
  * they use the active theme's background and mode. */
 :root,
-[class*="theme-"],
+.theme-classic,
+.theme-middag,
+:where(.middag-root) [class*="theme-"],
 .middag-root {
   --highlight-1-subtle: color-mix(in oklab, var(--highlight-1) 16%, var(--background));
   --highlight-1-border: color-mix(in oklab, var(--highlight-1) 45%, var(--background));
@@ -442,10 +452,14 @@
   --highlight-9-text: color-mix(in oklab, var(--highlight-9) 58%, black);
 }
 .dark,
-.dark [class*="theme-"],
+.dark .theme-classic,
+.dark .theme-middag,
+.dark :where(.middag-root) [class*="theme-"],
 .dark .middag-root,
 [data-theme="dark"],
-[data-theme="dark"] [class*="theme-"],
+[data-theme="dark"] .theme-classic,
+[data-theme="dark"] .theme-middag,
+[data-theme="dark"] :where(.middag-root) [class*="theme-"],
 [data-theme="dark"] .middag-root {
   --highlight-1-text: color-mix(in oklab, var(--highlight-1) 58%, white);
   --highlight-2-text: color-mix(in oklab, var(--highlight-2) 58%, white);

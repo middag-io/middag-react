@@ -583,11 +583,12 @@ describe.each([
   it("leaves the host alone when its class has theme- in it, and follows a registered theme", async (ctx) => {
     if (!browser) return ctx.skip();
     const host = `
-      :root { --color-primary: rgb(200, 0, 100); --color-background: rgb(250, 240, 230); }
+      :root { --color-primary: rgb(200, 0, 100); --color-background: rgb(250, 240, 230);
+        --radius-small: 1px; --elevation-default: 1px 1px red; --highlight-1-text: red; }
       body { background: var(--color-background); }
       #host { background: var(--color-primary); color: #fff; }`;
     const ocean = `
-      .theme-ocean { --primary: rgb(10, 90, 60); }
+      .theme-ocean { --primary: rgb(10, 90, 60); --radius: 20px; --highlight-1: rgb(10, 90, 60); }
       :root.dark .theme-ocean, [data-theme="dark"] .theme-ocean,
       :where(.middag-root.theme-ocean, .theme-ocean .middag-root)[data-theme="dark"] { --primary: rgb(120, 220, 180); }`;
     const wrong: string[] = [];
@@ -597,6 +598,14 @@ describe.each([
     ])
       for (const dark of [false, true]) {
         await open({ dark, sheets });
+        const tokens = () =>
+          page.evaluate(() =>
+            ["--radius-small", "--elevation-default", "--highlight-1-text"].map((token) =>
+              getComputedStyle(document.body).getPropertyValue(token),
+            ),
+          );
+        const before = await tokens();
+        if (sheets[0] !== host) expect(before).toEqual(["1px", "1px 1px red", "red"]);
         await page.evaluate(() => {
           document.body.className = "home wp-theme-twentytwentyfive wp-child-theme-x";
           document.body.insertAdjacentHTML("beforeend", '<button id="host">Host</button>');
@@ -607,7 +616,22 @@ describe.each([
         if (fill !== "200,0,100") wrong.push(`${where} button of the host: ${fill}`);
         if ((await back()) !== "rgb(250, 240, 230)") wrong.push(`${where} page: ${await back()}`);
 
+        if ((await tokens()).join() !== before.join()) wrong.push(`${where} ${await tokens()}`);
+
         await page.evaluate(() => document.body.classList.add("theme-ocean"));
+        const derived = await page.evaluate(() => {
+          const probe = document.createElement("i");
+          probe.style.cssText =
+            "border-radius: var(--radius-small); color: var(--highlight-1-text)";
+          document.querySelector(".middag-root")!.append(probe);
+          const { borderTopLeftRadius: radius, color } = getComputedStyle(probe);
+          // The same color, mixed by hand.
+          probe.style.color = `color-mix(in oklab, rgb(10, 90, 60) 58%, ${document.documentElement.classList.contains("dark") ? "white" : "black"})`;
+          const same = getComputedStyle(probe).color === color;
+          probe.remove();
+          return `${radius} ${same}`;
+        });
+        if (derived !== "10px true") wrong.push(`${where} tokens of the theme: ${derived}`);
         const own = await look("#button");
         if (own.fill !== (dark ? "120,220,180" : "10,90,60"))
           wrong.push(`${where} registered theme: ${own.fill}`);
