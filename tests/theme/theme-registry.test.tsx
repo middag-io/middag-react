@@ -95,6 +95,7 @@ describe("registerTheme", () => {
     registerTheme(given);
     given.sidebar.width = "1px";
     expect(getThemeOverrides(id).sidebar.width).toBe("200px");
+    expect(() => (getThemes() as unknown[]).push({ id: "intruder" })).toThrow(TypeError);
     for (const theme of getThemes()) {
       expect(() => (theme.sidebar.width = "1px")).toThrow(TypeError);
       expect(() => (theme.className = "x")).toThrow(TypeError);
