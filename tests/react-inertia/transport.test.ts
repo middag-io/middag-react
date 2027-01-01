@@ -362,6 +362,18 @@ describe("what loads again and is answered with another page", () => {
     off();
   });
 
+  it("has no check for a save at the address of a reload that somebody stopped in the same turn", async () => {
+    hold();
+    const off = watchReloads();
+    // It was told, and never sent.
+    fire("before", visitOf({ url: at("/here"), async: true, only: ["late"] }));
+    fire("before", visitOf({ url: at("/here"), method: "post" }));
+    sent.send("/here", "post");
+    sent.of("/here").answer(pageAt("/saved"));
+    expect(await sent.given("/here")).toMatchObject({ status: 200 });
+    off();
+  });
+
   it("leaves out what makes a visit of Inertia instant", () => {
     const visit = vi.spyOn(router, "visit").mockImplementation(() => {});
     inertiaTransport.visit("/x", { method: "post", component: "Page", pageProps: {} } as never);
