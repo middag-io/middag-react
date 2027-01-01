@@ -94,7 +94,12 @@
  * -light and -outline badges. Lightens only the text of those badges. */
 .dark .middag-root .theme-classic [data-slot="badge"].text-primary,
 [data-theme="dark"] .middag-root .theme-classic [data-slot="badge"].text-primary {
-  color: color-mix(in oklab, var(--primary) 55%, white) !important;
+  color: color-mix(in oklab, var(--_brand-text, var(--primary)) 55%, white) !important;
+}
+
+/* The dot of a chosen radio is filled with the color of its text. */
+.middag-root [data-slot="radio-group-indicator"][data-slot] svg {
+  fill: currentColor !important;
 }
 
 /* ── Readable text on fills and invalid fields ───────────────────────────────
@@ -502,7 +507,7 @@
   [data-slot="switch"][data-icons]
   [data-slot="switch-thumb"][data-state="checked"]::before {
   --switch-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12.75l5 5 10-11'/%3E%3C/svg%3E");
-  --switch-icon-color: var(--primary);
+  --switch-icon-color: var(--_brand-text, var(--primary));
 }
 .dark .middag-root [data-slot="switch"][data-icons] [data-slot="switch-thumb"],
 [data-theme="dark"] .middag-root [data-slot="switch"][data-icons] [data-slot="switch-thumb"] {
@@ -533,7 +538,7 @@
   .middag-root
   [data-slot="switch"][data-icons]
   [data-slot="switch-thumb"][data-state="checked"]::before {
-  --switch-icon-color: var(--primary);
+  --switch-icon-color: var(--_brand-text, var(--primary));
 }
 
 /* ── Dialog body ──────────────────────────────────────────────────────────────

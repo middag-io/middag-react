@@ -483,7 +483,9 @@ html .middag-root[data-middag-scope="your_plugin"] {
 ```
 
 - With no `--middag-brand`, the text is `--primary-foreground`, as the theme sets it.
-- The theme `middag`, with its class on the root or in a build with `cssIsolate`, ignores both variables in light mode and follows them in dark mode.
+- Text and icons **in** the brand color (the active tab and its line, links, the chosen option of a filter) use a shade of the brand: darker in light mode, lighter in dark mode, and the brand itself when it already reads. It reaches 4.5:1 on the backgrounds of the library. A page that changes those backgrounds has to check it.
+- The focus ring (`--ring`) and the active item of the sidebar do not follow the brand.
+- The theme `middag` follows the brand where the browser can calculate. In an older one it keeps its own cyan in light mode.
 - The calculation uses relative colors: Chrome and Edge 119, Firefox 128, Safari 18. An older browser keeps the text color and the hover of the theme, and `--middag-brand-foreground` still sets the text there.
 
 PHP injection example:
