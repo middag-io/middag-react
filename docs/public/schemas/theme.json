@@ -377,7 +377,7 @@
         "tabs": {
           "type": "object",
           "properties": {
-            "variant": { "type": "string", "enum": ["default", "line", "pill"] }
+            "variant": { "type": "string", "enum": ["auto", "default", "line", "pill"] }
           }
         },
         "table": {

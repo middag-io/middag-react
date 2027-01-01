@@ -572,19 +572,19 @@
 }
 
 /* ── Tabs: flat active pill ────────────────────────────────────────────────────
- * The active tab of the default (block) variant is a fill only, like the flat
+ * The active tab of the default (block) and pill variants is a fill only, like the flat
  * card: no shadow in light mode, no border in dark mode, so nothing reads as a
  * ring around it. Applies to TabsList and SlidingTabsList. */
 .middag-root
-  [data-slot="tabs-list"][data-variant="default"]
+  [data-slot="tabs-list"]:is([data-variant="default"], [data-variant="pill"])
   [data-slot="tabs-trigger"][data-state="active"] {
   box-shadow: none !important;
   border-color: transparent !important;
 }
 
 /* ── Tabs: an indicator that slides to the active tab ────────────────────────
- * SlidingTabsList (base/partials/SlidingTabsList) draws one indicator (the pill
- * in the default variant, the line in the line variant) and moves it to the
+ * SlidingTabsList (base/partials/SlidingTabsList) draws one indicator (a block,
+ * a line or a pill, by the variant) and moves it to the
  * active tab, horizontally and vertically. Every tab has the width of the
  * widest, so the indicator only changes position and animates transform only. */
 .middag-root [data-tabs-indicator][aria-orientation="horizontal"] {

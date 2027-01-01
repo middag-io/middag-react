@@ -1,7 +1,7 @@
 /**
  * SlidingTabsList — a TabsList whose active-tab indicator slides to the tab
- * that was picked (the pill in the default variant, the line in the line
- * variant), horizontally and vertically.
+ * that was picked (a block in the default variant, a line in the line variant, a
+ * pill in the pill variant), horizontally and vertically.
  *
  * Every tab takes the width of the widest, so the indicator only moves and the
  * motion is a transform (component-decisions.css). No motion on first paint or
@@ -17,6 +17,7 @@ import {
   type ReactElement,
 } from "react";
 
+import { useThemeOverrides } from "@/base/theme/theme-context";
 import { cn } from "@/lib/utils";
 import { TabsList } from "@/primitives/reui/tabs";
 
@@ -34,12 +35,16 @@ interface Box {
 }
 
 export function SlidingTabsList({
-  variant = "default",
+  variant: asked,
+  defaultVariant = "default",
   className,
   indicatorClassName,
   children,
   ...props
 }: SlidingTabsListProps): ReactElement {
+  const { tabs } = useThemeOverrides();
+  const themed = tabs.variant === "auto" ? defaultVariant : tabs.variant;
+  const variant = asked === undefined ? themed : asked;
   const ref = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState<Box>({ x: 0, y: 0, w: 0, h: 0, vertical: false });
   // No transition on the first measure, so the indicator does not fly in on load.
@@ -131,7 +136,9 @@ export function SlidingTabsList({
         data-slot="tabs-indicator"
         data-ready={ready}
         className={cn(
-          line ? "bg-foreground rounded-round" : "bg-background dark:bg-input/30 rounded-small",
+          line && "bg-foreground rounded-round",
+          variant === "pill" && "bg-primary rounded-round",
+          !line && variant !== "pill" && "bg-background dark:bg-input/30 rounded-small",
           indicatorClassName,
         )}
         style={style}

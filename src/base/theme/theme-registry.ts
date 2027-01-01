@@ -29,7 +29,8 @@ export interface ButtonOverrides {
 }
 
 export interface TabsOverrides {
-  variant: "default" | "line" | "pill";
+  /** One variant for the tabs of the library. `auto`: each place has its own. */
+  variant: "auto" | "default" | "line" | "pill";
 }
 
 export interface TableOverrides {
@@ -80,7 +81,7 @@ const CLASSIC: ThemeOverrides = {
   className: "theme-classic",
   badge: { variant: "default", rounded: true },
   button: { size: "auto" },
-  tabs: { variant: "line" },
+  tabs: { variant: "auto" },
   table: { density: "comfortable", stripedRows: false },
   card: { bordered: true },
   sidebar: { width: "16rem", icon: "3rem" },

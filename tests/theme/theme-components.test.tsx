@@ -4,11 +4,19 @@ import type { ReactElement } from "react";
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
+import "../setup";
+
+import { TabsBlock } from "@/base/blocks/TabsBlock";
+import { SlidingTabsList } from "@/base/partials/SlidingTabsList";
 import { MIDDAGThemeProvider, registerTheme } from "@/base/theme/theme-context";
+import { I18nProvider } from "@/i18n/I18nProvider";
 import { cn } from "@/lib/utils";
 import { Badge, badgeVariants } from "@/primitives/reui/badge";
 import { Button, buttonVariants } from "@/primitives/reui/button";
+import { Card } from "@/primitives/reui/card";
+import { Tabs, TabsList, TabsTrigger } from "@/primitives/reui/tabs";
 
+import { block, tabsData } from "../helpers";
 import { OPPOSITE } from "./opposite-theme";
 
 registerTheme(OPPOSITE);
@@ -96,5 +104,86 @@ describe("Badge", () => {
       </Badge>
     );
     expect(classes(badge, "opposite")).toBe(look({ variant: "success", radius: "full" }));
+  });
+});
+
+describe("the tabs", () => {
+  for (const variant of ["default", "line", "pill"] as const)
+    registerTheme({ id: `tabs-${variant}`, tabs: { variant } });
+
+  function variantOf(element: ReactElement, theme?: string): string | null {
+    const { container } = render(
+      theme ? <MIDDAGThemeProvider theme={theme}>{element}</MIDDAGThemeProvider> : element,
+    );
+    const found = container.querySelector('[data-slot="tabs-list"]')!.getAttribute("data-variant");
+    cleanup();
+    return found;
+  }
+  const blockOfTabs = (
+    <I18nProvider>
+      <TabsBlock block={block("tabs", "tabs", tabsData())} />
+    </I18nProvider>
+  );
+  const list = (props: object, List: typeof TabsList | typeof SlidingTabsList = TabsList) => (
+    <Tabs defaultValue="a">
+      <List {...props}>
+        <TabsTrigger value="a">A</TabsTrigger>
+      </List>
+    </Tabs>
+  );
+
+  it("have the variant of their place with no theme, and with the two of this package", () => {
+    for (const theme of [undefined, "classic", "middag"]) {
+      expect(variantOf(blockOfTabs, theme)).toBe("line");
+      for (const List of [TabsList, SlidingTabsList]) {
+        expect(variantOf(list({}, List), theme)).toBe("default");
+        expect(variantOf(list({ defaultVariant: "line" }, List), theme)).toBe("line");
+      }
+    }
+  });
+
+  it("take the variant of the theme, and keep the one that the page asks for", () => {
+    for (const variant of ["default", "line", "pill"] as const) {
+      const theme = `tabs-${variant}`;
+      expect(variantOf(blockOfTabs, theme)).toBe(variant);
+      for (const List of [TabsList, SlidingTabsList]) {
+        expect(variantOf(list({ defaultVariant: "line" }, List), theme)).toBe(variant);
+        expect(variantOf(list({ variant: "line" }, List), theme)).toBe("line");
+      }
+    }
+  });
+
+  it("have the line across the page only when they are a line", () => {
+    for (const [theme, across] of [
+      ["classic", true],
+      ["tabs-pill", false],
+      ["tabs-default", false],
+    ] as const) {
+      const { container } = render(
+        <MIDDAGThemeProvider theme={theme}>{blockOfTabs}</MIDDAGThemeProvider>,
+      );
+      const classList = container.querySelector('[data-slot="tabs-list"]')!.classList;
+      expect(["w-full", "border-b"].map((name) => classList.contains(name))).toEqual([
+        across,
+        across,
+      ]);
+      cleanup();
+    }
+  });
+});
+
+describe("Card", () => {
+  const borderless = (element: ReactElement, theme?: string) =>
+    classes(element, theme).split(" ").includes("border-transparent");
+
+  it("has its border with no theme, and with the two of this package", () => {
+    for (const theme of [undefined, "classic", "middag"])
+      expect(borderless(<Card>x</Card>, theme)).toBe(false);
+  });
+
+  it("follows the theme, and the page before it", () => {
+    expect(borderless(<Card>x</Card>, "opposite")).toBe(true);
+    expect(borderless(<Card bordered>x</Card>, "opposite")).toBe(false);
+    expect(borderless(<Card bordered={false}>x</Card>, "classic")).toBe(true);
   });
 });
