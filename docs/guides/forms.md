@@ -85,7 +85,9 @@ The value of `date_range` is an object; only the two dates are strings, every ot
 | `rangeStart` | `{ year: number; value: number }`                        | Other periods with `between`: first item; `value` is the month, quarter or half index (0-based). |
 | `rangeEnd`   | `{ year: number; value: number }`                        | Other periods with `between`: last item, same shape as `rangeStart`.                             |
 
-Keys the selector has not set are left out. A parent that controls the field stores the emitted object as is, unchanged, and passes it back as `value`: the field compares it with what it emitted and does not emit the same selection again. A value the parent rebuilds or reformats (an instant or a `Date` in place of `YYYY-MM-DD`, for example) counts as a new value: the field reads it again and emits its own form. An instant as text (for example `2026-12-11T03:00:00.000Z`) is not a day, so the field shows none. Convert stored instants on the server.
+Keys the selector has not set are left out. A parent that controls the field stores the emitted object as is, unchanged, and passes it back as `value`: the field compares it with what it emitted and does not emit the same selection again. A value the parent rebuilds or reformats (an instant or a `Date` in place of `YYYY-MM-DD`, for example) counts as a new value: the field reads it again and emits its own form.
+
+**Convert stored instants on the server.** An instant as text (for example `2026-12-11T03:00:00.000Z`) is not a day, so the field shows none for it. Send `YYYY-MM-DD`, in the time zone in which the day was picked.
 
 `Date.prototype.toISOString()` is never used for a value the user picked: in a browser west of Greenwich it moves midnight to the UTC day, and the day shifts whenever the browser and the host are in different time zones.
 
