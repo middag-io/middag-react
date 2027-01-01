@@ -758,7 +758,7 @@
             },
             "EmptyPlaceholder": {
               "kind": "function",
-              "signature": "({ variant, icon, lottieUrl, title, description, cta, ctaSecondary, headingLevel, }: EmptyPlaceholderProps): ReactElement"
+              "signature": "({ variant, icon, lottieUrl, title, subtitle, description, cta, ctaSecondary, headingLevel, }: EmptyPlaceholderProps): ReactElement"
             },
             "EmptyPlaceholderCTA": {
               "kind": "interface",
@@ -766,7 +766,7 @@
             },
             "EmptyPlaceholderProps": {
               "kind": "interface",
-              "signature": "cta?: EmptyPlaceholderCTA | undefined; ctaSecondary?: { label: string; href: string; } | undefined; description?: string | undefined; headingLevel?: HeadingLevel | undefined; icon?: string | undefined; lottieUrl?: string | undefined; title: string; variant?: EmptyPlaceholderVariant | undefined"
+              "signature": "cta?: EmptyPlaceholderCTA | undefined; ctaSecondary?: { label: string; href: string; } | undefined; description?: string | undefined; headingLevel?: HeadingLevel | undefined; icon?: string | undefined; lottieUrl?: string | undefined; subtitle?: string | undefined; title: string; variant?: EmptyPlaceholderVariant | undefined"
             },
             "EmptyPlaceholderVariant": {
               "kind": "type",
