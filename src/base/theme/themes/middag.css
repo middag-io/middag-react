@@ -251,8 +251,12 @@
 /* ---------------------------------------------------------------------------
  * DARK MODE
  * ------------------------------------------------------------------------- */
+/* The third selector is the app root that carries data-theme itself, with the
+   theme class on it or on <body>: without it the root takes the dark values of
+   tokens.css. Its low specificity keeps a token set by the page on .middag-root. */
 .dark .theme-middag,
-[data-theme="dark"] .theme-middag {
+[data-theme="dark"] .theme-middag,
+:where(.middag-root.theme-middag, .theme-middag .middag-root)[data-theme="dark"] {
   --primary: var(--middag-cyan);
   --primary-foreground: var(--middag-cyan-950);
   --primary-subtle: oklch(0.26 0.05 208);
@@ -332,13 +336,15 @@
   --icon-button-hover-in-row: var(--icon-button-hover);
 }
 .dark .theme-middag,
-[data-theme="dark"] .theme-middag {
+[data-theme="dark"] .theme-middag,
+:where(.middag-root.theme-middag, .theme-middag .middag-root)[data-theme="dark"] {
   --icon-button-hover: color-mix(in oklab, var(--accent) 50%, transparent);
 }
 
 /* Solid button hover (middag-react#206): in dark mode the primary fill (light
    cyan) carries dark text, so its hover moves toward white. */
 .dark .theme-middag,
-[data-theme="dark"] .theme-middag {
+[data-theme="dark"] .theme-middag,
+:where(.middag-root.theme-middag, .theme-middag .middag-root)[data-theme="dark"] {
   --button-hover-mix-primary: white;
 }

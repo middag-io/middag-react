@@ -267,21 +267,23 @@ Import the theme CSS file after `style.css`:
 ```ts
 // In your main entry point
 import "@middag-io/react/style.css";
-import "@middag-io/react/themes/enterprise.css"; // or classic, soft, midnight
+import "@middag-io/react/themes/middag.css"; // or classic; the others come with the PRO package
 ```
 
 Apply the theme class on `<body>` (so portals like toasts and modals also pick it up):
 
 ```ts
-document.body.classList.add("theme-enterprise");
+document.body.classList.add("theme-middag");
 ```
+
+The class also works on the `.middag-root` element. In both places `classic` and `middag` show their own colors in light and in dark mode, when the theme file loads **after** `style.css`. In the other order the dark colors are not guaranteed. With no theme class, the page has the default tokens of this guide.
 
 Or use the exported constants:
 
 ```ts
 import { THEME_CLASSES } from "@middag-io/react";
 
-document.body.classList.add(THEME_CLASSES.enterprise); // "theme-enterprise"
+document.body.classList.add(THEME_CLASSES.middag); // "theme-middag"
 ```
 
 ### Multiple themes with runtime switching
@@ -424,13 +426,16 @@ Create named theme variants by nesting token overrides under a class:
 }
 
 :root.dark .theme-ocean,
-[data-theme="dark"] .theme-ocean {
+[data-theme="dark"] .theme-ocean,
+:where(.middag-root.theme-ocean, .theme-ocean .middag-root)[data-theme="dark"] {
   --primary: oklch(0.65 0.14 230);
   --primary-foreground: oklch(0.1 0.01 230);
   --background: oklch(0.12 0.01 230);
   --sidebar: oklch(0.1 0.02 230);
 }
 ```
+
+The third selector is needed: the library writes `data-theme="dark"` on the `.middag-root` element, and without it that element goes back to the default dark tokens when the class is on `<body>`.
 
 Apply it to `<body>` so portals (toasts, modals) also pick up the tokens:
 

@@ -113,8 +113,12 @@
 /* ---------------------------------------------------------------------------
  * DARK MODE
  * ------------------------------------------------------------------------- */
+/* The third selector is the app root that carries data-theme itself, with the
+   theme class on it or on <body>: without it the root takes the dark values of
+   tokens.css. Its low specificity keeps a token set by the page on .middag-root. */
 .dark .theme-classic,
-[data-theme="dark"] .theme-classic {
+[data-theme="dark"] .theme-classic,
+:where(.middag-root.theme-classic, .theme-classic .middag-root)[data-theme="dark"] {
   --primary: oklch(0.6 0.06 264.06);
   --primary-foreground: oklch(0.1 0.01 264.06);
   --primary-subtle: oklch(0.22 0.03 264.06);
@@ -185,7 +189,8 @@
 /* Solid button hover (middag-react#206): in dark mode the primary, success and
    info fills carry dark text, so their hover moves toward white. */
 .dark .theme-classic,
-[data-theme="dark"] .theme-classic {
+[data-theme="dark"] .theme-classic,
+:where(.middag-root.theme-classic, .theme-classic .middag-root)[data-theme="dark"] {
   --button-hover-mix-primary: white;
   --button-hover-mix-success: white;
   --button-hover-mix-info: white;
