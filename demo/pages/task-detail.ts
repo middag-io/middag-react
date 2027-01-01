@@ -15,33 +15,13 @@ import type { EditablePanelConfig, PageContract } from "@middag-io/react";
 
 /**
  * The `editablePanel` page prop of the detail page. As on the tasks list, the
- * demo has no backend, so the form travels inline as `descriptor`.
+ * endpoint is a file the demo serves.
  */
 export const taskDetailEditablePanel: EditablePanelConfig = {
+  endpoint: "/demo/task-edit.json",
   submitEndpoint: "/tasks/{id}",
   submitMethod: "patch",
   width: 420,
-  descriptor: {
-    title: "Edit task",
-    subtitle: "Opened from the detail panel section, on the record this page shows",
-    submitLabel: "Save",
-    schema: [
-      { kind: "field", key: "title", component: "text", props: { label: "Title", required: true } },
-      {
-        kind: "field",
-        key: "status",
-        component: "select",
-        props: {
-          label: "Status",
-          options: [
-            { value: "open", label: "Open" },
-            { value: "done", label: "Done" },
-          ],
-        },
-      },
-    ],
-    values: { title: "Write onboarding docs", status: "open" },
-  },
 };
 
 export const taskDetailContract: PageContract = {

@@ -23,6 +23,8 @@ import type { Transport, TransportEvents, TransportListener, VisitOptions } from
 import { Link, TransportProvider } from "@/lib/transport-react";
 import type { UnsavedHolder } from "@/lib/unsaved";
 
+import { serveForm } from "../helpers";
+
 type Before = TransportListener<"before">;
 
 let before: Set<Before>;
@@ -348,21 +350,21 @@ describe("the side panel", () => {
     const { open } = useEditablePanel();
     return <button onClick={() => open(null)}>Open</button>;
   }
-  const panel = () => {
+  const open = async () => {
+    fireEvent.click(screen.getByText("Open"));
+    await screen.findByLabelText("Name");
+  };
+  const panel = async () => {
+    serveForm({ title: "Edit", schema, values: { name: "Ana", city: "" } });
     render(
       page(
-        <EditablePanelProvider
-          config={{
-            descriptor: { title: "Edit", schema, values: { name: "Ana", city: "" } },
-            endpoint: "/p",
-          }}
-        >
+        <EditablePanelProvider config={{ endpoint: "/p" }}>
           <Opener />
           <InlineEditablePanel />
         </EditablePanelProvider>,
       ),
     );
-    fireEvent.click(screen.getByText("Open"));
+    await open();
   };
   const isOpen = () => screen.queryByRole("dialog", { name: "Edit", hidden: true }) !== null;
 
@@ -371,28 +373,31 @@ describe("the side panel", () => {
     ["its cancel button", () => fireEvent.click(screen.getByRole("button", { name: "Cancel" }))],
     ["a click outside", () => fireEvent.click(document.querySelector(".bg-black\\/40")!)],
     ["Esc", () => fireEvent.keyDown(document.body, { key: "Escape" })],
-  ])("asks before %s closes it, and opens again without what was given up", (_name, close) => {
-    panel();
-    close();
-    expect(isOpen()).toBe(false);
+  ])(
+    "asks before %s closes it, and opens again without what was given up",
+    async (_name, close) => {
+      await panel();
+      close();
+      expect(isOpen()).toBe(false);
 
-    fireEvent.click(screen.getByText("Open"));
-    type("Name", "Bia");
-    close();
-    expect(question()).toBeVisible();
-    answer("Cancel");
-    expect(isOpen()).toBe(true);
-    expect(valueOf("Name")).toBe("Bia");
+      await open();
+      type("Name", "Bia");
+      close();
+      expect(question()).toBeVisible();
+      answer("Cancel");
+      expect(isOpen()).toBe(true);
+      expect(valueOf("Name")).toBe("Bia");
 
-    close();
-    answer("Leave");
-    expect(isOpen()).toBe(false);
-    fireEvent.click(screen.getByText("Open"));
-    expect(valueOf("Name")).toBe("Ana");
-  });
+      close();
+      answer("Leave");
+      expect(isOpen()).toBe(false);
+      await open();
+      expect(valueOf("Name")).toBe("Ana");
+    },
+  );
 
   it("asks before a link, not before its own save, and says why a save was refused", async () => {
-    panel();
+    await panel();
     type("Name", "Bia");
     fireEvent.click(screen.getByText("Other"));
     expect(question()).toBeVisible();
@@ -410,7 +415,7 @@ describe("the side panel", () => {
   });
 
   it("closes when the browser leaves for the answer to its save", async () => {
-    panel();
+    await panel();
     type("Name", "Bia");
     const { onAccepted } = await save();
     expect(closeThePage()).toBe(true);

@@ -1,0 +1,41 @@
+{
+  "title": "Quick edit",
+  "submitLabel": "Save",
+  "schema": [
+    {
+      "kind": "field",
+      "key": "title",
+      "component": "text",
+      "props": {
+        "label": "Title",
+        "required": true
+      }
+    },
+    {
+      "kind": "field",
+      "key": "priority",
+      "component": "select",
+      "props": {
+        "label": "Priority",
+        "options": [
+          {
+            "value": "high",
+            "label": "High"
+          },
+          {
+            "value": "normal",
+            "label": "Normal"
+          },
+          {
+            "value": "low",
+            "label": "Low"
+          }
+        ]
+      }
+    }
+  ],
+  "values": {
+    "title": "",
+    "priority": "normal"
+  }
+}

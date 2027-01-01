@@ -18,35 +18,14 @@
 import type { EditablePanelConfig, PageContract } from "@middag-io/react";
 
 /**
- * The `editablePanel` page prop of the tasks page. A real backend sends
- * `endpoint`, and the panel loads the form from it; the demo has no backend,
- * so it passes the form inline as `descriptor`.
+ * The `editablePanel` page prop of the tasks page. The panel loads the form from
+ * `endpoint`; the demo has no backend, so the endpoint is a file it serves.
  */
 export const tasksEditablePanel: EditablePanelConfig = {
+  endpoint: "/demo/quick-edit.json",
   submitEndpoint: "/tasks/{id}",
   submitMethod: "patch",
   width: 420,
-  descriptor: {
-    title: "Quick edit",
-    submitLabel: "Save",
-    schema: [
-      { kind: "field", key: "title", component: "text", props: { label: "Title", required: true } },
-      {
-        kind: "field",
-        key: "priority",
-        component: "select",
-        props: {
-          label: "Priority",
-          options: [
-            { value: "high", label: "High" },
-            { value: "normal", label: "Normal" },
-            { value: "low", label: "Low" },
-          ],
-        },
-      },
-    ],
-    values: { title: "", priority: "normal" },
-  },
 };
 
 export const tasksContract: PageContract = {
@@ -67,13 +46,9 @@ export const tasksContract: PageContract = {
       {
         // A `panel` PAGE action with no `entity`: the panel opens as a fixed
         // resource — the form that creates a record, not one that edits one.
-        // Before UI-006 this opening only worked with a client-side inline
-        // descriptor, because the wire had no way to say "no record".
-        //
         // A real backend puts the URLs on the action itself (`endpoint`,
         // `submitEndpoint`, `submitMethod`), and they must carry no `{id}`.
-        // The demo has no backend, so the page descriptor's inline form is
-        // what shows.
+        // The demo has no backend, so the page's `endpoint` answers.
         id: "quick-new",
         label: "Quick add",
         intent: "secondary",

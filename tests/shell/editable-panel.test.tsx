@@ -8,7 +8,7 @@
  */
 
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import "../setup";
 
@@ -17,6 +17,8 @@ import type {
   EditablePanelDescriptor,
 } from "@/base/context/EditablePanelContext";
 import type { FormSchemaNode } from "@/contracts/block-data";
+
+import { serveForm } from "../helpers";
 
 const schema: FormSchemaNode[] = [
   {
@@ -121,8 +123,8 @@ describe("InlineEditablePanel", () => {
   });
 
   // Being open and having a selection are no longer the same thing: a panel
-  // opened from the config's inline descriptor has no row behind it.
-  it("renders with no row selected, for a panel opened from an inline descriptor", async () => {
+  // opened as a fixed resource has no row behind it.
+  it("renders with no row selected, for a fixed resource", async () => {
     await renderPanel({ selectedId: null });
     expect(screen.getByRole("dialog")).toBeDefined();
   });
@@ -174,7 +176,13 @@ describe("InlineEditablePanel", () => {
 });
 
 describe("EditablePanelProvider size", () => {
-  afterEach(() => cleanup());
+  beforeEach(() => {
+    serveForm(descriptor({ fullname: "x", status: "draft" }));
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    cleanup();
+  });
 
   it("carries the size given on open to the rendered drawer", async () => {
     const { EditablePanelProvider } = await import("@/base/shell/partials/EditablePanelProvider");
@@ -193,9 +201,7 @@ describe("EditablePanelProvider size", () => {
 
     render(
       <I18nProvider>
-        <EditablePanelProvider
-          config={{ descriptor: descriptor({ fullname: "x", status: "draft" }), width: 500 }}
-        >
+        <EditablePanelProvider config={{ endpoint: "/forms/{id}", width: 500 }}>
           <Opener />
           <InlineEditablePanel />
         </EditablePanelProvider>
@@ -203,12 +209,19 @@ describe("EditablePanelProvider size", () => {
     );
 
     fireEvent.click(screen.getByText("open"));
+    await screen.findByText("Enrolment form");
     expect(screen.getByRole("dialog").style.width).toBe("var(--drawer-width-sm, 384px)");
   });
 });
 
 describe("InlineEditablePanel manual resize", () => {
-  afterEach(() => cleanup());
+  beforeEach(() => {
+    serveForm(descriptor({ fullname: "x", status: "draft" }));
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    cleanup();
+  });
 
   async function renderWithOpeners() {
     const { EditablePanelProvider } = await import("@/base/shell/partials/EditablePanelProvider");
@@ -238,9 +251,7 @@ describe("InlineEditablePanel manual resize", () => {
 
     render(
       <I18nProvider>
-        <EditablePanelProvider
-          config={{ descriptor: descriptor({ fullname: "x", status: "draft" }), width: 440 }}
-        >
+        <EditablePanelProvider config={{ endpoint: "/forms/{id}", width: 440 }}>
           <Openers />
           <InlineEditablePanel />
         </EditablePanelProvider>
@@ -260,6 +271,7 @@ describe("InlineEditablePanel manual resize", () => {
   it("keeps a manual width while the panel stays open", async () => {
     await renderWithOpeners();
     fireEvent.click(screen.getByText("open-default"));
+    await screen.findByText("Enrolment form");
     drag(-100);
     expect(screen.getByRole("dialog").style.width).toBe("540px");
   });
@@ -267,17 +279,20 @@ describe("InlineEditablePanel manual resize", () => {
   it("lets the size of a later opening prevail over an earlier manual width", async () => {
     await renderWithOpeners();
     fireEvent.click(screen.getByText("open-default"));
+    await screen.findByText("Enrolment form");
     drag(-100);
     expect(screen.getByRole("dialog").style.width).toBe("540px");
 
     fireEvent.click(screen.getByText("close-panel"));
     fireEvent.click(screen.getByText("open-lg"));
+    await screen.findByText("Enrolment form");
     expect(screen.getByRole("dialog").style.width).toBe("var(--drawer-width-lg, 640px)");
   });
 
   it("does not snap an xl drawer down to the default maximum on drag", async () => {
     await renderWithOpeners();
     fireEvent.click(screen.getByText("open-xl"));
+    await screen.findByText("Enrolment form");
     expect(screen.getByRole("dialog").style.width).toBe("var(--drawer-width-xl, 800px)");
     drag(-10);
     expect(screen.getByRole("dialog").style.width).toBe("800px");

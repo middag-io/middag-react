@@ -25,6 +25,8 @@ import { EditablePanelProvider } from "@/base/shell/partials/EditablePanelProvid
 import { InlineEditablePanel } from "@/base/shell/partials/InlineEditablePanel";
 import { I18nProvider } from "@/i18n/I18nProvider";
 
+import { serveForm } from "../helpers";
+
 afterEach(() => cleanup());
 
 describe("icon-only controls have a name", () => {
@@ -195,19 +197,17 @@ describe("the inline editable panel", () => {
     );
   }
 
+  afterEach(() => vi.unstubAllGlobals());
+
   it("takes the focus, is named by its title, closes on Esc and gives the focus back", async () => {
+    serveForm({
+      title: "Edit settings",
+      schema: [{ kind: "field", key: "name", component: "text", props: { label: "Name" } }],
+      values: { name: "Ada" },
+    });
     render(
       <I18nProvider>
-        <EditablePanelProvider
-          config={{
-            descriptor: {
-              title: "Edit settings",
-              schema: [{ kind: "field", key: "name", component: "text", props: { label: "Name" } }],
-              values: { name: "Ada" },
-            },
-            submitEndpoint: "/settings",
-          }}
-        >
+        <EditablePanelProvider config={{ endpoint: "/settings/form", submitEndpoint: "/settings" }}>
           <Opener />
           <InlineEditablePanel />
         </EditablePanelProvider>

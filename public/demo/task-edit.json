@@ -1,0 +1,38 @@
+{
+  "title": "Edit task",
+  "subtitle": "Opened from the detail panel section, on the record this page shows",
+  "submitLabel": "Save",
+  "schema": [
+    {
+      "kind": "field",
+      "key": "title",
+      "component": "text",
+      "props": {
+        "label": "Title",
+        "required": true
+      }
+    },
+    {
+      "kind": "field",
+      "key": "status",
+      "component": "select",
+      "props": {
+        "label": "Status",
+        "options": [
+          {
+            "value": "open",
+            "label": "Open"
+          },
+          {
+            "value": "done",
+            "label": "Done"
+          }
+        ]
+      }
+    }
+  ],
+  "values": {
+    "title": "Write onboarding docs",
+    "status": "open"
+  }
+}
