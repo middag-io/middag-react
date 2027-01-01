@@ -87,6 +87,12 @@ describe.each(ENGINES)("in %s", (engine, type) => {
     });
   }
 
+  /** Opens another page. What is on its way for the one before is cut, and WebKit calls it an error. */
+  async function open(address: string) {
+    await page.goto(address);
+    errors = [];
+  }
+
   beforeEach(async (test) => {
     if (!browser) return test.skip("this engine is not installed");
     context = await browser.newContext();
@@ -1200,7 +1206,7 @@ describe.each(ENGINES)("in %s", (engine, type) => {
         page.evaluate(() => window.inertiaHttp.getClient() === window.inertiaClient);
 
       beforeEach(async () => {
-        await page.goto(`${server.url}/i/groups`);
+        await open(`${server.url}/i/groups`);
         await seen("ARRIVED-LATE");
         await seen("ARRIVED-BELOW");
         await first().fill("good");
@@ -1248,7 +1254,7 @@ describe.each(ENGINES)("in %s", (engine, type) => {
         });
 
       beforeEach(async () => {
-        await page.goto(`${server.url}/i/both`);
+        await open(`${server.url}/i/both`);
         await settles(heading, "Both page");
       });
 
@@ -1273,7 +1279,7 @@ describe.each(ENGINES)("in %s", (engine, type) => {
     });
 
     it("asks for the text of another form when a save has the option of an instant visit", async () => {
-      await page.goto(`${server.url}/i/both`);
+      await open(`${server.url}/i/both`);
       await second().fill("mine");
       await first().fill("good");
       await page.evaluate(() => {
