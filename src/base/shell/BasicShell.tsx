@@ -375,7 +375,10 @@ export function BasicShell({
             )}
             {pageSubtitle && (
               <div className="text-muted-foreground type-body-sm min-w-0">
-                <TruncatedText data-slot="page-subtitle">{pageSubtitle}</TruncatedText>
+                {/* A block: `truncate` does not cut an inline element. */}
+                <TruncatedText className="block" data-slot="page-subtitle">
+                  {pageSubtitle}
+                </TruncatedText>
               </div>
             )}
           </div>

@@ -325,6 +325,16 @@ PAGES.tags = () =>
       },
     },
   ]);
+// A title and a subtitle that do not fit the header of a phone.
+PAGES.long = () => ({
+  ...contract("long", "Long page", []),
+  page: {
+    key: "long",
+    title: "Everything that the whole school has to do before the end of the term",
+    subtitle: "The tasks of every course, of every class and of every person, late ones first",
+  },
+});
+
 PAGES.slow = PAGES.other!;
 PAGES["slow-poll"] = PAGES.poll!;
 PAGES["silent-poll"] = PAGES.poll!;
