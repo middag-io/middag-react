@@ -39,6 +39,8 @@ import { useFocusAfterRemoval } from "@/base/hooks/useFocusAfterRemoval";
 import { useRemember } from "@/base/hooks/useRemember";
 import { EmptyPlaceholder } from "@/base/partials/EmptyPlaceholder";
 import { FilterBar } from "@/base/partials/FilterBar";
+import { useThemeOverrides } from "@/base/theme/theme-context";
+import type { TableOverrides } from "@/base/theme/theme-registry";
 import { buttonPropsForIntent, isDangerIntent } from "@/base/utils/action-intent";
 import { getIcon } from "@/base/utils/icons";
 import { renderLabel } from "@/i18n/render-label";
@@ -420,7 +422,7 @@ function useDebounce(value: string, delay: number): string {
 // Density toggle (compact / comfortable / spacious)
 // ---------------------------------------------------------------------------
 
-type DensityLevel = "compact" | "comfortable" | "spacious";
+type DensityLevel = TableOverrides["density"];
 const DENSITY_HEIGHTS: Record<DensityLevel, string> = {
   compact: "32px",
   comfortable: "40px",
@@ -582,6 +584,8 @@ export function DataTable<TData extends object>({
   onRowClick,
   rowHref,
   selectedRowKey,
+  density: askedDensity,
+  stripedRows,
   remember = false,
   rememberKey,
   clientSide = false,
@@ -630,11 +634,16 @@ export function DataTable<TData extends object>({
     remember,
   );
   const [isMobile, setIsMobile] = useState(false);
-  const [density, setDensity] = useRemember<DensityLevel>(
-    "comfortable",
+  const theme = useThemeOverrides();
+  // Null until the person chooses: what they choose wins over the page and the theme.
+  const [chosenDensity, setDensity] = useRemember<DensityLevel | null>(
+    null,
     `${rememberScope}:density`,
     remember,
   );
+
+  const density = chosenDensity ?? askedDensity ?? theme.table.density;
+  const striped = stripedRows ?? theme.table.stripedRows;
 
   // Sync controlled search prop
   useEffect(() => {
@@ -1323,6 +1332,7 @@ export function DataTable<TData extends object>({
                         className={cn(
                           "group/row duration-fast transition-[background]",
                           "hover:bg-sidebar-hover",
+                          striped && !row.getIsSelected() && "even:bg-muted/50",
                           open &&
                             "has-[[data-slot=row-open]:focus-visible]:outline-ring cursor-pointer has-[[data-slot=row-open]:focus-visible]:outline-2 has-[[data-slot=row-open]:focus-visible]:-outline-offset-2",
                           row.getIsSelected() && "bg-info-subtle",

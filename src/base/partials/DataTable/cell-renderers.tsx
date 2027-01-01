@@ -12,6 +12,7 @@ import { useMemo, type ReactElement } from "react";
 import { Cancel01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 
+import { useThemeOverrides } from "@/base/theme/theme-context";
 import { getIcon, hasIcon } from "@/base/utils/icons";
 import { formatTimestamp } from "@/base/utils/time";
 import { resolveTone, toneStyle, type KnownTone } from "@/base/utils/tone";
@@ -110,18 +111,26 @@ function resolveStatusTone(status: string, statusMap?: Record<string, string>): 
 // Cell renderers (CellRendererProps-compatible)
 // ---------------------------------------------------------------------------
 
+/** The pill of a state. The theme changes its style and its corner, and never its color. */
+function useStatusPill(tone: Parameters<typeof toneStyle>[0]): string {
+  const { badge } = useThemeOverrides();
+  const { pill, text } = toneStyle(tone);
+  return cn(
+    badge.rounded ? "rounded-round" : "rounded-small",
+    badge.variant === "outline"
+      ? ["border-border bg-background border py-px", text]
+      : ["py-0.5", pill],
+  );
+}
+
 export function StatusCell({ value, column }: CellRendererProps): ReactElement {
+  const pill = useStatusPill(resolveStatusTone(String(value), column.statusMap));
   if (value == null) return <span className="text-muted-foreground">&mdash;</span>;
-  const str = String(value);
-  const pillClass = toneStyle(resolveStatusTone(str, column.statusMap)).pill;
   return (
     <span
-      className={cn(
-        "rounded-round type-body-sm inline-flex items-center px-2 py-0.5 leading-none font-medium",
-        pillClass,
-      )}
+      className={cn("type-body-sm inline-flex items-center px-2 leading-none font-medium", pill)}
     >
-      {str}
+      {String(value)}
     </span>
   );
 }
@@ -189,16 +198,16 @@ export function LinkCell({ value, row, column }: CellRendererProps): ReactElemen
 
 export function RichStatusCell({ value }: CellRendererProps): ReactElement {
   const { t } = useTranslation();
+  const pill = useStatusPill((value as RichStatusValue | null | undefined)?.tone);
   if (value == null) return <span className="text-muted-foreground">&mdash;</span>;
 
   const data = value as RichStatusValue;
-  const pillClass = toneStyle(data.tone).pill;
 
   return (
     <span
       className={cn(
-        "rounded-round type-body-sm inline-flex items-center gap-1 px-2 py-0.5 leading-none font-medium",
-        pillClass,
+        "type-body-sm inline-flex items-center gap-1 px-2 leading-none font-medium",
+        pill,
       )}
     >
       {data.icon && hasIcon(data.icon) && (

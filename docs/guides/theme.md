@@ -321,8 +321,8 @@ The CSS of a theme is in [Custom Themes](#custom-themes).
 | `badge.rounded`     | `true`, `false`                                            | `true`                 | `Badge`                                       |
 | `button.size`       | `auto` (each place has its own), `default`, `sm`           | `auto`                 | `Button`                                      |
 | `tabs.variant`      | `auto` (each place has its own), `default`, `line`, `pill` | `auto`                 | `TabsList`, `SlidingTabsList`, the tabs block |
-| `table.density`     | `compact`, `comfortable`, `spacious`                       | `comfortable`          | Not yet                                       |
-| `table.stripedRows` | `true`, `false`                                            | `false`                | Not yet                                       |
+| `table.density`     | `compact`, `comfortable`, `spacious`                       | `comfortable`          | `DataTable`                                   |
+| `table.stripedRows` | `true`, `false`                                            | `false`                | `DataTable`                                   |
 | `card.bordered`     | `true`, `false`                                            | `true`                 | `Card`                                        |
 
 What wins, in this order:
@@ -336,6 +336,8 @@ What wins, in this order:
 - `badge.rounded` set to `false` gives the small corner of the theme.
 - `tabs.variant` changes the tabs. With `auto`, the tabs block has a line and a `TabsList` has the block. The small switch inside the date selector keeps its own.
 - `card.bordered` set to `false` takes the border from a card in light mode only: in dark mode the card and the page are almost the same color, and the border stays. Give the page a `--background` that is different from `--card`. The cards of a card grid keep the border, which shows the one under the pointer.
+- `table.density` is the height of the rows until the person chooses another one in the table, and that choice wins. The page can ask for its own with `density` and `stripedRows` on `DataTable`.
+- The pill of a state in a table follows `badge.variant` and `badge.rounded`. It is already soft with `default`.
 - The color of a state, the contrast and the focus are the same in every theme.
 
 A component of your own reads them with `useThemeOverrides()`, also outside a provider:
@@ -696,7 +698,7 @@ The DataTable component supports three density levels that control row height:
 | `comfortable` | `40px`     | Default — balanced readability and density          |
 | `spacious`    | `48px`     | Touch-friendly, accessibility, relaxed scanning     |
 
-The density toggle is built into the DataTable toolbar and cycles through these levels. The default is `comfortable`.
+The density toggle is built into the DataTable toolbar and sets one of these levels. Until the person uses it, the table has the `density` that the page asks for, or the one of the [theme](#register-a-theme): `comfortable` with no theme, `classic` or `middag`.
 
 ---
 
