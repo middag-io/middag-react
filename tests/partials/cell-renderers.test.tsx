@@ -15,7 +15,10 @@ import {
   StatusCell,
   TimestampCell,
 } from "@/base/partials/DataTable/cell-renderers";
+import { registerDefaultIcons } from "@/base/utils/register-default-icons";
 import { I18nProvider } from "@/i18n/I18nProvider";
+
+registerDefaultIcons();
 
 const column = { key: "progress" };
 
@@ -193,6 +196,30 @@ describe("LinkCell", () => {
 
 describe("RichStatusCell", () => {
   afterEach(() => cleanup());
+
+  it("draws the icon of the status, hidden from a screen reader", () => {
+    const value = { label: "Sent", tone: "success", icon: "check" };
+    render(<RichStatusCell value={value} row={{}} column={{ key: "s" }} />);
+    const icon = screen.getByText("Sent").querySelector("svg");
+    expect(icon?.getAttribute("aria-hidden")).toBe("true");
+  });
+
+  it("draws only the text with no icon, or with one that nobody registered", () => {
+    for (const icon of [undefined, "no-such-icon"]) {
+      const value = { label: "Sent", tone: "success", icon };
+      render(<RichStatusCell value={value} row={{}} column={{ key: "s" }} />);
+      expect(screen.getByText("Sent").querySelector("svg")).toBeNull();
+      cleanup();
+    }
+  });
+
+  it("draws the icon of a status inside a list of links", () => {
+    const value = [
+      { label: "Ada", href: "/a", status: { label: "Sent", tone: "info", icon: "check" } },
+    ];
+    render(<LinkStatusCell value={value} row={{}} column={{ key: "s" }} />);
+    expect(screen.getByText("Sent").querySelector("svg")).not.toBeNull();
+  });
 
   it("renders the label from a structured status value", () => {
     render(
