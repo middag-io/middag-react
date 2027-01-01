@@ -1,7 +1,5 @@
 /**
- * BasicShell logout wiring — the header user menu POSTs to the logout
- * endpoint. Canonical source is `auth.logoutUrl`; a top-level `logoutUrl` shared
- * prop is only a fallback, so when both are present `auth.logoutUrl` wins.
+ * BasicShell logout wiring — the header user menu POSTs to `auth.logoutUrl`.
  */
 
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -67,22 +65,13 @@ describe("BasicShell logout", () => {
     expect(mockRouter.post).toHaveBeenCalledWith("/auth/logout", { _token: "tok-123" });
   });
 
-  it("prefers auth.logoutUrl over a top-level logoutUrl fallback", () => {
-    renderShell({ logoutUrl: "/auth/logout" }, { logoutUrl: "/legacy/logout" });
+  it("does not read a logoutUrl loose in the props: there is no logout", () => {
+    renderShell({}, { logoutUrl: "/loose/logout" });
     openUserMenu();
 
-    fireEvent.click(screen.getByRole("menuitem", { name: "Sign out" }));
-
-    expect(mockRouter.post).toHaveBeenCalledWith("/auth/logout", { _token: "tok-123" });
-  });
-
-  it("falls back to a top-level logoutUrl when auth has none", () => {
-    renderShell({}, { logoutUrl: "/legacy/logout" });
-    openUserMenu();
-
-    fireEvent.click(screen.getByRole("menuitem", { name: "Sign out" }));
-
-    expect(mockRouter.post).toHaveBeenCalledWith("/legacy/logout", { _token: "tok-123" });
+    // The menu is open, so what is missing is the item.
+    expect(screen.getByRole("menu")).toBeTruthy();
+    expect(screen.queryByRole("menuitem", { name: "Sign out" })).toBeNull();
   });
 
   it("hides the sign-out item entirely when no logout URL is provided", () => {

@@ -1102,10 +1102,11 @@ describe.each(ENGINES)("in %s", (engine, type) => {
         expect(await here()).toEqual(STAYED);
         expect(await first().inputValue()).toBe("mine");
         expect(questions).toEqual([]);
-        // The one of Inertia has no connector in the middle to say it.
+        // The one of Inertia has no connector in the middle to say it. An update
+        // of the table that was on its way may end first.
         if (what !== "a part, by the router of Inertia")
-          expect(told).toEqual(["cancel", "interrupted"]);
-        else expect(told).not.toContain("success");
+          expect(told.slice(-2)).toEqual(["cancel", "interrupted"]);
+        expect(told).not.toContain("success");
       });
 
       it("opens the other page by itself when nothing is typed", async () => {
@@ -1132,6 +1133,45 @@ describe.each(ENGINES)("in %s", (engine, type) => {
       expect(await first().inputValue()).toBe("mine");
       expect(await neverReloaded()).toBe(true);
       expect(errors).toEqual([]);
+    });
+
+    describe("and Inertia loads two parts later, in the same turn", () => {
+      const isOriginal = () =>
+        page.evaluate(() => window.inertiaHttp.getClient() === window.inertiaClient);
+
+      beforeEach(async () => {
+        await page.goto(`${server.url}/i/groups`);
+        await seen("ARRIVED-LATE");
+        await seen("ARRIVED-BELOW");
+        await first().fill("good");
+      });
+
+      it("gives the client of Inertia back, and a save opens its page", async () => {
+        expect(await isOriginal()).toBe(true);
+        await page.getByRole("button", { name: "Save first" }).click();
+        await settles(heading, "List page");
+        expect(at()).toBe("/i");
+        expect(await isOriginal()).toBe(true);
+        expect(errors).toEqual([]);
+      });
+
+      it.each(["visit", "reload and visit"])(
+        "opens a link by the router of Inertia: %s",
+        async (how) => {
+          await page.evaluate((what) => {
+            if (what !== "visit") {
+              window.router.reload({ only: ["late"] });
+              window.inertiaRouter.reload({ only: ["below"] });
+            }
+            window.inertiaRouter.visit("/i/sent-on");
+          }, how);
+          await answer("Leave");
+          await settles(heading, "Other page");
+          expect(at()).toBe("/i/other");
+          expect(await isOriginal()).toBe(true);
+          expect(errors).toEqual([]);
+        },
+      );
     });
 
     describe("and a save begins inside the start of a reload", () => {

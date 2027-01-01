@@ -198,17 +198,12 @@ describe("@middag-io/ui-contracts", () => {
     expect(await check(FREE)).toMatchObject({ ok: true, problems: [] });
   });
 
-  it("exports a type and a zod schema for every $def, and the two legacy root names", async () => {
+  it("exports a type and a zod schema for every $def, each under one name", async () => {
     const result = await build(FREE);
     for (const name of Object.keys(result.defs)) {
       expect(result.files["schemas.ts"]).toContain(`export const ${name}Schema`);
     }
-    expect(result.files["schemas.ts"]).toContain(
-      "export const pageContractSchemaCore = PageContractSchema;",
-    );
-    expect(result.files["schemas.ts"]).toContain(
-      "export const fragmentSchemaCore = FragmentSchema;",
-    );
+    expect(result.files["schemas.ts"]).not.toContain("SchemaCore");
   });
 
   it("is copied verbatim into the engine and the public schema mirror", () => {

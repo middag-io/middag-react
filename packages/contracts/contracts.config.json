@@ -5,12 +5,6 @@
   "forbiddenIds": ["https://pro-docs.middag.io/"],
   "out": "src/generated",
   "producer": "middag-io/ui",
-  "aliases": {
-    "pageContractSchemaCore": "PageContract",
-    "fragmentSchemaCore": "Fragment",
-    "sharedPropsSchemaCore": "SharedProps",
-    "pagePropsSchemaCore": "PageProps"
-  },
   "openEnums": [
     "ActionIntent",
     "NotificationLevel",

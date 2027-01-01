@@ -25,9 +25,6 @@ import type {
 /** Breadcrumb — canonical (i18n-aware label, external flag). */
 export type Breadcrumb = WireBreadcrumb;
 
-/** Page-level action button — the canonical Action. */
-export type PageAction = Action;
-
 /**
  * The declared keys of `T`, without its index signature. `keyof` of a type
  * with `[k: string]: unknown` is just `string`, so a plain `Omit` over it
@@ -42,7 +39,7 @@ type OmitDeclared<T, K extends PropertyKey> = Pick<T, Exclude<DeclaredKeys<T>, K
   (string extends keyof T ? { [key: string]: unknown } : unknown);
 
 export type PageMeta = OmitDeclared<WirePageMeta, "actions"> & {
-  actions?: PageAction[];
+  actions?: Action[];
 };
 
 export type BlockDescriptor<TData = Record<string, unknown>> = Omit<
@@ -50,7 +47,7 @@ export type BlockDescriptor<TData = Record<string, unknown>> = Omit<
   "data" | "actions"
 > & {
   data: TData;
-  actions?: PageAction[];
+  actions?: Action[];
 };
 
 export type LayoutDescriptor = Omit<WireLayoutDescriptor, "regions"> & {

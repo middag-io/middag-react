@@ -115,7 +115,7 @@ When the text is undone, the page loads again by itself.
 
 It holds for the forms of the library, for `unsaved.save` and for what is sent by `router.post`, `put`, `patch` and `delete`. What it asks of your server, whatever it is:
 
-- **`auth.id`**, in the shared props, says who is signed in: a text that is always the same for one person. `auth: null` says that nobody is. A site that never sends `auth` still keeps the text, and the notice only offers to copy it.
+- **`auth.id`**, in the shared props, says who is signed in: a text that is always the same for one person. `auth: null` says that nobody is. A site that never sends `auth` still keeps the text, and the notice only offers to copy it. If the package of your host does not share `auth`, share it yourself: [the shape is here](custom.md).
 - **`csrfToken`**, if your server checks one, is the token of the session of now. Read it from the page when the request goes out, and not from a value that was kept when the form was drawn.
 - **Both come when they are asked for alone**, as the only props of a partial load.
 

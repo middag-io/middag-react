@@ -168,6 +168,16 @@ PAGES.guarded = (base) => {
   return contract("guarded", "Guarded page", content);
 };
 
+// And two parts that Inertia loads later by itself, each one in a request of its own.
+PAGES.groups = (base) => {
+  const page = PAGES.both!(base, 0) as ReturnType<typeof contract>;
+  return contract("groups", "Groups page", [
+    ...page.layout.regions.content,
+    metric("late", { deferred: true, meta: { lazyProp: "late" } }),
+    metric("below", { deferred: true, meta: { lazyProp: "below" } }),
+  ]);
+};
+
 PAGES.tabs = (base) => {
   const page = PAGES.pay!(base, 0) as ReturnType<typeof contract>;
   const [first, second, menu] = page.layout.regions.content;
@@ -338,6 +348,12 @@ function host(): Plugin {
       response.end();
       return;
     }
+    if (name === "sent-on") {
+      response.statusCode = 303;
+      response.setHeader("Location", `${base}/other`);
+      response.end();
+      return;
+    }
     if (name === "away") {
       response.statusCode = 303;
       response.setHeader("Location", elsewhere);
@@ -460,13 +476,18 @@ function host(): Plugin {
     const props = only
       ? { errors: {}, ...Object.fromEntries(only.split(",").map((k) => [k, LAZY[k] ?? shared[k]])) }
       : shared;
-    const later = !only && name === "" ? ["late"] : null;
+    const later = only ? null : ({ "": ["late"], groups: ["late", "below"] }[name] ?? null);
     const page = {
       component: "Page",
       props,
       url: request.url,
       ...(kind === "i"
-        ? { version, ...(later ? { deferredProps: { default: later } } : {}) }
+        ? {
+            version,
+            ...(later
+              ? { deferredProps: Object.fromEntries(later.map((one) => [one, [one]])) }
+              : {}),
+          }
         : later
           ? { later }
           : {}),

@@ -18,7 +18,6 @@ import "./tailwind.css";
 
 export type {
   Breadcrumb,
-  PageAction,
   PageMeta,
   BlockDescriptor,
   LayoutDescriptor,
@@ -39,10 +38,8 @@ export type { Emphasis, NavigationNode, NavigationTree } from "@/contracts/navig
 export type {
   // Action hierarchy
   ActionIntent,
-  ActionMethod,
   ActionConfirmation,
-  ActionBase,
-  ExecutableAction,
+  Action,
   ConditionalAction,
   // Entity reference
   EntityRef,
@@ -82,32 +79,8 @@ export type {
   FormCondition,
   FormFieldValidation,
   FormFieldDocumentMask,
-  FormFieldEntityOption,
   FieldPropsBase,
   OptionFieldProps,
-  SimpleFormField,
-  TextareaFormField,
-  NumericFormField,
-  SelectFormField,
-  MultiSelectFormField,
-  OtpFormField,
-  SliderFormField,
-  NativeSelectFormField,
-  BooleanFormField,
-  DateFormField,
-  DurationFormField,
-  FileFormField,
-  EntityPickerFormField,
-  RichtextTimeFormField,
-  AutocompleteFormField,
-  PhoneFormField,
-  DocumentFormField,
-  CurrencyFormField,
-  SlugFormField,
-  TagsFormField,
-  HiddenFormField,
-  StaticFormField,
-  HeaderFormField,
   FormFieldNode,
   FormSectionNode,
   FormGroupNode,
@@ -134,8 +107,6 @@ export type {
   // Tabs
   TabsBlockData,
   // Form: rating + date_range
-  RatingFormField,
-  DateRangeFormField,
   // Chart (free)
   ChartSeries,
   ChartBlockData,
