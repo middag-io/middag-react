@@ -141,7 +141,7 @@ function ActionCard({ item }: { item: ActionGridBlockData["items"][number] }): R
     <Card>
       <CardHeader>
         <div className="flex items-start gap-3">
-          <Badge variant="secondary" size="xl" radius="full" className="shrink-0">
+          <Badge defaultVariant="secondary" size="xl" radius="full" className="shrink-0">
             <HugeiconsIcon icon={Icon} className="icon-md" />
           </Badge>
           <div className="min-w-0">
