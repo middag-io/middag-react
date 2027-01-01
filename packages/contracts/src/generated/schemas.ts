@@ -7,9 +7,9 @@
  * Regenerate:  npm run gen:contracts
  * Drift gate:  npm run gen:contracts:check
  *
- * @source middag-io/middag-php-ui@v2.0.0-rc.16 schema/{page-contract.json,fragment.json,shared-props.json,page-props.json}
+ * @source middag-io/middag-php-ui@v2.0.0-rc.18 schema/{page-contract.json,fragment.json,shared-props.json,page-props.json}
  * @contract-version 2
- * @hash 82bd7e891dec7ffa
+ * @hash db3dfb9dc6380175
  */
 import { z } from "zod";
 import type { ConditionalAction, DenseTableBlockData, FormSectionNode, FormGroupNode, FormSchemaNode, DetailPanelSectionDef, DetailPanelBlockData, CardGridBlockData, Tab, TabsBlockData, ActionGridItem, ActionGridBlockData, BlockDescriptor, ActionTarget, Action, NavigationNode } from "./types.js";
@@ -261,12 +261,26 @@ export const FormFieldNodeSchema = z.union([z.object({
 }), z.object({
   "kind": z.literal("field"),
   "key": z.string(),
-  "component": z.enum(["date", "datetime"]),
+  "component": z.literal("date"),
   "props": z.intersection(FieldPropsBaseSchema, z.object({
-    "min": z.string().regex(new RegExp("^(?!0000)\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}(:\\d{2})?)?$")).optional(),
-    "max": z.string().regex(new RegExp("^(?!0000)\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}(:\\d{2})?)?$")).optional(),
+    "min": z.string().regex(new RegExp("^(?!0000)(?:[0-9]{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12][0-9]|3[01])|(?:0[469]|11)-(?:0[1-9]|[12][0-9]|30)|02-(?:0[1-9]|1[0-9]|2[0-8]))|(?:[0-9]{2}(?:0[48]|[2468][048]|[13579][26])|(?:[02468][048]|[13579][26])00)-02-29)$(?!\\n)")).optional(),
+    "max": z.string().regex(new RegExp("^(?!0000)(?:[0-9]{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12][0-9]|3[01])|(?:0[469]|11)-(?:0[1-9]|[12][0-9]|30)|02-(?:0[1-9]|1[0-9]|2[0-8]))|(?:[0-9]{2}(?:0[48]|[2468][048]|[13579][26])|(?:[02468][048]|[13579][26])00)-02-29)$(?!\\n)")).optional(),
+    "step": z.number().int().gte(1).optional(),
+  })),
+}), z.object({
+  "kind": z.literal("field"),
+  "key": z.string(),
+  "component": z.literal("datetime"),
+  "props": z.intersection(FieldPropsBaseSchema, z.object({
+    "min": z.string().regex(new RegExp("^(?!0000)(?:[0-9]{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12][0-9]|3[01])|(?:0[469]|11)-(?:0[1-9]|[12][0-9]|30)|02-(?:0[1-9]|1[0-9]|2[0-8]))|(?:[0-9]{2}(?:0[48]|[2468][048]|[13579][26])|(?:[02468][048]|[13579][26])00)-02-29)T(?:[01][0-9]|2[0-3]):[0-5][0-9](?::[0-5][0-9])?$(?!\\n)")).optional(),
+    "max": z.string().regex(new RegExp("^(?!0000)(?:[0-9]{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12][0-9]|3[01])|(?:0[469]|11)-(?:0[1-9]|[12][0-9]|30)|02-(?:0[1-9]|1[0-9]|2[0-8]))|(?:[0-9]{2}(?:0[48]|[2468][048]|[13579][26])|(?:[02468][048]|[13579][26])00)-02-29)T(?:[01][0-9]|2[0-3]):[0-5][0-9](?::[0-5][0-9])?$(?!\\n)")).optional(),
     "step": z.number().gt(0).optional(),
   })),
+}), z.object({
+  "kind": z.literal("field"),
+  "key": z.string(),
+  "component": z.enum(["richtext", "time"]),
+  "props": FieldPropsBaseSchema,
 }), z.object({
   "kind": z.literal("field"),
   "key": z.string(),
@@ -285,6 +299,11 @@ export const FormFieldNodeSchema = z.union([z.object({
     "maxFiles": z.number().int().optional(),
     "maxSize": z.number().int().optional(),
   })),
+}), z.object({
+  "kind": z.literal("field"),
+  "key": z.string(),
+  "component": z.literal("autocomplete"),
+  "props": OptionFieldPropsSchema,
 }), z.object({
   "kind": z.literal("field"),
   "key": z.string(),
@@ -367,16 +386,6 @@ export const FormFieldNodeSchema = z.union([z.object({
   "props": z.object({
     "label": LabelSchema,
   }),
-}), z.object({
-  "kind": z.literal("field"),
-  "key": z.string(),
-  "component": z.enum(["richtext", "time"]),
-  "props": FieldPropsBaseSchema,
-}), z.object({
-  "kind": z.literal("field"),
-  "key": z.string(),
-  "component": z.literal("autocomplete"),
-  "props": OptionFieldPropsSchema,
 })]);
 
 export const FormSectionNodeSchema: z.ZodType<FormSectionNode> = z.object({
