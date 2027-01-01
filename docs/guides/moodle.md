@@ -26,29 +26,45 @@ If your plugin uses a monorepo or workspace layout, install at the workspace roo
 
 ## Vite Config {#vite-config}
 
-Configure Vite to produce an AMD-compatible build and externalize Moodle core modules:
+Add Vite to the `ui/` directory:
+
+```bash
+npm install -D vite @vitejs/plugin-react
+```
+
+The build writes `dist/app.js`, an ES module, and `dist/app.css` in the plugin:
 
 ```ts
-// vite.config.ts
-import { defineConfig } from 'vite';
+// ui/vite.config.ts
 import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
 
 export default defineConfig({
     plugins: [react()],
+    base: './', // lazy chunks load from beside app.js, under any wwwroot
     build: {
+        outDir: '../dist',
+        emptyOutDir: true,
+        cssCodeSplit: false,
         rollupOptions: {
-            external: [
-                'core/ajax',
-                'core/notification',
-                'core/str',
-            ],
+            input: 'src/main.tsx',
+            output: {
+                // Moodle pages have RequireJS: hide its global `define` from the bundle.
+                banner: 'var define;',
+                entryFileNames: 'app.js',
+                chunkFileNames: '[name]-[hash].js',
+                assetFileNames: (asset) =>
+                    asset.names.some((name) => name.endsWith('.css')) ? 'app.css' : '[name]-[hash][extname]',
+            },
         },
     },
 });
 ```
 
+The adapter calls the AMD module `local_yourplugin/inertia_app` on the page, and your module loads those two files: copy [the one of the boilerplate](https://github.com/middag-io/moodle-local_middagboilerplate/blob/main/amd/src/inertia_app.js), with its build in `amd/build/`.
+
 ::: info Moodle AMD modules
-Moodle core JS modules (`core/ajax`, `core/str`, etc.) are loaded by Moodle's RequireJS runtime. Mark them as external so Vite does not bundle them.
+The bundle is not an AMD module: it cannot `import` `core/str` and the others. Ask RequireJS for them with `window.require`, as the entry point below does.
 :::
 
 ## Entry Point {#entry-point}
@@ -56,7 +72,7 @@ Moodle core JS modules (`core/ajax`, `core/str`, etc.) are loaded by Moodle's Re
 Create your app entry point. Call `registerDefaults()` to populate registries, then set up the Moodle string resolver for i18n:
 
 ```tsx
-// main.tsx
+// ui/src/main.tsx
 import { ContractPage, registerDefaults } from '@middag-io/react';
 import { I18nProvider } from '@middag-io/react';
 import { connect } from '@middag-io/react-inertia/moodle';
@@ -65,11 +81,17 @@ import '@middag-io/react/style.css';
 registerDefaults();
 connect(); // before createInertiaApp()
 
-// Moodle string resolver via core/str
-const moodleResolver = async (key: string, component?: string) => {
-    const { get_string } = await import('core/str');
-    return get_string(key, component || 'local_yourplugin');
-};
+declare global {
+    interface Window {
+        require: (modules: string[], done: (...loaded: any[]) => void, fail: (error: unknown) => void) => void;
+    }
+}
+
+// Moodle strings come from core/str, which RequireJS loads
+const moodleResolver = (key: string, component: string) =>
+    new Promise<string>((resolve, reject) => {
+        window.require(['core/str'], (str) => str.get_string(key, component).then(resolve, reject), reject);
+    });
 
 export function MoodlePage({ contract, help }) {
     return (
@@ -80,7 +102,7 @@ export function MoodlePage({ contract, help }) {
 }
 ```
 
-`MoodlePage` is rendered inside `<InertiaProvider>`, in the `setup` of `createInertiaApp()`. The whole entry file is in [The Connector](/guides/transport#inertia).
+`MoodlePage` is rendered inside `<InertiaProvider>`, in the `setup` of `createInertiaApp()`. The whole entry file is in [The Connector](/guides/transport#inertia). The mount element of Moodle has the id `app`, unless your composition root sets another `InertiaConfiguration::$appId` (the boilerplate sets `middag-app`): give the same one to `createInertiaApp({ id })`.
 
 ::: tip Pre-loaded strings
 For performance, pre-load frequently used strings via Inertia shared props (`theme.strings`). The async resolver is a fallback for keys not included in the initial payload.

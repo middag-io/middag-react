@@ -22,25 +22,39 @@ The `@rc` is needed [while 2.0.0 is not stable](/getting-started#release-candida
 
 ## Vite Config {#vite-config}
 
-Configure Vite to output a manifest for WordPress asset enqueuing:
+Add Vite to the `ui/` directory:
+
+```bash
+npm install -D vite @vitejs/plugin-react
+```
+
+WordPress loads a classic script, so the build is one IIFE file, `assets/dist/app.js`, with `assets/dist/style.css`:
 
 ```ts
-// vite.config.ts
-import { defineConfig } from 'vite';
+// ui/vite.config.ts
 import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
 
 export default defineConfig({
     plugins: [react()],
+    base: './', // files beside style.css load from the plugin, not from the root of the site
     build: {
         outDir: '../assets/dist',
-        manifest: true,
+        emptyOutDir: true,
+        cssCodeSplit: false,
+        rollupOptions: {
+            input: 'src/main.tsx',
+            output: {
+                format: 'iife',
+                inlineDynamicImports: true,
+                entryFileNames: 'app.js',
+                assetFileNames: (asset) =>
+                    asset.names.some((name) => name.endsWith('.css')) ? 'style.css' : '[name]-[hash][extname]',
+            },
+        },
     },
 });
 ```
-
-::: tip Asset enqueuing
-Use the Vite manifest (`manifest.json`) to resolve hashed filenames when calling `wp_enqueue_script()` and `wp_enqueue_style()` in PHP.
-:::
 
 ::: tip Load order
 Enqueue the stylesheet from `admin_enqueue_scripts`: WordPress prints it after the core admin CSS, so host class rules lose to the library inside `.middag-root`. Core form rules such as `input[type="text"]` have a higher specificity and still apply. See [Host CSS isolation](/guides/theme#host-css-isolation).
@@ -48,21 +62,24 @@ Enqueue the stylesheet from `admin_enqueue_scripts`: WordPress prints it after t
 
 ## Entry Point {#entry-point}
 
-Create your app entry point. WordPress plugins typically build as IIFE (single JS file) via `wp_enqueue_script()`. Use **selective registration** instead of `registerDefaults()` to avoid bundling heavy dependencies.
+Create your app entry point. Use **selective registration** instead of `registerDefaults()` to avoid bundling heavy dependencies.
 
 ```tsx
-// main.tsx
+// ui/src/main.tsx
 import '@middag-io/react/style.css';
 import './theme.css';  // Token overrides of your plugin
 import { connect, InertiaProvider } from '@middag-io/react-inertia/wordpress';
 
+import { createInertiaApp } from '@inertiajs/react';
+import { createRoot } from 'react-dom/client';
+import type { PageContract } from '@middag-io/react';
+
 import {
-  ContractPage, I18nProvider,
+  ContractPage, I18nProvider, ProgressProvider,
   registerShell, registerLayout, registerBlock,
   ImmersiveShell, StackLayout, SidebarLayout, DashboardLayout,
   DenseTableBlock, MetricCardBlock, EmptyStateBlock,
   FormPanelBlock, DetailPanelBlock, ActivityTimelineBlock,
-  TabbedPanelBlock, WorkflowProgressBlock,
 } from '@middag-io/react';
 
 // Selective registration -- only blocks this plugin uses
@@ -76,22 +93,40 @@ registerBlock('empty_state', EmptyStateBlock);
 registerBlock('form_panel', FormPanelBlock);
 registerBlock('detail_panel', DetailPanelBlock);
 registerBlock('activity_timeline', ActivityTimelineBlock);
-registerBlock('tabbed_panel', TabbedPanelBlock);
-registerBlock('workflow_progress', WorkflowProgressBlock);
 
 // WordPress i18n resolver
+declare const wp: { i18n: { __: (text: string, domain: string) => string } };
+
 const wpResolver = async (key: string) => {
     return wp.i18n.__(key, 'your-plugin-textdomain');
 };
 
+// Every page of this plugin draws the contract it gets
+function Page({ contract }: { contract: PageContract }) {
+    return <ContractPage contract={contract} />;
+}
+
 connect(); // before createInertiaApp(): see /guides/transport#inertia
 
-// Render (inside <App> of Inertia)
-<InertiaProvider>
-    <I18nProvider asyncResolver={wpResolver}>
-        <ContractPage contract={contract} />
-    </I18nProvider>
-</InertiaProvider>
+createInertiaApp({
+    id: 'your-plugin-app', // the adapter mounts on `<component name>-app`
+    resolve: () => Page,
+    setup({ el, App, props }) {
+        createRoot(el).render(
+            <ProgressProvider>
+                <App {...props}>
+                    {({ Component, props: pageProps, key }) => (
+                        <InertiaProvider>
+                            <I18nProvider asyncResolver={wpResolver}>
+                                <Component key={key} {...pageProps} />
+                            </I18nProvider>
+                        </InertiaProvider>
+                    )}
+                </App>
+            </ProgressProvider>,
+        );
+    },
+});
 ```
 
 ::: info wp.i18n
@@ -106,32 +141,6 @@ The Community engine exports `BasicShell` and `ImmersiveShell` (used above). The
 `registerDefaults()` registers all blocks including lazy-loaded ones that pull in large dependencies. With `inlineDynamicImports: true` (required for WordPress enqueue), these get inlined into the bundle even if unused. Use selective registration to keep the bundle lean.
 
 The same holds for the lazy form fields (`date`, `phone`, `document`, `date_range` and `richtext`, which carries the Lexical editor): they are inlined into the IIFE bundle whenever `FormField` is in the build graph, that is, when you register `form_panel` or use a component that imports it, such as the inline editable panel. A build that never reaches `FormField` does not carry them.
-:::
-
-### Vite IIFE config
-
-```ts
-// vite.config.ts
-import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
-
-export default defineConfig({
-    plugins: [react()],
-    build: {
-        outDir: '../assets/dist',
-        rollupOptions: {
-            output: {
-                format: 'iife',
-                entryFileNames: 'app.js',
-                inlineDynamicImports: true,
-            },
-        },
-    },
-});
-```
-
-::: tip Asset enqueuing
-With IIFE output, enqueue the single `app.js` file directly — no manifest needed.
 :::
 
 ## WP Admin Chrome {#wp-admin-chrome}
@@ -215,7 +224,7 @@ protected function wire(): void
         }
 
         $assets = plugin_dir_url(self::plugin()->pluginFile) . 'assets/dist/';
-        wp_enqueue_script(self::COMPONENT, $assets . 'app.js', [], '1.0.0', true);
+        wp_enqueue_script(self::COMPONENT, $assets . 'app.js', ['wp-i18n'], '1.0.0', true);
         wp_enqueue_style(self::COMPONENT, $assets . 'style.css', [], '1.0.0');
     });
 }
