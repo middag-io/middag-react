@@ -2,8 +2,8 @@
  * TabsBlock — composite block that organizes inner blocks into tabs.
  *
  * Each tab contains an array of BlockDescriptors rendered via the block registry.
- * Uses ReUI Tabs with line variant + MIDDAG-specific styling (2px primary underline,
- * active font-weight 500).
+ * Uses ReUI Tabs, with a line (2px, primary) unless the theme has another variant;
+ * the active tab has font-weight 500.
  *
  * A tab is drawn when it is opened for the first time, and stays while another one
  * is open: hidden, out of the reach of the keyboard, and with what was typed in it.
@@ -24,6 +24,7 @@ import { HiddenPart } from "@/base/context/HiddenPart";
 import { UnsavedScope } from "@/base/context/UnsavedScope";
 import { NavErrorBoundary } from "@/base/partials/NavErrorBoundary";
 import { SlidingTabsList } from "@/base/partials/SlidingTabsList";
+import { useThemeOverrides } from "@/base/theme/theme-context";
 import type { TabsBlockData } from "@/contracts/block-data";
 import type { BlockDescriptor } from "@/contracts/page-contract";
 import { isLazyBlock, LazyBlock } from "@/engine/LazyBlock";
@@ -32,6 +33,7 @@ import type { BlockProps } from "@/engine/registries";
 import { renderLabel } from "@/i18n/render-label";
 import { useTranslation } from "@/i18n/useTranslation";
 import { onUnsavedChange, type UnsavedHolder } from "@/lib/unsaved";
+import { cn } from "@/lib/utils";
 import { Tabs, TabsContent, TabsTrigger } from "@/primitives/reui/tabs";
 
 function UnknownBlock({ type }: { type: string }): ReactElement {
@@ -101,6 +103,9 @@ function UnsavedMark({ scope }: { scope: Set<UnsavedHolder> }): ReactElement | n
 export function TabsBlock({ block }: BlockProps<TabsBlockData>): ReactElement {
   const { t } = useTranslation();
   const { tabs, defaultTab } = block.data;
+  const theme = useThemeOverrides().tabs;
+  const variant = theme.variant === "auto" ? "line" : theme.variant;
+  const line = variant === "line";
   const [open, setOpen] = useState(defaultTab ?? tabs[0]?.id);
   const [opened, setOpened] = useState(() => new Set([open]));
   const [scopes] = useState(() => new Map<string, Set<UnsavedHolder>>());
@@ -124,16 +129,20 @@ export function TabsBlock({ block }: BlockProps<TabsBlockData>): ReactElement {
       className="w-full"
     >
       <SlidingTabsList
-        variant="line"
-        className="border-border w-full justify-start border-b"
-        indicatorClassName="bg-(--text-color-primary)"
+        variant={variant}
+        className={cn(line && "border-border w-full justify-start border-b")}
+        indicatorClassName={line ? "bg-(--text-color-primary)" : undefined}
       >
         {tabs.map((tab) => (
           <TabsTrigger
             key={tab.id}
             value={tab.id}
             disabled={tab.disabled ?? false}
-            className="data-[state=active]:text-primary type-body disabled:opacity-disabled px-4 py-3 disabled:pointer-events-none data-[state=active]:font-medium data-[state=active]:after:bg-(--text-color-primary)"
+            className={cn(
+              "type-body disabled:opacity-disabled px-4 disabled:pointer-events-none data-[state=active]:font-medium",
+              line &&
+                "data-[state=active]:text-primary py-3 data-[state=active]:after:bg-(--text-color-primary)",
+            )}
           >
             {renderLabel(tab.label, t)}
             <UnsavedMark scope={scopeOf(tab.id)} />

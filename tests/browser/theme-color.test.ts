@@ -28,9 +28,10 @@ import { I18nProvider } from "../../src/i18n/I18nProvider";
 import { Badge } from "../../src/primitives/reui/badge";
 import { Button } from "../../src/primitives/reui/button";
 import { Calendar } from "../../src/primitives/reui/calendar";
+import { Card } from "../../src/primitives/reui/card";
 import { RadioGroup, RadioGroupItem } from "../../src/primitives/reui/radio-group";
 import { Switch } from "../../src/primitives/reui/switch";
-import { Tabs, TabsTrigger } from "../../src/primitives/reui/tabs";
+import { Tabs, TabsList, TabsTrigger } from "../../src/primitives/reui/tabs";
 
 // There is no page around the components here.
 vi.mock("../../src/lib/transport-react", async (original) => ({
@@ -103,7 +104,7 @@ const CONTENT = [
     ),
   )}</div>`,
   // Where the line of the active tab is drawn: its place is measured in the browser.
-  `<div class="bg-card"><i id="line" class="block h-0.5 w-8 ${classIn(TABS, /indicatorClassName="([^"]+)"/)}"></i></div>`,
+  `<div class="bg-card"><i id="line" class="block h-0.5 w-8 ${classIn(TABS, /indicatorClassName=\{line \? "([^"]+)"/)}"></i></div>`,
   `<div id="table">${html(
     createElement(DataTable<Row>, {
       columns: [
@@ -578,6 +579,56 @@ describe.each([
       });
       return (await look("#probe")).ratio;
     }
+  });
+
+  it("reads a tab in a pill, and keeps the border of a card only where it is needed", async (ctx) => {
+    if (!browser) return ctx.skip();
+    registerTheme({ id: "round", tabs: { variant: "pill" }, card: { bordered: false } });
+    const markup = html(
+      createElement(
+        MIDDAGThemeProvider,
+        { theme: "round", children: null },
+        createElement(
+          Tabs,
+          { key: "tabs", defaultValue: "a" },
+          createElement(
+            TabsList,
+            null,
+            createElement(TabsTrigger, { value: "a", id: "pill-on" }, "On"),
+            createElement(TabsTrigger, { value: "b", id: "pill-off" }, "Off"),
+          ),
+        ),
+        createElement(Card, { key: "card", id: "flat-card" }, "Card"),
+      ),
+    );
+    await open({ isolated: true });
+    await page.evaluate((added) => {
+      document.querySelector(".middag-root > div")!.insertAdjacentHTML("beforeend", added);
+    }, markup);
+    const wrong: string[] = [];
+    for (const theme of THEMES)
+      for (const dark of [false, true]) {
+        await change({ theme, on: "root", dark });
+        const where = `${theme} ${dark ? "dark" : "light"}`;
+        for (const state of ["rest", "hover"] as const)
+          for (const tab of ["#pill-on", "#pill-off"]) {
+            const { ratio } = await lookIn(state, tab);
+            if (ratio < 4.5) wrong.push(`${where} ${tab} ${state}: ${ratio.toFixed(2)}`);
+          }
+        const seen = await page.evaluate(() => {
+          const card = getComputedStyle(document.getElementById("flat-card")!);
+          const tab = document.getElementById("pill-on")!.getBoundingClientRect();
+          return {
+            border: card.borderTopColor,
+            width: card.borderTopWidth,
+            touch: tab.height >= 24,
+          };
+        });
+        const clear = /^(transparent|rgba\(.*, 0\))$/.test(seen.border);
+        if (clear === dark || seen.width !== "1px" || !seen.touch)
+          wrong.push(`${where} ${JSON.stringify(seen)}`);
+      }
+    expect(wrong).toEqual([]);
   });
 
   it("leaves the host alone when its class has theme- in it, and follows a registered theme", async (ctx) => {

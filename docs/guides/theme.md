@@ -313,17 +313,17 @@ The CSS of a theme is in [Custom Themes](#custom-themes).
 
 ### The variations
 
-| Variation           | Values                                           | `classic` and `middag` | Read by           |
-| ------------------- | ------------------------------------------------ | ---------------------- | ----------------- |
-| `sidebar.width`     | any CSS length                                   | `16rem`                | `SidebarProvider` |
-| `sidebar.icon`      | any CSS length                                   | `3rem`                 | `SidebarProvider` |
-| `badge.variant`     | `default`, `outline`, `soft`                     | `default`              | `Badge`           |
-| `badge.rounded`     | `true`, `false`                                  | `true`                 | `Badge`           |
-| `button.size`       | `auto` (each place has its own), `default`, `sm` | `auto`                 | `Button`          |
-| `tabs.variant`      | `default`, `line`, `pill`                        | `line`                 | Not yet           |
-| `table.density`     | `compact`, `comfortable`, `spacious`             | `comfortable`          | Not yet           |
-| `table.stripedRows` | `true`, `false`                                  | `false`                | Not yet           |
-| `card.bordered`     | `true`, `false`                                  | `true`                 | Not yet           |
+| Variation           | Values                                                     | `classic` and `middag` | Read by                                       |
+| ------------------- | ---------------------------------------------------------- | ---------------------- | --------------------------------------------- |
+| `sidebar.width`     | any CSS length                                             | `16rem`                | `SidebarProvider`                             |
+| `sidebar.icon`      | any CSS length                                             | `3rem`                 | `SidebarProvider`                             |
+| `badge.variant`     | `default`, `outline`, `soft`                               | `default`              | `Badge`                                       |
+| `badge.rounded`     | `true`, `false`                                            | `true`                 | `Badge`                                       |
+| `button.size`       | `auto` (each place has its own), `default`, `sm`           | `auto`                 | `Button`                                      |
+| `tabs.variant`      | `auto` (each place has its own), `default`, `line`, `pill` | `auto`                 | `TabsList`, `SlidingTabsList`, the tabs block |
+| `table.density`     | `compact`, `comfortable`, `spacious`                       | `comfortable`          | Not yet                                       |
+| `table.stripedRows` | `true`, `false`                                            | `false`                | Not yet                                       |
+| `card.bordered`     | `true`, `false`                                            | `true`                 | `Card`                                        |
 
 What wins, in this order:
 
@@ -334,6 +334,8 @@ What wins, in this order:
 - `button.size` changes the buttons with text. A button with only an icon, and the smallest ones (`xs`), ask for their size and keep it.
 - `badge.variant` keeps the tone and changes the style: with `outline`, a `success` badge is `success-outline`, and with `soft` it is `success-light`.
 - `badge.rounded` set to `false` gives the small corner of the theme.
+- `tabs.variant` changes the tabs. With `auto`, the tabs block has a line and a `TabsList` has the block. The small switch inside the date selector keeps its own.
+- `card.bordered` set to `false` takes the border from a card in light mode only: in dark mode the card and the page are almost the same color, and the border stays. Give the page a `--background` that is different from `--card`. The cards of a card grid keep the border, which shows the one under the pointer.
 - The color of a state, the contrast and the focus are the same in every theme.
 
 A component of your own reads them with `useThemeOverrides()`, also outside a provider:

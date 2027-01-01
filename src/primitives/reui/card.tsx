@@ -1,13 +1,23 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
+import { useThemeOverrides } from "@/base/theme/theme-context";
 
-function Card({ className, ...props }: React.ComponentProps<"div">) {
+function Card({
+  className,
+  bordered,
+  ...props
+}: React.ComponentProps<"div"> & {
+  /** Without it, the theme says. In dark mode a card always has its border. */
+  bordered?: boolean;
+}) {
+  const { card } = useThemeOverrides();
   return (
     <div
       data-slot="card"
       className={cn(
         "flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm",
+        !(bordered ?? card.bordered) && "border-transparent dark:border-border",
         className,
       )}
       {...props}

@@ -587,6 +587,7 @@ function DateSelectorFilterToggle({
       className={className}
     >
       <TabsList
+        variant="default"
         className={cn(
           "bg-muted/80",
           isDisabled && "pointer-events-none opacity-50",
@@ -682,7 +683,7 @@ function DateSelectorPeriodTabs({
           }
         }}
       >
-        <TabsList>
+        <TabsList variant="default">
           {filteredTabs.map((tab) => (
             <TabsTrigger
               key={tab.value}

@@ -314,7 +314,7 @@
             },
             "Card": {
               "kind": "function",
-              "signature": "({ className, ...props }: React.ComponentProps<\"div\">): import(\"node_modules/@types/react/jsx-runtime\").JSX.Element"
+              "signature": "({ className, bordered, ...props }: React.ComponentProps<\"div\"> & { bordered?: boolean; }): import(\"node_modules/@types/react/jsx-runtime\").JSX.Element"
             },
             "CardAction": {
               "kind": "function",
@@ -1626,11 +1626,11 @@
             },
             "SlidingTabsList": {
               "kind": "function",
-              "signature": "({ variant, className, indicatorClassName, children, ...props }: SlidingTabsListProps): ReactElement"
+              "signature": "({ variant: asked, defaultVariant, className, indicatorClassName, children, ...props }: SlidingTabsListProps): ReactElement"
             },
             "SlidingTabsListProps": {
               "kind": "type",
-              "signature": "import(\"node_modules/@radix-ui/react-tabs/dist/index\").TabsListProps & import(\"node_modules/@types/react/index\").RefAttributes<HTMLDivElement> & import(\"node_modules/class-variance-authority/dist/index\").VariantProps<(props?: ({ variant?: \"default\" | \"line\" | null | undefined; } & import(\"node_modules/class-variance-authority/dist/types\").ClassProp) | undefined) => string> & { indicatorClassName?: string; }"
+              "signature": "import(\"node_modules/@radix-ui/react-tabs/dist/index\").TabsListProps & import(\"node_modules/@types/react/index\").RefAttributes<HTMLDivElement> & import(\"node_modules/class-variance-authority/dist/index\").VariantProps<(props?: ({ variant?: \"default\" | \"line\" | \"pill\" | null | undefined; } & import(\"node_modules/class-variance-authority/dist/types\").ClassProp) | undefined) => string> & { defaultVariant?: import(\"node_modules/class-variance-authority/dist/index\").VariantProps<(props?: ({ variant?: \"default\" | \"line\" | \"pill\" | null | undefined; } & import(\"node_modules/class-variance-authority/dist/types\").ClassProp) | undefined) => string>[\"variant\"]; } & { indicatorClassName?: string; }"
             },
             "Spinner": {
               "kind": "function",
@@ -1742,7 +1742,7 @@
             },
             "TabsOverrides": {
               "kind": "interface",
-              "signature": "variant: \"default\" | \"line\" | \"pill\""
+              "signature": "variant: \"default\" | \"line\" | \"auto\" | \"pill\""
             },
             "Textarea": {
               "kind": "function",
@@ -2266,7 +2266,7 @@
             },
             "TabsOverrides": {
               "kind": "interface",
-              "signature": "variant: \"default\" | \"line\" | \"pill\""
+              "signature": "variant: \"default\" | \"line\" | \"auto\" | \"pill\""
             },
             "THEME_IDS": {
               "kind": "const",
@@ -2618,7 +2618,7 @@
           "exports": {
             "Card": {
               "kind": "function",
-              "signature": "({ className, ...props }: React.ComponentProps<\"div\">): import(\"node_modules/@types/react/jsx-runtime\").JSX.Element"
+              "signature": "({ className, bordered, ...props }: React.ComponentProps<\"div\"> & { bordered?: boolean; }): import(\"node_modules/@types/react/jsx-runtime\").JSX.Element"
             },
             "CardAction": {
               "kind": "function",
@@ -3683,7 +3683,7 @@
             },
             "Card": {
               "kind": "function",
-              "signature": "({ className, ...props }: React.ComponentProps<\"div\">): import(\"node_modules/@types/react/jsx-runtime\").JSX.Element"
+              "signature": "({ className, bordered, ...props }: React.ComponentProps<\"div\"> & { bordered?: boolean; }): import(\"node_modules/@types/react/jsx-runtime\").JSX.Element"
             },
             "CardAction": {
               "kind": "function",
@@ -4864,11 +4864,11 @@
             },
             "TabsList": {
               "kind": "function",
-              "signature": "({ className, variant, ...props }: React.ComponentProps<typeof TabsPrimitive.List> & VariantProps<typeof tabsListVariants>): import(\"node_modules/@types/react/jsx-runtime\").JSX.Element"
+              "signature": "({ className, variant: asked, defaultVariant, ...props }: React.ComponentProps<typeof TabsPrimitive.List> & VariantProps<typeof tabsListVariants> & { defaultVariant?: VariantProps<typeof tabsListVariants>[\"variant\"]; }): import(\"node_modules/@types/react/jsx-runtime\").JSX.Element"
             },
             "tabsListVariants": {
               "kind": "const",
-              "signature": "(props?: ({ variant?: \"default\" | \"line\" | null | undefined; } & import(\"node_modules/class-variance-authority/dist/types\").ClassProp) | undefined): string"
+              "signature": "(props?: ({ variant?: \"default\" | \"line\" | \"pill\" | null | undefined; } & import(\"node_modules/class-variance-authority/dist/types\").ClassProp) | undefined): string"
             },
             "TabsTrigger": {
               "kind": "function",

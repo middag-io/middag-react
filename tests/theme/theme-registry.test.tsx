@@ -238,7 +238,7 @@ describe("the sidebar", () => {
 
 describe("every variation", () => {
   /** Declared, and no component reads it yet. Take a line away with the component that reads it. */
-  const NOT_READ_YET = ["tabs.variant", "table.density", "table.stripedRows", "card.bordered"];
+  const NOT_READ_YET = ["table.density", "table.stripedRows"];
   const variations = Object.entries(getThemeOverrides("classic")).flatMap(([group, values]) =>
     typeof values === "string" ? [] : Object.keys(values).map((key) => [group, key] as const),
   );
