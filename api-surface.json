@@ -112,6 +112,10 @@
               "kind": "type",
               "signature": "(string & {}) | \"info\" | \"success\" | \"warning\" | \"danger\" | \"primary\" | \"secondary\" | \"link\" | \"ghost\""
             },
+            "ActionTarget": {
+              "kind": "type",
+              "signature": "{ kind: \"link\"; href: string; external?: true; } | { kind: \"request\"; endpoint: string; method: HttpMethod; } | { kind: \"panel\"; size?: Size; entity?: { type: string; id: string | number; }; endpoint?: string; submitEndpoint?: string; submitMethod?: \"post\" | \"put\" | \"patch\"; } | { kind: \"modal\"; blocks: BlockDescriptor[]; title?: Label; size?: Size; }"
+            },
             "ActivityTimelineBlock": {
               "kind": "function",
               "signature": "({ block, }: BlockProps<ActivityTimelineBlockData>): ReactElement"
@@ -302,7 +306,7 @@
             },
             "buttonVariants": {
               "kind": "const",
-              "signature": "(props?: ({ variant?: \"secondary\" | \"link\" | \"ghost\" | \"default\" | \"outline\" | \"destructive\" | null | undefined; size?: \"icon\" | \"xs\" | \"sm\" | \"lg\" | \"default\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null | undefined; } & import(\"node_modules/class-variance-authority/dist/types\").ClassProp) | undefined): string"
+              "signature": "(props?: ({ variant?: \"secondary\" | \"link\" | \"ghost\" | \"default\" | \"outline\" | \"destructive\" | null | undefined; size?: \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"default\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null | undefined; } & import(\"node_modules/class-variance-authority/dist/types\").ClassProp) | undefined): string"
             },
             "Can": {
               "kind": "function",
@@ -1000,6 +1004,10 @@
               "kind": "function",
               "signature": "({ value }: CellRendererProps): ReactElement"
             },
+            "HttpMethod": {
+              "kind": "type",
+              "signature": "\"get\" | \"post\" | \"put\" | \"patch\" | \"delete\""
+            },
             "i18n": {
               "kind": "const",
               "signature": "I18nInstance"
@@ -1154,7 +1162,7 @@
             },
             "LoadingButtonProps": {
               "kind": "type",
-              "signature": "import(\"node_modules/@types/react/index\").ClassAttributes<HTMLButtonElement> & import(\"node_modules/@types/react/index\").ButtonHTMLAttributes<HTMLButtonElement> & import(\"node_modules/class-variance-authority/dist/index\").VariantProps<(props?: ({ variant?: \"secondary\" | \"link\" | \"ghost\" | \"default\" | \"outline\" | \"destructive\" | null | undefined; size?: \"icon\" | \"xs\" | \"sm\" | \"lg\" | \"default\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null | undefined; } & import(\"node_modules/class-variance-authority/dist/types\").ClassProp) | undefined) => string> & { asChild?: boolean; } & { loading?: boolean; loadingText?: ReactNode; }"
+              "signature": "import(\"node_modules/@types/react/index\").ClassAttributes<HTMLButtonElement> & import(\"node_modules/@types/react/index\").ButtonHTMLAttributes<HTMLButtonElement> & import(\"node_modules/class-variance-authority/dist/index\").VariantProps<(props?: ({ variant?: \"secondary\" | \"link\" | \"ghost\" | \"default\" | \"outline\" | \"destructive\" | null | undefined; size?: \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"default\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null | undefined; } & import(\"node_modules/class-variance-authority/dist/types\").ClassProp) | undefined) => string> & { asChild?: boolean; } & { loading?: boolean; loadingText?: ReactNode; }"
             },
             "LogSeverity": {
               "kind": "type",
@@ -2539,7 +2547,7 @@
             },
             "buttonVariants": {
               "kind": "const",
-              "signature": "(props?: ({ variant?: \"secondary\" | \"link\" | \"ghost\" | \"default\" | \"outline\" | \"destructive\" | null | undefined; size?: \"icon\" | \"xs\" | \"sm\" | \"lg\" | \"default\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null | undefined; } & import(\"node_modules/class-variance-authority/dist/types\").ClassProp) | undefined): string"
+              "signature": "(props?: ({ variant?: \"secondary\" | \"link\" | \"ghost\" | \"default\" | \"outline\" | \"destructive\" | null | undefined; size?: \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"default\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null | undefined; } & import(\"node_modules/class-variance-authority/dist/types\").ClassProp) | undefined): string"
             }
           }
         },
@@ -3643,7 +3651,7 @@
             },
             "buttonVariants": {
               "kind": "const",
-              "signature": "(props?: ({ variant?: \"secondary\" | \"link\" | \"ghost\" | \"default\" | \"outline\" | \"destructive\" | null | undefined; size?: \"icon\" | \"xs\" | \"sm\" | \"lg\" | \"default\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null | undefined; } & import(\"node_modules/class-variance-authority/dist/types\").ClassProp) | undefined): string"
+              "signature": "(props?: ({ variant?: \"secondary\" | \"link\" | \"ghost\" | \"default\" | \"outline\" | \"destructive\" | null | undefined; size?: \"xs\" | \"sm\" | \"lg\" | \"icon\" | \"default\" | \"icon-xs\" | \"icon-sm\" | \"icon-lg\" | null | undefined; } & import(\"node_modules/class-variance-authority/dist/types\").ClassProp) | undefined): string"
             },
             "Card": {
               "kind": "function",
