@@ -7,8 +7,7 @@
  * plugin passes to `cssIsolate({ scope })`); the portal container and the
  * appearance switch read it from here so they stay inside their own scope.
  *
- * `mountContract` registers its target. A host that calls `createRoot`
- * itself registers the mount element with `registerMountElement`.
+ * The host registers the element it mounts into with `registerMountElement`.
  */
 
 const ATTR = "data-middag-scope";
@@ -42,7 +41,7 @@ export function scopeOf(el: Element | null | undefined): string | undefined {
 /**
  * Record the element this copy of the library mounts into, so portals and
  * the appearance switch use its scope. Call it with the element passed to
- * `createRoot` when the host does not mount through `mountContract`.
+ * `createRoot`.
  */
 export function registerMountElement(el: Element): void {
   const scope = scopeOf(el);
@@ -73,7 +72,7 @@ export function getMountScope(): string | undefined {
   if (scopes.size > 1 && !warned && import.meta.env?.DEV) {
     warned = true;
     console.warn(
-      `[middag] ${scopes.size} plugin scopes on this page and no mount element registered: using "${first}". Mount with mountContract or call registerMountElement(el).`,
+      `[middag] ${scopes.size} plugin scopes on this page and no mount element registered: using "${first}". Call registerMountElement(el) with the mount element.`,
     );
   }
   return first;

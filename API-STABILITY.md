@@ -106,10 +106,10 @@ scoped to its own root (decided in #212, built in #252):
 - **Portals.** One container per scope, `#middag-portals-<scope>`, with
   `middag-root`, `data-middag-portals`, `data-middag-scope` and the theme of
   the root of the same scope, never of the first root on the page.
-- **Runtime.** `mountContract` reads the scope from its target. A host that
-  calls `createRoot` itself calls `registerMountElement(el)` with the mount
-  element. Without it, the only scoped root on the page is used; with several,
-  the first one, and a warning in development names the fix.
+- **Runtime.** The host calls `registerMountElement(el)` with the element it
+  passes to `createRoot`, and the scope is read from it. Without it, the only
+  scoped root on the page is used; with several, the first one, and a warning
+  in development names the fix.
 
 ### `@middag-io/react-inertia`
 

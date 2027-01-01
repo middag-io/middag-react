@@ -327,9 +327,8 @@ The element every portal of the library mounts into: one container per plugin
 scope, `#middag-portals-<scope>`, which carries `.middag-root`,
 `data-middag-portals`, `data-middag-scope` and the theme of the root of the same
 scope, so the scoped styles reach it (`#middag-portals` on an unscoped page).
-The scope defaults to the mount element's `data-middag-scope`: `mountContract`
-registers its target; a host that calls `createRoot` itself calls
-`registerMountElement(el)` once with the mount element.
+The scope defaults to the mount element's `data-middag-scope`: the host calls
+`registerMountElement(el)` once with the element it passes to `createRoot`.
 
 **The library creates it.** A host does not need to mount a container, and one
 that already does keeps working — the existing node is reused. Returns
