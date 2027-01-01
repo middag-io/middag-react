@@ -60,13 +60,13 @@ describe("useContractNotifications", () => {
     expect(toastMock.info).not.toHaveBeenCalled();
   });
 
-  it("still shows the legacy error level (outside the contract) as the error toast", () => {
+  it("does not take the level error for danger: it is not in the contract", () => {
     renderHook(() =>
       useContractNotifications([{ level: "error", message: "Old", dismissible: true }]),
     );
 
-    expect(toastMock.error).toHaveBeenCalledTimes(1);
-    expect(toastMock.info).not.toHaveBeenCalled();
+    expect(toastMock.info).toHaveBeenCalledTimes(1);
+    expect(toastMock.error).not.toHaveBeenCalled();
   });
 
   it("falls back to an info toast for a level named like an Object property", () => {
