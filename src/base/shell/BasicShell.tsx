@@ -137,11 +137,9 @@ function NavLeaf({ node, activeKey }: { node: NavigationNode; activeKey: string 
  *
  * The Community shell previously exposed no signed-in identity and no logout
  * affordance (only the sidebar-footer theme toggle). Logout is intentionally
- * data-driven: it POSTs to `logoutUrl` (canonically `auth.logoutUrl`; a
- * top-level `logoutUrl` shared prop is accepted as a fallback) so consumers
- * with different auth backends (Moodle, WordPress) set their own endpoint and
- * the generic shell never hard-codes an app route. The item is hidden entirely
- * when no `logoutUrl` is provided.
+ * data-driven: it POSTs to `auth.logoutUrl`, so consumers with different auth
+ * backends (Moodle, WordPress) set their own endpoint and the generic shell
+ * never hard-codes an app route. The item is hidden entirely without it.
  */
 function HeaderUserMenu({
   auth,
@@ -233,14 +231,11 @@ export function BasicShell({
 
   // Header-right chrome inputs. `actions` are the contract's page-level actions
   // (Edit, back, etc.) — previously destructured into `page` but never rendered.
-  // `logoutUrl`/`csrfToken` are optional shared props the app supplies.
+  // `auth.logoutUrl` and `csrfToken` are optional shared props the app supplies.
   const auth: SharedAuth | null | undefined = (props as SharedProps).auth;
   // The host gates an action the user may not run; the server still refuses it.
   const actions = allowedByCapability(page.actions, can);
-  // Canonical source is `auth.logoutUrl`; a top-level `logoutUrl` shared prop
-  // is accepted as a fallback for hosts that inject it outside the auth object.
-  const logoutUrl =
-    auth?.logoutUrl ?? ((props as Record<string, unknown>).logoutUrl as string | undefined);
+  const logoutUrl = auth?.logoutUrl;
   const csrfToken = (props as Record<string, unknown>).csrfToken as string | undefined;
   // `editablePanel` (a page prop): the page-level source of the drawer — the
   // form URL with its `{id}`, the save URL and the width.
