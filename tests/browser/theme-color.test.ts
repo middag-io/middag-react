@@ -598,6 +598,12 @@ describe.each([
           ),
         ),
         createElement(Card, { key: "card", id: "flat-card" }, "Card"),
+        createElement(Card, { key: "own", id: "own-border", className: "border-destructive" }, "x"),
+        createElement("i", {
+          key: "want",
+          id: "want-border",
+          className: "border border-destructive",
+        }),
       ),
     );
     await open({ isolated: true });
@@ -621,10 +627,14 @@ describe.each([
             border: card.borderTopColor,
             width: card.borderTopWidth,
             touch: tab.height >= 24,
+            own: ["own-border", "want-border"].map(
+              (id) => getComputedStyle(document.getElementById(id)!).borderTopColor,
+            ),
           };
         });
         const clear = /^(transparent|rgba\(.*, 0\))$/.test(seen.border);
-        if (clear === dark || seen.width !== "1px" || !seen.touch)
+        const own = seen.own[0] === seen.own[1];
+        if (clear === dark || seen.width !== "1px" || !seen.touch || !own)
           wrong.push(`${where} ${JSON.stringify(seen)}`);
       }
     expect(wrong).toEqual([]);

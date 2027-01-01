@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 import { Badge, badgeVariants } from "@/primitives/reui/badge";
 import { Button, buttonVariants } from "@/primitives/reui/button";
 import { Card } from "@/primitives/reui/card";
+import { DateSelector } from "@/primitives/reui/date-selector";
 import { Tabs, TabsList, TabsTrigger } from "@/primitives/reui/tabs";
 
 import { block, tabsData } from "../helpers";
@@ -156,6 +157,26 @@ describe("the tabs", () => {
     }
   });
 
+  it("fill the sliding pill with the primary color", () => {
+    const { container } = render(list({ variant: "pill" }, SlidingTabsList));
+    expect(container.querySelector('[data-slot="tabs-indicator"]')!.classList).toContain(
+      "bg-primary",
+    );
+  });
+
+  it("stay as they are in the date selector, with any theme", () => {
+    const { container } = render(
+      <MIDDAGThemeProvider theme="tabs-pill">
+        <DateSelector />
+      </MIDDAGThemeProvider>,
+    );
+    const lists = [...container.querySelectorAll('[data-slot="tabs-list"]')];
+    expect(lists.map((found) => found.getAttribute("data-variant"))).toEqual([
+      "default",
+      "default",
+    ]);
+  });
+
   it("have the line across the page only when they are a line", () => {
     for (const [theme, across] of [
       ["classic", true],
@@ -177,7 +198,7 @@ describe("the tabs", () => {
 
 describe("Card", () => {
   const borderless = (element: ReactElement, theme?: string) =>
-    classes(element, theme).split(" ").includes("border-transparent");
+    classes(element, theme).split(" ").includes("[--_card-border:transparent]");
 
   it("has its border with no theme, and with the two of this package", () => {
     for (const theme of [undefined, "classic", "middag"])
