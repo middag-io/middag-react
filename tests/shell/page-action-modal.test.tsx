@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import "../setup";
 
 import { PageActionButton } from "@/base/partials/PageActionButton";
-import type { PageAction } from "@/contracts/page-contract";
+import type { Action } from "@/contracts/block-data";
 import { I18nProvider } from "@/i18n/I18nProvider";
 
 function clickModalAction() {
@@ -21,7 +21,7 @@ function clickModalAction() {
       title: "Terms of use",
       blocks: [{ type: "markdown_panel", key: "body", data: { content: "Be excellent." } }],
     },
-  } as unknown as PageAction;
+  } as unknown as Action;
   render(
     <I18nProvider>
       <PageActionButton action={action} />

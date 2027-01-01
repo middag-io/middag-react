@@ -8,7 +8,7 @@ import { block } from "../helpers";
 /**
  * Local ActionGridBlockData fixture on the current contract shape (target + intent).
  * `actionGridData` in ../helpers still carries the legacy { href, method } shape;
- * these tests pin the canonical ActionGridItem (ActionBase + title + description).
+ * these tests pin the canonical ActionGridItem (Action + title + description).
  */
 function actionGridData() {
   return {

@@ -1,13 +1,8 @@
 /**
- * CardGridBlock — contract-driven card grid with variant support.
+ * CardGridBlock — contract-driven card grid.
  *
  * Renders rows as clickable cards in a responsive grid.
  * When an InspectorContext is available, clicking a card opens the inspector.
- *
- * Variants control visual layout:
- * - 'default': generic key-value card
- * - 'store': ecommerce store card with logo, stats, status badge
- * - 'connector': connector card with type icon and health indicator
  */
 
 "use client";
@@ -22,7 +17,6 @@ import { useMayStillRun } from "@/base/hooks/useMayStillRun";
 import { ConfirmationDialog } from "@/base/partials/ConfirmationDialog";
 import { ContentDialog } from "@/base/partials/ContentDialog";
 import { RowOpenControl } from "@/base/partials/DataTable/row-open-control";
-import { TruncatedText } from "@/base/partials/TruncatedText";
 import { isDangerIntent } from "@/base/utils/action-intent";
 import { actionStateOf } from "@/base/utils/action-state";
 import { useHeadingLevel } from "@/base/utils/heading-level";
@@ -30,7 +24,6 @@ import { getIcon } from "@/base/utils/icons";
 import { interpolate } from "@/base/utils/interpolate";
 import { normalizeRows } from "@/base/utils/php-wire";
 import { questionOf } from "@/base/utils/question-of";
-import { toneStyle } from "@/base/utils/tone";
 import type {
   ActionConfirmation,
   CardGridBlockData,
@@ -73,7 +66,6 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
   // PHP sends an empty row as `[]`: normalise the rows once, here.
   const rows = useMemo(() => normalizeRows(data.rows), [data.rows]);
   const { select, selectedId, enabled } = useInspector();
-  const variant = data.variant ?? "default";
   const reloadKey = block.key;
 
   const [confirmDialog, setConfirmDialog] = useState<{
@@ -325,7 +317,7 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
                 </TooltipProvider>
               </div>
             )}
-            <CardContent row={row} columns={data.columns} variant={variant} nameId={nameId} />
+            <CardContent row={row} columns={data.columns} nameId={nameId} />
           </div>
         );
       })}
@@ -351,31 +343,20 @@ export function CardGridBlock({ block }: BlockProps<CardGridBlockData>): ReactEl
   );
 }
 
-// ── Card variants ────────────────────────────────────────────────────────────
+// ── Card body ────────────────────────────────────────────────────────────
 
 function CardContent({
   row,
   columns,
-  variant,
   nameId,
 }: {
   row: Record<string, unknown>;
   columns: CardGridColumnDef[];
-  variant: string;
   /** Id of the name of the card, for the control that opens it. */
   nameId: string;
 }): ReactElement {
   const Heading = `h${useHeadingLevel()}` as const;
   const { t } = useTranslation();
-  if (variant === "store") {
-    return <StoreCard row={row} nameId={nameId} />;
-  }
-
-  if (variant === "connector") {
-    return <ConnectorCard row={row} nameId={nameId} />;
-  }
-
-  // Default variant: render columns as key-value pairs
   return (
     <div className="space-y-2">
       <Heading id={nameId} className="font-bold">
@@ -390,150 +371,6 @@ function CardContent({
           </div>
         ))}
     </div>
-  );
-}
-
-/**
- * Category colors (no meaning, only to tell providers and connector types
- * apart): the theme's highlight colors, background and text levels. Written out
- * in full so Tailwind generates each class.
- */
-const HIGHLIGHT: Record<number, string> = {
-  1: "bg-(--highlight-1-subtle) text-(--highlight-1-text)",
-  2: "bg-(--highlight-2-subtle) text-(--highlight-2-text)",
-  4: "bg-(--highlight-4-subtle) text-(--highlight-4-text)",
-  7: "bg-(--highlight-7-subtle) text-(--highlight-7-text)",
-  8: "bg-(--highlight-8-subtle) text-(--highlight-8-text)",
-  9: "bg-(--highlight-9-subtle) text-(--highlight-9-text)",
-};
-
-function StoreCard({
-  row,
-  nameId,
-}: {
-  row: Record<string, unknown>;
-  nameId: string;
-}): ReactElement {
-  const Heading = `h${useHeadingLevel()}` as const;
-  const { t } = useTranslation();
-  const provider = String(row.provider_type ?? row.idnumber ?? "");
-  const status = String(row.status ?? "inactive");
-  const initial = provider.charAt(0).toUpperCase() || "S";
-
-  const logoColor = useMemo(() => {
-    const colors: Record<string, string> = {
-      woocommerce: HIGHLIGHT[7],
-      eduzz: HIGHLIGHT[8],
-      digitalmanagerguru: HIGHLIGHT[2],
-    };
-    return colors[provider.toLowerCase()] ?? HIGHLIGHT[9];
-  }, [provider]);
-
-  const statusColor = toneStyle(
-    status === "active" ? "success" : status === "error" ? "danger" : "neutral",
-  ).pill;
-
-  return (
-    <>
-      <div className="mb-3 flex items-center gap-3">
-        <div
-          className={cn(
-            "rounded-small type-heading-xs flex h-10 w-10 items-center justify-center",
-            logoColor,
-          )}
-        >
-          {initial}
-        </div>
-        <div className="min-w-0 flex-1">
-          <TruncatedText as={Heading} id={nameId} className="font-bold">
-            {String(row.fullname ?? "")}
-          </TruncatedText>
-          <div className="text-muted-foreground type-body-sm">{provider}</div>
-        </div>
-      </div>
-      <div className="flex items-center justify-between border-t pt-3">
-        <span
-          className={cn(
-            "rounded-round type-body-sm inline-flex items-center gap-1 px-2 py-0.5 font-medium",
-            statusColor,
-          )}
-        >
-          <span className="rounded-round h-1.5 w-1.5 bg-current" />
-          {t(`middag.ui.card.status.${status}`, { defaultValue: status })}
-        </span>
-      </div>
-    </>
-  );
-}
-
-function ConnectorCard({
-  row,
-  nameId,
-}: {
-  row: Record<string, unknown>;
-  nameId: string;
-}): ReactElement {
-  const Heading = `h${useHeadingLevel()}` as const;
-  const { t } = useTranslation();
-  const type = String(row.connector_type ?? "");
-  const extension = String(row.extension ?? "");
-  const status = String(row.status ?? "unconfigured");
-  const latency = row.latency_ms != null ? `${row.latency_ms}ms` : "—";
-  const initial = type.charAt(0).toUpperCase() || "C";
-
-  const typeColor = useMemo(() => {
-    const colors: Record<string, string> = {
-      http_api: HIGHLIGHT[1],
-      oauth2: HIGHLIGHT[4],
-      webhook: HIGHLIGHT[7],
-      sdk: HIGHLIGHT[2],
-    };
-    return colors[type.toLowerCase()] ?? HIGHLIGHT[9];
-  }, [type]);
-
-  const statusColor = toneStyle(
-    status === "connected"
-      ? "success"
-      : status === "degraded"
-        ? "warning"
-        : status === "disconnected" || status === "error"
-          ? "danger"
-          : "neutral",
-  ).pill;
-
-  return (
-    <>
-      <div className="mb-3 flex items-center gap-3">
-        <div
-          className={cn(
-            "rounded-small type-heading-xs flex h-10 w-10 items-center justify-center",
-            typeColor,
-          )}
-        >
-          {initial}
-        </div>
-        <div className="min-w-0 flex-1">
-          <TruncatedText as={Heading} id={nameId} className="font-bold">
-            {String(row.fullname ?? "")}
-          </TruncatedText>
-          <div className="text-muted-foreground type-body-sm">
-            {type} · {extension}
-          </div>
-        </div>
-      </div>
-      <div className="flex items-center justify-between border-t pt-3">
-        <span
-          className={cn(
-            "rounded-round type-body-sm inline-flex items-center gap-1 px-2 py-0.5 font-medium",
-            statusColor,
-          )}
-        >
-          <span className="rounded-round h-1.5 w-1.5 bg-current" />
-          {t(`middag.ui.card.status.${status}`, { defaultValue: status })}
-        </span>
-        <span className="text-muted-foreground type-body-sm">{latency}</span>
-      </div>
-    </>
   );
 }
 

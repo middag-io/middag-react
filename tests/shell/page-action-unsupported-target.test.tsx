@@ -13,11 +13,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import "../setup";
 
 import { PageActionButton } from "@/base/partials/PageActionButton";
-import type { PageAction } from "@/contracts/page-contract";
+import type { Action } from "@/contracts/block-data";
 import { I18nProvider } from "@/i18n/I18nProvider";
 
-function clickAction(target: PageAction["target"]) {
-  const action = { id: "edit", label: "Edit", target } as PageAction;
+function clickAction(target: Action["target"]) {
+  const action = { id: "edit", label: "Edit", target } as Action;
   render(
     <I18nProvider>
       <PageActionButton action={action} />
@@ -39,7 +39,7 @@ describe("a page action whose target the surface cannot carry out", () => {
   });
 
   it("warns for a panel target", () => {
-    clickAction({ kind: "panel" } as PageAction["target"]);
+    clickAction({ kind: "panel" } as Action["target"]);
 
     expect(warn).toHaveBeenCalledTimes(1);
     const message = String(warn.mock.calls[0]?.[0]);
@@ -49,7 +49,7 @@ describe("a page action whose target the surface cannot carry out", () => {
   });
 
   it("stays quiet for a modal target, which a page action now opens", () => {
-    clickAction({ kind: "modal", blocks: [] } as unknown as PageAction["target"]);
+    clickAction({ kind: "modal", blocks: [] } as unknown as Action["target"]);
 
     const ours = warn.mock.calls.filter((call: unknown[]) =>
       String(call[0]).includes("[@middag-io/react] Action"),
@@ -61,14 +61,14 @@ describe("a page action whose target the surface cannot carry out", () => {
   // the URL. A host still sending one is exactly the case worth a diagnostic,
   // so the shape is deliberately off-contract and the cast goes through unknown.
   it("warns for a route target the client cannot resolve", () => {
-    clickAction({ kind: "route", route: "stores.edit" } as unknown as PageAction["target"]);
+    clickAction({ kind: "route", route: "stores.edit" } as unknown as Action["target"]);
 
     expect(warn).toHaveBeenCalledTimes(1);
     expect(String(warn.mock.calls[0]?.[0])).toContain("route");
   });
 
   it("stays quiet for a target it carries out", () => {
-    clickAction({ kind: "link", href: "/stores/1" } as PageAction["target"]);
+    clickAction({ kind: "link", href: "/stores/1" } as Action["target"]);
 
     expect(warn).not.toHaveBeenCalled();
   });
