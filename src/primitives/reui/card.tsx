@@ -17,7 +17,9 @@ function Card({
       data-slot="card"
       className={cn(
         "flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm",
-        !(bordered ?? card.bordered) && "border-transparent dark:border-border",
+        // One property, and not a `dark:` border, which would win over the color of className.
+        !(bordered ?? card.bordered) &&
+          "border-[color:var(--_card-border)] [--_card-border:transparent] dark:[--_card-border:var(--border)]",
         className,
       )}
       {...props}
