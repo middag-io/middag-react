@@ -5,7 +5,7 @@
  * fetches the single (key, component) pair; addResource writes it and (because
  * init sets react.bindI18nStore:'added') consumers re-render. The value is
  * returned RAW via getResource — host strings are server-interpolated already
- * and must never pass through i18next interpolation (plan D5).
+ * and must never pass through i18next interpolation.
  */
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -14,7 +14,7 @@ import type { Namespace } from "i18next";
 import { getHostStringResolver } from "./host-resolver";
 
 export function useHostString(key: string, component: string): string {
-  // Bind to the host component namespace; re-renders on 'added' (init D2).
+  // Bind to the host component namespace; re-renders on 'added'.
   // Cast to Namespace: host components (e.g. "mod_unidade") are dynamic and
   // not in the static CustomTypeOptions.resources map.
   const ns = component as Namespace;

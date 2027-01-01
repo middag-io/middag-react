@@ -105,7 +105,7 @@ registerBlock("metric_card", MetricCardBlock);
 registerBlock("empty_state", EmptyStateBlock);
 ```
 
-Standard blocks, shells, and layouts are exported from the barrel. Heavy blocks (condition_tree, sentence_builder, flow_editor, form_builder) and form_panel are not exported from the barrel to avoid bundling their heavy dependencies. Import them from `@middag-io/react/blocks/*` if needed.
+Standard blocks, shells, and layouts are exported from the barrel. The `FormPanelBlock` of the barrel is the lazy one: the form code loads when a page renders a `form_panel`.
 
 ### Package Export Paths {#export-paths}
 
@@ -114,11 +114,9 @@ Standard blocks, shells, and layouts are exported from the barrel. Heavy blocks 
 | `@middag-io/react`              | Barrel: types, ContractPage, registries, shells, layouts, the standard Community blocks, providers, MIDDAGThemeProvider, HostSlot |
 | `@middag-io/react/style.css`    | CSS bundle (tokens + theme bridge + Tailwind utilities)                                                                           |
 | `@middag-io/react/theme.css`    | Source CSS for consumers with their own Tailwind setup                                                                            |
-| `@middag-io/react/themes/*.css` | Per-theme CSS (classic, enterprise, soft, midnight)                                                                               |
+| `@middag-io/react/themes/*.css` | Per-theme CSS (classic, middag)                                                                                                   |
 | `@middag-io/react/reui/*`       | ReUI primitives (pre-built ESM + `.d.ts`; extensionless specifiers, e.g. `reui/button`)                                           |
-| `@middag-io/react/blocks/*`     | Block components (source .tsx)                                                                                                    |
 | `@middag-io/react/schemas/*`    | Public JSON Schemas (wire contracts + discovery, from `docs/public/schemas/`), e.g. `schemas/page-contract.json`                  |
-| `@middag-io/react/mock`         | Mock SPA extensible (GitHub Packages only)                                                                                        |
 
 #### Wire schemas: two copies, one source {#wire-schema-copies}
 
@@ -254,18 +252,17 @@ Built-in variants: text, status, badge, boolean, timestamp, link, rich_status, h
 ### I18nProvider
 
 ```tsx
-<I18nProvider asyncResolver?={resolver} overrides?={strings}>{children}</I18nProvider>
+<I18nProvider asyncResolver?={resolver}>{children}</I18nProvider>
 ```
 
-Translation provider. Reads pre-loaded strings from Inertia shared props (`theme.strings`). Optionally accepts an async resolver for keys not pre-loaded by the server, and/or a static overrides map.
+Translation provider. Reads pre-loaded strings from the page props (`theme.strings`) and follows the page `locale`. Optionally accepts an async resolver, which `useHostString` asks for the host strings the server did not pre-load.
 
-Lookup chain: server strings > overrides > async strings > `LIB_UI_DEFAULTS` > key itself.
+Lookup of the library's strings: server strings > bundled strings (`en`, `pt-BR`) > key itself.
 
 | Prop            | Type                     | Required | Description                                                                                                                         |
 | --------------- | ------------------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `children`      | `ReactNode`              | Yes      | Child components that can access translation functions.                                                                             |
 | `asyncResolver` | `AsyncStringResolver`    | No       | Optional async function to resolve translation keys not in the pre-loaded strings.                                                  |
-| `overrides`     | `Record<string, string>` | No       | Client-side string overrides merged into the lookup chain. Useful for hosts that inject translations directly (e.g. `ptBR` locale). |
 
 See [Providers Guide](/guides/providers) and [i18n Guide](/guides/i18n) for details.
 
@@ -458,7 +455,7 @@ interface FlashMessages {
 
 ## Types: Navigation {#types-navigation}
 
-Navigation contract types. The unified tree model is the single supported shape (pre-1.0: the legacy sections-based `NavigationPayload` was removed).
+Navigation contract types. The unified tree model is the single supported shape.
 
 ```ts
 interface NavigationTree {

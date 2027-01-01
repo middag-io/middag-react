@@ -145,7 +145,7 @@ Moodle uses `get_string(key, component)` for translations. The MIDDAG i18n syste
 
 ```php
 // Pre-loading strings in PHP
-// In your inertia_shared_props.php or boot()
+// Where your plugin builds the shared props
 $shared['theme']['strings'] = [
     'dashboard'       => get_string('dashboard', 'local_yourplugin'),
     'save'            => get_string('save', 'local_yourplugin'),

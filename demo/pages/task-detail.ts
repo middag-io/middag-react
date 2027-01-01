@@ -5,8 +5,8 @@
  * the same), plus an Edit action in the page header.
  *
  * It also carries a `detail_panel` whose section action opens the editable
- * panel on the record the page is about (UI-006). That is the surface the
- * record was written for: a section has no identity of its own —
+ * panel on the record the page is about. That is the surface the
+ * `target.entity` was written for: a section has no identity of its own —
  * `DetailPanelFieldDef.entity` belongs to one field and often points at
  * another record — so before the target could name it, the action was refused
  * outright and the record on screen could not be edited in a panel.

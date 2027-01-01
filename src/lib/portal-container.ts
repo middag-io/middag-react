@@ -19,7 +19,7 @@ const CONTAINER_ID = "middag-portals";
 /** One container per plugin scope ("" when the page is not scoped). */
 const cached = new Map<string, HTMLElement>();
 
-/** Id of the container of a scope: `middag-portals-<scope>`, or the legacy id. */
+/** Id of the container of a scope: `middag-portals-<scope>`, or `middag-portals`. */
 function containerId(scope: string | undefined): string {
   return scope ? `${CONTAINER_ID}-${scope}` : CONTAINER_ID;
 }
@@ -73,7 +73,7 @@ function create(scope: string | undefined): HTMLElement {
  * One container per `data-middag-scope` (`#middag-portals-<scope>`, with
  * `data-middag-portals` and `data-middag-scope`), carrying the theme of its
  * own root, never of the first root on the page. Without a scope (an
- * unscoped page) it is the single `#middag-portals`, as before.
+ * unscoped page) it is the single `#middag-portals`.
  *
  * The cache is revalidated against the live document: a host that re-renders
  * its page can detach the node, and a detached container renders nothing.

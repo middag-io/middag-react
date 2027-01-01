@@ -2,7 +2,6 @@
  * ActivityTimelineBlock — grouped activity timeline.
  *
  * Renders timeline entries grouped by date. Supports load more with a partial reload.
- * Stub implementation until TimelineList partial is available.
  */
 
 import { useState, type ReactElement } from "react";

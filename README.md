@@ -83,8 +83,6 @@ one: a bundle carries several Tailwind emissions, and the plugin orders them
 into a single block with variants last. Running it per package leaves two
 independent blocks whose ordering cannot be reconciled.
 
-Available from **0.69.0**.
-
 ## Usage
 
 ```tsx
