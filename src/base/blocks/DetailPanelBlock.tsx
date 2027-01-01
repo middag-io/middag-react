@@ -1,8 +1,8 @@
 /**
  * DetailPanelBlock — sectioned key-value detail panel.
  *
- * Delegates to DetailSection partial (created by partials-builder agent).
- * Stub implementation until DetailSection is available — renders fields directly.
+ * Renders each section with its actions and fields, and, with
+ * `meta.copyableText`, a button that copies that text.
  */
 
 import { useCallback, useState, type ReactElement } from "react";
@@ -114,9 +114,8 @@ function SectionActionButton({ action }: { action: Action }): ReactElement {
 
     // A detail panel section has no record of its own — `DetailPanelFieldDef`
     // keeps the identity per field, and that field often points at another
-    // record. So the section action was refused outright. Since UI-006 the
-    // target can name the record the page is about, and with none it opens a
-    // fixed resource, so the refusal is now only about having a panel at all.
+    // record. So the target names the record the page is about, and with none
+    // it opens a fixed resource: the refusal is only about having a panel.
     if (target.kind === "panel") {
       if (!panelEnabled) {
         warnUnsupportedActionTarget(target, {

@@ -2,7 +2,7 @@
 
 Automatic migration scripts for breaking changes between versions.
 
-Each codemod is a `.mjs` file named `v{VERSION}.mjs` (e.g., `v0.7.0.mjs`).
+Each codemod is a `.mjs` file named `v{VERSION}.mjs` (e.g., `v2.1.0.mjs`).
 The upgrade command runs all codemods between the current and target version.
 
 ## Writing a codemod

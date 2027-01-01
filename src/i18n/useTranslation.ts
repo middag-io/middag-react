@@ -2,8 +2,7 @@
  * useTranslation — the library hook.
  *
  * t / i18n come from react-i18next; the native Intl formatters are preserved
- * from the previous provider API. tAsync is removed (no retrocompat): use
- * useHostString for lazy host strings.
+ * with it; for a host string that loads on demand, use useHostString.
  */
 import { useCallback, useMemo } from "react";
 import { useTranslation as useReactI18next } from "react-i18next";
@@ -24,7 +23,7 @@ const RELATIVE_UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
 function toDate(value: Date | number | string): Date {
   if (value instanceof Date) return value;
   const date = readDate(value);
-  // An invalid Date makes Intl throw: a day that does not exist is read as before.
+  // An invalid Date makes Intl throw: a day that does not exist goes to `Date`.
   return Number.isNaN(date.getTime()) ? new Date(value) : date;
 }
 

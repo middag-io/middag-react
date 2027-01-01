@@ -710,7 +710,7 @@
             },
             "EditablePanelConfig": {
               "kind": "interface",
-              "signature": "descriptor?: EditablePanelDescriptor | undefined; endpoint?: string | undefined; submitEndpoint?: string | undefined; submitMethod?: \"post\" | \"put\" | \"patch\" | undefined; width?: number | undefined"
+              "signature": "endpoint?: string | undefined; submitEndpoint?: string | undefined; submitMethod?: \"post\" | \"put\" | \"patch\" | undefined; width?: number | undefined"
             },
             "EditablePanelContextValue": {
               "kind": "interface",

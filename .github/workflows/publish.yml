@@ -699,6 +699,68 @@ jobs:
           echo "@middag-io:registry=https://registry.npmjs.org" > .npmrc
           npm publish ./*.tgz --access public --provenance --tag "$DIST_TAG"
 
+  # The docs component refuses a version that is already in the bucket, so a
+  # release started by hand with nothing new to publish would end red. Ask the
+  # bucket first. Only for workflow_dispatch: a release cut by release-please
+  # has a version that was never published.
+  docs-state:
+    name: Check whether the docs are published
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      published: ${{ steps.bucket.outputs.published }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: docs-dist
+          path: docs-dist
+      # Published: every file of the payload is in the bucket, and, for a stable
+      # version, its manifest names it. Nothing there: publish. A part there, or
+      # a bucket that does not answer, is a real failure and stays red.
+      - name: Compare the version with the bucket
+        id: bucket
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.CLOUDFLARE_R2_DOCS_PUBLISH_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.CLOUDFLARE_R2_DOCS_PUBLISH_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          ENDPOINT: ${{ secrets.CLOUDFLARE_R2_DOCS_PUBLISH_ENDPOINT }}
+          BUCKET: ${{ vars.CLOUDFLARE_R2_DOCS_PUBLISH_BUCKET }}
+          PRERELEASE: ${{ needs.publish.outputs.prerelease }}
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          VERSION=$(jq -er .latest docs-dist/manifest.json)
+          FOUND=""
+          for KIND in docs xref schemas; do
+            KEYS=$(aws s3api list-objects-v2 --endpoint-url "$ENDPOINT" --bucket "$BUCKET" \
+              --prefix "middag-react/$KIND/$VERSION/" --query 'Contents[].Key' --output json)
+            FOUND+=$(jq -r '. // [] | .[]' <<<"$KEYS")$'\n'
+          done
+          if ! grep -q . <<<"$FOUND"; then
+            echo "$VERSION is not in the bucket: publishing."
+            exit 0
+          fi
+          # manifest.json of the payload root is not a file of the version.
+          WANTED=$(cd docs-dist && find . -mindepth 2 -type f | sed 's|^\./|middag-react/|' | sort)
+          MISSING=$(comm -23 <(printf '%s\n' "$WANTED") <(printf '%s' "$FOUND" | sort))
+          if [ -n "$MISSING" ]; then
+            echo "::error::$VERSION is only partly in the bucket: remove its prefixes or publish a new version."
+            exit 1
+          fi
+          if [ "$PRERELEASE" != "true" ]; then
+            MANIFEST=$(aws s3 cp --endpoint-url "$ENDPOINT" "s3://$BUCKET/middag-react/manifest.json" -)
+            if [ "$(jq -r .latest <<<"$MANIFEST")" != "$VERSION" ]; then
+              echo "::error::the files of $VERSION are in the bucket, but the manifest does not name it."
+              exit 1
+            fi
+          fi
+          echo "$VERSION is already published: nothing to do."
+          echo "published=true" >> "$GITHUB_OUTPUT"
+
   # R2 publication through the
   # cloudflare-r2-docs-publish component of the public middag-io/actions
   # repository, called by its major tag. The component
@@ -719,7 +781,8 @@ jobs:
   #   CLOUDFLARE_R2_DOCS_PUBLISH_SECRET_ACCESS_KEY  its secret
   sync-docs:
     name: Publish docs to R2
-    needs: publish
+    needs: [publish, docs-state]
+    if: needs.docs-state.outputs.published != 'true'
     permissions:
       contents: read
     uses: middag-io/actions/.github/workflows/cloudflare-r2-docs-publish.yml@cloudflare-r2-docs-publish-v1

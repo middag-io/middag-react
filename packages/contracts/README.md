@@ -110,7 +110,7 @@ happens when the release carries the same schemas.
 By hand, from the repository root:
 
 ```bash
-npm run contracts:mirror -- v1.10.1
+npm run contracts:mirror -- vX.Y.Z
 ```
 
 During the 2.0.0 release candidates the php-ui release workflow does not send

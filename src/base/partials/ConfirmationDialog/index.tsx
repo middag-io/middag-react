@@ -6,8 +6,6 @@
  * 2. Confirm & Wait: stays open with spinner until polling resolves.
  *
  * Used by DenseTableBlock (row actions) and PageHeader (page actions).
- *
- * @see Page Builder v2 spec §Confirmation Dialogs
  */
 
 import { useRef, type ReactElement } from "react";

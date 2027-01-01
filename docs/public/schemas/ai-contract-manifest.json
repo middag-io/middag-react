@@ -1195,7 +1195,7 @@
     {
       "id": "AP-03",
       "name": "registerDefaults() in WordPress IIFE build",
-      "description": "Calling registerDefaults() in a WordPress IIFE consumer bundles ALL blocks including heavy lazy-loaded ones (Recharts 555KB, @xyflow 200KB, etc.).",
+      "description": "Calling registerDefaults() in a WordPress IIFE consumer bundles ALL blocks including the heavy lazy-loaded ones (the form code, for example).",
       "fix": "Import blocks individually and call registerBlock() selectively. Only register the blocks each page actually uses."
     },
     {
