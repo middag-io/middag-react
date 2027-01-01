@@ -40,6 +40,8 @@ export type {
   ActionIntent,
   ActionConfirmation,
   Action,
+  ActionTarget,
+  HttpMethod,
   ConditionalAction,
   // Entity reference
   EntityRef,
