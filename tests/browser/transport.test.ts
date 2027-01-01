@@ -1134,6 +1134,45 @@ describe.each(ENGINES)("in %s", (_engine, type) => {
       expect(errors).toEqual([]);
     });
 
+    describe("and Inertia loads two parts later, in the same turn", () => {
+      const isOriginal = () =>
+        page.evaluate(() => window.inertiaHttp.getClient() === window.inertiaClient);
+
+      beforeEach(async () => {
+        await page.goto(`${server.url}/i/groups`);
+        await seen("ARRIVED-LATE");
+        await seen("ARRIVED-BELOW");
+        await first().fill("good");
+      });
+
+      it("gives the client of Inertia back, and a save opens its page", async () => {
+        expect(await isOriginal()).toBe(true);
+        await page.getByRole("button", { name: "Save first" }).click();
+        await settles(heading, "List page");
+        expect(at()).toBe("/i");
+        expect(await isOriginal()).toBe(true);
+        expect(errors).toEqual([]);
+      });
+
+      it.each(["visit", "reload and visit"])(
+        "opens a link by the router of Inertia: %s",
+        async (how) => {
+          await page.evaluate((what) => {
+            if (what !== "visit") {
+              window.router.reload({ only: ["late"] });
+              window.inertiaRouter.reload({ only: ["below"] });
+            }
+            window.inertiaRouter.visit("/i/sent-on");
+          }, how);
+          await answer("Leave");
+          await settles(heading, "Other page");
+          expect(at()).toBe("/i/other");
+          expect(await isOriginal()).toBe(true);
+          expect(errors).toEqual([]);
+        },
+      );
+    });
+
     describe("and a save begins inside the start of a reload", () => {
       const saveInside = () =>
         page.evaluate(() => {

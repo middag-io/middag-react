@@ -109,35 +109,70 @@ function otherPage({ data, headers }: Answer): { url: string; refused: boolean }
   return { url: place, refused: Object.keys(props?.errors ?? {}).length > 0 };
 }
 
+/** A request that is starting, and who has its answer first. */
+interface Expected {
+  check: Check;
+  /** Where its visit goes: another one may start in the same turn. Unknown until Inertia says it. */
+  address?: string;
+}
+
+const expected: Expected[] = [];
+let installed: { client: HttpClient; takeAway: () => void } | null = null;
+
+/** Puts a client in the place of the one of Inertia, while a request is expected. */
+function install(): void {
+  const before = http.getClient();
+  const client: HttpClient = {
+    request: (asked) => {
+      const coming = before.request(asked);
+      if (installed?.client !== client) return coming;
+      const address = withoutHash(asked.url);
+      const mine = expected
+        .filter((one) => one.address === undefined || one.address === address)
+        .at(-1);
+      if (!mine) return coming;
+      // For one request only: the next one may be of anybody.
+      forget(mine);
+      return mine.check(coming, asked);
+    },
+  };
+  const takeAway = () => {
+    installed = null;
+    if (http.getClient() === client) http.setClient(before);
+  };
+  installed = { client, takeAway };
+  http.setClient(client);
+}
+
+function expectRequest(one: Expected): void {
+  if (http.getClient() !== installed?.client) install();
+  expected.push(one);
+}
+
+function forget(one: Expected): void {
+  const at = expected.indexOf(one);
+  if (at >= 0) expected.splice(at, 1);
+  if (expected.length === 0) installed?.takeAway();
+}
+
 /**
  * Starts one request of Inertia, and gives its answer to `check` before Inertia
  * has it. The handlers of Inertia hear every answer, and none says which request
  * it is of; the request itself does, and it starts in the same turn as the visit.
  */
 function sendWith(check: Check, start: () => void): void {
-  const takeAway = putClient(check);
+  const mine: Expected = { check };
+  // The first one is of this visit, and the others are of what begins inside it.
+  const off = router.on("before", ({ detail: { visit } }) => {
+    mine.address ??= withoutHash(visit.url.href);
+  });
+  expectRequest(mine);
   try {
     start();
   } finally {
-    takeAway();
+    off();
+    forget(mine);
   }
-}
-
-/** The clients that this connector made, and the one that carries the requests of each. */
-const carriers = new WeakMap<HttpClient, HttpClient>();
-
-/** @returns the function that takes the check away */
-function putClient(check: Check): () => void {
-  const before = http.getClient();
-  // A visit may start inside another one that is starting. The answer of each
-  // one is only for its own check, so the new client does not go through the old.
-  const carrier = carriers.get(before) ?? before;
-  const mine: HttpClient = { request: (asked) => check(carrier.request(asked), asked) };
-  carriers.set(mine, carrier);
-  http.setClient(mine);
-  return () => {
-    if (http.getClient() === mine) http.setClient(before);
-  };
 }
 
 /** The visits of the page that are on their way, and the one that the browser is opening. */
@@ -213,9 +248,13 @@ const loadsAgain = (visit: { async: boolean; only: string[]; except: string[] })
  */
 export function watchReloads(): () => void {
   return router.on("before", ({ detail: { visit } }) => {
-    if (starting || visit.prefetch || visit.method !== "get" || !loadsAgain(visit)) return;
-    // The request goes out in this same turn.
-    queueMicrotask(putClient(checkReload()));
+    // `sendWith` hears this after: what has no address yet is the visit that it is starting.
+    if (expected.some(({ address }) => address === undefined)) return;
+    if (visit.prefetch || visit.method !== "get" || !loadsAgain(visit)) return;
+    const mine = { check: checkReload(), address: withoutHash(visit.url.href) };
+    expectRequest(mine);
+    // The request goes out in this same turn, when nobody stops the visit.
+    queueMicrotask(() => forget(mine));
   });
 }
 

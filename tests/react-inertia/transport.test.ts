@@ -21,6 +21,8 @@ const again = () => {};
 const fire = (name: string, detail: object) =>
   document.dispatchEvent(new CustomEvent(`inertia:${name}`, { cancelable: true, detail }));
 
+const at = (path: string) => new URL(path, window.location.href);
+
 const visitOf = (more: object = {}) => ({
   visit: { url: new URL("http://x/y"), method: "get", only: [], except: [], ...more },
 });
@@ -314,7 +316,7 @@ describe("what loads again and is answered with another page", () => {
     const off = watchReloads();
     const client = http.getClient();
     const begins = (more: object) => {
-      fire("before", visitOf(more));
+      fire("before", visitOf({ url: at("/part"), ...more }));
       sent.send("/part", "get");
     };
     begins({ async: true, only: ["late"] });
@@ -331,6 +333,33 @@ describe("what loads again and is answered with another page", () => {
     sent.of("/part").answer(pageAt("/login"));
     expect(await sent.given("/part")).toMatchObject({ status: 200 });
     expect(places).toHaveLength(1);
+  });
+
+  it.each([
+    ["two of Inertia", ["inertia", "inertia"]],
+    ["one of the connector and one of Inertia", ["connector", "inertia"]],
+    ["one of Inertia and one of the connector", ["inertia", "connector"]],
+    ["three of Inertia", ["inertia", "inertia", "inertia"]],
+  ])("gives the client back after %s that begin in the same turn", async (_what, who) => {
+    hold();
+    const off = watchReloads();
+    const client = http.getClient();
+    for (const one of who) {
+      if (one === "connector") inertiaTransport.reload({ only: ["part"] });
+      else {
+        fire("before", visitOf({ url: at("/late"), async: true, only: ["late"] }));
+        sent.send("/late", "get");
+      }
+    }
+    // Each one has its own check, and a link that Inertia opens then has none.
+    fire("before", visitOf({ url: at("/next") }));
+    sent.send("/next", "get");
+    sent.of("/next").answer(pageAt("/elsewhere"));
+    expect(await sent.given("/next")).toMatchObject({ status: 200 });
+    sent.of("/late").answer(pageAt("/login"));
+    await expect(sent.given("/late")).rejects.toBeInstanceOf(HttpCancelledError);
+    expect(http.getClient()).toBe(client);
+    off();
   });
 
   it("leaves out what makes a visit of Inertia instant", () => {
