@@ -779,8 +779,7 @@ describe.each(ENGINES)("in %s", (engine, type) => {
       const all = await page.locator("[data-sonner-toast]").allInnerTexts();
       expect(new Set(all).size, "the two failures have their own message").toBe(2);
       expect(all).toContain(lost);
-      // Inertia also rejects a promise of its own for the first one.
-      expect(errors.filter((message) => !message.includes("Network error"))).toEqual([]);
+      expect(errors).toEqual([]);
     });
 
     it("keeps the place of the keyboard when a tag is taken out", async () => {
@@ -1121,12 +1120,25 @@ describe.each(ENGINES)("in %s", (engine, type) => {
         await first().fill("");
         await page.waitForTimeout(300);
         expect(await here()).toEqual(STAYED);
+        expect(errors).toEqual([]);
 
+        // The next page takes longer than the next update of this one.
+        if (way === "redirect") {
+          await page.route("**/*", async (route) => {
+            if (route.request().isNavigationRequest())
+              await new Promise((done) => setTimeout(done, 700));
+            // The test may be over by then.
+            await route.continue().catch(() => {});
+          });
+        }
         await second().fill("");
         await settles(heading, "Other page");
         expect(at()).toBe("/i/other");
         expect(questions).toEqual([]);
-        expect(errors).toEqual([]);
+        // WebKit refuses what a page asks while it is left, and says this by itself.
+        expect(errors.filter((said) => !said.endsWith("due to access control checks."))).toEqual(
+          [],
+        );
       });
 
       it.each([

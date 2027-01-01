@@ -2,6 +2,7 @@
 import {
   http,
   HttpCancelledError,
+  HttpNetworkError,
   HttpResponseError,
   router,
   type HttpClient,
@@ -272,6 +273,22 @@ function checkReload(stop: () => void = () => {}, mayShow?: VisitOptions["maySho
   };
 }
 
+/**
+ * The pages that Inertia is loading before somebody asks for them. Null while
+ * nobody watches, as in an app that sets the transport by hand: unknown, not none.
+ */
+let prefetching: Set<object> | null = null;
+
+/** Watches from the first time on: one that is on its way must not be forgotten. */
+function watchPrefetches(): void {
+  if (prefetching) return;
+  const all = (prefetching = new Set<object>());
+  router.on("start", ({ detail: { visit } }) => {
+    if (visit.prefetch) all.add(visit);
+  });
+  router.on("finish", ({ detail: { visit } }) => void all.delete(visit));
+}
+
 /** Whether a visit of Inertia leaves the page where it is, and only loads it or a part of it again. */
 const loadsAgain = (visit: { async: boolean; only: string[]; except: string[] }) =>
   visit.async || visit.only.length > 0 || visit.except.length > 0;
@@ -284,6 +301,7 @@ const loadsAgain = (visit: { async: boolean; only: string[]; except: string[] })
  * @returns the function that stops watching
  */
 export function watchReloads(): () => void {
+  watchPrefetches();
   return router.on("before", ({ detail: { visit } }) => {
     // The ones of this connector have their own check.
     if (expected.some((one) => one.visit === visit)) return;
@@ -488,7 +506,13 @@ const subscribe: Subscribe = {
     ),
   outdated: watchVersion,
   networkError: (listener) =>
-    router.on("networkError", ({ detail }) => void listener({ error: detail.error })),
+    router.on("networkError", ({ detail: { error } }) => {
+      listener({ error });
+      // Somebody knows, so Inertia does not also throw it where nobody can catch it.
+      // An error of the code is still thrown. So is one while a page is loaded before
+      // it is asked for: without it, a link to that page would wait forever.
+      return error instanceof HttpNetworkError && prefetching?.size === 0 ? false : undefined;
+    }),
 };
 
 export const inertiaTransport: Transport = {
