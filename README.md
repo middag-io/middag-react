@@ -28,7 +28,7 @@ The wizard detects your host platform (Moodle/WordPress), configures authenticat
 **npm public (no auth needed):**
 
 ```bash
-npm install @middag-io/react @middag-io/react-inertia react react-dom @inertiajs/react @inertiajs/core
+npm install @middag-io/react@rc @middag-io/react-inertia@rc react react-dom @inertiajs/react @inertiajs/core
 ```
 
 **GitHub Packages (optional; adds the TypeScript source for IDE navigation, needs a token):**
@@ -38,7 +38,7 @@ npm install @middag-io/react @middag-io/react-inertia react react-dom @inertiajs
 echo "@middag-io:registry=https://npm.pkg.github.com" >> ~/.npmrc
 echo "//npm.pkg.github.com/:_authToken=YOUR_GITHUB_TOKEN" >> ~/.npmrc
 
-npm install @middag-io/react @middag-io/react-inertia react react-dom @inertiajs/react @inertiajs/core
+npm install @middag-io/react@rc @middag-io/react-inertia@rc react react-dom @inertiajs/react @inertiajs/core
 ```
 
 Create a token at [github.com/settings/tokens](https://github.com/settings/tokens) with `read:packages` scope. See [Authentication](https://ui-docs.middag.io/authentication) for details.

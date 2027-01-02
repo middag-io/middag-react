@@ -309,6 +309,12 @@ registerTheme({
 - A provider with a name that nobody registered looks like `classic`, and a warning in development says so.
 - The themes of one plugin do not reach another plugin on the page, as long as each one brings its own React. Plugins that share one React share the themes too, and there the same name registered twice is replaced.
 
+**The element you mount into has `class="middag-root"`.** Outside it only `classic` and `middag` have their colors, so a registered theme would look like `classic`, with its variations. `registerMountElement(el)` does not add the class.
+
+```html
+<div id="app" class="middag-root"></div>
+```
+
 The CSS of a theme is in [Custom Themes](#custom-themes).
 
 ### The variations
@@ -615,7 +621,7 @@ cssIsolate({ scope: "local_yourplugin" }); // the plugin's component name
 - The appearance switch is global: `html.dark` (or `.dark` on an ancestor) and `data-theme="dark"`. Each plugin's tokens read it inside their scope.
 - Portals mount into `#middag-portals-<scope>`, which carries the scope and the theme of the same plugin's root.
 - A host overrides one plugin's tokens with `html .middag-root[data-middag-scope="local_yourplugin"] { … }`, and its dark values with `html.dark .middag-root[data-middag-scope="local_yourplugin"] { … }`. Both win whatever the load order.
-- The host calls `registerMountElement(el)` with the element it passes to `createRoot`, and the scope is read from it.
+- The host calls `registerMountElement(el)` with the element it passes to `createRoot`, and the scope is read from it. The call does not add the class: the element has it already.
 
 The full contract is in `API-STABILITY.md` (The root contract).
 

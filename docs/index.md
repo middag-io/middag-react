@@ -76,7 +76,7 @@ npx @middag-io/create-middag-ui
 cd ui && npm install && npm run dev
 ```
 
-Or install manually: `npm install @middag-io/react` (see [Getting Started](/getting-started#manual-install) for auth setup).
+Or install manually: `npm install @middag-io/react@rc @middag-io/react-inertia@rc` (see [Getting Started](/getting-started#manual-install) for auth setup).
 
 ## CLI
 

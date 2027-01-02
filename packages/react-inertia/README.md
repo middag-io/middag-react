@@ -8,7 +8,7 @@ and this package is the one for hosts that answer with Inertia.
 It has the same version as `@middag-io/react`. Install the two together:
 
 ```bash
-npm install @middag-io/react @middag-io/react-inertia @inertiajs/core @inertiajs/react react react-dom
+npm install @middag-io/react@rc @middag-io/react-inertia@rc @inertiajs/core @inertiajs/react react react-dom
 ```
 
 ## The entry file
@@ -16,7 +16,16 @@ npm install @middag-io/react @middag-io/react-inertia @inertiajs/core @inertiajs
 ```tsx
 import { createInertiaApp } from "@inertiajs/react";
 import { createRoot } from "react-dom/client";
-import { ContractPage, I18nProvider, registerDefaults, registerMountElement, usePage } from "@middag-io/react";
+import {
+  ContractPage,
+  I18nProvider,
+  ProgressProvider,
+  registerDefaults,
+  registerMountElement,
+  TransportErrorReporter,
+  usePage,
+  type PageContract,
+} from "@middag-io/react";
 import { connect, InertiaProvider } from "@middag-io/react-inertia/moodle"; // or /wordpress
 import "@middag-io/react/style.css";
 
@@ -24,24 +33,29 @@ registerDefaults();
 connect(); // before createInertiaApp()
 
 function Page() {
-  const { props } = usePage();
+  const { props } = usePage<{ contract: PageContract }>();
   return <ContractPage contract={props.contract} />;
 }
 
 createInertiaApp({
   resolve: () => Page,
   setup({ el, App, props }) {
-    registerMountElement(el);
+    el.classList.add("middag-root"); // without it a theme of yours has the colors of `classic`
+    registerMountElement(el); // scopes portals and dark mode; it does not add the class
     createRoot(el).render(
-      <App {...props}>
-        {({ Component, props: pageProps, key }) => (
-          <InertiaProvider>
-            <I18nProvider>
-              <Component key={key} {...pageProps} />
-            </I18nProvider>
-          </InertiaProvider>
-        )}
-      </App>,
+      <ProgressProvider>
+        <App {...props}>
+          {({ Component, props: pageProps, key }) => (
+            <InertiaProvider>
+              <I18nProvider>
+                <TransportErrorReporter>
+                  <Component key={key} {...pageProps} />
+                </TransportErrorReporter>
+              </I18nProvider>
+            </InertiaProvider>
+          )}
+        </App>
+      </ProgressProvider>,
     );
   },
 });

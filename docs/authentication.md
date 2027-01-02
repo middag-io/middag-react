@@ -7,7 +7,7 @@
 No authentication needed. Install directly:
 
 ```bash
-npm install @middag-io/react
+npm install @middag-io/react@rc
 ```
 
 You get the compiled library (`dist-lib/`) and TypeScript type definitions. This is sufficient for building plugins.
@@ -40,7 +40,7 @@ echo "//npm.pkg.github.com/:_authToken=YOUR_TOKEN" >> ~/.npmrc
 4. Install normally:
 
 ```bash
-npm install @middag-io/react
+npm install @middag-io/react@rc
 ```
 
 ::: warning Token security
@@ -116,7 +116,7 @@ To switch from GitHub Packages to npm public:
 # Remove the scope redirect from ~/.npmrc
 sed -i '' '/@middag-io:registry/d' ~/.npmrc
 # Reinstall
-npm install @middag-io/react
+npm install @middag-io/react@rc
 ```
 
 To switch from npm public to GitHub Packages, follow the [Setup](#github-packages) steps above.

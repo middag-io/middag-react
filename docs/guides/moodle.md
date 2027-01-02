@@ -73,8 +73,8 @@ Create your app entry point. Call `registerDefaults()` to populate registries, t
 
 ```tsx
 // ui/src/main.tsx
-import { ContractPage, registerDefaults } from '@middag-io/react';
-import { I18nProvider } from '@middag-io/react';
+import { ContractPage, registerDefaults, type PageContract } from '@middag-io/react';
+import { I18nProvider, TransportErrorReporter } from '@middag-io/react';
 import { connect } from '@middag-io/react-inertia/moodle';
 import '@middag-io/react/style.css';
 
@@ -93,10 +93,12 @@ const moodleResolver = (key: string, component: string) =>
         window.require(['core/str'], (str) => str.get_string(key, component).then(resolve, reject), reject);
     });
 
-export function MoodlePage({ contract, help }) {
+export function MoodlePage({ contract }: { contract: PageContract }) {
     return (
         <I18nProvider asyncResolver={moodleResolver}>
-            <ContractPage contract={contract} help={help} />
+            <TransportErrorReporter>
+                <ContractPage contract={contract} />
+            </TransportErrorReporter>
         </I18nProvider>
     );
 }
