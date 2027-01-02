@@ -28,20 +28,14 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import {
-  chromium,
-  firefox,
-  webkit,
-  type Browser,
-  type BrowserType,
-  type Page,
-} from "playwright-core";
+import { chromium, type Browser, type BrowserType, type Page } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { DataTable } from "../../src/base/partials/DataTable";
 import { BasicShell } from "../../src/base/shell/BasicShell";
 import { isolateCss } from "../../src/build/vite-plugin-css-isolate";
 import { I18nProvider } from "../../src/i18n/I18nProvider";
+import { ENGINES } from "../browser/engines";
 
 /** The props of the page that the rendered component sees. */
 const pageProps = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
@@ -124,12 +118,6 @@ function compileRawCss(): string {
     rmSync(dir, { recursive: true, force: true });
   }
 }
-
-const ENGINES: ReadonlyArray<readonly [string, BrowserType]> = [
-  ["chromium", chromium],
-  ["firefox", firefox],
-  ["webkit", webkit],
-];
 
 async function launch(engine: BrowserType): Promise<Browser | null> {
   try {

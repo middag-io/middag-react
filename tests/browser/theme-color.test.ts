@@ -14,7 +14,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { chromium, firefox, webkit, type Browser, type Page } from "playwright-core";
+import { type Browser, type Page } from "playwright-core";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { DataTable } from "../../src/base/partials/DataTable";
@@ -32,6 +32,7 @@ import { Card } from "../../src/primitives/reui/card";
 import { RadioGroup, RadioGroupItem } from "../../src/primitives/reui/radio-group";
 import { Switch } from "../../src/primitives/reui/switch";
 import { Tabs, TabsList, TabsTrigger } from "../../src/primitives/reui/tabs";
+import { ENGINES } from "./engines";
 
 // There is no page around the components here.
 vi.mock("../../src/lib/transport-react", async (original) => ({
@@ -169,11 +170,7 @@ interface Setup {
   css?: string;
 }
 
-describe.each([
-  ["chromium", chromium],
-  ["firefox", firefox],
-  ["webkit", webkit],
-] as const)("published colors in %s", (name, engine) => {
+describe.each(ENGINES)("published colors in %s", (name, engine) => {
   let browser: Browser | null = null;
   let page: Page;
 
