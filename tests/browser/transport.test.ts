@@ -11,8 +11,6 @@
  */
 import path from "node:path";
 import {
-  chromium,
-  firefox,
   webkit,
   type Browser,
   type BrowserContext,
@@ -23,6 +21,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 
 import { pages } from "../../examples/fetch-transport/server";
 import { serve, serveOther } from "./app/server";
+import { ENGINES } from "./engines";
 
 type Server = Awaited<ReturnType<typeof serve>>;
 
@@ -33,12 +32,6 @@ interface Logged {
   type: string;
   body: string;
 }
-
-const ENGINES: ReadonlyArray<readonly [string, BrowserType]> = [
-  ["chromium", chromium],
-  ["firefox", firefox],
-  ["webkit", webkit],
-];
 
 async function launch(engine: BrowserType): Promise<Browser | null> {
   try {

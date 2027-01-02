@@ -319,7 +319,7 @@ With `@middag-io/react-inertia`: `@inertiajs/react` ^3.0.0, `@inertiajs/core` ^3
 
 | Workflow                     | Trigger                            | What it does                                                    |
 |------------------------------|------------------------------------|-----------------------------------------------------------------|
-| `ci.yml`                     | Pull requests to main              | Static checks + contract drift + tests/coverage + build         |
+| `ci.yml`                     | Pull requests to main              | Static checks + contracts + tests (+ 3 browsers) + build        |
 | `publish.yml`                | Push to main                       | release-please → publish to GitHub Packages + npm public → docs |
 | `notify-schemas-updated.yml` | Push to main (docs/public/schemas) | Notifies downstream consumers of schema changes                 |
 | `sync-examples.yml`          | Monday 8:00 UTC / manual           | Sync ReUI examples, opens PR if updates                         |

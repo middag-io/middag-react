@@ -132,6 +132,8 @@
     "i18n:extract": "npx --yes i18next-parser@9.4.0 --config i18next-parser.config.js",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
+    "test:unit": "vitest run --coverage --project=!browsers",
+    "test:browsers": "vitest run --project=browsers",
     "test:watch": "vitest",
     "check": "npm run typecheck && npm run typecheck:tests && npm run typecheck:demo && npm run typecheck:inertia && npm run typecheck:examples && npm run lint && npm run lint:design && npm run lint:layers && npm run format:check",
     "docs:build": "node scripts/prepare-docs-payload.mjs",

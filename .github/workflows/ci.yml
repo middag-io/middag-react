@@ -110,19 +110,13 @@ jobs:
 
       # Includes the accessibility gate (tests/a11y: axe-core, no serious or
       # critical violation) and the contrast suite (tests/scripts).
-      # Runs the full suite once WITH coverage so the regression floor
+      # Runs WITH coverage so the regression floor
       # (vitest.config.ts coverage.thresholds ≈ baseline − 2pp) gates the PR.
       # A drop below the floor fails here; raise the floor as coverage grows.
-      # The host-isolation suite runs in all three engines: isolation is a
-      # cascade behaviour and the cascade is where engines differ. Installed
-      # through playwright-core's own CLI so the browser revisions match the
-      # pinned playwright-core; `npx playwright install` resolves a different
-      # version and downloads revisions this one cannot launch.
-      - name: Install browser engines
-        run: node node_modules/playwright-core/cli.js install --with-deps chromium firefox webkit
-
+      # Every project of vitest.config.ts but `browsers`, which has the jobs
+      # below. A new project runs here with nothing to change.
       - name: Unit tests + coverage gate
-        run: npm run test:coverage
+        run: npm run test:unit
 
       # npm dependency audit through the node-npm-scan composite of the public
       # middag-io/actions repository, called by its major tag. It reads
@@ -134,6 +128,39 @@ jobs:
         uses: middag-io/actions/node-npm-scan@node-npm-scan-v1
         with:
           blocking-severities: critical, high
+
+  # The suites that drive real browsers. They wait more than they compute, and
+  # one browser after the other took 18 minutes, so each has a job of its own.
+  # Inside a job the files still run one at a time (vitest.config.ts).
+  browsers:
+    name: browser tests (${{ matrix.engine }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      # A failure in one browser does not hide what the others say.
+      fail-fast: false
+      matrix:
+        # The same list as tests/browser/engines.ts; a test compares the two.
+        engine: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+
+      # Installed through playwright-core's own CLI so the browser revision
+      # matches the pinned playwright-core; `npx playwright install` resolves a
+      # different version and downloads a revision this one cannot launch.
+      - name: Install the browser
+        run: node node_modules/playwright-core/cli.js install --with-deps ${{ matrix.engine }}
+
+      - name: Browser tests
+        run: npm run test:browsers
+        env:
+          TEST_ENGINE: ${{ matrix.engine }}
 
   build:
     name: build (lib + docs payload)

@@ -6,23 +6,11 @@
  *
  * A missing engine is skipped on a developer's machine and fails in CI.
  */
-import {
-  chromium,
-  firefox,
-  webkit,
-  type Browser,
-  type BrowserType,
-  type Page,
-} from "playwright-core";
+import { type Browser, type Page } from "playwright-core";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { serve } from "./app/server";
-
-const ENGINES: ReadonlyArray<readonly [string, BrowserType]> = [
-  ["chromium", chromium],
-  ["firefox", firefox],
-  ["webkit", webkit],
-];
+import { ENGINES } from "./engines";
 
 const WIDTH = 360;
 
