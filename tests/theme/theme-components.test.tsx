@@ -261,6 +261,26 @@ describe("the table", () => {
     expect([height(), striped()]).toEqual(["48px", false]);
   });
 
+  it("takes the stripe away from a row while it is selected", () => {
+    render(
+      inTheme(
+        "opposite",
+        table({
+          bulkActions: [
+            { id: "x", label: "X", intent: "default", target: { kind: "link", href: "/x" } },
+          ],
+        }),
+      ),
+    );
+    const box = () => screen.getByTestId("row-a").querySelector('[role="checkbox"]')!;
+    expect(striped()).toBe(true);
+    fireEvent.click(box());
+    expect(screen.getByTestId("row-a")).toHaveAttribute("data-state", "selected");
+    expect(striped()).toBe(false);
+    fireEvent.click(box());
+    expect(striped()).toBe(true);
+  });
+
   it("keeps the height that the person chose, before or after the theme changes", () => {
     const { rerender } = render(inTheme("classic", table()));
     choose("Spacious");
@@ -303,5 +323,10 @@ describe("the table", () => {
     expect(pills()).toEqual(
       soft.map(({ text }) => ({ text, fill: undefined, round: false, border: true })),
     );
+    // Over the stripe and the selected row, the pill keeps the color of the page behind its text.
+    for (const text of ["success", "warning"])
+      expect(
+        screen.getByTestId("row-a").querySelector(`span.border.text-${text}-text`)!.classList,
+      ).toContain("bg-background");
   });
 });
