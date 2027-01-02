@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.0.0-rc.4](https://github.com/middag-io/middag-react/compare/ui-contracts-v2.0.0-rc.3...ui-contracts-v2.0.0-rc.4) (2027-01-02)
+
+
+### Documentation
+
+* fix the entry files and say what the guides left out ([a691e6b](https://github.com/middag-io/middag-react/commit/a691e6b02eda41d83bab00734edeab19c3dc1080)), closes [#293](https://github.com/middag-io/middag-react/issues/293)
+* fix the examples that do not work and say what the guides left out ([a8bd491](https://github.com/middag-io/middag-react/commit/a8bd4914066d62ca4a7cf3bc851bcf3d6302d8b5))
+
 ## [2.0.0-rc.3](https://github.com/middag-io/middag-react/compare/ui-contracts-v2.0.0-rc.2...ui-contracts-v2.0.0-rc.3) (2027-01-01)
 
 
