@@ -279,9 +279,9 @@ What the components expect of it:
 [`transport.ts` of the `fetch-transport` example](https://github.com/middag-io/middag-react/blob/main/examples/fetch-transport/transport.ts) is a whole connector, about 250 lines over the browser's `fetch` and `history`. Copy that file: it imports from `@middag-io/react` only.
 
 ```bash
-npm pkg set type=module # vite.config.ts is an ES module
 npm install @middag-io/react@rc react react-dom
 npm install -D vite @vitejs/plugin-react
+npm pkg set type=module # vite.config.ts is an ES module
 ```
 
 The entry file, next to it. The other files of the example read the library from the sources of the repository, and are not for your project.
