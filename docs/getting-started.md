@@ -51,7 +51,7 @@ The generated `mock/hello-contract.ts` is your starting point. Edit it to match 
 
 ## Installing the release candidate {#release-candidate}
 
-While 2.0.0 is not stable, ask for `@rc` on both packages. Without it npm does not bring the current candidate, and `@middag-io/react` alone installs the 0.x line, which has no connector.
+While 2.0.0 is not stable, ask for `@rc` on both packages. Without it npm does not bring the current candidate, and `@middag-io/react` alone installs the 0.x line, which has no connector. The `@rc` leaves every install command of this documentation when 2.0.0 is out.
 
 ```bash
 npm install @middag-io/react@rc @middag-io/react-inertia@rc @inertiajs/react @inertiajs/core react react-dom
@@ -67,7 +67,7 @@ If you prefer to set things up yourself instead of using the wizard:
 
 ```bash
 # Install the compiled package directly from npm
-npm install @middag-io/react @middag-io/react-inertia react react-dom @inertiajs/react @inertiajs/core
+npm install @middag-io/react@rc @middag-io/react-inertia@rc react react-dom @inertiajs/react @inertiajs/core
 ```
 
 ### Option B: GitHub Packages (includes TypeScript source)
@@ -78,7 +78,7 @@ echo "@middag-io:registry=https://npm.pkg.github.com" >> ~/.npmrc
 echo "//npm.pkg.github.com/:_authToken=YOUR_GITHUB_TOKEN" >> ~/.npmrc
 
 # Install the package with full source
-npm install @middag-io/react @middag-io/react-inertia react react-dom @inertiajs/react @inertiajs/core
+npm install @middag-io/react@rc @middag-io/react-inertia@rc react react-dom @inertiajs/react @inertiajs/core
 ```
 
 Create a token at [github.com/settings/tokens](https://github.com/settings/tokens) with the `read:packages` scope. See [Authentication](/authentication) for details.
@@ -166,7 +166,7 @@ const contract: PageContract = {
                             { key: 'email', label: 'Email' },
                         ],
                         rows: [
-                            { id: '1', cells: { name: 'Alice', email: 'alice@example.com' } },
+                            { id: '1', name: 'Alice', email: 'alice@example.com' },
                         ],
                     },
                 },
@@ -188,7 +188,7 @@ In Moodle, use the Inertia adapter to send the contract as page props:
 // PHP -- Moodle Controller
 return $this->inertia->render('ContractPage', [
     'contract' => [
-        'version' => '1',
+        'version' => '2',
         'shell'   => 'product',
         'page'    => [
             'key'         => 'users',

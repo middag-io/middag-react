@@ -5,32 +5,53 @@ The components of `@middag-io/react` open pages, send forms and load parts of a 
 ## The entry file with Inertia {#inertia}
 
 ```bash
-npm install @middag-io/react @middag-io/react-inertia @inertiajs/core @inertiajs/react react react-dom
+npm install @middag-io/react@rc @middag-io/react-inertia@rc @inertiajs/core @inertiajs/react react react-dom
 ```
 
 `@middag-io/react-inertia` always has the version of `@middag-io/react`. Upgrade the two together.
 
 ```tsx
+// main.tsx
 import { createInertiaApp } from '@inertiajs/react';
 import { createRoot } from 'react-dom/client';
-import { I18nProvider, ProgressProvider, registerDefaults } from '@middag-io/react';
+import {
+    ContractPage,
+    I18nProvider,
+    ProgressProvider,
+    registerDefaults,
+    registerMountElement,
+    TransportErrorReporter,
+    usePage,
+    type PageContract,
+} from '@middag-io/react';
 import { connect, InertiaProvider } from '@middag-io/react-inertia/moodle'; // or /wordpress
+import '@middag-io/react/style.css';
 
 registerDefaults();
-connect(); // [!code ++]
+connect();
+
+// One component draws every page: the backend says what is on it, in the contract.
+function Page() {
+    const { props } = usePage<{ contract: PageContract }>();
+    return <ContractPage contract={props.contract} />;
+}
 
 createInertiaApp({
-    resolve: (name) => resolvePage(name),
+    resolve: () => Page,
     setup({ el, App, props }) {
+        el.classList.add('middag-root'); // without it a theme of yours has the colors of `classic`
+        registerMountElement(el);
         createRoot(el).render(
             <ProgressProvider>
                 <App {...props}>
                     {({ Component, props: pageProps, key }) => (
-                        <InertiaProvider> {/* [!code ++] */}
+                        <InertiaProvider>
                             <I18nProvider>
-                                <Component key={key} {...pageProps} />
+                                <TransportErrorReporter>
+                                    <Component key={key} {...pageProps} />
+                                </TransportErrorReporter>
                             </I18nProvider>
-                        </InertiaProvider> {/* [!code ++] */}
+                        </InertiaProvider>
                     )}
                 </App>
             </ProgressProvider>,
@@ -41,6 +62,21 @@ createInertiaApp({
 
 - **`connect()` comes before `createInertiaApp()`.** It makes Inertia the transport, says how the host marks its top bar and its dark mode, and watches the back and forward buttons.
 - **`<InertiaProvider>` goes inside `<App>`,** and what reads the page goes inside it: `I18nProvider`, `AuthProvider`, `FlashProvider`, `ScopeProvider` and the pages. `ProgressProvider` may stay outside.
+- **`<TransportErrorReporter>` says when a request is lost** or the server answers with an error. Without it the person sees nothing. It goes inside `I18nProvider`.
+- **The element you mount into has `class="middag-root"`,** put by your server or, as above, by the entry file. Outside it only `classic` and `middag` have their colors: [a theme that you register](theme.md#register-a-theme) looks like `classic`. `registerMountElement(el)` does not add the class.
+
+### A host that is neither Moodle nor WordPress {#other-host}
+
+Take either entry, and call `describeHostPage()` right after `connect()`. It replaces what the entry knows of its host, the top bar and the signs of dark mode, with what yours has. With `{}`, nothing of the other host stays. The top bar is measured after `initHostHeaderHeight()`, and the signs of dark mode count while the appearance is `system`, as when the server sends `theme.appearance: 'system'`.
+
+```ts
+import { describeHostPage, initHostHeaderHeight } from '@middag-io/react';
+import { connect } from '@middag-io/react-inertia/moodle';
+
+connect();
+describeHostPage({ header: ['#my-top-bar'], dark: { classes: ['my-dark'] } });
+initHostHeaderHeight(); // measures the top bar, into --host-header-height
+```
 
 Your own pages may go on importing `usePage`, `Link`, `useForm` and `router` from Inertia.
 
@@ -238,4 +274,85 @@ What the components expect of it:
 - **the events** are `before`, `arrived`, `sentAway`, `start`, `finish`, `navigate`, `httpException`, `networkError` and `outdated`. The types say what each one carries. `outdated` is only for a connector whose server knows the version of the page: say it before loading the whole page again, and do not when a listener returns `false`.
 - **props left for later** (`block.deferred`) are loaded by the connector right after the page. The components wait until they are there.
 
-[`examples/fetch-transport`](https://github.com/middag-io/middag-react/tree/main/examples/fetch-transport) in the repository is a whole one, over the browser's `fetch` and `history`: a table, a form, and about 250 lines of connector.
+### A whole one, with the package from npm {#custom-whole}
+
+[`transport.ts` of the `fetch-transport` example](https://github.com/middag-io/middag-react/blob/main/examples/fetch-transport/transport.ts) is a whole connector, about 250 lines over the browser's `fetch` and `history`. Copy that file: it imports from `@middag-io/react` only.
+
+```bash
+npm install @middag-io/react@rc react react-dom
+npm install -D vite @vitejs/plugin-react
+npm pkg set type=module # vite.config.ts is an ES module
+```
+
+The entry file, next to it. The other files of the example read the library from the sources of the repository, and are not for your project.
+
+```tsx
+// main.tsx
+import { useSyncExternalStore } from 'react';
+import { createRoot } from 'react-dom/client';
+import {
+    ContractPage,
+    I18nProvider,
+    registerDefaults,
+    TransportErrorReporter,
+    TransportProvider,
+    usePage,
+    type PageContract,
+} from '@middag-io/react';
+import '@middag-io/react/style.css';
+
+import { createFetchTransport, type Page } from './transport';
+
+registerDefaults();
+
+const first = JSON.parse(document.getElementById('page')!.textContent!) as Page;
+const app = createFetchTransport(first);
+
+function Screen() {
+    const { props } = usePage<{ contract: PageContract }>();
+    return <ContractPage contract={props.contract} />;
+}
+
+function App() {
+    const { page, id } = useSyncExternalStore(app.subscribe, app.getScreen);
+    return (
+        <TransportProvider transport={app.transport} page={page}>
+            <I18nProvider>
+                <TransportErrorReporter>
+                    <Screen key={id} />
+                </TransportErrorReporter>
+            </I18nProvider>
+        </TransportProvider>
+    );
+}
+
+createRoot(document.getElementById('app')!).render(<App />);
+app.start();
+```
+
+```ts
+// vite.config.ts
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+    plugins: [react()],
+    base: './', // lazy chunks load from beside app.js
+    build: { rollupOptions: { input: 'main.tsx', output: { entryFileNames: 'app.js', assetFileNames: '[name][extname]' } } },
+});
+```
+
+What your server answers to this connector:
+
+- **The first time, a page of HTML** with the element to mount into and the first page beside it, as JSON. In that JSON, write `<` as `\u003c`.
+
+```html
+<link rel="stylesheet" href="/dist/main.css">
+<div id="app" class="middag-root"></div>
+<script id="page" type="application/json">{"url":"/users","props":{"contract":{…}}}</script>
+<script type="module" src="/dist/app.js"></script>
+```
+
+- **After that, the same `{"url", "props"}` as JSON,** when `Accept` asks for it. `X-Only` names the only props that it wants.
+- **A save** comes with `X-CSRF-Token`, the `csrfToken` of the props. Answer it with a redirect to the next page, or with status 422 and `{"errors": {...}}`.
+- **A page that is not of your app** is answered with its address in `X-Full-Load`, and with `X-Accepted: 1` when it comes after a save that you took.

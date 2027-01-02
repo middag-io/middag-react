@@ -17,15 +17,15 @@ MIDDAG React UI is host-agnostic by design. The contract-driven architecture mea
 ### 1. Install
 
 ```bash
-npm install @middag-io/react @middag-io/react-inertia react react-dom @inertiajs/react @inertiajs/core
+npm install @middag-io/react@rc @middag-io/react-inertia@rc react react-dom @inertiajs/react @inertiajs/core
 ```
 
 ### 2. Entry Point
 
 ```tsx
 // main.tsx
-import { ContractPage, registerDefaults } from '@middag-io/react';
-import { I18nProvider } from '@middag-io/react';
+import { ContractPage, registerDefaults, type PageContract } from '@middag-io/react';
+import { I18nProvider, TransportErrorReporter } from '@middag-io/react';
 import '@middag-io/react/style.css';
 
 registerDefaults();
@@ -39,10 +39,12 @@ const myResolver = async (key: string) => {
     return data.value;
 };
 
-export function App({ contract, help }) {
+export function App({ contract }: { contract: PageContract }) {
     return (
         <I18nProvider asyncResolver={myResolver}>
-            <ContractPage contract={contract} help={help} />
+            <TransportErrorReporter>
+                <ContractPage contract={contract} />
+            </TransportErrorReporter>
         </I18nProvider>
     );
 }
@@ -80,11 +82,11 @@ interface SharedProps {
         strings?: Record<string, string>;  // Pre-loaded i18n strings
         appearance?: 'system' | 'light' | 'dark';
     };
-    flash?: {
-        success?: string;
-        error?: string;
-        info?: string;
-        warning?: string;
+    flash?: {              // each level is a list, one toast per message
+        success?: string[];
+        error?: string[];
+        info?: string[];
+        warning?: string[];
     };
     errors?: FormErrors | FormErrorBags;
     csrfToken?: string;

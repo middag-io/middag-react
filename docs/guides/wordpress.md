@@ -75,7 +75,7 @@ import { createRoot } from 'react-dom/client';
 import type { PageContract } from '@middag-io/react';
 
 import {
-  ContractPage, I18nProvider, ProgressProvider,
+  ContractPage, I18nProvider, ProgressProvider, TransportErrorReporter,
   registerShell, registerLayout, registerBlock,
   ImmersiveShell, StackLayout, SidebarLayout, DashboardLayout,
   DenseTableBlock, MetricCardBlock, EmptyStateBlock,
@@ -118,7 +118,9 @@ createInertiaApp({
                     {({ Component, props: pageProps, key }) => (
                         <InertiaProvider>
                             <I18nProvider asyncResolver={wpResolver}>
-                                <Component key={key} {...pageProps} />
+                                <TransportErrorReporter>
+                                    <Component key={key} {...pageProps} />
+                                </TransportErrorReporter>
                             </I18nProvider>
                         </InertiaProvider>
                     )}

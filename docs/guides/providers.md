@@ -39,10 +39,22 @@ function MyComponent() {
 
 ```tsx
 // Moodle -- uses core/str.get_string()
-const moodleResolver = async (key: string, component?: string) => {
-    const { get_string } = await import('core/str');
-    return get_string(key, component || 'local_yourplugin');
-};
+import { I18nProvider } from '@middag-io/react';
+
+declare global {
+    interface Window {
+        require: (modules: string[], done: (...loaded: any[]) => void, fail: (error: unknown) => void) => void;
+    }
+}
+
+export const moodleResolver = (key: string, component?: string) =>
+    new Promise<string>((resolve, reject) => {
+        window.require(
+            ['core/str'],
+            (str) => str.get_string(key, component || 'local_yourplugin').then(resolve, reject),
+            reject,
+        );
+    });
 
 <I18nProvider asyncResolver={moodleResolver}>...</I18nProvider>
 ```

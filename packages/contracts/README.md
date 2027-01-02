@@ -20,7 +20,7 @@ middag-io/ui value objects -> schema/*.json (php-ui release tag)
 ## Install
 
 ```bash
-npm install @middag-io/ui-contracts zod
+npm install @middag-io/ui-contracts@rc zod
 ```
 
 Published to public npm, with a copy on GitHub Packages. `zod` is an optional

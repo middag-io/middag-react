@@ -16,15 +16,27 @@ Sortable, filterable data table with row actions.
     columns: [
       { key: 'name', label: 'Name', sortable: true },
       { key: 'email', label: 'Email' },
-      { key: 'role', label: 'Role', filterable: true },
+      { key: 'role', label: 'Role' },
     ],
+    // One object per row, with the values under the keys of the columns.
     rows: [
-      { id: '1', cells: { name: 'Alice', email: 'alice@example.com', role: 'Admin' } },
-      { id: '2', cells: { name: 'Bob', email: 'bob@example.com', role: 'User' } },
+      { id: '1', name: 'Alice', email: 'alice@example.com', role: 'Admin' },
+      { id: '2', name: 'Bob', email: 'bob@example.com', role: 'User' },
     ],
-    actions: [
-      { id: 'edit', label: 'Edit', intent: 'secondary' },
-      { id: 'delete', label: 'Delete', intent: 'danger' },
+    rowActions: [
+      {
+        id: 'edit',
+        label: 'Edit',
+        intent: 'secondary',
+        target: { kind: 'link', href: '/users/{id}/edit' },
+      },
+      {
+        id: 'delete',
+        label: 'Delete',
+        intent: 'danger',
+        target: { kind: 'request', endpoint: '/users/{id}/delete', method: 'post' },
+        confirmation: { title: 'Delete this user?', message: 'This cannot be undone.', intent: 'danger' },
+      },
     ],
   },
 }
@@ -59,11 +71,12 @@ Key-value detail view organized in sections.
   data: {
     sections: [
       {
+        id: 'general',
         title: 'General',
         fields: [
           { key: 'name', label: 'Full Name', value: 'Alice Johnson' },
-          { key: 'email', label: 'Email', value: 'alice@example.com' },
-          { key: 'status', label: 'Status', value: 'Active', variant: 'success' },
+          { key: 'email', label: 'Email', value: 'alice@example.com', kind: 'email' },
+          { key: 'status', label: 'Status', value: 'Active', kind: 'status' },
         ],
       },
     ],
@@ -73,21 +86,27 @@ Key-value detail view organized in sections.
 
 ### card_grid
 
-Grid of cards with status indicators, actions, and metadata.
+Grid of cards, one per row, with actions.
 
 ```ts
 {
   type: 'card_grid',
   key: 'connectors-grid',
   data: {
-    columns: 3,
-    cards: [
+    // The card is named by `title` (or `name`) of its row; the columns are the lines under it.
+    columns: [
+      { key: 'description', label: 'Description' },
+      { key: 'status', label: 'Status' },
+    ],
+    rows: [
+      { id: 'sap', title: 'SAP SuccessFactors', description: 'HR data sync', status: 'Connected' },
+    ],
+    rowActions: [
       {
-        id: 'sap',
-        title: 'SAP SuccessFactors',
-        description: 'HR data synchronization',
-        status: { label: 'Connected', variant: 'success' },
-        actions: [{ id: 'configure', label: 'Configure', intent: 'secondary' }],
+        id: 'configure',
+        label: 'Configure',
+        intent: 'secondary',
+        target: { kind: 'link', href: '/connectors/{id}' },
       },
     ],
   },
@@ -104,7 +123,7 @@ Simple list of labeled links with optional icons.
   key: 'quick-links',
   data: {
     items: [
-      { label: 'Documentation', href: '/docs', icon: 'book-open' },
+      { label: 'Documentation', href: '/docs', icon: 'file-text' },
       { label: 'API Reference', href: '/api', icon: 'code' },
       { label: 'Support', href: '/support', icon: 'help-circle' },
     ],
@@ -122,9 +141,9 @@ Horizontal strip of status or metric badges.
   key: 'system-status',
   data: {
     items: [
-      { label: 'API', value: 'Healthy', variant: 'success' },
-      { label: 'Queue', value: '12 pending', variant: 'warning' },
-      { label: 'Errors', value: '0', variant: 'neutral' },
+      { key: 'api', label: 'API', value: 'Healthy', tone: 'success' },
+      { key: 'queue', label: 'Queue', value: '12 pending', tone: 'warning' },
+      { key: 'errors', label: 'Errors', value: '0', tone: 'neutral' },
     ],
   },
 }
@@ -139,20 +158,27 @@ Chronological list of events with actor and timestamp.
   type: 'activity_timeline',
   key: 'recent-activity',
   data: {
-    events: [
+    groups: [
       {
-        id: '1',
-        actor: 'Alice',
-        action: 'created connector',
-        target: 'SAP SuccessFactors',
-        timestamp: '2026-04-30T14:30:00Z',
-      },
-      {
-        id: '2',
-        actor: 'Bob',
-        action: 'updated workflow',
-        target: 'Onboarding',
-        timestamp: '2026-04-30T13:15:00Z',
+        label: 'Today',
+        entries: [
+          {
+            id: '1',
+            actor: 'Alice',
+            action: 'created the connector SAP SuccessFactors',
+            icon: 'plug',
+            tone: 'success',
+            timestamp: 1798813800, // Unix time, in seconds
+          },
+          {
+            id: '2',
+            actor: 'Bob',
+            action: 'updated the workflow Onboarding',
+            icon: 'workflow',
+            tone: 'info',
+            timestamp: 1798809300,
+          },
+        ],
       },
     ],
   },
@@ -163,7 +189,7 @@ Chronological list of events with actor and timestamp.
 
 ### form_panel
 
-Dynamic form with field groups, validation rules, and submit action.
+Dynamic form with sections, fields and validation rules.
 
 ```ts
 {
@@ -172,20 +198,32 @@ Dynamic form with field groups, validation rules, and submit action.
   data: {
     action: '/api/settings',
     method: 'post',
-    groups: [
+    schema: [
       {
-        title: 'General',
-        fields: [
-          { key: 'name', label: 'Name', type: 'text', required: true },
-          { key: 'email', label: 'Email', type: 'email', required: true },
-          { key: 'role', label: 'Role', type: 'select', options: [
-            { value: 'admin', label: 'Admin' },
-            { value: 'user', label: 'User' },
-          ]},
+        kind: 'section',
+        id: 'general',
+        label: 'General',
+        children: [
+          { kind: 'field', key: 'name', component: 'text', props: { label: 'Name', required: true } },
+          { kind: 'field', key: 'email', component: 'email', props: { label: 'Email', required: true } },
+          {
+            kind: 'field',
+            key: 'role',
+            component: 'select',
+            props: {
+              label: 'Role',
+              options: [
+                { value: 'admin', label: 'Admin' },
+                { value: 'user', label: 'User' },
+              ],
+            },
+          },
         ],
       },
     ],
-    submit: { label: 'Save', intent: 'primary' },
+    values: { name: '', email: '', role: 'user' },
+    errors: {},
+    meta: { submitLabel: 'Save' },
   },
 }
 ```
@@ -278,10 +316,10 @@ Placeholder for empty datasets or first-use onboarding.
 {
   type: 'empty_state',
   key: 'no-connectors',
+  title: 'No connectors yet', // of the block; without it, the one of the variant
   data: {
     variant: 'first_use',
     icon: 'plug',
-    title: 'No connectors yet',
     description: 'Connect your first external system to start syncing data.',
     cta: { label: 'Add Connector', href: '/connectors/new' },
   },
@@ -388,7 +426,7 @@ Grid of action cards for quick actions or navigation shortcuts.
 
 ### metric_card
 
-Single KPI display with value, label, and optional trend indicator.
+Single KPI display with value, label, and optional change against before.
 
 ```ts
 {
@@ -397,7 +435,8 @@ Single KPI display with value, label, and optional trend indicator.
   data: {
     label: 'Total Users',
     value: '1,247',
-    trend: { direction: 'up', value: '+12%', period: 'vs last month' },
+    delta: '+12% vs last month',
+    deltaDirection: 'positive',
     icon: 'users',
   },
 }
