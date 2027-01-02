@@ -165,8 +165,7 @@ Chronological list of events with actor and timestamp.
           {
             id: '1',
             actor: 'Alice',
-            action: 'created a connector',
-            detail: 'SAP SuccessFactors',
+            action: 'created the connector SAP SuccessFactors',
             icon: 'plug',
             tone: 'success',
             timestamp: 1798813800, // Unix time, in seconds
@@ -174,8 +173,7 @@ Chronological list of events with actor and timestamp.
           {
             id: '2',
             actor: 'Bob',
-            action: 'updated a workflow',
-            detail: 'Onboarding',
+            action: 'updated the workflow Onboarding',
             icon: 'workflow',
             tone: 'info',
             timestamp: 1798809300,

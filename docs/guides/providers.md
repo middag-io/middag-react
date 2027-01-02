@@ -39,13 +39,15 @@ function MyComponent() {
 
 ```tsx
 // Moodle -- uses core/str.get_string()
+import { I18nProvider } from '@middag-io/react';
+
 declare global {
     interface Window {
         require: (modules: string[], done: (...loaded: any[]) => void, fail: (error: unknown) => void) => void;
     }
 }
 
-const moodleResolver = (key: string, component?: string) =>
+export const moodleResolver = (key: string, component?: string) =>
     new Promise<string>((resolve, reject) => {
         window.require(
             ['core/str'],

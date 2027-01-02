@@ -28,7 +28,7 @@ import { connect, InertiaProvider } from '@middag-io/react-inertia/moodle'; // o
 import '@middag-io/react/style.css';
 
 registerDefaults();
-connect(); // [!code ++]
+connect();
 
 // One component draws every page: the backend says what is on it, in the contract.
 function Page() {
@@ -45,13 +45,13 @@ createInertiaApp({
             <ProgressProvider>
                 <App {...props}>
                     {({ Component, props: pageProps, key }) => (
-                        <InertiaProvider> {/* [!code ++] */}
+                        <InertiaProvider>
                             <I18nProvider>
                                 <TransportErrorReporter>
                                     <Component key={key} {...pageProps} />
                                 </TransportErrorReporter>
                             </I18nProvider>
-                        </InertiaProvider> {/* [!code ++] */}
+                        </InertiaProvider>
                     )}
                 </App>
             </ProgressProvider>,
@@ -279,6 +279,7 @@ What the components expect of it:
 [`transport.ts` of the `fetch-transport` example](https://github.com/middag-io/middag-react/blob/main/examples/fetch-transport/transport.ts) is a whole connector, about 250 lines over the browser's `fetch` and `history`. Copy that file: it imports from `@middag-io/react` only.
 
 ```bash
+npm pkg set type=module # vite.config.ts is an ES module
 npm install @middag-io/react@rc react react-dom
 npm install -D vite @vitejs/plugin-react
 ```
